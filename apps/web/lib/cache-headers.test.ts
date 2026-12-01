@@ -1,6 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 import { describe, expect, it } from 'vitest';
-import { CACHE_PRIVATE, CACHE_RULES, privateNoStore } from './cache-headers';
+import { CACHE_PRIVATE, CACHE_RULES, nextHeaders, privateNoStore } from './cache-headers';
 
 /** Minimal matcher for the path-to-regexp patterns used in CACHE_RULES. */
 function matches(source: string, path: string): boolean {
@@ -45,5 +45,10 @@ describe('cache rules', () => {
     expect(privateNoStore({ 'Cache-Control': 'public, max-age=60' }).get('Cache-Control')).toBe(
       CACHE_PRIVATE,
     );
+  });
+
+  it('leaves /img to its route handler so a 404 is never made immutable', () => {
+    expect(nextHeaders().map((h) => h.source)).not.toContain('/img/:path*');
+    expect(nextHeaders()).toHaveLength(CACHE_RULES.length - 1);
   });
 });

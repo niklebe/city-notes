@@ -52,7 +52,7 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 - [x] 6.7 Sonnet L2 adapter and prompt (Taxonomy definitions, guardrails, native Greek and English writing, Caption and Joke limits) with structured output and Zod re-validation. Verify: contract tests with recorded responses; an invalid output is retried once and then goes to `needs-review` with `invalid_output`.
 - [x] 6.8 `settle` (L3): agreement rules, `remark_conflict` and `unclassifiable` routing, status update, `revalidateTag` call. Verify: table-driven tests for agree, disagree, low confidence, `not_checked` and Remark conflict.
 - [x] 6.9 Retry classes, backoff, the `failed` status and the daily L2 cap using a Redis counter with next-day delay. Verify: tests show a rate-limit error stays `analysing`, 5 transient failures lead to `failed`, and a City Note over the cap is delayed.
-- [ ] 6.10 Owner review queue (phone-first): `needs-review`, `failed` and low-confidence filters, each item with its reason, plus Override (Category, Severity, Ridiculousness, Captions, Jokes, Attributes), Hide/Unhide, Retry and Publish. Verify: Playwright tests: overriding the Category publishes and keeps the generated value; Hide removes the City Note from public views and Unhide restores it; Retry creates a new Judgement.
+- [x] 6.10 Owner review queue (phone-first): `needs-review`, `failed` and low-confidence filters, each item with its reason, plus Override (Category, Severity, Ridiculousness, Captions, Jokes, Attributes), Hide/Unhide, Retry and Publish. Verify: Playwright tests: overriding the Category publishes and keeps the generated value; Hide removes the City Note from public views and Unhide restores it; Retry creates a new Judgement.
 - [ ] 6.11 Run the pipeline end to end on 20 sample Athens photos against the real APIs, and record cost per City Note and the disagreement rate in `docs/operations.md`. Verify: the numbers are written down, and the average cost is under $0.02 per City Note.
 
 ## 7. Map and list browsing
@@ -63,7 +63,7 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 - [ ] 7.4 Photo wall: mosaic, Joke overlay, default ordering by Ridiculousness then recency, alternative orderings, endless scroll, responsive variants. Verify: Playwright tests check `legendary` comes first and the next page loads on scroll.
 - [ ] 7.5 City Note detail page with social preview metadata and a mini map. Verify: a test asserts the `og:image` and `og:description` tags are present.
 - [ ] 7.6 Map: react-map-gl/maplibre, configurable maptoolkit.org light and dark styles, attribution, the `/api/map` GeoJSON endpoint, clustering, layers coloured by Origin, preview card, "only this area" linked to the wall, a side-by-side desktop layout and a phone toggle. Verify: Playwright tests check clusters split on zoom, a marker opens its card, attribution is visible, and the dark theme switches style; a 2,000-point fixture renders without errors.
-- [ ] 7.7 Image route `/img/{id}/{w}.webp` (variant keys only, immutable caching) and on-demand revalidation by tag. Verify: tests show a request for an original key returns 404, and a variant response carries the immutable header.
+- [x] 7.7 Image route `/img/{id}/{w}.webp` (variant keys only, immutable caching) and on-demand revalidation by tag. Verify: tests show a request for an original key returns 404, and a variant response carries the immutable header.
 
 ## 8. Feedback board
 

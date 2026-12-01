@@ -1,4 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature City Note Analysis (city-note-analysis)
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { requireOwnerPage } from '@/lib/owner';
 
@@ -9,7 +11,9 @@ async function OwnerHome() {
   return (
     <div className="flow">
       <h1>Owner</h1>
-      <p>Signed in. Capture and the review queue arrive with the next tasks.</p>
+      <p>
+        <Link href="/owner/capture">Capture</Link> · <Link href="/owner/review">Review queue</Link>
+      </p>
     </div>
   );
 }

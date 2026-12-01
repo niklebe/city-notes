@@ -1,4 +1,5 @@
 // @feature City Note Capture (city-note-capture)
+// @feature City Note Analysis (city-note-analysis)
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
@@ -16,6 +17,7 @@ const PORT = 3400;
 
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
   timeout: 30_000,
   fullyParallel: false,
   reporter: [['list']],

@@ -5,7 +5,16 @@ export const CACHE_PUBLIC = 'public, s-maxage=60, stale-while-revalidate=300';
 export const CACHE_PRIVATE = 'private, no-store';
 export const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
 
-export type CacheRule = { source: string; value: string; kind: 'private' | 'public' | 'immutable' };
+export type CacheRule = {
+  source: string;
+  value: string;
+  kind: 'private' | 'public' | 'immutable';
+  /**
+   * Set by the route handler only, never through next.config: config headers override the
+   * handler's, which would make a 404 for a not-yet-generated variant immutable too.
+   */
+  routeOnly?: true;
+};
 
 /**
  * Route groups and their policy, applied through next.config `headers()`. Order matters only for
@@ -30,11 +39,11 @@ export const CACHE_RULES: CacheRule[] = [
   { source: '/:locale(el|en)', value: CACHE_PUBLIC, kind: 'public' },
   { source: '/:locale(el|en)/:path*', value: CACHE_PUBLIC, kind: 'public' },
   // Image variants (content never changes for a given URL)
-  { source: '/img/:path*', value: CACHE_IMMUTABLE, kind: 'immutable' },
+  { source: '/img/:path*', value: CACHE_IMMUTABLE, kind: 'immutable', routeOnly: true },
 ];
 
 export function nextHeaders() {
-  return CACHE_RULES.map((r) => ({
+  return CACHE_RULES.filter((r) => !r.routeOnly).map((r) => ({
     source: r.source,
     headers: [{ key: 'Cache-Control', value: r.value }],
   }));

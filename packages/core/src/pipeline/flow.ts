@@ -5,18 +5,17 @@
 import { DelayedError, Worker, type ConnectionOptions, type Job } from 'bullmq';
 import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { ModelError } from '../analysis/types';
-import type { Db } from '../db';
 import { cityNote } from '../db/schema';
 import {
   ANALYSIS_QUEUE,
   enqueueStage,
   RETRY_DELAYS_MS,
   stageJobId,
-  type AnalysisQueue,
   type JobName,
   type Stage,
   type StageJobData,
 } from '../queues';
+import { newRunId } from './retry';
 import { setStatus, type PipelineDeps, type StageContext, type StageResult } from './context';
 import { ingest } from './ingest';
 import { judge } from './judge';
@@ -83,7 +82,6 @@ export function pendingStage(n: {
 }
 
 const LIVE_STATES = new Set(['waiting', 'active', 'delayed', 'prioritized', 'waiting-children']);
-const newRun = (prefix: string) => `${prefix}${Date.now().toString(36)}`;
 
 /**
  * Requeue City Notes stuck in `uploaded`/`analysing` whose pending stage has no live job
@@ -111,7 +109,7 @@ export async function sweep(deps: Pick<PipelineDeps, 'db' | 'queue'>, now = new 
     const stage = pendingStage(n);
     const job = await deps.queue.getJob(stageJobId(n.id, stage, n.run));
     if (job && LIVE_STATES.has(await job.getState())) continue;
-    const run = newRun('s');
+    const run = newRunId('s');
     await deps.db
       .update(cityNote)
       .set({ analysisRun: run, statusChangedAt: sql`now()` })
@@ -120,30 +118,6 @@ export async function sweep(deps: Pick<PipelineDeps, 'db' | 'queue'>, now = new 
     requeued.push(n.id);
   }
   return { requeued };
-}
-
-/**
- * Owner Retry: analyse again from L1 with a new run. Earlier Triage and Judgement rows stay
- * (append-only); the City Note just stops pointing at them. Overrides are kept.
- */
-export async function retryAnalysis(db: Db, queue: AnalysisQueue, noteId: string) {
-  const run = newRun('r');
-  const updated = await db
-    .update(cityNote)
-    .set({
-      status: 'analysing',
-      statusChangedAt: sql`now()`,
-      analysisRun: run,
-      currentTriageId: null,
-      currentJudgementId: null,
-      reviewReason: null,
-      agreement: null,
-    })
-    .where(eq(cityNote.id, noteId))
-    .returning({ id: cityNote.id });
-  if (!updated[0]) return { found: false as const };
-  await enqueueStage(queue, noteId, 'ingest', run);
-  return { found: true as const, run };
 }
 
 /** BullMQ backoff: the fixed schedule, or longer when the provider asked us to wait. */
@@ -184,3 +158,5 @@ export function createAnalysisWorker(
     },
   );
 }
+
+export { retryAnalysis } from './retry';
