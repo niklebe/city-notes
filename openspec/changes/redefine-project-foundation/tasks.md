@@ -43,7 +43,7 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 
 ## 6. City Note Analysis
 
-- [ ] 6.1 Taxonomy v1, families, Attributes v1 and the Category→family mapping as versioned constants in `packages/core` (design.md D8). Verify: unit tests show every Category maps to an Origin and at least one family, and that `other` and `unclassifiable` exist.
+- [x] 6.1 Taxonomy v1, families, Attributes v1 and the Category→family mapping as versioned constants in `packages/core` (design.md D8). Verify: unit tests show every Category maps to an Origin and at least one family, and that `other` and `unclassifiable` exist.
 - [x] 6.2 Seed Neighbourhood and District polygons, recording the source and version (see design.md Open Questions). Verify: a test shows a point in Exarchia resolves to the expected Neighbourhood and a point in Piraeus resolves to none.
 - [ ] 6.3 Queue definitions and the staged flow `ingest → triage → judge → settle` with deterministic job ids, plus the repeatable `sweep`. Verify: an integration test adds the same job twice and gets one job, and a City Note stuck in `analysing` is requeued by the sweep.
 - [ ] 6.4 `ingest` (L0): WebP variants at 320/800/1600 with EXIF stripped, perceptual hash, near-duplicate within 30 m, quality flags, Neighbourhood lookup. Verify: tests check variant sizes, absence of EXIF, and that two near-identical photos 5 m apart get `duplicate_of` set.
