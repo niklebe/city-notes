@@ -15,7 +15,8 @@
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:e2e": "pnpm --filter @ra/web test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9",

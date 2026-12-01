@@ -3,6 +3,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { OWNER_COOKIE, OWNER_SESSION_MAX_AGE_S, verifyOwnerSession } from '@ra/core/auth';
 import { privateNoStore } from './cache-headers';
 import { serverEnv } from './env';
@@ -17,6 +18,7 @@ export function isOwnerToken(token: string | undefined): boolean {
 }
 
 export async function isOwner(): Promise<boolean> {
+  await connection(); // request-time only: the check reads the clock and the cookie
   return isOwnerToken((await cookies()).get(OWNER_COOKIE)?.value);
 }
 

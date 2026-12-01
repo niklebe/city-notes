@@ -8,27 +8,39 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "gen:tokens": "node scripts/gen-utopia.mjs"
+    "gen:tokens": "node scripts/gen-utopia.mjs",
+    "test:e2e": "next build && playwright test"
   },
   "dependencies": {
     "@ra/core": "workspace:*",
     "bullmq": "6.7.10",
+    "idb": "8.0.4",
     "ioredis": "^6.1.0",
+    "maplibre-gl": "6.20.0",
     "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-map-gl": "8.1.3",
     "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "31.0.1",
     "typescript": "^5",
-    "utopia-core": "1.6.0"
+    "utopia-core": "1.6.0",
+    "vitest": "^5.1.2"
   },
   "type": "module"
 }

@@ -1,9 +1,11 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 // Two projects: fast unit tests (default `pnpm test`) and integration tests that
 // need Docker (Postgres/Redis/MinIO test containers), run with `pnpm test:integration`.
 export default defineConfig({
+  resolve: { alias: { '@': path.resolve(import.meta.dirname, 'apps/web') } },
   test: {
     projects: [
       {
@@ -12,7 +14,7 @@ export default defineConfig({
           name: 'unit',
           include: [
             '{apps,packages}/*/src/**/*.test.{ts,tsx}',
-            'apps/web/{app,lib}/**/*.test.{ts,tsx}',
+            'apps/web/{app,lib,components}/**/*.test.{ts,tsx}',
           ],
           exclude: ['**/*.int.test.*', '**/node_modules/**'],
         },

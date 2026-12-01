@@ -28,5 +28,5 @@ export async function signIn(_prev: SignInState, form: FormData): Promise<SignIn
       : { error: 'wrong-secret' };
   }
   await setOwnerCookie(result.token);
-  redirect('/owner');
+  redirect('/owner/capture');
 }
