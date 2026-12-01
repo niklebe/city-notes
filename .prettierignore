@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+docs/
+openspec/
+graphify-out/
+**/.next/
+**/dist/
+**/drizzle/meta/
+*.md
+**/next-env.d.ts

@@ -16,7 +16,7 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 
 ## 3. Workspace scaffold
 
-- [ ] 3.1 Create the pnpm workspace (`apps/web`, `apps/worker`, `packages/core`) with TypeScript strict mode, ESLint, Prettier and Vitest, following the vendored Next.js docs for the current stable version. Verify: `pnpm lint`, `pnpm typecheck` and `pnpm test` pass on the empty scaffold.
+- [x] 3.1 Create the pnpm workspace (`apps/web`, `apps/worker`, `packages/core`) with TypeScript strict mode, ESLint, Prettier and Vitest, following the vendored Next.js docs for the current stable version. Verify: `pnpm lint`, `pnpm typecheck` and `pnpm test` pass on the empty scaffold.
 - [ ] 3.2 Add a multi-target Dockerfile (`web`, `worker`) and a `compose.dev.yml` with `postgis/postgis`, Redis (AOF, noeviction) and MinIO standing in for the bucket. Verify: `docker compose -f compose.dev.yml up` starts everything, and both images build.
 - [ ] 3.3 Add the env schema in `packages/core` (Zod-validated; the app fails fast when a variable is missing) and `.env.example`. Verify: a unit test shows that a missing `DATABASE_URL` throws at startup.
 - [ ] 3.4 Build the first graphify graph with `/graphify .` now that code exists. Verify: `graphify-out/` exists and `graphify query "workspace layout"` answers.
