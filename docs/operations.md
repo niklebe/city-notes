@@ -1,18 +1,93 @@
 # Operations
 
-Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the checks the Owner runs on real devices. Sections marked _TODO_ are filled in when that work lands (tasks 4.7, 4.8 and 6.11 of `redefine-project-foundation`; the live deploy, production smoke test and Cloudflare cache check belong to a later go-live change).
+Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the checks the Owner runs on real devices. Sections marked _TODO_ are filled in when that work lands (task 6.11 of `redefine-project-foundation`; the live deploy, production smoke test and Cloudflare cache check belong to a later go-live change).
 
 ## Deploy
 
-_TODO (task 4.7):_ Coolify server, Postgres (PostGIS) and Redis resources, `web` and `worker` apps from `main`, Cloudflare Tunnel, DNS, buckets, backups.
+Not yet carried out: the live deploy belongs to a later go-live change. This is the procedure to follow then; steps marked _check on go-live_ name what to confirm. Reference docs: `docs/vendor/coolify/`, `docs/vendor/cloudflare/`, `docs/vendor/hetzner-object-storage/`.
+
+### 1. Hetzner
+
+1. **Server:** a Cloud server with 4 vCPU / 8 GB, Ubuntu LTS, in the same location as the buckets (Falkenstein, `fsn1`). Add your SSH key.
+2. **Cloud Firewall** on the server: inbound TCP 22 from your own IP only, nothing else. Ports 80, 443 and 8000 stay closed, because Cloudflare reaches the app through the outbound tunnel. This is what makes direct origin access fail.
+3. **Object Storage** in `fsn1`: create two private buckets, `ra-photos` and `ra-backups`, and one S3 key pair with access to both. Endpoint: `https://fsn1.your-objectstorage.com`, virtual-host addressing (`S3_FORCE_PATH_STYLE=false`).
+
+### 2. Coolify
+
+1. Install Coolify on the server (`curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash`). Reach its dashboard through an SSH tunnel (`ssh -L 8000:localhost:8000 server`), since port 8000 is firewalled.
+2. **Postgres:** a new PostgreSQL resource with the custom image `postgis/postgis:17-3.5`. Do not expose a public port. The app's migrator creates the `postgis`, `pg_trgm` and `unaccent` extensions on first start.
+3. **Redis:** a Redis resource with custom config `appendonly yes` and `maxmemory-policy noeviction`. No public port.
+4. **S3 storage:** under Storages, add the Hetzner endpoint, region `fsn1`, bucket `ra-backups` and the key pair; validate it.
+5. **Backups:** on the Postgres resource, add a backup schedule: daily at 03:00 (`0 3 * * *`), database `ra` only (gives a `pg_dump --format=custom` file), S3 enabled with the storage above, **Local copy: delete after S3 upload**, S3 retention **Days to keep: 14**. Run it once by hand and check that the dump appears in `ra-backups`.
+6. **GitHub source:** connect the repository through the Coolify GitHub App so pushes to `main` deploy automatically.
+7. **`web` app:** Dockerfile build pack, branch `main`, base directory `/`, Dockerfile `Dockerfile`, build stage target `web`, port 3000, domain `https://<domain>`, health check path `/api/health`. On the Domains page set **Redirect HTTP to HTTPS: Disabled** (the tunnel speaks HTTP to Coolify's proxy). Environment variables: see Secrets below. _Check on go-live:_ the image is the `web` target, not the default last stage (`worker`).
+8. **`worker` app:** same repository and branch, build stage target `worker`, no domain and no exposed port. The image's own `HEALTHCHECK` (port 8081) tells Coolify whether it is healthy. Set `WEB_INTERNAL_URL` to the `web` app's internal URL on the Coolify network (for example `http://<web-container-name>:3000`).
+9. Both apps run `migrate.js` before starting (advisory-locked, so whichever starts first migrates and seeds the places).
+
+### 3. Cloudflare
+
+1. Add the domain to Cloudflare (nameservers at the registrar).
+2. **Tunnel:** Zero Trust → Networks → Tunnels → create a tunnel, copy its token. In Coolify, add the **Cloudflared** service with that token and deploy it.
+3. **Route:** in the tunnel, add a public hostname `<domain>` → service `http://localhost:80` (Coolify's proxy, which routes by domain to `web`). DNS gets a proxied CNAME automatically.
+4. **SSL/TLS:** mode Full. **Cache rules:** respect origin `Cache-Control` (the app sends `private, no-store` on Owner and write routes, `public, s-maxage=60` on public pages, `immutable` on `/img/*`), and bypass cache when the `ra_owner` cookie is present.
+5. **Turnstile:** create a widget for `<domain>`; put its keys in the `web` environment.
+
+### 4. Verify (_check on go-live_)
+
+- `https://<domain>/api/health` answers 200 through Cloudflare.
+- `curl -m 5 http://<server-ip>/` and `https://<server-ip>/` time out (firewall), so the origin is reachable only through the tunnel.
+- After 03:00 the first scheduled dump is in `ra-backups`.
 
 ## Secrets
 
-_TODO (task 4.8):_ where each variable in `.env.example` lives in Coolify and how to rotate it.
+Every variable in `.env.example`. Production values live only in Coolify's environment settings for each app (mark secret ones as **Secret** so they are hidden in logs and the UI); never in git.
+
+| Variable | App | What it is | How to rotate |
+|---|---|---|---|
+| `DATABASE_URL` | web, worker | Internal Postgres URL from the Coolify resource | Change the DB password in Coolify, update both apps, redeploy |
+| `REDIS_URL` | web, worker | Internal Redis URL | As above |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_PHOTOS`, `S3_FORCE_PATH_STYLE` | web, worker | `https://fsn1.your-objectstorage.com`, `fsn1`, `ra-photos`, `false` | Not secret |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | web, worker | Hetzner S3 key pair | Create a new key in the Hetzner console, update both apps and the Coolify S3 storage, redeploy, then delete the old key |
+| `REVALIDATE_SECRET` | web, worker | Shared secret for `/api/internal/revalidate` (≥ 32 chars) | Set the same new value on both apps and redeploy both |
+| `OWNER_SECRET` | web | The Owner's sign-in secret | Change it and redeploy; existing sessions stay valid until you also bump the version |
+| `OWNER_SECRET_VERSION` | web | Session generation number | Increment to sign out every Owner device |
+| `SESSION_KEY` | web | HMAC key for the Owner cookie (≥ 32 chars) | Change it: every Owner session ends |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile widget keys | Rotate the secret in the Cloudflare dashboard, update, redeploy (the site key is public and built into the client, so changing it needs a rebuild) |
+| `IP_HASH_SALT` | web | Salt for hashed IPs on the feedback board | Changing it only makes old and new hashes incomparable |
+| `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | web | maptoolkit style URLs | Not secret; build-time values |
+| `ANTHROPIC_API_KEY` | worker | Claude API key (L2, L1 fallback) | Create a new key in the Claude Console, update, redeploy, revoke the old one |
+| `JEV_API_KEY`, `JEV_BASE_URL`, `L1_MODEL` | worker | thejevai.com gateway key now (`typesafe/jev-1.14`); TypeSafe direct later (`https://api.typesafe.ai/v1/systemone`, `jev-1.14.0`) | New key at the provider, update, redeploy |
+| `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY` | worker | Model ids and tuning | Not secret |
+| `WEB_INTERNAL_URL`, `HEALTH_PORT` | worker | Internal web URL, health port (8081) | Not secret |
+
+Generate long random values with `openssl rand -base64 48`.
 
 ## Disaster recovery
 
-_TODO (task 4.8):_ restore procedure and the result of the rehearsal.
+What is lost when the server dies: nothing that is not in the buckets. Photos and variants live in `ra-photos`; Postgres is dumped daily to `ra-backups` (at most one day of City Notes and feedback can be lost; their photos survive in the bucket). Redis holds only queue state: City Notes stuck mid-Analysis are requeued by the sweep after a restore.
+
+### Restore procedure
+
+1. Build a new server and Coolify as in Deploy (steps 1–2.4), but do not start `web` or `worker` yet.
+2. Find the newest dump: `aws --endpoint-url https://fsn1.your-objectstorage.com s3 ls s3://ra-backups/ --recursive | sort | tail -1`.
+3. Restore it, either with Coolify's **Import backup** on the Postgres resource (it detects the custom format and uses `pg_restore`), or from any machine with Docker that can reach the database:
+   ```sh
+   TARGET_URL=postgres://... S3_ENDPOINT=https://fsn1.your-objectstorage.com \
+   S3_ACCESS_KEY_ID=... S3_SECRET_ACCESS_KEY=... BACKUP_BUCKET=ra-backups \
+   scripts/db/restore.sh <object-key>
+   ```
+4. Deploy `web` and `worker`. The migrator applies any migrations newer than the dump. The sweep requeues City Notes left in `uploaded` or `analysing`.
+5. Re-create the Cloudflare tunnel route (or reuse the tunnel token) and check `/api/health`.
+
+`scripts/db/backup.sh` makes the same kind of dump by hand (for example before a risky migration).
+
+### Rehearsal
+
+`scripts/db/rehearse-restore.sh` dumps the source database to the backups bucket, restores that object into a fresh scratch database and compares exact row counts of every table (non-zero exit on any difference). Run it locally against the compose stack, and again on the production server before launch.
+
+| Date | Where | Source → target | Result |
+|---|---|---|---|
+| 2026-12-02 | Local compose stack (Versity S3 gateway as the bucket) | `ra` → `ra_restore_check` | OK: all 8 tables match (city_note 1, district 7, neighbourhood 142, `__drizzle_migrations` 3, others 0) |
 
 ## Owner device tests
 
