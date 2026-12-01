@@ -4,6 +4,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { OWNER_COOKIE, OWNER_SESSION_MAX_AGE_S, verifyOwnerSession } from '@ra/core/auth';
+import { privateNoStore } from './cache-headers';
 import { serverEnv } from './env';
 
 export class UnauthorizedError extends Error {
@@ -37,10 +38,7 @@ export function ownerGuard(request: Request): Response | null {
     .map((c) => c.trim().split('='))
     .find(([k]) => k === OWNER_COOKIE)?.[1];
   if (isOwnerToken(token)) return null;
-  return Response.json(
-    { error: 'unauthorized' },
-    { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
-  );
+  return Response.json({ error: 'unauthorized' }, { status: 401, headers: privateNoStore() });
 }
 
 export async function setOwnerCookie(token: string): Promise<void> {

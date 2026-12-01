@@ -1,6 +1,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 import path from 'node:path';
 import type { NextConfig } from 'next';
+import { nextHeaders } from './lib/cache-headers';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -9,6 +10,9 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@ra/core'],
   cacheComponents: true,
   partialPrefetching: true,
+  async headers() {
+    return nextHeaders();
+  },
 };
 
 export default nextConfig;

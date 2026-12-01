@@ -1,0 +1,59 @@
+// @feature Platform Infrastructure (platform-infrastructure)
+// Cache policy (design.md D12). Cloudflare caches what we mark public; anything for the Owner,
+// anything that writes, and anything that sets a cookie must say private, no-store.
+export const CACHE_PUBLIC = 'public, s-maxage=60, stale-while-revalidate=300';
+export const CACHE_PRIVATE = 'private, no-store';
+export const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
+
+export type CacheRule = { source: string; value: string; kind: 'private' | 'public' | 'immutable' };
+
+/**
+ * Route groups and their policy, applied through next.config `headers()`. Order matters only for
+ * readability: private groups never overlap public ones. Route handlers also set the same value
+ * explicitly via the helpers below, so the policy holds even if a rule is missed.
+ */
+export const CACHE_RULES: CacheRule[] = [
+  // The root redirects by Accept-Language/cookie to /el or /en, so it must never be shared.
+  { source: '/', value: CACHE_PRIVATE, kind: 'private' },
+  // Owner-only pages and APIs
+  { source: '/owner', value: CACHE_PRIVATE, kind: 'private' },
+  { source: '/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
+  { source: '/api/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
+  // Writes
+  { source: '/api/upload', value: CACHE_PRIVATE, kind: 'private' },
+  { source: '/api/feedback/:path*', value: CACHE_PRIVATE, kind: 'private' },
+  // Internal (worker -> web)
+  { source: '/api/internal/:path*', value: CACHE_PRIVATE, kind: 'private' },
+  { source: '/api/health', value: CACHE_PRIVATE, kind: 'private' },
+  // Public reads
+  { source: '/api/map', value: CACHE_PUBLIC, kind: 'public' },
+  { source: '/:locale(el|en)', value: CACHE_PUBLIC, kind: 'public' },
+  { source: '/:locale(el|en)/:path*', value: CACHE_PUBLIC, kind: 'public' },
+  // Image variants (content never changes for a given URL)
+  { source: '/img/:path*', value: CACHE_IMMUTABLE, kind: 'immutable' },
+];
+
+export function nextHeaders() {
+  return CACHE_RULES.map((r) => ({
+    source: r.source,
+    headers: [{ key: 'Cache-Control', value: r.value }],
+  }));
+}
+
+export function privateNoStore(headers: HeadersInit = {}): Headers {
+  const h = new Headers(headers);
+  h.set('Cache-Control', CACHE_PRIVATE);
+  return h;
+}
+
+export function publicShortLived(headers: HeadersInit = {}): Headers {
+  const h = new Headers(headers);
+  h.set('Cache-Control', CACHE_PUBLIC);
+  return h;
+}
+
+export function immutable(headers: HeadersInit = {}): Headers {
+  const h = new Headers(headers);
+  h.set('Cache-Control', CACHE_IMMUTABLE);
+  return h;
+}
