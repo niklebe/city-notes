@@ -1,0 +1,78 @@
+// @feature Platform Infrastructure (platform-infrastructure)
+// @feature City Note Analysis (city-note-analysis)
+// @feature Feedback Board (feedback-board)
+// Environment schemas. Each process validates its own set at startup and exits on the first
+// missing or malformed variable, so a misconfigured deploy never becomes healthy.
+import { z } from 'zod';
+
+const url = z.url();
+const secret = (min = 32) => z.string().min(min, `must be at least ${min} characters`);
+const int = (def: number) => z.coerce.number().int().positive().default(def);
+const prob = (def: number) => z.coerce.number().min(0).max(1).default(def);
+
+/** Shared by web and worker. */
+export const commonEnvSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  DATABASE_URL: url,
+  REDIS_URL: url,
+  S3_ENDPOINT: url,
+  S3_REGION: z.string().min(1),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(1),
+  S3_BUCKET_PHOTOS: z.string().min(3),
+  /** Shared secret for the internal revalidation route (worker -> web). */
+  REVALIDATE_SECRET: secret(),
+});
+
+export const webEnvSchema = commonEnvSchema.extend({
+  OWNER_SECRET: secret(16),
+  /** Bump to revoke every existing Owner cookie. */
+  OWNER_SECRET_VERSION: int(1),
+  /** HMAC key for the Owner cookie. */
+  SESSION_KEY: secret(),
+  TURNSTILE_SECRET_KEY: z.string().min(1),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1),
+  /** Salt for hashing client IPs on the feedback board. */
+  IP_HASH_SALT: secret(16),
+  NEXT_PUBLIC_MAP_STYLE_LIGHT: url.default('https://styles.maptoolkit.org/light.json'),
+  NEXT_PUBLIC_MAP_STYLE_DARK: url.default('https://styles.maptoolkit.org/dark.json'),
+});
+
+export const workerEnvSchema = commonEnvSchema.extend({
+  ANTHROPIC_API_KEY: z.string().min(1),
+  JEV_API_KEY: z.string().min(1),
+  JEV_BASE_URL: url.default('https://api.typesafe.ai'),
+  L1_MODEL: z.string().default('jev-1.14.0'),
+  L1_FALLBACK_MODEL: z.string().default('claude-haiku-5-5'),
+  L2_MODEL: z.string().default('claude-sonnet-5-5'),
+  L1_HIGH_CONFIDENCE: prob(0.85),
+  L1_LOW_CONFIDENCE: prob(0.6),
+  L2_DAILY_CAP: int(200),
+  WORKER_CONCURRENCY: int(2),
+  /** Base URL the worker uses to reach web's internal revalidation route. */
+  WEB_INTERNAL_URL: url,
+  HEALTH_PORT: int(8081),
+});
+
+export type CommonEnv = z.infer<typeof commonEnvSchema>;
+export type WebEnv = z.infer<typeof webEnvSchema>;
+export type WorkerEnv = z.infer<typeof workerEnvSchema>;
+
+export class EnvError extends Error {
+  override name = 'EnvError';
+}
+
+/** Validate `source` against `schema`; throws EnvError listing every problem. */
+export function parseEnv<S extends z.ZodType>(
+  schema: S,
+  source: Record<string, string | undefined> = process.env,
+): z.infer<S> {
+  // Treat empty strings as missing so `FOO=` in a .env file fails fast too.
+  const cleaned = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== ''));
+  const result = schema.safeParse(cleaned);
+  if (!result.success) {
+    const lines = result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`);
+    throw new EnvError(`Invalid environment:\n${lines.join('\n')}`);
+  }
+  return result.data;
+}
