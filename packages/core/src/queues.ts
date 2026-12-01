@@ -10,7 +10,14 @@ export const ANALYSIS_QUEUE = 'analysis';
 export const STAGES = ['ingest', 'triage', 'judge', 'settle'] as const;
 export type Stage = (typeof STAGES)[number];
 
-export type StageJobData = { noteId: string; attempt?: number };
+export type StageJobData = { noteId: string; run?: string | null };
+export type JobName = Stage | 'sweep';
+
+/** Attempts per stage job; transient failures past this make the City Note `failed`. */
+export const STAGE_ATTEMPTS = 5;
+/** Waits between attempts: 1, 3, 8, 18 min (about 30 min in all). */
+export const RETRY_DELAYS_MS = [60_000, 180_000, 480_000, 1_080_000];
+export const SWEEP_EVERY_MS = 5 * 60_000;
 
 /** Which prompt version a stage's result depends on. */
 const STAGE_PROMPT: Record<Stage, string> = {
@@ -24,15 +31,17 @@ const STAGE_PROMPT: Record<Stage, string> = {
  * `{noteId}_{stage}_{promptVersion}_{taxonomyVersion}`, plus a run suffix when the Owner retries
  * (so a retry is a new job rather than a duplicate of a finished one).
  */
-export function stageJobId(noteId: string, stage: Stage, run?: string): string {
+export function stageJobId(noteId: string, stage: Stage, run?: string | null): string {
   const base = `${noteId}_${stage}_${STAGE_PROMPT[stage]}_${TAXONOMY_VERSION}`;
   return run ? `${base}_${run}` : base;
 }
 
 export function createAnalysisQueue(connection: ConnectionOptions) {
-  return new Queue<StageJobData, unknown, Stage>(ANALYSIS_QUEUE, {
+  return new Queue<StageJobData, unknown, JobName>(ANALYSIS_QUEUE, {
     connection,
     defaultJobOptions: {
+      attempts: STAGE_ATTEMPTS,
+      backoff: { type: 'analysis' },
       removeOnComplete: { age: 7 * 24 * 3600, count: 5000 },
       removeOnFail: { age: 30 * 24 * 3600 },
     },
@@ -45,7 +54,16 @@ export async function enqueueStage(
   queue: AnalysisQueue,
   noteId: string,
   stage: Stage,
-  run?: string,
+  run?: string | null,
 ) {
-  await queue.add(stage, { noteId }, { jobId: stageJobId(noteId, stage, run) });
+  await queue.add(stage, { noteId, run: run ?? null }, { jobId: stageJobId(noteId, stage, run) });
+}
+
+/** The repeatable sweep that requeues stuck City Notes (idempotent: upserts one scheduler). */
+export async function scheduleSweep(queue: AnalysisQueue) {
+  await queue.upsertJobScheduler(
+    'sweep',
+    { every: SWEEP_EVERY_MS },
+    { name: 'sweep', data: { noteId: '' }, opts: { attempts: 1 } },
+  );
 }

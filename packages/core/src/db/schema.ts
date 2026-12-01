@@ -121,6 +121,12 @@ export const cityNote = pgTable(
     originalExt: text('original_ext').notNull(),
     phash: bigint('phash', { mode: 'bigint' }),
     duplicateOf: uuid('duplicate_of').references((): AnyPgColumn => cityNote.id),
+    /** Set when L0 (ingest) has finished: variants, analysis JPEG, phash, flags, place. */
+    ingestedAt: timestamp('ingested_at', { withTimezone: true }),
+    /** Analysis run suffix for job ids; a new value (Owner Retry, sweep) means new jobs. */
+    analysisRun: text('analysis_run'),
+    /** L3 result: agree, disagree or not_checked (no usable Triage). */
+    agreement: text('agreement'),
     qualityFlags: text('quality_flags')
       .array()
       .notNull()
