@@ -1,6 +1,6 @@
 # Operations
 
-Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the checks the Owner runs on real devices. Sections marked _TODO_ are filled in when that work lands (tasks 4.7, 4.8, 6.11, 9.1, 9.2 of `redefine-project-foundation`).
+Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the checks the Owner runs on real devices. Sections marked _TODO_ are filled in when that work lands (tasks 4.7, 4.8 and 6.11 of `redefine-project-foundation`; the live deploy, production smoke test and Cloudflare cache check belong to a later go-live change).
 
 ## Deploy
 
@@ -38,4 +38,4 @@ _TODO (task 6.11):_ 20-photo end-to-end run against the real APIs.
 
 ## Production smoke test and cache safety
 
-_TODO (tasks 9.1, 9.2)._
+_TODO (go-live change):_ run once the site is deployed: the production smoke test (install the PWA, capture a City Note, watch it reach the wall and map within a minute, submit, approve and vote on a Suggestion) and the cache check through Cloudflare (`cf-cache-status` BYPASS/DYNAMIC on Owner pages and writes, HIT on the second image request).
