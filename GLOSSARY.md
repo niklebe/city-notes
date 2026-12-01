@@ -89,11 +89,11 @@ The point where the problem is, with an accuracy in metres and a source (`device
 _Avoid_: Position, coordinates, address, GPS
 
 **Neighbourhood**:
-The City of Athens neighbourhood containing a City Note's Location, derived from official polygons. Empty for City Notes outside the city.
+The City of Athens neighbourhood (Γειτονιά) containing a City Note's Location, from the City's open geodata (gis.cityofathens.gr, CC BY 3.0 GR): the 129 official neighbourhoods plus unofficial areas such as parks and Syntagma. Empty for City Notes outside the city.
 _Avoid_: Area, zone, suburb, quarter
 
 **District**:
-The City of Athens municipal district that contains the Neighbourhood.
+The City of Athens Municipal Community (Δημοτική Κοινότητα, 1st to 7th) that contains the Neighbourhood.
 _Avoid_: Region, ward, municipality
 
 **Captured at**:

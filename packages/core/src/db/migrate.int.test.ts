@@ -48,7 +48,12 @@ describe('runMigrations', () => {
     writeFileSync(path.join(dir, '9999_broken.sql'), 'SELECT * FROM table_that_does_not_exist;');
 
     const run = spawnSync(TSX, [CLI], {
-      env: { ...process.env, DATABASE_URL: pgc.getConnectionUri(), MIGRATIONS_DIR: dir },
+      env: {
+        ...process.env,
+        DATABASE_URL: pgc.getConnectionUri(),
+        MIGRATIONS_DIR: dir,
+        SKIP_PLACE_SEED: '1',
+      },
       encoding: 'utf8',
     });
     expect(run.status).not.toBe(0);

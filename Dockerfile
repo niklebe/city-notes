@@ -31,12 +31,13 @@ WORKDIR /app
 RUN groupadd --system app && useradd --system --gid app app
 
 FROM runtime AS web
-ENV MIGRATIONS_DIR=/app/migrate/drizzle
+ENV MIGRATIONS_DIR=/app/migrate/drizzle SEED_DIR=/app/migrate/seed/athens
 COPY --from=build --chown=app:app /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=app:app /repo/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=app:app /repo/apps/web/public ./apps/web/public
 COPY --from=build --chown=app:app /repo/packages/core/dist/migrate.js ./migrate/migrate.js
 COPY --from=build --chown=app:app /repo/packages/core/drizzle ./migrate/drizzle
+COPY --from=build --chown=app:app /repo/packages/core/seed ./migrate/seed
 COPY --chown=app:app docker/web-entrypoint.sh /usr/local/bin/entrypoint
 USER app
 ENV PORT=3000 HOSTNAME=0.0.0.0
@@ -46,10 +47,11 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
 ENTRYPOINT ["entrypoint"]
 
 FROM runtime AS worker
-ENV MIGRATIONS_DIR=/app/migrate/drizzle
+ENV MIGRATIONS_DIR=/app/migrate/drizzle SEED_DIR=/app/migrate/seed/athens
 COPY --from=build --chown=app:app /out/worker ./
 COPY --from=build --chown=app:app /repo/packages/core/dist/migrate.js ./migrate/migrate.js
 COPY --from=build --chown=app:app /repo/packages/core/drizzle ./migrate/drizzle
+COPY --from=build --chown=app:app /repo/packages/core/seed ./migrate/seed
 COPY --chown=app:app docker/worker-entrypoint.sh /usr/local/bin/entrypoint
 USER app
 ENV HEALTH_PORT=8081
