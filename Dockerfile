@@ -1,0 +1,43 @@
+# @feature Platform Infrastructure (platform-infrastructure)
+# One Dockerfile, two targets: `web` (Next.js standalone) and `worker` (BullMQ, no HTTP port).
+#   docker build --target web -t ra-web .
+#   docker build --target worker -t ra-worker .
+
+FROM node:22-bookworm-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
+RUN corepack enable
+WORKDIR /repo
+
+FROM base AS deps
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/web/package.json apps/web/
+COPY apps/worker/package.json apps/worker/
+COPY packages/core/package.json packages/core/
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+FROM deps AS build
+COPY . .
+RUN pnpm --filter @ra/web build \
+ && pnpm --filter @ra/worker build \
+ && pnpm --filter @ra/worker deploy --prod /out/worker
+
+FROM node:22-bookworm-slim AS runtime
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app
+RUN groupadd --system app && useradd --system --gid app app
+
+FROM runtime AS web
+COPY --from=build --chown=app:app /repo/apps/web/.next/standalone ./
+COPY --from=build --chown=app:app /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=app:app /repo/apps/web/public ./apps/web/public
+COPY --chown=app:app docker/web-entrypoint.sh /usr/local/bin/entrypoint
+USER app
+ENV PORT=3000 HOSTNAME=0.0.0.0
+EXPOSE 3000
+ENTRYPOINT ["entrypoint"]
+
+FROM runtime AS worker
+COPY --from=build --chown=app:app /out/worker ./
+COPY --chown=app:app docker/worker-entrypoint.sh /usr/local/bin/entrypoint
+USER app
+ENTRYPOINT ["entrypoint"]

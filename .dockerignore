@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/dist
+.git
+.env
+.env.*
+docs
+openspec
+graphify-out
+**/*.test.ts
+**/*.int.test.ts
+test-results
+playwright-report

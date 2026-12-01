@@ -1,0 +1,56 @@
+# @feature Platform Infrastructure (platform-infrastructure)
+# Local stand-ins for the production services: PostGIS Postgres, Redis (AOF, noeviction)
+# and an S3 gateway in place of Hetzner Object Storage. Start with: docker compose -f compose.dev.yml up -d
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: ra
+      POSTGRES_PASSWORD: ra
+      POSTGRES_DB: ra
+    ports: ['5432:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ra -d ra']
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports: ['6379:6379']
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 20
+
+  # S3 stand-in. MinIO's images are no longer published, so the dev bucket is the
+  # Versity S3 Gateway serving a local directory, with real access-key auth.
+  s3:
+    image: versity/versitygw:v1.11.0
+    command: ['--port', ':9000', 'posix', '/data']
+    environment:
+      ROOT_ACCESS_KEY_ID: ra-s3
+      ROOT_SECRET_ACCESS_KEY: ra-s3-secret
+      VGW_REGION: fsn1
+    ports: ['9000:9000']
+    volumes: [s3data:/data]
+
+  s3-buckets:
+    image: amazon/aws-cli:2.38.0
+    depends_on: [s3]
+    environment:
+      AWS_ACCESS_KEY_ID: ra-s3
+      AWS_SECRET_ACCESS_KEY: ra-s3-secret
+      AWS_DEFAULT_REGION: fsn1
+    entrypoint: >
+      sh -c "for i in 1 2 3 4 5 6 7 8 9 10; do aws --endpoint-url http://s3:9000 s3 ls >/dev/null 2>&1 && break; sleep 1; done;
+             for b in ra-photos ra-backups; do aws --endpoint-url http://s3:9000 s3 mb s3://$$b 2>/dev/null || true; done;
+             aws --endpoint-url http://s3:9000 s3 ls"
+    restart: 'no'
+
+volumes:
+  pgdata:
+  redisdata:
+  s3data:
