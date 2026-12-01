@@ -193,6 +193,36 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number]['id'];
 export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [Category, ...Category[]];
+
+/**
+ * Public display names. Labels are presentation, not part of the closed set, so changing one
+ * does not bump TAXONOMY_VERSION. Search indexes them too: the `category_name` table (migration
+ * 0004) must hold exactly these values; an integration test checks it.
+ */
+export const CATEGORY_LABELS: Record<Category, { en: string; el: string }> = {
+  pothole: { en: 'Pothole', el: 'Λακούβα' },
+  'broken-pavement': { en: 'Broken pavement', el: 'Σπασμένο πεζοδρόμιο' },
+  'broken-street-furniture': { en: 'Broken street furniture', el: 'Χαλασμένος αστικός εξοπλισμός' },
+  'broken-lighting': { en: 'Broken street light', el: 'Χαλασμένος φωτισμός' },
+  'drainage-flooding': { en: 'Drainage and flooding', el: 'Αποχέτευση και πλημμύρα' },
+  'garbage-overflow': { en: 'Overflowing bins', el: 'Ξεχειλισμένοι κάδοι' },
+  'dilapidated-building': { en: 'Dilapidated building', el: 'Ερειπωμένο κτίριο' },
+  'vegetation-obstruction': { en: 'Overgrown vegetation', el: 'Βλάστηση που εμποδίζει' },
+  'exposed-utilities': { en: 'Exposed utilities', el: 'Εκτεθειμένα δίκτυα' },
+  'bad-parking': { en: 'Bad parking', el: 'Παρκάρισμα όπου να ’ναι' },
+  'blocked-sidewalk': { en: 'Blocked sidewalk', el: 'Κατειλημμένο πεζοδρόμιο' },
+  'illegal-dumping': { en: 'Illegal dumping', el: 'Παράνομη απόρριψη' },
+  'graffiti-vandalism': { en: 'Graffiti and vandalism', el: 'Γκράφιτι και βανδαλισμός' },
+  'city-obstruction': { en: 'City-made obstruction', el: 'Εμπόδιο του Δήμου' },
+  'leftover-hazard': { en: 'Leftover hazard', el: 'Ξεχασμένα υλικά έργων' },
+  'botched-repair': { en: 'Botched repair', el: 'Μπαλωματιά' },
+  'unfinished-works': { en: 'Unfinished works', el: 'Ημιτελή έργα' },
+  'accessibility-failure': { en: 'Accessibility failure', el: 'Αποτυχία προσβασιμότητας' },
+  'hostile-crossing': { en: 'Hostile crossing', el: 'Εχθρική διάβαση' },
+  'design-absurdity': { en: 'Design absurdity', el: 'Σχεδιαστικός παραλογισμός' },
+  other: { en: 'Other', el: 'Άλλο' },
+  unclassifiable: { en: 'Unclassifiable', el: 'Αταξινόμητο' },
+};
 const BY_ID = new Map<string, CategoryDef>(CATEGORIES.map((c) => [c.id, c]));
 
 export function isCategory(s: string): s is Category {

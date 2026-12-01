@@ -1,4 +1,5 @@
 /* @feature Platform Infrastructure (platform-infrastructure) */
+/* @feature Map And List Browsing (browse-map-and-list) */
 /* Base styles. All sizes come from the Utopia fluid scales in styles/utopia.css (ADR 0010):
    use --step-* for type and --space-* for spacing; avoid fixed px sizes and breakpoints. */
 @import './styles/utopia.css';
@@ -17,6 +18,12 @@
   --color-accent-contrast: #ffffff;
   --color-danger: #b91c1c;
   --color-focus: #2563eb;
+
+  /* Category Origin colours; keep in step with ORIGIN_COLORS in lib/map-style.ts. */
+  --origin-neglect: #d97706;
+  --origin-misuse: #7c3aed;
+  --origin-municipal: #e11d48;
+  --origin-none: #64748b;
 
   --radius-s: var(--space-3xs);
   --radius-m: var(--space-2xs);

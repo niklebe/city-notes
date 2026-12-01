@@ -110,6 +110,16 @@ _Avoid_: Posted at, created at
 Where a City Note is in its life: `uploaded`, `analysing`, `published`, `needs-review` or `failed`. The value stored in Postgres is the only authority. L3 publishes automatically when the layers agree with enough confidence; disagreement, low confidence, a Remark that contradicts the photo, `unclassifiable` or unusable model output send the City Note to `needs-review`; exhausted transient retries make it `failed`.
 _Avoid_: State, stage, phase
 
+### Browsing
+
+**Wall**:
+The public photo mosaic of published City Notes on the home page. Each tile shows the photo with the Joke over it, the Category and the Neighbourhood. By default it is ordered by Ridiculousness, then most recent Captured at, and it loads more tiles as the Viewer scrolls.
+_Avoid_: Feed, gallery, grid, list, timeline
+
+**Filters**:
+The shared set of narrowing choices (Category, Origin, Severity, Ridiculousness, Attributes, Captured-at range, Neighbourhood, search text, and the map area when "only this area" is on). They are encoded in the URL and apply to the Wall and the map alike.
+_Avoid_: Facets, query, search (search is one of the Filters)
+
 ### Feedback board
 
 **Suggestion**:

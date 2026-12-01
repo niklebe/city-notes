@@ -1,4 +1,5 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature Feedback Board (feedback-board)
 // Owner guards. Every Owner page, Server Action and route handler checks the signed cookie.
 import 'server-only';
 import { cookies } from 'next/headers';

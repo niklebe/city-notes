@@ -144,16 +144,31 @@ export const cityNote = pgTable(
     /** Per-Attribute Overrides, merged over the Triage answers ({"on-sidewalk": "yes"}). */
     overrideAttributes:
       jsonb('override_attributes').$type<Record<string, 'yes' | 'no' | 'unsure'>>(),
-    /** Maintained from the effective (overridden) public fields; see the search change. */
+    /** Full-text document over the effective (overridden) public fields. Maintained by the
+     *  `city_note_search_refresh` trigger (migration 0004); never written by app code. */
     searchDoc: tsvector('search_doc'),
+    /** Lower-cased, unaccented text of the same fields, for typo-tolerant trigram matching. */
+    searchText: text('search_text'),
   },
   (t) => [
     check('remark_length', sql`char_length(${t.remark}) <= 500`),
     index('city_note_location_idx').using('gist', t.location),
     index('city_note_status_idx').on(t.status, t.statusChangedAt),
     index('city_note_captured_at_idx').on(t.capturedAt),
+    index('city_note_search_doc_idx').using('gin', t.searchDoc),
+    index('city_note_search_text_idx').using('gin', t.searchText.op('gin_trgm_ops')),
   ],
 );
+
+/**
+ * Category display names for search (Category names are searchable in both languages). Seeded
+ * by migration 0004 from CATEGORY_LABELS in taxonomy.ts; an integration test keeps them equal.
+ */
+export const categoryName = pgTable('category_name', {
+  id: text('id').primaryKey(),
+  nameEl: text('name_el').notNull(),
+  nameEn: text('name_en').notNull(),
+});
 
 /** L1 Triage results. Append-only: never updated, one row per run. */
 export const triage = pgTable(
@@ -275,4 +290,5 @@ export const publicCityNote = pgView('public_city_note', {
   jokeEn: text('joke_en'),
   attributes: jsonb('attributes').$type<Record<string, 'yes' | 'no' | 'unsure'>>().notNull(),
   searchDoc: tsvector('search_doc'),
+  searchText: text('search_text'),
 }).existing();

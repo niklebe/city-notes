@@ -1,0 +1,63 @@
+// @feature Map And List Browsing (browse-map-and-list)
+// @feature Feedback Board (feedback-board)
+// Root layout for the public, localized site (/el, /en). The Owner's pages have their own root
+// layout in app/(owner), so <html lang> is always right.
+import type { Metadata, Viewport } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { LocaleSwitch } from '@/components/public/locale-switch';
+import { isLocale, LOCALES, messages } from '@/lib/i18n';
+import '../globals.css';
+import s from './layout.module.css';
+
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const t = messages(lang);
+  return {
+    title: { default: t.site.name, template: `%s · ${t.site.name}` },
+    description: t.site.tagline,
+    applicationName: t.site.name,
+    icons: { apple: '/icons/apple-touch-icon.png', icon: '/icons/icon-192.png' },
+    alternates: { languages: { el: '/el', en: '/en' } },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fbfaf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#141413' },
+  ],
+  viewportFit: 'cover',
+};
+
+export default async function PublicLayout({ children, params }: LayoutProps<'/[lang]'>) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = messages(lang);
+  return (
+    <html lang={lang}>
+      <body className={s.body}>
+        <header className={s.header}>
+          <Link className={s.brand} href={`/${lang}`}>
+            {t.site.name}
+          </Link>
+          <nav className={s.nav} aria-label={t.site.name}>
+            <Link href={`/${lang}`}>{t.site.nav.wall}</Link>
+            <Link href={`/${lang}/feedback`}>{t.site.nav.feedback}</Link>
+            <LocaleSwitch locale={lang} label={t.site.switchTo} />
+          </nav>
+        </header>
+        {children}
+        <footer className={s.footer}>
+          <p>{t.footer.mapData}</p>
+          <p>{t.footer.places}</p>
+        </footer>
+      </body>
+    </html>
+  );
+}

@@ -1,8 +1,9 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Capture (city-note-capture)
+// Root layout for the Owner's pages and the offline fallback (English only, not localized).
 import type { Metadata, Viewport } from 'next';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
-import './globals.css';
+import '../globals.css';
 
 export const metadata: Metadata = {
   title: 'Rediculous Athens',
@@ -22,7 +23,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="el">
+    <html lang="en">
       <body>
         <PwaProvider>{children}</PwaProvider>
       </body>

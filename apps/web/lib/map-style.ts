@@ -1,0 +1,124 @@
+// @feature Map And List Browsing (browse-map-and-list)
+// Map layers for City Notes (design.md D11): GeoJSON clustering, circle layers coloured by
+// Category Origin, clusters coloured by their majority Origin. Layers, not DOM markers, so
+// 2,000+ points stay smooth on phones. Keep ORIGIN_COLORS in step with --origin-* in globals.css.
+import type {
+  CircleLayerSpecification,
+  ExpressionSpecification,
+  SymbolLayerSpecification,
+} from 'maplibre-gl';
+
+export const SOURCE_ID = 'city-notes';
+export const CLUSTER_LAYER = 'city-note-clusters';
+export const CLUSTER_COUNT_LAYER = 'city-note-cluster-count';
+export const POINT_LAYER = 'city-note-points';
+
+export const ATHENS_CENTRE = { longitude: 23.7317, latitude: 37.9792, zoom: 13.2 };
+
+export const ORIGIN_COLORS = {
+  neglect: '#d97706',
+  misuse: '#7c3aed',
+  'municipal-made': '#e11d48',
+  none: '#64748b',
+} as const;
+
+export const CLUSTER_RADIUS = 48;
+export const CLUSTER_MAX_ZOOM = 16;
+
+const isOrigin = (o: string): ExpressionSpecification => [
+  'case',
+  ['==', ['get', 'origin'], o],
+  1,
+  0,
+];
+
+/** Per-cluster counts by Origin, so a cluster can take its majority's colour. */
+export const CLUSTER_PROPERTIES = {
+  neglect: ['+', isOrigin('neglect')],
+  misuse: ['+', isOrigin('misuse')],
+  municipal: ['+', isOrigin('municipal-made')],
+} as const;
+
+const n = (k: string): ExpressionSpecification => ['get', k];
+
+const majorityColor: ExpressionSpecification = [
+  'case',
+  [
+    'all',
+    ['>=', n('neglect'), n('misuse')],
+    ['>=', n('neglect'), n('municipal')],
+    ['>', n('neglect'), 0],
+  ],
+  ORIGIN_COLORS.neglect,
+  ['all', ['>=', n('misuse'), n('municipal')], ['>', n('misuse'), 0]],
+  ORIGIN_COLORS.misuse,
+  ['>', n('municipal'), 0],
+  ORIGIN_COLORS['municipal-made'],
+  ORIGIN_COLORS.none,
+];
+
+export function clusterLayer(dark: boolean): CircleLayerSpecification {
+  return {
+    id: CLUSTER_LAYER,
+    type: 'circle',
+    source: SOURCE_ID,
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': majorityColor,
+      'circle-opacity': 0.88,
+      'circle-radius': ['step', ['get', 'point_count'], 15, 10, 19, 50, 25, 200, 32],
+      'circle-stroke-width': 3,
+      'circle-stroke-color': dark ? 'rgba(20,20,19,0.75)' : 'rgba(255,255,255,0.85)',
+    },
+  };
+}
+
+export function clusterCountLayer(): SymbolLayerSpecification {
+  return {
+    id: CLUSTER_COUNT_LAYER,
+    type: 'symbol',
+    source: SOURCE_ID,
+    filter: ['has', 'point_count'],
+    layout: {
+      'text-field': ['get', 'point_count_abbreviated'],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': 13,
+      'text-allow-overlap': true,
+    },
+    paint: { 'text-color': '#ffffff' },
+  };
+}
+
+export function pointLayer(dark: boolean): CircleLayerSpecification {
+  return {
+    id: POINT_LAYER,
+    type: 'circle',
+    source: SOURCE_ID,
+    filter: ['!', ['has', 'point_count']],
+    paint: {
+      'circle-color': [
+        'match',
+        ['get', 'origin'],
+        'neglect',
+        ORIGIN_COLORS.neglect,
+        'misuse',
+        ORIGIN_COLORS.misuse,
+        'municipal-made',
+        ORIGIN_COLORS['municipal-made'],
+        ORIGIN_COLORS.none,
+      ],
+      // Legendary City Notes stand out on the map as on the wall.
+      'circle-radius': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        12,
+        ['match', ['get', 'ridiculousness'], 'legendary', 7, 'notable', 5.5, 4.5],
+        17,
+        ['match', ['get', 'ridiculousness'], 'legendary', 13, 'notable', 10, 8],
+      ],
+      'circle-stroke-width': 2,
+      'circle-stroke-color': dark ? '#141413' : '#ffffff',
+    },
+  };
+}

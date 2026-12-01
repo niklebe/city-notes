@@ -1,0 +1,58 @@
+/* @feature Map And List Browsing (browse-map-and-list) */
+/* Public site frame. Sizes from the Utopia scales only (ADR 0010). */
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-s);
+  padding: var(--space-2xs) var(--grid-gutter);
+  padding-block-start: max(var(--space-2xs), env(safe-area-inset-top));
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.brand {
+  font-size: var(--step-1);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.brand::first-letter {
+  color: var(--color-accent);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-s);
+  font-size: var(--step--1);
+}
+.nav a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+.nav a:hover {
+  text-decoration: underline;
+}
+
+.footer {
+  margin-block-start: auto;
+  padding: var(--space-m) var(--grid-gutter);
+  color: var(--color-muted);
+  font-size: var(--step--2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-m);
+}

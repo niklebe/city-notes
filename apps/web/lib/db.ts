@@ -1,4 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature Map And List Browsing (browse-map-and-list)
+// @feature Feedback Board (feedback-board)
 import 'server-only';
 import { createDb } from '@ra/core/db';
 import { serverEnv } from './env';

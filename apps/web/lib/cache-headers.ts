@@ -1,4 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature Map And List Browsing (browse-map-and-list)
+// @feature Feedback Board (feedback-board)
 // Cache policy (design.md D12). Cloudflare caches what we mark public; anything for the Owner,
 // anything that writes, and anything that sets a cookie must say private, no-store.
 export const CACHE_PUBLIC = 'public, s-maxage=60, stale-while-revalidate=300';
@@ -36,6 +38,8 @@ export const CACHE_RULES: CacheRule[] = [
   { source: '/api/health', value: CACHE_PRIVATE, kind: 'private' },
   // Public reads
   { source: '/api/map', value: CACHE_PUBLIC, kind: 'public' },
+  { source: '/api/notes', value: CACHE_PUBLIC, kind: 'public' },
+  { source: '/api/notes/:path*', value: CACHE_PUBLIC, kind: 'public' },
   { source: '/:locale(el|en)', value: CACHE_PUBLIC, kind: 'public' },
   { source: '/:locale(el|en)/:path*', value: CACHE_PUBLIC, kind: 'public' },
   // Image variants (content never changes for a given URL)

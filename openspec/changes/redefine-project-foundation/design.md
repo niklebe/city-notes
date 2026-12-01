@@ -161,6 +161,7 @@ suggestion_vote  (suggestion_id, voter_id) PK, created_at
 ### D10. Search
 - `search_doc` combines `to_tsvector('greek', unaccent(...))` over the Greek fields with `to_tsvector('english', ...)` over the English fields, behind a GIN index. A trigram index on the unaccented concatenation of Captions and Remark catches typos.
 - A query runs the full-text match OR'd with a trigram similarity above 0.3, ranked by `ts_rank`. Postgres ships a Greek snowball configuration.
+  - *Implementation note:* plain `similarity()` compares the query with the whole concatenated text, so a one-word query against a long Caption scores far below 0.3 even when spelled right. The query instead uses `word_similarity(query, search_text) >= 0.5` (best-matching word span; 0.5 still catches one-letter typos such as "scafolding"). `search_text` is a plain column, kept by the same trigger as `search_doc`, because `unaccent()` is not immutable and cannot sit in an index expression. Category names come from a `category_name` table seeded from `CATEGORY_LABELS`.
 - Rejected: Meilisearch or Typesense. Another service to run is not worth it at this data size.
 
 ### D11. Map

@@ -57,26 +57,26 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 
 ## 7. Map and list browsing
 
-- [ ] 7.1 Locale routing (`/el`, `/en`, detected from Accept-Language, remembered in a cookie) and message catalogues. Verify: a test shows a Greek browser lands on `/el`, and the switch persists.
-- [ ] 7.2 Shared filter model (Category, Origin, Severity, Ridiculousness, Attributes, date range, Neighbourhood, text query, bbox) encoded in the URL, plus the query builder over `public_city_note`. Verify: unit tests encode and decode filters, and an integration test runs a combined filter query.
-- [ ] 7.3 Search: `search_doc` maintenance, the GIN and trigram indexes, and ranked query. Verify: tests show "λακουβα" matches "λακούβα", and "scooter" with Severity `hazard` returns only hazard-level matches.
-- [ ] 7.4 Photo wall: mosaic, Joke overlay, default ordering by Ridiculousness then recency, alternative orderings, endless scroll, responsive variants. Verify: Playwright tests check `legendary` comes first and the next page loads on scroll.
-- [ ] 7.5 City Note detail page with social preview metadata and a mini map. Verify: a test asserts the `og:image` and `og:description` tags are present.
-- [ ] 7.6 Map: react-map-gl/maplibre, configurable maptoolkit.org light and dark styles, attribution, the `/api/map` GeoJSON endpoint, clustering, layers coloured by Origin, preview card, "only this area" linked to the wall, a side-by-side desktop layout and a phone toggle. Verify: Playwright tests check clusters split on zoom, a marker opens its card, attribution is visible, and the dark theme switches style; a 2,000-point fixture renders without errors.
+- [x] 7.1 Locale routing (`/el`, `/en`, detected from Accept-Language, remembered in a cookie) and message catalogues. Verify: a test shows a Greek browser lands on `/el`, and the switch persists.
+- [x] 7.2 Shared filter model (Category, Origin, Severity, Ridiculousness, Attributes, date range, Neighbourhood, text query, bbox) encoded in the URL, plus the query builder over `public_city_note`. Verify: unit tests encode and decode filters, and an integration test runs a combined filter query.
+- [x] 7.3 Search: `search_doc` maintenance, the GIN and trigram indexes, and ranked query. Verify: tests show "λακουβα" matches "λακούβα", and "scooter" with Severity `hazard` returns only hazard-level matches.
+- [x] 7.4 Photo wall: mosaic, Joke overlay, default ordering by Ridiculousness then recency, alternative orderings, endless scroll, responsive variants. Verify: Playwright tests check `legendary` comes first and the next page loads on scroll.
+- [x] 7.5 City Note detail page with social preview metadata and a mini map. Verify: a test asserts the `og:image` and `og:description` tags are present.
+- [x] 7.6 Map: react-map-gl/maplibre, configurable maptoolkit.org light and dark styles, attribution, the `/api/map` GeoJSON endpoint, clustering, layers coloured by Origin, preview card, "only this area" linked to the wall, a side-by-side desktop layout and a phone toggle. Verify: Playwright tests check clusters split on zoom, a marker opens its card, attribution is visible, and the dark theme switches style; a 2,000-point fixture renders without errors.
 - [x] 7.7 Image route `/img/{id}/{w}.webp` (variant keys only, immutable caching) and on-demand revalidation by tag. Verify: tests show a request for an original key returns 404, and a variant response carries the immutable header.
 
 ## 8. Feedback board
 
-- [ ] 8.1 Suggestion submission form with Turnstile and server-side siteverify, plus validation of lengths and plain-text storage. Verify: tests cover a valid submission becoming `pending` and a failed Turnstile check being rejected.
-- [ ] 8.2 Voting with the `voter_id` cookie, toggle on and off, and rate limits for submissions (3/hour) and votes (60/hour). Verify: tests show a double vote counts once, removing a vote decrements, and a fourth submission is refused.
-- [ ] 8.3 Public board: only approved Suggestions, roadmap status filter, sort by votes or newest, Owner responses, plain-text rendering. Verify: tests show pending items are not listed and a `<script>` body is shown as text.
-- [ ] 8.4 Owner moderation: approve, reject, merge (adding votes and counting each voter once), roadmap status, response. Verify: an integration test merges two Suggestions with an overlapping voter and checks the count.
+- [x] 8.1 Suggestion submission form with Turnstile and server-side siteverify, plus validation of lengths and plain-text storage. Verify: tests cover a valid submission becoming `pending` and a failed Turnstile check being rejected.
+- [x] 8.2 Voting with the `voter_id` cookie, toggle on and off, and rate limits for submissions (3/hour) and votes (60/hour). Verify: tests show a double vote counts once, removing a vote decrements, and a fourth submission is refused.
+- [x] 8.3 Public board: only approved Suggestions, roadmap status filter, sort by votes or newest, Owner responses, plain-text rendering. Verify: tests show pending items are not listed and a `<script>` body is shown as text.
+- [x] 8.4 Owner moderation: approve, reject, merge (adding votes and counting each voter once), roadmap status, response. Verify: an integration test merges two Suggestions with an overlapping voter and checks the count.
 
 ## 9. Integration checks and wrap-up
 
-- [ ] 9.3 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` (unit, integration and Playwright). Verify: all pass.
-- [ ] 9.4 Check that every code file touched carries the right `@feature` tag lines. Verify: `grep -rLn "@feature" apps packages --include=*.ts --include=*.tsx` lists only exempt files.
-- [ ] 9.5 Update `GLOSSARY.md` and `docs/adr/` with any term or lasting decision introduced during implementation, then run `graphify update .`. Verify: no new domain term in the code is missing from the glossary.
+- [x] 9.3 Run `pnpm lint`, `pnpm typecheck` and `pnpm test` (unit, integration and Playwright). Verify: all pass.
+- [x] 9.4 Check that every code file touched carries the right `@feature` tag lines. Verify: `grep -rLn "@feature" apps packages --include=*.ts --include=*.tsx` lists only exempt files.
+- [x] 9.5 Update `GLOSSARY.md` and `docs/adr/` with any term or lasting decision introduced during implementation, then run `graphify update .`. Verify: no new domain term in the code is missing from the glossary.
 
 ## Workflow follow-up
 

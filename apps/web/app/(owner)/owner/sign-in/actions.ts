@@ -7,7 +7,7 @@ import { createRateLimiter } from '@ra/core/ratelimit';
 import { clientIp } from '@/lib/client-ip';
 import { serverEnv } from '@/lib/env';
 import { setOwnerCookie } from '@/lib/owner';
-import { redis } from '@/lib/redis';
+import { readyRedis } from '@/lib/redis';
 
 export type SignInState = { error?: 'wrong-secret' | 'throttled'; retryMinutes?: number };
 
@@ -16,7 +16,7 @@ export async function signIn(_prev: SignInState, form: FormData): Promise<SignIn
   const result = await attemptOwnerSignIn(
     { secret: String(form.get('secret') ?? ''), clientIp: clientIp(await headers()) },
     {
-      limiter: createRateLimiter(redis()),
+      limiter: createRateLimiter(await readyRedis()),
       ownerSecret: env.OWNER_SECRET,
       ownerSecretVersion: env.OWNER_SECRET_VERSION,
       sessionKey: env.SESSION_KEY,

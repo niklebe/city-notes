@@ -1,6 +1,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Analysis (city-note-analysis)
 // @feature Feedback Board (feedback-board)
+// @feature Map And List Browsing (browse-map-and-list)
 // Environment schemas. Each process validates its own set at startup and exits on the first
 // missing or malformed variable, so a misconfigured deploy never becomes healthy.
 import { z } from 'zod';
@@ -38,6 +39,8 @@ export const webEnvSchema = commonEnvSchema.extend({
   IP_HASH_SALT: secret(16),
   NEXT_PUBLIC_MAP_STYLE_LIGHT: url.default('https://styles.maptoolkit.org/light.json'),
   NEXT_PUBLIC_MAP_STYLE_DARK: url.default('https://styles.maptoolkit.org/dark.json'),
+  /** Public origin, for absolute URLs in social preview metadata (og:image). */
+  SITE_URL: url.default('http://localhost:3000'),
 });
 
 export const workerEnvSchema = commonEnvSchema.extend({

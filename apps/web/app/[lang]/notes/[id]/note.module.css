@@ -1,0 +1,129 @@
+/* @feature Map And List Browsing (browse-map-and-list) */
+/* City Note detail. Utopia scales only (ADR 0010). */
+.page {
+  padding: var(--space-s) var(--grid-gutter) var(--space-xl);
+}
+
+.note {
+  display: grid;
+  gap: var(--space-m);
+  max-width: var(--grid-max-width);
+  margin-inline: auto;
+}
+.note[data-origin='neglect'] {
+  --origin-color: var(--origin-neglect);
+}
+.note[data-origin='misuse'] {
+  --origin-color: var(--origin-misuse);
+}
+.note[data-origin='municipal-made'] {
+  --origin-color: var(--origin-municipal);
+}
+
+.back {
+  color: var(--color-muted);
+  font-size: var(--step--1);
+  text-decoration: none;
+}
+
+.figure {
+  margin: 0;
+}
+.photo {
+  width: 100%;
+  max-height: 80dvh;
+  object-fit: contain;
+  border-radius: var(--radius-m);
+  background: var(--color-border);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-s);
+  align-content: start;
+}
+
+.joke {
+  font-size: var(--step-3);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.caption {
+  font-size: var(--step-0);
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+.facts dt {
+  font-size: var(--step--2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 650;
+}
+.facts dd[data-severity='dangerous'] {
+  color: var(--color-danger);
+}
+.dot {
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-inline-end: 0.35em;
+  border-radius: 50%;
+  background: var(--origin-color, var(--origin-none));
+}
+.place {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+}
+
+.attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+}
+.tag {
+  padding: var(--space-3xs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: var(--step--1);
+}
+
+.remark {
+  margin: 0;
+  padding: var(--space-xs) var(--space-s);
+  border-inline-start: 3px solid var(--color-accent);
+  background: var(--color-surface);
+}
+.remarkLabel {
+  display: block;
+  font-size: var(--step--2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.mini {
+  height: calc(var(--space-3xl) * 2.4);
+}
+
+@media (min-width: 60rem) {
+  .note {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+  .back {
+    grid-column: 1 / -1;
+  }
+}
