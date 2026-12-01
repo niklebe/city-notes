@@ -2,7 +2,6 @@
   "0": "Foundation Design Decisions",
   "5": "Local Dev Services",
   "6": "Lint And Build Tooling",
-  "7": "Env Validation And Entrypoints",
   "8": "Images Feedback And Freshness",
   "9": "Web TypeScript Config",
   "11": "Shared TypeScript Base",
