@@ -1,0 +1,89 @@
+<!-- Source: https://visgl.github.io/react-map-gl/docs/api-reference/maplibre/layer -->
+<!-- Fetched: 2026-12-01 -->
+
+* [](/react-map-gl/)
+  * API Reference
+  * Maplibre
+  * Layer
+
+
+
+On this page
+
+# Layer
+
+This component allows apps to create a [map layer](https://maplibre.org/maplibre-style-spec/layers/) using React.
+    
+    
+    import * as React from 'react';  
+    import {Map, Layer} from 'react-map-gl/maplibre';  
+    import type {FillLayer} from 'react-map-gl/maplibre';  
+    import 'maplibre-gl/dist/maplibre-gl.css';  
+      
+    const parkLayer: FillLayer = {  
+      id: 'landuse_park',  
+      type: 'fill',  
+      source: 'vector',  
+      'source-layer': 'landuse',  
+      filter: ['==', 'class', 'park'],  
+      paint: {  
+        'fill-color': '#4E3FC8'  
+      }  
+    };  
+      
+    function App() {  
+      return <Map  
+        initialViewState={{  
+          longitude: -122.4,  
+          latitude: 37.8,  
+          zoom: 14  
+        }}  
+        mapStyle="https://demotiles.maplibre.org/style.json"  
+      >  
+        <Layer {...parkLayer} />  
+      </Map>;  
+    }  
+    
+
+## Properties​
+
+The props provided to this component should be conforming to the [Maplibre layer specification](https://maplibre.org/maplibre-style-spec/layers/).
+
+When props change _shallowly_ , the component will perform style diffing to update the layer. Avoid defining constant objects/arrays inline may help performance.
+
+### Identity Properties​
+
+Once a `<Layer>` is mounted, the following props should not change. If you add/remove multiple JSX layers dynamically, make sure you use React's [key prop](https://reactjs.org/docs/lists-and-keys.html#keys) to give each element a stable identity.
+
+#### `id`: string​
+
+Unique identifier of the layer. If not provided, a default id will be assigned.
+
+#### `type`: string​
+
+Required. Type of the layer.
+
+### Options​
+
+#### `beforeId`: string​
+
+The ID of an existing layer to insert this layer before. If this prop is omitted, the layer will be appended to the end of the layers array. This is useful when using dynamic layers with a map style from a URL.
+
+Note that layers are added by the order that they mount. They are _NOT_ reordered later if their relative positions in the JSX tree change. If dynamic reordering is desired, you should manipulate `beforeId` for consistent behavior.
+
+#### `source`: string​
+
+`source` is required by some layer types in the Mapbox style specification. If `<Layer>` is used as the immediate child of a [Source](/react-map-gl/docs/api-reference/maplibre/source) component, this prop will be overwritten by the id of the parent source. If the `<Layer/>` component is not an immediate descendant of `<Source/>`, e.g wrapped inside a helper component, source property needs to be provided same as the id of the `<Source/>` component for the `<Layer/>` component to show.
+
+## Source​
+
+[layer.ts](https://github.com/visgl/react-map-gl/tree/8.1-release/modules/react-maplibre/src/components/layer.ts)
+
+[Edit this page](https://github.com/visgl/react-map-gl/tree/master/docs/../docs/api-reference/maplibre/layer.md)
+
+[PreviousGeolocateControl](/react-map-gl/docs/api-reference/maplibre/geolocate-control)[NextLogoControl](/react-map-gl/docs/api-reference/maplibre/logo-control)
+
+  * Properties
+    * Identity Properties
+    * Options
+  * Source

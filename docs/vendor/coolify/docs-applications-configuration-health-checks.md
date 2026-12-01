@@ -1,0 +1,214 @@
+<!-- Source: https://coolify.io/docs/applications/configuration/health-checks -->
+<!-- Fetched: 2026-12-01 -->
+
+# Health Checks
+
+Source: https://coolify.io/docs/applications/configuration/health-checks
+
+A health check tells Docker and Coolify whether an application container is ready. Health checks are optional, but they provide a readiness signal for deployments and rolling replacement.
+
+This routing behavior applies only when Coolify Proxy uses Traefik. When application health checks are enabled, Traefik removes unhealthy containers from routing. If every application container is unhealthy, Traefik can return `404 Not Found` or `No available server` instead of forwarding the request.
+
+## Choose where to define the check
+
+| Location                     | Use it for                                                                    | Availability                                                           |
+| :--------------------------- | :---------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| **Healthcheck**              | Configure an HTTP request or a command without changing the image definition. | Nixpacks, Railpack, Static, Dockerfile, and Docker Image applications. |
+| Dockerfile `HEALTHCHECK`     | Keep the check with the image and use it anywhere the image runs.             | Any image built from a Dockerfile.                                     |
+| Docker Compose `healthcheck` | Configure a separate check for each service in a Compose application.         | Docker Compose applications and user-defined Services.                 |
+
+Docker Compose applications do not use the standard application **Healthcheck** page. Define the check in each service's Dockerfile or in the Compose definition.
+
+When the dashboard **Healthcheck** is enabled, it replaces the image's Dockerfile `HEALTHCHECK` in the generated container definition. To use the Dockerfile `HEALTHCHECK`, disable the dashboard **Healthcheck** and redeploy.
+
+<span id="configure-health-checks" />
+
+## Configure a health check in Coolify
+
+Open the application, select **Healthcheck**, then choose **HTTP** or **CMD** under **Check type**.
+
+> **Warning: HTTP checks require curl or wget inside the container**
+>
+> Coolify runs dashboard-configured HTTP checks from inside the application container. The final application image must contain `curl` or `wget`; installing either command only on the deployment server is not enough. Without one of them, the HTTP check fails and Docker marks the container unhealthy.
+
+**HTTP**
+
+Choose HTTP when the application exposes an endpoint that reports whether it is ready to receive requests.
+
+### Create a readiness endpoint
+
+Add an endpoint such as `/health` to the application. It should return success only when the process is ready, remain lightweight, and avoid changing application data.
+
+### Configure the request
+
+Enter:
+
+* **Method**: `GET`, `HEAD`, `POST`, or `OPTIONS`
+* **Scheme**: `http` or `https`
+* **Host**: normally `localhost`
+* **Port**: the port used inside the container; when empty, Coolify uses the first value from **Ports Exposes**
+* **Path**: the readiness path, such as `/health`
+
+For a static application, Coolify uses port `80`.
+
+### Verify the container has an HTTP client
+
+Open the application's **Terminal** and confirm that the running container contains at least one supported client:
+
+```sh
+command -v curl || command -v wget
+```
+
+Use `curl` when the check depends on the selected HTTP method. The generated `wget` fallback performs its normal request behavior.
+
+### Test the endpoint
+
+Open the application's **Terminal** and run the same internal request:
+
+```sh
+curl --fail http://localhost:3000/health
+```
+
+Replace `3000` and `/health` with the values entered in the health-check form. The command should exit with code `0`.
+
+> **Info: Response validation**
+>
+> A response with a `2xx` or `3xx` code always passes. To also pass a `4xx` or `5xx` response, for example `401` from an endpoint behind authentication, set **Expected code** to that code.
+>
+> When **Expected response text** is set, the response body must also contain that text. A `HEAD` response has no body, so a `HEAD` check does not compare the text. With the `https` scheme, the check does not verify the certificate, so it also works with a self-signed certificate.
+>
+> The upgrade to Coolify v4.7.7 cleared the **Expected response text** that applications saved before, because older versions did not check it. Set the text again to use the check.
+
+**CMD**
+
+Choose CMD when a local process, file, socket, or dependency can provide a better readiness signal than an HTTP endpoint.
+
+### Choose a command
+
+Use a command that exists inside the application container and exits with code `0` only when the application is ready.
+
+For PostgreSQL tooling:
+
+```sh
+pg_isready -U postgres
+```
+
+For a Node.js application with a health-check script included in the image:
+
+```sh
+node healthcheck.js
+```
+
+### Enter the command
+
+Select **CMD**, then enter the command under **Command**.
+
+The command can contain letters, numbers, spaces, and safe argument characters. Shell operators and substitutions such as `;`, `|`, `&`, `$()`, `>`, and `<` are not allowed. Put multi-step logic in a script inside the image, then run that script from **Command**.
+
+### Test the command
+
+Open the application's **Terminal**, run the exact command, then check its exit code:
+
+```sh
+pg_isready -U postgres
+echo $?
+```
+
+The result must be `0` when the application is ready and non-zero when it is not ready.
+
+### Configure timing
+
+These settings apply to both HTTP and CMD checks:
+
+| Setting                    | Behavior                                                                                                |
+| :------------------------- | :------------------------------------------------------------------------------------------------------ |
+| **Interval (seconds)**     | Time between health-check attempts. Must be at least one second.                                        |
+| **Timeout (seconds)**      | Maximum time allowed for one attempt. Must be at least one second.                                      |
+| **Retries**                | Consecutive failed attempts required before Docker marks the container unhealthy. Must be at least one. |
+| **Start period (seconds)** | Startup period before failures count toward the retry limit.                                            |
+
+Give slow-starting applications enough &#x2A;*Start period (seconds)** to complete migrations, cache loading, or other required initialization.
+
+### Save and enable the check
+
+Select **Save changes**, then select **Enable** and confirm **Enable healthcheck**.
+
+If the application is already running, restart or redeploy it so Coolify recreates the container with the health-check configuration. Disabling a check also requires the container configuration to be recreated before Docker stops running it.
+
+## Define the check with the application
+
+Keep a health check in the Docker configuration when it should travel with the image or Compose service instead of being owned by one Coolify application.
+
+**Dockerfile**
+
+Add a `HEALTHCHECK` instruction after installing the command used by the check:
+
+```dockerfile
+FROM node:22-alpine
+
+RUN apk add --no-cache curl
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD curl --fail http://localhost:3000/health || exit 1
+
+CMD ["npm", "start"]
+```
+
+The command runs inside containers created from the image. It must use the internal listening port, and every binary referenced by `HEALTHCHECK` must be installed in the final image stage.
+
+For a non-Compose application, Coolify uses this instruction only while the dashboard **Healthcheck** is disabled. An enabled dashboard **Healthcheck** replaces it.
+
+**Docker Compose**
+
+Add `healthcheck` to each service that needs a readiness signal:
+
+```yaml
+services:
+  api:
+    build: .
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  worker:
+    build: ./worker
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.js"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+```
+
+Each command runs inside its own service container. The `api` image must contain `curl`, and the `worker` image must contain `healthcheck.js` at the working-directory path used by the command.
+
+A Compose `healthcheck` overrides the image's Dockerfile `HEALTHCHECK` for that service. Omit the Compose block when the service should inherit the check from its image.
+
+Read [Docker Compose health checks](https://coolify.io/docs/applications/builds/docker-compose#health-checks) for Compose-specific behavior, including one-time services.
+
+## Health checks and rolling updates
+
+During an application-level rolling update, a health check lets Coolify wait for the new container before removing the currently running container. If the replacement fails its check, Coolify can remove it and keep the healthy version running.
+
+Rolling replacement also depends on container naming, networking, and port settings. Read [Rolling updates](https://coolify.io/docs/applications/deployments/rolling-updates) before depending on zero-downtime replacement.
+
+## Troubleshoot a failed check
+
+1. Open the application's **Terminal**.
+2. Run the same request or command used by the health check.
+3. Confirm the binary exists inside the container.
+4. Confirm the check uses the internal container port rather than a public or host-mapped port.
+5. Inspect **Runtime Logs** for startup or dependency failures.
+
+Follow [No available server](https://coolify.io/docs/troubleshoot/applications/no-available-server) when Traefik has no healthy target.

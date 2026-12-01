@@ -11,8 +11,8 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 
 ## 2. Vendor LLM-specific docs
 
-- [ ] 2.1 Find and download the LLM-specific docs (`llms.txt`, `llms-full.txt`, docs-for-AI pages) into `docs/vendor/<tool>/` for: Next.js, BullMQ, Coolify, PostGIS, Drizzle ORM, MapLibre GL JS and react-map-gl, maptoolkit.org, Jev (TypeSafe; `jevmodel.org/llms.txt` plus the 1.14 image-input docs), Cloudflare (Tunnel, cache rules, Turnstile), Hetzner Object Storage, and Serwist or the chosen PWA service-worker library. Put the source URL and fetch date at the top of each file. Verify: every directory exists and each file starts with its source and date.
-- [ ] 2.2 Refresh `docs/vendor/anthropic/` for structured outputs and vision with `claude-sonnet-5-5` and `claude-haiku-5-5`, and add every new directory to the vendored-docs index in `CLAUDE.md`. Verify: the index lists every `docs/vendor/*` directory.
+- [x] 2.1 Find and download the LLM-specific docs (`llms.txt`, `llms-full.txt`, docs-for-AI pages) into `docs/vendor/<tool>/` for: Next.js, BullMQ, Coolify, PostGIS, Drizzle ORM, MapLibre GL JS and react-map-gl, maptoolkit.org, Jev (TypeSafe; `jevmodel.org/llms.txt` plus the 1.14 image-input docs), Cloudflare (Tunnel, cache rules, Turnstile), Hetzner Object Storage, and Serwist or the chosen PWA service-worker library. Put the source URL and fetch date at the top of each file. Verify: every directory exists and each file starts with its source and date.
+- [x] 2.2 Refresh `docs/vendor/anthropic/` for structured outputs and vision with `claude-sonnet-5-5` and `claude-haiku-5-5`, and add every new directory to the vendored-docs index in `CLAUDE.md`. Verify: the index lists every `docs/vendor/*` directory.
 
 ## 3. Workspace scaffold
 

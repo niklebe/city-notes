@@ -1,0 +1,277 @@
+<!-- Source: https://coolify.io/docs/knowledge-base/cloudflare/tunnels/single-resource -->
+<!-- Fetched: 2026-12-01 -->
+
+# Single resource
+
+Source: https://coolify.io/docs/integrations/networking/cloudflare/tunnels/single-resource
+
+Accessing an Resource deployed on Coolify using a Cloudflare Tunnel allows you to securely reach your app without exposing your server’s IP address or without having a Public IP address for the server.
+
+## Who this is for?
+
+This setup is ideal for people who:
+
+* Don't have a public IP for their server (could be a laptop, raspberry pi etc..).
+* Are unable to port forward (e.g., using home internet or on a private network).
+* Want to keep their server’s IP address private and avoid exposing it to the public internet.
+* Have an app already deployed on Coolify and need an external method to access it securely.
+
+## Setup Requirements
+
+To follow this guide, you'll need:
+
+* A free [Cloudflare](https://cloudflare.com) account.
+* You need a domain that has it's **DNS managed by Cloudflare**.
+* Your Resource has to be deployed and managed with Coolify.
+
+## Before We Start
+
+* We assume you have Coolify running and an app already deployed.
+* If your app requires HTTPS for functionality like cookies or login, then you need to follow the [Full TLS HTTPS guide](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/full-tls) after following this guide. This is because in this guide, Cloudflare will manage HTTPS externally, while your app will run over HTTP within Coolify.
+
+## How It Works?
+
+A simple high-level overview diagram to give you a visual idea of how this works:
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/high-level-diagram.webp)
+
+***
+
+> **Warn: Example Data**
+>
+> The following data is used as an example in this guide. Please replace it with your actual data when following the steps:
+>
+> * **Domain Name:** shadowarcanist.com
+> * **Ports Exposes:** 80
+> * **Port mapping:** `127.0.0.1:4477:80`
+
+***
+
+## 1. Setup your app for tunneling
+
+To setup your app for tunneling, follow these steps:
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/0.webp)
+
+1. Remove all domains from the **Domains** field.
+2. Set the correct port in **Ports Exposed** (the port your app uses).
+3. Set **Port Mappings** to `127.0.0.1:4477:80` for this example. The stock Cloudflared template uses host networking, so it can reach the published port on loopback.
+4. Deploy your app by clicking the **Deploy** button.
+
+## 2. Create a Cloudflare Tunnel
+
+To create a Cloudflare Tunnel, first log in to your [Cloudflare dashboard](https://dash.cloudflare.com/)
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/1.webp)
+
+1. Go to **Networking** in the sidebar.
+2. Click on **Tunnels**
+3. Click on **Create tunnel** button
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/2.webp)
+
+You will be prompted to enter a tunnel name. Enter a name that you prefer and click on **Create tunnel** button.
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/3.webp)
+
+1. Select the **Docker** option
+2. Copy the docker run command, which contains the token for your tunnel (token starts with "`eyJ`"). Make sure to save only the token, removing the command part before it, and store it in a safe place, as we need it later.
+
+## 3. Deploy cloudflared on Coolify
+
+Go to your project on Coolify dashboard and click the `+ New` button to create a new resource.
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/4.webp)
+
+Search for `Cloudflared` and click on it.
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/5.webp)
+
+Go to the **Environment Variables** page, enter your tunnel token, and deploy the Cloudflared app.
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/6.webp)
+
+Once cloudflared starts running you will be able to see it's status on Cloudflare dashboard
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/7.webp)
+
+Click on continue button to create the tunnel.
+
+## 4. Choose the origin protocol
+
+Cloudflare serves the public hostname over HTTPS. The example below connects from `cloudflared` to the app over HTTP on host loopback. The zone’s &#x2A;*Full (Strict)** setting does not change an HTTP tunnel service URL into HTTPS.
+
+If you need TLS on the tunnel-to-origin hop, configure an HTTPS listener, use an `https://` service URL, and verify the origin certificate. See [Full TLS for Cloudflare Tunnels](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/full-tls).
+
+## 5. Configure tunnel routes
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/10.webp)
+
+1. Click on your tunnel
+2. Click on **Configure** option
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/11.webp)
+
+1. Select **Routes**.
+2. Click **Add route** button
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/12.webp)
+
+3. Select **Published Application** as the route type
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/13.webp)
+
+1. **Subdomain** - (Optional) You can make your resource accessible on any subdomain/domain. For this guide, we are using the `helixa` subdomain.
+2. **Domain** - Choose the domain you want to use for the tunnel.
+3. **Path** - Leave this field empty.
+4. **Service URL*&#x2A; - Enter &#x2A;*`http://127.0.0.1:4477`**. Use the loopback port you mapped in [Step 1](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/single-resource#1-setup-your-app-for-tunneling).
+5. After filling in the details, click the **Add route** button.
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/14.webp)
+
+**Congratulations**! You've successfully set up a resource that can be accessed by anyone on the internet on your domain.
+
+***
+
+## Tunnel Multiple Resources
+
+The easiest way to tunnel multiple resources is by following our [Tunnel All Resources](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/all-resource) guide, which uses Coolify's built-in proxy.
+
+However, if you prefer not to use the proxy, there are two alternative methods:
+
+**Tunnel Multiple Single Resources**
+
+If you want to expose different apps individually, you can follow our [Tunnel All Resources](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/single-resource), or take an alternate approach:
+
+1. Follow [Step 1](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/single-resource#1-setup-your-app-for-tunneling) for your new resource.
+
+2. Create a new route on Cloudflare Tunnel as described in [Step 5](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/single-resource#5-configure-tunnel-routes).
+
+There’s no need to create a separate tunnel for each resources, simply create a new route and point it to the port your app is listening on.
+
+**Tunnel Coolify**
+
+You can expose the Coolify dashboard, realtime updates, and terminal connections through a single tunnel route to the Coolify proxy.
+
+Make sure the Coolify proxy is running on the server where your Coolify instance is installed. The tunnel connects to this proxy on port `80`.
+
+### 1. Set the Coolify instance URL [!toc]
+
+In Coolify, open **Settings > General** and set [URL](https://coolify.io/docs/core/instance-management/instance-settings#url) to your dashboard domain, for example `https://coolify.shadowarcanist.com`.
+
+Then disable [Redirect HTTP to HTTPS](https://coolify.io/docs/core/instance-management/instance-settings#redirect-http-to-https). Cloudflare Tunnel connects to the proxy over HTTP, so the redirect would create a redirect loop.
+
+Coolify uses the instance URL to generate the proxy routes for the dashboard:
+
+```text
+/app/*       -> coolify:6001
+/terminal/ws -> coolify:6002
+/*           -> coolify:8080
+```
+
+### 2. Create a route in Cloudflare Tunnel [!toc]
+
+Follow [Step 5](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/single-resource#5-configure-tunnel-routes) and use the following mapping:
+
+| Domain                       | Service               | Purpose                                           |
+| ---------------------------- | --------------------- | ------------------------------------------------- |
+| `coolify.shadowarcanist.com` | `http://localhost:80` | Coolify dashboard, realtime updates, and terminal |
+
+You do not need separate tunnel routes for ports `6001` and `6002`. You also do not need to set `PUSHER_HOST`, `PUSHER_PORT`, `TERMINAL_HOST`, or `TERMINAL_PORT` for this setup.
+
+If you are switching from separate routes, remove obsolete `PUSHER_HOST`, `PUSHER_PORT`, `TERMINAL_HOST`, and `TERMINAL_PORT` overrides from `/data/coolify/source/.env`. Existing overrides take precedence over automatic hostname and port detection. After changing `.env`, restart Coolify to apply the changes:
+
+```bash
+curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
+```
+
+### 3. Verify the Setup [!toc]
+
+1. Access your Coolify dashboard at `https://coolify.shadowarcanist.com`.
+2. Test the realtime functionality by visiting `https://coolify.shadowarcanist.com/realtime` in another browser tab. You should see a notification about a test event.
+3. In your browser's network tab, confirm the realtime and terminal WebSocket connections use the Coolify dashboard hostname.
+
+> **Warn: HEADS UP!**
+>
+> Cloudflare Tunnel connects to the Coolify proxy from inside the server. Ports `8000`, `6001`, and `6002` do not need to be exposed publicly. To stop them from answering on the server's public IP, bind them to localhost with a [Compose override](https://coolify.io/docs/start-with-self-hosted#_4-compose-overrides), as shown in the **Change port binding** example.
+
+### Separate realtime hostname [!toc]
+
+Existing tunnels that route Coolify's realtime and terminal services separately keep working:
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/single-resource/15.webp)
+
+| Domain / Path                            | Service                 | Purpose                   |
+| ---------------------------------------- | ----------------------- | ------------------------- |
+| `coolify.shadowarcanist.com/terminal/ws` | `http://localhost:6002` | WebSocket terminal        |
+| `coolify-realtime.shadowarcanist.com`    | `http://localhost:6001` | Realtime updates (Reverb) |
+| `coolify.shadowarcanist.com`             | `http://localhost:8000` | Coolify dashboard         |
+
+Keep the path-specific terminal route above the dashboard route so Cloudflare matches it first. All three origin ports belong to the `coolify` container. See the [Reverb migration guide](https://coolify.io/docs/core/instance-management/reverb-migration) for details.
+
+This setup needs a separate realtime hostname in `/data/coolify/source/.env`:
+
+```bash
+PUSHER_HOST=coolify-realtime.shadowarcanist.com
+PUSHER_PORT=443
+```
+
+This tells the browser where to open the realtime WebSocket connection. Server-side event delivery stays inside the `coolify` container, so do not set `PUSHER_BACKEND_HOST` to this hostname.
+
+After changing `.env`, run the following command to restart Coolify:
+
+```bash
+curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash
+```
+
+***
+
+## Known issues and Solutions
+
+### Realtime or terminal connections fail with localhost
+
+On some servers, `localhost` resolves to the IPv6 loopback address `::1`, while the origin port is reachable only through IPv4. If the dashboard loads but realtime updates or terminal connections fail, check the cloudflared logs for an origin connection error and try an explicit IPv4 loopback address.
+
+For the single-route setup above, change the tunnel service URL from `http://localhost:80` to `http://127.0.0.1:80`.
+
+If you use the legacy separate routes, keep their order and change only the origin address:
+
+| Route                                  | IPv4 service URL        |
+| :------------------------------------- | :---------------------- |
+| Dashboard hostname with `/terminal/ws` | `http://127.0.0.1:6002` |
+| Separate realtime hostname             | `http://127.0.0.1:6001` |
+| Dashboard hostname                     | `http://127.0.0.1:8000` |
+
+For an HTTPS origin, use `https://127.0.0.1:443` and keep **Origin Server Name** set to the certificate's hostname, as described in [HTTPS tunnel troubleshooting](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/full-tls#troubleshooting-bad-gateway-502-after-switching-to-https).
+
+Save the route, reload Coolify, and test realtime updates and the terminal again. If the connection still fails, inspect the origin listener, tunnel logs, and WebSocket requests. This workaround addresses loopback address selection; other connection failures and gateway timeouts need separate diagnosis.
+
+### An existing DNS record prevents the route from working
+
+When you create a new routes in [Step 5](https://coolify.io/docs/integrations/networking/cloudflare/tunnels/single-resource#5-configure-tunnel-routes), Cloudflare will create a DNS record for the hostname.
+
+However, if a DNS record for the hostname already exists, Cloudflare won’t update existing record.
+
+In this case, your app won’t work. To fix this issue, follow the steps below:
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/all-resource/8.webp)
+
+1. Click on your tunnel
+2. Click on **Configure** option
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/all-resource/18.webp)
+
+3. Copy your tunnel ID from the Tunnels details section.
+
+![](https://coolify.io/docs/images/integrations/networking/cloudflare/tunnels/all-resource/19.webp)
+
+Create a new DNS record with the following details:
+
+1. In the Cloudflare dashboard, go to **DNS**.
+2. Select **Records**.
+3. Add a **CNAME** record.
+4. Enter the name as `*` or the name of your subdomain (this should match the hostname you have for your app on the tunnel).
+5. For the **Target**, enter the tunnel ID followed by `.cfargotunnel.com`
+6. Set the proxy status to **Proxied**.
+
+Now, visit the domain of your application, and it should be accessible there.

@@ -1,0 +1,151 @@
+<!-- Source: https://coolify.io/docs/databases/postgresql -->
+<!-- Fetched: 2026-12-01 -->
+
+# PostgreSQL
+
+Source: https://coolify.io/docs/databases/postgresql
+
+Coolify deploys PostgreSQL as a standalone container on the selected server and destination. A new resource gets a generated password, a persistent data volume, an internal connection URL, and a health check.
+
+PostgreSQL is an object-relational database for transactional workloads, relational data, and extensions.
+
+## Create a PostgreSQL database
+
+### Open New Resource
+
+Open the project and environment where the database should live, then select **New Resource**.
+
+### Select PostgreSQL
+
+Under **Databases**, select **PostgreSQL**. You can also search for **PostgreSQL** by name.
+
+### Select a server
+
+Select the server that should run PostgreSQL. Build servers cannot be selected because they do not host running database resources.
+
+### Select a destination
+
+Select the Docker network destination that PostgreSQL should join.
+
+### Select a PostgreSQL type
+
+Choose the PostgreSQL image that matches your required major version and extensions. Use the standard PostgreSQL option unless the database needs an offered extension image.
+
+### Review the generated configuration
+
+Coolify creates the resource and opens **General**. Review the image, username, generated password, initial database, and connection URLs. Keep the default private networking unless an external client requires access.
+
+### Start PostgreSQL
+
+Select **Start** and follow the startup output. Wait until PostgreSQL is running and healthy, then copy the &#x2A;*Postgres URL (internal)** into applications on the same destination network.
+
+## Default configuration
+
+| Setting                 | Default or behavior                                                                                   |
+| :---------------------- | :---------------------------------------------------------------------------------------------------- |
+| Internal port           | `5432`                                                                                                |
+| Default image selection | PostgreSQL 18 (`postgres:18-alpine`)                                                                  |
+| Username                | `postgres`                                                                                            |
+| Initial database        | `postgres`                                                                                            |
+| Data mount              | PostgreSQL 17 and earlier: `/var/lib/postgresql/data`; PostgreSQL 18 and later: `/var/lib/postgresql` |
+| Scheduled backups       | Supported                                                                                             |
+| SSL                     | Supported with PostgreSQL SSL modes                                                                   |
+
+Coolify's PostgreSQL selector includes PostgreSQL 18, 17, and 16 images, plus Supabase PostgreSQL, PostGIS, and PGVector extension images. Select the image that matches the extensions, architecture, and major version your application requires.
+
+A new Supabase PostgreSQL database uses the `supabase_admin` user unless you set another user, because the image needs it on the first start. The health check, backups, and restores of a database with a Supabase image connect over `127.0.0.1` instead of the socket, so they also work for other users. With **SSL** on and no **Custom PostgreSQL configuration**, Coolify keeps the configuration directory of the Supabase image, so the database keeps listening on all addresses and keeps its preloaded extensions.
+
+The password is generated when the resource is created. If you change the username, password, or initial database in the running database outside Coolify, update the matching values in **General** so connection URLs and automated backups continue to work.
+
+## Connect to PostgreSQL
+
+Use the &#x2A;*Postgres URL (internal)** for an application on the same Coolify destination network:
+
+```sh
+postgres://<username>:<password>@<database-container>:5432/<database>
+```
+
+When **Public access > Access** is **Public through TCP proxy**, Coolify also shows a &#x2A;*Postgres URL (public)** using the server address and **Public port**. Do not expose port `5432` unless an external client requires it; prefer private networking for application connections.
+
+Read [Databases](https://coolify.io/docs/databases) for port mappings, the public TCP proxy, and firewall considerations.
+
+## Configure PostgreSQL
+
+Open **General**, then use the section that matches the setting you need to change.
+
+**General**
+
+### Resource details
+
+Use **Name** and **Description** to identify the resource in Coolify. **Image** controls the PostgreSQL image used when Coolify creates the container.
+
+### Database credentials
+
+**Username**, **Password**, and **Initial database** determine the generated connection URLs and the values used by Coolify's database operations. If you change the corresponding values inside PostgreSQL, keep the fields in Coolify synchronized.
+
+**Initialization**
+
+### Initial database options
+
+**Initial database arguments** sets `POSTGRES_INITDB_ARGS`, the arguments that the image passes to `initdb`. **Host authentication method** sets `POSTGRES_HOST_AUTH_METHOD`, the authentication method that the image writes to `pg_hba.conf`. A variable with the same name on **Environment Variables** takes precedence.
+
+PostgreSQL uses both settings only on the first start, when it creates the data directory. They do not change an existing persistent data directory. To apply a change later, delete the data volume or edit the files in the database.
+
+### Initialization scripts
+
+Add a filename and content under **Initialization scripts**. Coolify mounts the scripts under `/docker-entrypoint-initdb.d/`.
+
+The PostgreSQL image runs these scripts only when it initializes an empty data directory. Adding or editing a script does not run it against an existing database. Coolify makes each script readable for the container user, also on servers with a strict umask.
+
+**Configuration file**
+
+### Custom PostgreSQL configuration
+
+Use **Custom PostgreSQL configuration** to provide the `postgresql.conf` content used by the container. Coolify mounts the generated file and adds `listen_addresses = '*'` when the configuration does not define it.
+
+Review every directive against the selected PostgreSQL image before applying it. An invalid directive can prevent PostgreSQL from starting.
+
+**Network & Docker**
+
+### Network access
+
+Use **Port mappings** for direct Docker host-to-container mappings. Under **Public access**, set **Public port** and **Proxy timeout**, then choose **Public through TCP proxy** in **Access** to use Coolify's separate TCP proxy.
+
+Keep PostgreSQL private unless an external client requires direct access. Read [Network access](https://coolify.io/docs/databases#network-access) before publishing a database port.
+
+### Docker options
+
+Use **Custom Docker options** only for supported Docker run options that are not represented by another field. Invalid or conflicting options can prevent the container from starting.
+
+Changing the image, port mapping, configuration, or health check marks the resource as changed. Restart the database to recreate the container with the new generated Compose configuration.
+
+## Back up and restore PostgreSQL
+
+Coolify's scheduled backup job uses `pg_dump` in custom format for selected databases:
+
+```sh
+pg_dump --format=custom
+```
+
+The archive keeps object owners and privileges (`GRANT`s). The **Import backup** dialog skips them by default. Select **Keep owners and privileges** to restore them, for example for a Supabase database, whose roles need their grants. Roles are not part of a single-database archive. A new database container of the same service image creates its roles on first start.
+
+When **Database selection** is **All databases**, Coolify uses `pg_dumpall` and stores a gzip-compressed dump. Configure the schedule, retention, and S3 destination in [Database backups](https://coolify.io/docs/databases/backups). Follow [Restore a database](https://coolify.io/docs/databases/restore) for the built-in PostgreSQL import workflow.
+
+The built-in **Import backup** dialog on the **Backups** page accepts PostgreSQL backups while the database is running. Coolify detects the dump format and generates the appropriate restore command using `pg_restore` or `psql`. Select **Show import command** to review the read-only **Import command** before starting the restore.
+
+> **Warning: Match the dump format to the restore command**
+>
+> A custom-format dump is not a plain `.sql` file. Use `pg_restore` for a custom-format file and `psql` for plain SQL. Review the command before restoring because the restore replaces data in the target database.
+
+## SSL and health checks
+
+PostgreSQL supports `allow`, `prefer`, `require`, `verify-ca`, and `verify-full`. The last two modes require the client to trust the Coolify CA certificate. See [Database SSL](https://coolify.io/docs/databases/ssl).
+
+The default health check runs `psql` inside the PostgreSQL container. When **Custom PostgreSQL configuration** sets a `port`, the check connects to that port. Configure its interval, timeout, retries, and start period under **Healthcheck**, then restart PostgreSQL to apply changes.
+
+## Official PostgreSQL resources
+
+* [PostgreSQL documentation](https://www.postgresql.org/docs/)
+* [PostgreSQL source](https://github.com/postgres/postgres)
+* [PostgreSQL Docker image](https://hub.docker.com/_/postgres)
+* [PostgreSQL `pg_dump` documentation](https://www.postgresql.org/docs/current/app-pgdump.html)
