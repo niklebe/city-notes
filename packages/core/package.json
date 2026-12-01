@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./db": "./src/db/index.ts",
+    "./db/*": "./src/db/*.ts",
     "./*": "./src/*.ts"
   },
   "scripts": {

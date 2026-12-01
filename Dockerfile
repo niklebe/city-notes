@@ -38,6 +38,8 @@ COPY --chown=app:app docker/web-entrypoint.sh /usr/local/bin/entrypoint
 USER app
 ENV PORT=3000 HOSTNAME=0.0.0.0
 EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 ENTRYPOINT ["entrypoint"]
 
 FROM runtime AS worker
@@ -47,4 +49,7 @@ COPY --from=build --chown=app:app /repo/packages/core/dist/migrate.js ./migrate/
 COPY --from=build --chown=app:app /repo/packages/core/drizzle ./migrate/drizzle
 COPY --chown=app:app docker/worker-entrypoint.sh /usr/local/bin/entrypoint
 USER app
+ENV HEALTH_PORT=8081
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+process.env.HEALTH_PORT+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 ENTRYPOINT ["entrypoint"]
