@@ -1,26 +1,27 @@
 # Rediculous Athens
 
-A public, comedic gallery of everyday infrastructure problems in Athens city centre (the name is spelled this way on purpose). The Owner photographs problems on a phone. A worker classifies each photo with a vision LLM and writes a bilingual (Greek/English) Caption and Joke. Viewers browse the results as a photo wall and a map. Map and visualisation quality is a first-class goal.
+A public, comedic gallery of everyday infrastructure problems in Athens city centre (the name is spelled this way on purpose). The Owner records each problem as a City Note from a phone PWA. A worker runs a layered Analysis (L0 checks, L1 Jev Triage, L2 Sonnet Judgement, L3 agreement) that sets the Category and writes a bilingual (Greek/English) Caption and Joke. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board. Map and visualisation quality is a first-class goal.
 
-**Status: planning done, no code yet.** Planning ran as GitHub wayfinder tickets, copied into `docs/wayfinder/`; new work runs on OpenSpec.
+**Status: foundation being built.** The OpenSpec change `redefine-project-foundation` resets the definition and lays the first code. The pre-OpenSpec plan is archived in `docs/archive/` (reference only).
 
-## Planned stack
-Decided in `docs/adr/` and `docs/wayfinder/`; nothing is installed yet.
-- **Web**: Next.js PWA (Owner upload + public list/map), self-hosted on Coolify (Docker)
-- **Worker**: BullMQ on Redis (AOF, `noeviction`); Postgres status is the truth, jobs are disposable (ADR 0003)
-- **Database**: Postgres + PostGIS as the single system of record (ADR 0002)
-- **Images**: external S3-compatible bucket, fixed WebP variants
-- **Map**: MapLibre GL via react-map-gl, OpenFreeMap basemap
-- **Analysis**: Claude API `claude-sonnet-5-5`, one structured-output vision call per Sighting behind a provider-agnostic adapter; contract in `docs/spec/analysis-prompt-contract.md` (ADR 0005)
+## Stack
+Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.md`.
+- **Repo**: one pnpm workspace: `apps/web`, `apps/worker`, `packages/core` (ADR 0001)
+- **Web**: Next.js PWA (Owner capture and review, public wall/map, feedback board), self-hosted on one Coolify server behind a Cloudflare Tunnel (ADR 0001)
+- **Worker**: BullMQ on Redis (AOF, `noeviction`); staged jobs `ingest → triage → judge → settle`; Postgres status is the truth (ADR 0003)
+- **Database**: Postgres + PostGIS via Drizzle ORM, single system of record (ADR 0002); append-only Triage/Judgement plus Override columns (ADR 0004)
+- **Images**: private Hetzner Object Storage bucket, fixed WebP variants served through `/img/{id}/{w}.webp` (ADR 0007)
+- **Map**: MapLibre GL via react-map-gl, maptoolkit.org basemap behind a configurable style URL (ADR 0008)
+- **Analysis**: L1 Jev `jev-1.14.0` (fallback `claude-haiku-5-5`), L2 `claude-sonnet-5-5` structured output, all behind provider-agnostic adapters (ADR 0005); closed, versioned Taxonomy and Attributes (ADR 0006)
+- **Feedback board**: anonymous Suggestions and Votes, Turnstile, Owner moderation (ADR 0009)
 
 ## Where knowledge lives
-- `GLOSSARY.md`: domain terms. Use them, and avoid the synonyms each entry lists.
+- `GLOSSARY.md`: domain terms (City Note, Remark, Triage, Judgement, ...). Use them, and avoid the synonyms each entry lists. "Sighting", "Note" and "Tone" are retired.
 - `docs/adr/`: lasting decisions. Flag any contradiction explicitly instead of overriding silently.
-- `docs/spec/analysis-prompt-contract.md`: the binding Analysis call contract.
-- `docs/wayfinder/`: pre-OpenSpec research and decisions. `README.md` is the index and lists open questions (tickets 12–15).
 - `openspec/specs/`: how the app behaves (the source of truth once changes are archived). Artifact rules live in `openspec/config.yaml`.
+- `docs/operations.md`: deploy, secrets, restore and device-test checklists (once written).
 - `docs/landing-page-copy.md`: the Owner's draft landing text, kept verbatim.
-- `docs/prototypes/`: throwaway prototypes kept for reference (`ui-direction.html`: the list/map UI direction; the Owner chose variant C).
+- `docs/archive/`: the pre-OpenSpec plan (old ADRs, wayfinder tickets, the old Analysis contract and glossary, the UI prototype `prototypes/ui-direction.html`, variant C chosen). Reference only, never binding.
 
 ## Code navigation: graphify first
 Once `graphify-out/` exists, it holds a knowledge graph of the repo. Use it to keep token use low.
@@ -31,7 +32,7 @@ Once `graphify-out/` exists, it holds a knowledge graph of the repo. Use it to k
 
 ## Development workflow: OpenSpec
 All new or changed behaviour starts as a change under `openspec/changes/`:
-1. **Shape**: `openspec-explore` to think through an open question (e.g. a wayfinder ticket 12–15), then `openspec-propose` to write the proposal, design, delta specs and tasks. Revise with `openspec-update-change`.
+1. **Shape**: `openspec-explore` to think through an open question, then `openspec-propose` to write the proposal, design, delta specs and tasks. Revise with `openspec-update-change`.
 2. **Build**: `openspec-apply-change`.
 3. **Check**: `openspec-verify-change`.
 4. **Close**: `openspec-archive-change` folds the delta specs into `openspec/specs/`. Use `openspec-sync-specs` to sync without archiving.
@@ -52,8 +53,8 @@ Always, without waiting to be asked:
 - Recommend the next step: the next OpenSpec skill for the open change, or the open question to explore next.
 
 ## Feature tags
-Every code file you create or edit carries one `@feature` comment line per feature it serves, so all code for a feature is one grep away (`grep -rn "@feature Sighting upload" .`).
-- Format, in the file's top comment: `// @feature Sighting upload (upload-sightings)`. The name is a Title Case feature name: reuse an existing one (grep `@feature` first), use `GLOSSARY.md` terms, and follow it with the OpenSpec capability (the folder under `openspec/specs/`).
+Every code file you create or edit carries one `@feature` comment line per feature it serves, so all code for a feature is one grep away (`grep -rn "@feature City Note Capture" .`).
+- Format, in the file's top comment: `// @feature City Note Capture (city-note-capture)`. The name is a Title Case feature name: reuse an existing one (grep `@feature` first), use `GLOSSARY.md` terms, and follow it with the OpenSpec capability (the folder under `openspec/specs/`).
 - Shared code lists every feature that uses it. When new work reuses a file, add that work's tag to the file.
 - Files that cannot hold comments (JSON, generated) are exempt.
 

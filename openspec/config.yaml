@@ -2,16 +2,15 @@ schema: spec-driven
 
 # Constraints an agent cannot infer by reading the code. General project docs stay in CLAUDE.md.
 context: |
-  Use the terms defined in GLOSSARY.md (Sighting, Owner, Viewer, Analysis, Override, Tone, ...) and none of the synonyms it lists under "Avoid".
+  Use the terms defined in GLOSSARY.md (City Note, Remark, Owner, Viewer, Analysis, Triage, Judgement, Override, Suggestion, ...) and none of the synonyms it lists under "Avoid". "Sighting", "Note" and "Tone" are retired terms.
   Lasting design decisions live in docs/adr/. If an artifact contradicts an ADR, say so explicitly and why it is worth reopening; a new lasting decision gets a new ADR.
-  The analysis prompt contract (docs/spec/analysis-prompt-contract.md) is binding for anything touching the Analysis call, Tones or the output schema; changing it bumps prompt_version.
-  Pre-OpenSpec research and decisions are in docs/wayfinder/ (README.md is the index); read the tickets relevant to the change before proposing.
+  Behaviour lives in openspec/specs/. docs/archive/ holds the pre-OpenSpec plan as background only; it never overrides a spec or ADR.
   The product name is spelled "Rediculous Athens" on purpose.
   Work is committed directly to main; no pull requests unless asked.
 
 rules:
   proposal:
-    - Check docs/wayfinder/README.md ("Not yet specified", "Out of scope", open tickets 12-15) and state which open questions the change settles or leaves open.
+    - State which open questions the change settles or leaves open (the Open Questions in earlier designs, and docs/archive/wayfinder/ where still relevant).
   design:
     - Find existing code and docs with graphify (query, explain, path) before reading source files, once graphify-out/ exists.
     - Before relying on a tool's API, read its vendored docs in docs/vendor/<tool>/; if none exist, fetch its LLM-specific docs (llms.txt, docs-for-AI pages) into docs/vendor/<tool>/ and index them in CLAUDE.md.

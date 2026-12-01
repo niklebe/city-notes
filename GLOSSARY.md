@@ -1,99 +1,131 @@
 # Rediculous Athens
 
-A public, comedic gallery of everyday infrastructure problems in Athens city centre. One person photographs them; viewers browse them as a list and a map.
+A public, comedic gallery of everyday infrastructure problems in Athens city centre. One person records them as City Notes; Viewers browse them as a photo wall and a map, and suggest what the site should do next.
+
+The name is spelled "Rediculous" on purpose.
 
 ## Language
 
 ### People
 
 **Owner**:
-The single person who captures and uploads Sightings and can correct or hide them.
-_Avoid_: Admin, user, uploader, contributor
+The single person who captures City Notes, reviews and corrects them, and moderates the feedback board. The only privileged identity.
+_Avoid_: Admin, user, uploader, contributor, moderator
 
 **Viewer**:
-Anyone browsing the public site. Read-only, anonymous.
-_Avoid_: Visitor, user, citizen
+Anyone browsing the public site. Anonymous. Can read City Notes and can suggest and vote on the feedback board, nothing else.
+_Avoid_: Visitor, user, citizen, guest
 
 ### The record
 
-**Sighting**:
-One photo of one problem at one place and time, together with everything known and generated about it. The unit shown in the list and on the map.
-_Avoid_: Report, observation, complaint, post, entry
+**City Note**:
+One photo of one problem at one place and time, together with everything known and generated about it. The unit shown on the photo wall, on its detail page and on the map.
+_Avoid_: Sighting (retired), Note (retired), report, observation, complaint, post, entry, issue
 
-**Note**:
-The Owner's optional own words about a Sighting. Shown publicly with it and given to the Analysis as context.
-_Avoid_: Description, comment, caption
-
-**Analysis**:
-The automated pass that looks at a Sighting's photo and produces its Category, Severity, Ridiculousness, Caption and Joke.
-_Avoid_: Classification, processing, AI result
+**Remark**:
+The Owner's optional own words about a City Note, up to 500 characters in Greek or English. Shown publicly with it and given to the Analysis as context.
+_Avoid_: Note (retired), description, comment, caption
 
 **Caption**:
-The plain, factual line saying what the problem is. Generated, in Greek and English.
-_Avoid_: Description, title
+The plain, factual sentence saying what the problem is, at most about 12 words. Generated in Greek and in English.
+_Avoid_: Description, title, summary
 
 **Joke**:
-The funny line about the problem. Generated, in Greek and English, written in the same pass as the Caption rather than translated.
-_Avoid_: Roast, punchline, description
-
-**Tone**:
-The comedic register a Joke is written in (for example deadpan reporter or mock-bureaucrat). Varies from Sighting to Sighting and may differ between the Greek and English Joke of the same Sighting, each chosen for what fits its language best.
-_Avoid_: Style, voice, persona, mood
+The funny line about the problem, one or two sentences of at most about 25 words. Generated in Greek and in English, each written natively in its own language rather than translated.
+_Avoid_: Roast, punchline, description, quip
 
 **Override**:
-An Owner's correction of any generated field. The original generated value is kept alongside it.
-_Avoid_: Edit, fix
+An Owner's correction of a generated field (Category, Severity, Ridiculousness, Caption, Joke or an Attribute). The generated value is always kept alongside it; public views show the Override where one exists.
+_Avoid_: Edit, fix, correction
 
 **Hidden**:
-A Sighting the Owner has withdrawn from public view without deleting it.
-_Avoid_: Deleted, unpublished, archived
+A City Note the Owner has withdrawn from every public view without deleting it. Independent of Status, and reversible.
+_Avoid_: Deleted, unpublished, archived, removed
+
+### Analysis
+
+**Analysis**:
+The automated, layered pass that turns a City Note's photo into its metadata: L0 deterministic checks, L1 Triage, L2 Judgement, L3 agreement check. Each layer's result is stored separately and never overwritten.
+_Avoid_: Classification, processing, AI result, pipeline run
+
+**Triage**:
+The L1 layer and its stored result: typed answers from a cheap model about whether a problem is visible, which problem family it belongs to, each Attribute, and whether faces or number plates are visible, each with a confidence. A second opinion; it never decides the Category.
+_Avoid_: Pre-check, screening, filter
+
+**Judgement**:
+The L2 layer and its stored result: one detailed vision-model call returning a private observation, the Category, Severity, Ridiculousness, Captions, Jokes, a confidence and whether the Remark contradicts the photo.
+_Avoid_: Classification, verdict, analysis result
+
+**Attribute**:
+A yes/no/unsure property of a City Note from a closed, versioned list, such as "on the sidewalk", "blocks a wheelchair or pram" or "vehicle involved". Filled by Triage, overridable by the Owner, public as a filter.
+_Avoid_: Tag, label, flag, feature
 
 ### Classification
 
 **Category**:
-The single primary kind of problem a Sighting shows, drawn from a closed, versioned list (the Taxonomy).
-_Avoid_: Type, tag, label
+The single primary kind of problem a City Note shows, drawn from the Taxonomy. Owned by the Judgement.
+_Avoid_: Type, tag, label, class
 
 **Taxonomy**:
-The closed, versioned list of Categories. Always includes `other` (a real problem that fits nothing) and `unclassifiable` (no problem recognisable, or the photo could not be analysed).
-_Avoid_: Tag set, labels
+The closed, versioned list of Categories, each mapped to one Origin and one or more problem families. Always includes `other` (a real problem that fits nothing) and `unclassifiable` (no problem recognisable, or the photo could not be analysed).
+_Avoid_: Tag set, labels, category list
 
 **Origin**:
 The group a Category belongs to, saying who is responsible: **Neglect** (nobody maintained it), **Misuse** (someone else broke or blocked it), **Municipal-made** (the city itself built, left or placed it that way). Derived from the Category, never set separately.
-_Avoid_: Cause, culprit, blame
+_Avoid_: Cause, culprit, blame, group
 
 **Severity**:
-How bad the problem is for people on foot: `nuisance`, `hazard` or `dangerous`. Honest, not comedic.
-_Avoid_: Priority, risk, score
+How bad the problem is for people on foot: `nuisance`, `hazard` or `dangerous`. Honest, not comedic. Empty for `unclassifiable`.
+_Avoid_: Priority, risk, score, danger level
 
 **Ridiculousness**:
-How absurd the problem is: `mild`, `notable` or `legendary`. The comedic headline axis, independent of Severity.
+How absurd the problem is: `mild`, `notable` or `legendary`. The comedic headline axis, independent of Severity. Empty for `unclassifiable`.
 _Avoid_: Funniness, absurdity score, rating
 
 ### Place and time
 
 **Location**:
-The point where the problem is, with an accuracy and a source (`device` or `manual-pin`). The Owner may adjust it.
-_Avoid_: Position, coordinates, address
+The point where the problem is, with an accuracy in metres and a source (`device` or `manual-pin`). The Owner may move it; the original device Location is kept.
+_Avoid_: Position, coordinates, address, GPS
 
 **Neighbourhood**:
-The City of Athens neighbourhood containing a Sighting's Location, derived from official polygons. Empty for Sightings outside the city.
-_Avoid_: Area, zone, suburb
+The City of Athens neighbourhood containing a City Note's Location, derived from official polygons. Empty for City Notes outside the city.
+_Avoid_: Area, zone, suburb, quarter
 
 **District**:
 The City of Athens municipal district that contains the Neighbourhood.
-_Avoid_: Region, ward
+_Avoid_: Region, ward, municipality
 
 **Captured at**:
-The device time when the photo was taken. The Sighting's public date.
-_Avoid_: Created at, date
+The device time when the photo was taken. The City Note's public date.
+_Avoid_: Created at, date, taken at
 
 **Uploaded at**:
-The time the Sighting reached the server. Bookkeeping only.
-_Avoid_: Posted at
+The time the City Note reached the server. Bookkeeping only.
+_Avoid_: Posted at, created at
 
 ### Lifecycle
 
 **Status**:
-Where a Sighting is in its life: `uploaded`, `analysing`, `published`, `needs-review`, `failed`. Sightings with a real Category publish automatically; an `unclassifiable` result, a Note that contradicts the photo, or an Analysis that was refused or produced unusable output waits in `needs-review` until the Owner overrides its Category or hides it.
-_Avoid_: State, stage
+Where a City Note is in its life: `uploaded`, `analysing`, `published`, `needs-review` or `failed`. The value stored in Postgres is the only authority. L3 publishes automatically when the layers agree with enough confidence; disagreement, low confidence, a Remark that contradicts the photo, `unclassifiable` or unusable model output send the City Note to `needs-review`; exhausted transient retries make it `failed`.
+_Avoid_: State, stage, phase
+
+### Feedback board
+
+**Suggestion**:
+A Viewer's anonymous proposal for the site roadmap: a title, an optional body and an optional display name. `pending` until the Owner approves, rejects or merges it; only approved Suggestions are public.
+_Avoid_: Feature request, idea, ticket, post, feedback item
+
+**Vote**:
+One browser's upvote on an approved Suggestion, tied to an anonymous voter id cookie. At most one per browser per Suggestion, and removable.
+_Avoid_: Like, upvote count, rating
+
+**Roadmap status**:
+The Owner's public answer to where an approved Suggestion stands: `open`, `planned`, `in-progress`, `done` or `declined`. Separate from the moderation status.
+_Avoid_: Progress, state, Status (that is a City Note's)
+
+## Retired terms
+
+- **Sighting**: the old name for a City Note. Do not use.
+- **Note**: the old name for a Remark. Do not use; it clashes with "City Note".
+- **Tone**: the old per-language comedic register with shortlists. Dropped; Jokes come from one plain prompt.
