@@ -33,7 +33,7 @@ describe('parseEnv', () => {
       JEV_API_KEY: 'j',
       WEB_INTERNAL_URL: 'http://web:3000',
     });
-    expect(env.L1_MODEL).toBe('jev-1.14.0');
+    expect(env.L1_MODEL).toBe('typesafe/jev-1.14');
     expect(env.L2_MODEL).toBe('claude-sonnet-5-5');
     expect(env.L1_HIGH_CONFIDENCE).toBe(0.85);
     expect(env.WORKER_CONCURRENCY).toBe(2);

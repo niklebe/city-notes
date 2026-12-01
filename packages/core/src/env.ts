@@ -43,8 +43,10 @@ export const webEnvSchema = commonEnvSchema.extend({
 export const workerEnvSchema = commonEnvSchema.extend({
   ANTHROPIC_API_KEY: z.string().min(1),
   JEV_API_KEY: z.string().min(1),
-  JEV_BASE_URL: url.default('https://api.typesafe.ai'),
-  L1_MODEL: z.string().default('jev-1.14.0'),
+  /** Full Jev endpoint: the thejevai.com gateway (model `typesafe/jev-1.14`) or TypeSafe direct
+   *  (`https://api.typesafe.ai/v1/systemone`, model `jev-1.14.0`). */
+  JEV_BASE_URL: url.default('https://thejevai.com/v1/systemone'),
+  L1_MODEL: z.string().default('typesafe/jev-1.14'),
   L1_FALLBACK_MODEL: z.string().default('claude-haiku-5-5'),
   L2_MODEL: z.string().default('claude-sonnet-5-5'),
   L1_HIGH_CONFIDENCE: prob(0.85),
