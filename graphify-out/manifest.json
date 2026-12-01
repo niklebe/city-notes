@@ -318,9 +318,9 @@
     "semantic_hash": "5d30632f6e0f23181b85e36e44d2dc53"
   },
   "openspec/changes/redefine-project-foundation/tasks.md": {
-    "mtime": 1796163780.6834962,
-    "seen": 1796163845.2514155,
-    "ast_hash": "594a2fdcd9b6c55c05ccdbb75260292b",
+    "mtime": 1796165358.950692,
+    "seen": 1796165390.1362112,
+    "ast_hash": "2d319c0dc1f7a1d8a71ae286bff54ece",
     "semantic_hash": ""
   },
   "apps/web/app/api/health/route.ts": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "docs/operations.md": {
-    "mtime": 1796162991.7732098,
-    "seen": 1796163845.2506607,
-    "ast_hash": "59e7551a026388f62a04c9c8d4adb01c",
+    "mtime": 1796165358.944692,
+    "seen": 1796165390.1358285,
+    "ast_hash": "99e3cd9e9e8da9a0a3b3c306f8acb75f",
     "semantic_hash": ""
   },
   "apps/web/app/api/internal/revalidate/route.ts": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/analysis/adapters.test.ts": {
-    "mtime": 1796160884.8773594,
-    "seen": 1796162835.4740167,
-    "ast_hash": "74da9beb923f97cb4c1e9f65b9ce9727",
+    "mtime": 1796165301.6614625,
+    "seen": 1796165390.1315885,
+    "ast_hash": "9af04937c5c84f78b27d97707ca2bcef",
     "semantic_hash": ""
   },
   "packages/core/src/analysis/anthropic.ts": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/analysis/jev.ts": {
-    "mtime": 1796160921.5668154,
-    "seen": 1796162835.4740229,
-    "ast_hash": "25eb8e42ec18dcb4e5981fc9b4150f0e",
+    "mtime": 1796165277.3747902,
+    "seen": 1796165390.1316986,
+    "ast_hash": "bbfb1c06b0f5ef2f4cd042f1708546f3",
     "semantic_hash": ""
   },
   "packages/core/src/analysis/prompts.ts": {
@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/pipeline/triage.ts": {
-    "mtime": 1796162223.587842,
-    "seen": 1796162835.4747267,
-    "ast_hash": "70387dbf5eca62ee0c50f6a1adbf0913",
+    "mtime": 1796165301.6614625,
+    "seen": 1796165390.1335227,
+    "ast_hash": "379d3cbea6aeb2cf1c06a4680fac8f17",
     "semantic_hash": ""
   },
   "packages/core/src/places-seed.int.test.ts": {
@@ -1119,6 +1119,12 @@
     "mtime": 1796162906.5492046,
     "seen": 1796163845.2485962,
     "ast_hash": "705a6b25ebda4c427844fc4f0506ca11",
+    "semantic_hash": ""
+  },
+  "packages/core/scripts/run-sample.ts": {
+    "mtime": 1796165303.4434385,
+    "seen": 1796165390.1308584,
+    "ast_hash": "1d4219ab1aed92e2325495483ce4a813",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
