@@ -25,7 +25,7 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 
 - [x] 4.1 Drizzle schema and the first migration: extensions (`postgis`, `pg_trgm`, `unaccent`), the tables from design.md D9 and the `public_city_note` view. Verify: an integration test against a Postgres test container applies the migration and asserts that the view hides `needs-review` and Hidden rows.
 - [x] 4.2 `migrate.js` with the advisory lock, wired into both image entrypoints. Verify: an integration test starts two migrators at once, exactly one applies the migrations, and a failing migration exits non-zero.
-- [ ] 4.3 Storage client in `packages/core` (S3 SDK, Hetzner endpoint, keys derived only from the City Note id). Verify: unit tests for key derivation, and an integration test of put/get against MinIO.
+- [x] 4.3 Storage client in `packages/core` (S3 SDK, Hetzner endpoint, keys derived only from the City Note id). Verify: unit tests for key derivation, and an integration test of put/get against MinIO.
 - [ ] 4.4 Owner auth: sign-in page, HMAC cookie carrying the secret version, Redis sliding-window rate limit, and a guard helper for Owner routes and actions. Verify: tests cover a correct secret, a wrong secret, the 6th attempt being throttled, and a version bump revoking old cookies.
 - [ ] 4.5 Health checks for web and worker (the worker's checks Redis and Postgres). Verify: the worker's check fails in a test when Redis is unreachable.
 - [ ] 4.6 Cache-header helpers (`public, s-maxage=60, stale-while-revalidate=300`, `private, no-store`, immutable for images) applied to the route groups. Verify: a test asserts that Owner and write routes never send a public `Cache-Control`.

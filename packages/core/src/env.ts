@@ -20,6 +20,8 @@ export const commonEnvSchema = z.object({
   S3_ACCESS_KEY_ID: z.string().min(1),
   S3_SECRET_ACCESS_KEY: z.string().min(1),
   S3_BUCKET_PHOTOS: z.string().min(3),
+  /** Hetzner uses virtual-host addressing; the local gateway needs path-style. */
+  S3_FORCE_PATH_STYLE: z.stringbool().default(false),
   /** Shared secret for the internal revalidation route (worker -> web). */
   REVALIDATE_SECRET: secret(),
 });
