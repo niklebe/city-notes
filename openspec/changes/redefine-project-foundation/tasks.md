@@ -39,7 +39,7 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 - [ ] 5.3 IndexedDB outbox with retry on `visibilitychange` and `online`, plus the pending/failed list with retry and discard. Verify: a Playwright test with the network turned off queues a capture and uploads it once the network returns.
 - [ ] 5.4 Upload route handler: auth, validation (photo present, at most 15 MB, Location present, out-of-area flag), stream to storage, idempotent insert by the id generated on the phone, queue `ingest`. Verify: integration tests for success, missing Location, a duplicate id returning the existing City Note, and an out-of-area City Note being flagged.
 - [ ] 5.5 Owner Location correction that keeps the device Location and triggers Neighbourhood recomputation. Verify: an integration test moves a pin across a Neighbourhood boundary and asserts the new Neighbourhood.
-- [ ] 5.6 Write the owner device-test checklist (archived ticket #15: iOS standalone geolocation prompt persistence, Android EXIF on camera captures, iOS map performance) into `docs/operations.md` for the Owner to run. Verify: the checklist exists, with a place to record results.
+- [x] 5.6 Write the owner device-test checklist (archived ticket #15: iOS standalone geolocation prompt persistence, Android EXIF on camera captures, iOS map performance) into `docs/operations.md` for the Owner to run. Verify: the checklist exists, with a place to record results.
 
 ## 6. City Note Analysis
 
