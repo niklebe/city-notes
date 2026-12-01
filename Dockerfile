@@ -17,7 +17,8 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 FROM deps AS build
 COPY . .
-RUN pnpm --filter @ra/web build \
+RUN pnpm --filter @ra/core build \
+ && pnpm --filter @ra/web build \
  && pnpm --filter @ra/worker build \
  && pnpm --filter @ra/worker deploy --prod /out/worker
 
@@ -27,9 +28,12 @@ WORKDIR /app
 RUN groupadd --system app && useradd --system --gid app app
 
 FROM runtime AS web
+ENV MIGRATIONS_DIR=/app/migrate/drizzle
 COPY --from=build --chown=app:app /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=app:app /repo/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=app:app /repo/apps/web/public ./apps/web/public
+COPY --from=build --chown=app:app /repo/packages/core/dist/migrate.js ./migrate/migrate.js
+COPY --from=build --chown=app:app /repo/packages/core/drizzle ./migrate/drizzle
 COPY --chown=app:app docker/web-entrypoint.sh /usr/local/bin/entrypoint
 USER app
 ENV PORT=3000 HOSTNAME=0.0.0.0
@@ -37,7 +41,10 @@ EXPOSE 3000
 ENTRYPOINT ["entrypoint"]
 
 FROM runtime AS worker
+ENV MIGRATIONS_DIR=/app/migrate/drizzle
 COPY --from=build --chown=app:app /out/worker ./
+COPY --from=build --chown=app:app /repo/packages/core/dist/migrate.js ./migrate/migrate.js
+COPY --from=build --chown=app:app /repo/packages/core/drizzle ./migrate/drizzle
 COPY --chown=app:app docker/worker-entrypoint.sh /usr/local/bin/entrypoint
 USER app
 ENTRYPOINT ["entrypoint"]
