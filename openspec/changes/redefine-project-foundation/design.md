@@ -93,7 +93,7 @@ One Dockerfile with two build targets (`web` and `worker`) produces two images.
              phash,       questions    structured  status update,
              nbhd lookup               output      revalidateTag
 ```
-- Each job's id is `{noteId}:{stage}:{promptVersion}:{taxonomyVersion}`, so adding the same job twice does nothing. Each stage writes its result row before queueing the next stage, which means a retried stage finds its stored result and skips the model call.
+- Each job's id is `{noteId}_{stage}_{promptVersion}_{taxonomyVersion}` (BullMQ forbids `:` in custom ids), so adding the same job twice does nothing. Each stage writes its result row before queueing the next stage, which means a retried stage finds its stored result and skips the model call.
 - A repeatable `sweep` job, every 5 minutes, requeues City Notes stuck in `uploaded` or `analysing` for more than 15 minutes.
 - Retries:
   - Transient errors (rate limits, 5xx, timeouts) get 5 attempts with exponential backoff over about 30 minutes, then the City Note becomes `failed`.
