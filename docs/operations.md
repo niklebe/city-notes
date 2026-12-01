@@ -29,6 +29,8 @@ How to run:
 | 1 | iOS standalone: geolocation prompt persists across launches? | | | | |
 | 2 | Android Chrome: EXIF GPS survives `capture` photos? | | | | |
 | 3 | iOS Safari: map with ~50 markers smooth and correctly scaled? | | | | |
+| 4 | Android Chrome: "Install app", then launch from the home screen: opens standalone (no browser bar) on the capture screen when signed in? | | | | |
+| 5 | iOS Safari: "Add to Home Screen", then launch: opens standalone on the capture screen when signed in? | | | | |
 
 ## Pipeline cost and disagreement
 

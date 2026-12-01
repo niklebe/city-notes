@@ -1,5 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 import path from 'node:path';
+import { withSerwist } from '@serwist/turbopack';
 import type { NextConfig } from 'next';
 import { nextHeaders } from './lib/cache-headers';
 
@@ -15,4 +16,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);

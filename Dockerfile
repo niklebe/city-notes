@@ -16,6 +16,9 @@ COPY packages/core/package.json packages/core/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 FROM deps AS build
+# Versions the service worker's precached offline page; pass --build-arg BUILD_REVISION=$(git rev-parse HEAD).
+ARG BUILD_REVISION
+ENV BUILD_REVISION=$BUILD_REVISION
 COPY . .
 RUN pnpm --filter @ra/core build \
  && pnpm --filter @ra/web build \

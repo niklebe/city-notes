@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "gen:tokens": "node scripts/gen-utopia.mjs",
-    "test:e2e": "next build && playwright test"
+    "test:e2e": "next build && playwright test",
+    "gen:icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
     "@ra/core": "workspace:*",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "@serwist/turbopack": "9.6.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "^14.6.13",
@@ -34,10 +36,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "31.0.1",
+    "serwist": "9.6.0",
+    "sharp": "^0.35.6",
     "typescript": "^5",
     "utopia-core": "1.6.0",
     "vitest": "^5.1.2"

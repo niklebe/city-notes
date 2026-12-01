@@ -1,0 +1,52 @@
+/// <reference lib="esnext" />
+/// <reference lib="webworker" />
+// @feature City Note Capture (city-note-capture)
+// Service worker. Deliberately conservative: it precaches the build and the offline page, caches
+// static assets, and never caches Owner pages, APIs or image variants (those must stay fresh and
+// private). The capture outbox lives in IndexedDB and does not depend on this worker.
+import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
+import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist, StaleWhileRevalidate } from 'serwist';
+
+declare global {
+  interface WorkerGlobalScope extends SerwistGlobalConfig {
+    __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
+  }
+}
+declare const self: ServiceWorkerGlobalScope;
+
+const serwist = new Serwist({
+  precacheEntries: self.__SW_MANIFEST,
+  skipWaiting: true,
+  clientsClaim: true,
+  navigationPreload: true,
+  runtimeCaching: [
+    {
+      matcher: ({ url, sameOrigin }) =>
+        sameOrigin &&
+        (url.pathname.startsWith('/api/') ||
+          url.pathname.startsWith('/owner') ||
+          url.pathname.startsWith('/img/')),
+      handler: new NetworkOnly(),
+    },
+    {
+      matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/_next/static/'),
+      handler: new CacheFirst({
+        cacheName: 'next-static',
+        plugins: [new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 30 * 24 * 3600 })],
+      }),
+    },
+    {
+      matcher: ({ request, sameOrigin }) =>
+        sameOrigin && ['image', 'font', 'style'].includes(request.destination),
+      handler: new StaleWhileRevalidate({
+        cacheName: 'static-assets',
+        plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 7 * 24 * 3600 })],
+      }),
+    },
+  ],
+  fallbacks: {
+    entries: [{ url: '/~offline', matcher: ({ request }) => request.destination === 'document' }],
+  },
+});
+
+serwist.addEventListeners();
