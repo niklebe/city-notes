@@ -14,6 +14,7 @@ Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.
 - **Map**: MapLibre GL via react-map-gl, maptoolkit.org basemap behind a configurable style URL (ADR 0008)
 - **Analysis**: L1 Jev `jev-1.14.0` (fallback `claude-haiku-5-5`), L2 `claude-sonnet-5-5` structured output, all behind provider-agnostic adapters (ADR 0005); closed, versioned Taxonomy and Attributes (ADR 0006)
 - **Feedback board**: anonymous Suggestions and Votes, Turnstile, Owner moderation (ADR 0009)
+- **Design**: Utopia fluid type/space scales (`apps/web/app/styles/utopia.css`, generated) for all layout and style; Radix Primitives for interactive components (ADR 0010)
 
 ## Where knowledge lives
 - `GLOSSARY.md`: domain terms (City Note, Remark, Triage, Judgement, ...). Use them, and avoid the synonyms each entry lists. "Sighting", "Note" and "Tone" are retired.
@@ -81,3 +82,5 @@ All fetched 2026-12-01 unless noted. Each folder holds the tool's `llms.txt` (as
 - [Hetzner Object Storage](docs/vendor/hetzner-object-storage/): overview, supported S3 actions, FAQs (general, buckets/objects, credentials), creating buckets and keys, using S3 libraries, lifecycle rules (no llms.txt for this section; pages from docs.hetzner.com)
 - [Coolify](docs/vendor/coolify/): Dockerfile build pack, env vars, health checks, rolling updates, GitHub auto-deploy and app, Postgres, Redis, database backups, Cloudflare Tunnels, S3, servers
 - [Serwist](docs/vendor/serwist/): Next.js PWA service worker: getting started (webpack), Turbopack guide, configuring, core `Serwist` class (no llms.txt; HTML converted)
+- [Utopia](docs/vendor/utopia/): fluid type scales, fluid space palette (designing and painting with it), modular scales, the type/space/grid calculators, and the `utopia-core` README (the generator behind `utopia.css`) (no llms.txt; HTML converted)
+- [Radix Primitives](docs/vendor/radix/): introduction, getting started, styling, animation, accessibility; Dialog, Toggle Group, Select, Toast, Popover, Tabs, Checkbox, Slider (no llms.txt; HTML converted)

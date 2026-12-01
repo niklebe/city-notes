@@ -1,0 +1,57 @@
+/* @feature Platform Infrastructure (platform-infrastructure) */
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-xl-2xl, var(--space-xl));
+}
+.card {
+  width: min(100%, 26rem);
+  padding: var(--space-m-l);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  --flow-space: var(--space-m);
+}
+.title {
+  font-size: var(--step-3);
+}
+.lede {
+  color: var(--color-muted);
+  font-size: var(--step-n1);
+}
+.form {
+  --flow-space: var(--space-2xs);
+}
+.label {
+  display: block;
+  font-weight: 600;
+  font-size: var(--step-n1);
+}
+.input {
+  display: block;
+  width: 100%;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-bg);
+}
+.error {
+  color: var(--color-danger);
+  font-size: var(--step-n1);
+}
+.button {
+  margin-block-start: var(--space-s);
+  width: 100%;
+  padding: var(--space-xs) var(--space-s);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 600;
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
