@@ -1,0 +1,5 @@
+# Keep the knowledge graph to live code, current specs and project docs.
+# Archived OpenSpec changes repeat their deltas already folded into openspec/specs/.
+openspec/changes/archive/
+# Vendored third-party docs are large reference copies, read on demand from CLAUDE.md's index.
+docs/vendor/

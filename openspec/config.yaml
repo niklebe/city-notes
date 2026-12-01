@@ -1,0 +1,24 @@
+schema: spec-driven
+
+# Constraints an agent cannot infer by reading the code. General project docs stay in CLAUDE.md.
+context: |
+  Use the terms defined in GLOSSARY.md (Sighting, Owner, Viewer, Analysis, Override, Tone, ...) and none of the synonyms it lists under "Avoid".
+  Lasting design decisions live in docs/adr/. If an artifact contradicts an ADR, say so explicitly and why it is worth reopening; a new lasting decision gets a new ADR.
+  The analysis prompt contract (docs/spec/analysis-prompt-contract.md) is binding for anything touching the Analysis call, Tones or the output schema; changing it bumps prompt_version.
+  Pre-OpenSpec research and decisions are in docs/wayfinder/ (README.md is the index); read the tickets relevant to the change before proposing.
+  The product name is spelled "Rediculous Athens" on purpose.
+  Work is committed directly to main; no pull requests unless asked.
+
+rules:
+  proposal:
+    - Check docs/wayfinder/README.md ("Not yet specified", "Out of scope", open tickets 12-15) and state which open questions the change settles or leaves open.
+  design:
+    - Find existing code and docs with graphify (query, explain, path) before reading source files, once graphify-out/ exists.
+    - Before relying on a tool's API, read its vendored docs in docs/vendor/<tool>/; if none exist, fetch its LLM-specific docs (llms.txt, docs-for-AI pages) into docs/vendor/<tool>/ and index them in CLAUDE.md.
+  tasks:
+    - End with tasks to run the project's lint and tests (once they exist), check the @feature tags on touched files, and update GLOSSARY.md / docs/adr/ where the change introduces terms or lasting decisions.
+
+operations:
+  apply:
+    guidance:
+      - Run `graphify update .` after changing code.

@@ -1,6 +1,6 @@
 # Analysis prompt contract
 
-Status: resolved in the wayfinder ticket "Grilling: humour voice and analysis prompt contract". Terms are defined in `CONTEXT.md`; the decision is recorded in ADR 0005. The bake-off (separate ticket) tests this contract; it does not change it.
+Status: resolved in the wayfinder ticket "Grilling: humour voice and analysis prompt contract". Terms are defined in `GLOSSARY.md`; the decision is recorded in ADR 0005. The bake-off (separate ticket) tests this contract; it does not change it.
 
 ## Call shape
 

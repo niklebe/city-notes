@@ -97,9 +97,3 @@ _Avoid_: Posted at
 **Status**:
 Where a Sighting is in its life: `uploaded`, `analysing`, `published`, `needs-review`, `failed`. Sightings with a real Category publish automatically; an `unclassifiable` result, a Note that contradicts the photo, or an Analysis that was refused or produced unusable output waits in `needs-review` until the Owner overrides its Category or hides it.
 _Avoid_: State, stage
-
-## Landing page copy
-
-Draft text from the Owner for the future landing page. Kept verbatim, typos included.
-
-> Athenias lose millions of hours every single day to frustration and depression because of the conditions they live in. And yet, they will subornly not do anything to improve their home. Soon there will be robots walking in the streets, but Athens will still not feature any walkable sidewalks. Maybe the residents will change their mind when robots start mistepping and losing their balance because of the broken pavements, trash and potholes. They will say: "It shouldn't pass that robots can't access public space, this is a modern metropolis after all."

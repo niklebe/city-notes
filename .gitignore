@@ -1,0 +1,5 @@
+# graphify rebuild lock
+graphify-out/.rebuild.lock
+
+# graphify rebuilds this cache on every read/update
+graphify-out/cache/
