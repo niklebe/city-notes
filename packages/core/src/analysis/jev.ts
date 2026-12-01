@@ -118,15 +118,18 @@ type Normalised = {
 
 /** Gateway: {code, data: {result: {answers, usage}, creditsUsed}}. TypeSafe: {answers, usage}. */
 export function normaliseJevResponse(body: unknown): Normalised {
-  const b = body as Record<string, any>;
-  if (b?.data?.result?.answers) {
+  const g = body as { data?: { result?: Normalised; creditsUsed?: number } } | null;
+  if (g?.data?.result?.answers) {
     return {
-      answers: b.data.result.answers,
-      usage: b.data.result.usage,
-      credits: b.data.creditsUsed,
+      answers: g.data.result.answers,
+      usage: g.data.result.usage,
+      credits: g.data.creditsUsed,
     };
   }
-  if (b?.answers) return { answers: b.answers, usage: b.usage };
+  const d = body as Partial<Normalised> | null;
+  if (d?.answers) {
+    return { answers: d.answers, usage: d.usage ?? { input_tokens: 0, output_tokens: 0 } };
+  }
   throw new ModelError('invalid-output', 'unrecognised Jev response shape', { raw: body });
 }
 
