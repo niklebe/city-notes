@@ -21,7 +21,7 @@ const recorded = (name: string) =>
 function replay(calls: { status: number; body: unknown }[]) {
   const sent: { url: string; body: unknown; headers: Headers }[] = [];
   let i = 0;
-  const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const f = (async (input: string | URL | Request, init?: RequestInit) => {
     sent.push({
       url: String(input),
       body: JSON.parse(String(init?.body ?? 'null')),
