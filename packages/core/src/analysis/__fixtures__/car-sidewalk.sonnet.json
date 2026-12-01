@@ -1,0 +1,38 @@
+[
+  {
+    "status": 200,
+    "body": {
+      "model": "claude-sonnet-5-5",
+      "id": "msg_011ChbinudHuwL461wiS9CD6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"observation\":\"A narrow sidewalk beside a building. A blue SUV with its driver door open is parked diagonally, with its rear end across the sidewalk and its front in the street, blocking the way. Other cars are parked along the street. The signage and architecture look Central European (a school warning sign, Austrian plates), not Athenian.\",\"category\":\"bad-parking\",\"severity\":\"hazard\",\"ridiculousness\":\"notable\",\"caption_el\":\"Αυτοκίνητο παρκαρισμένο διαγώνια με το πίσω μέρος πάνω στο πεζοδρόμιο και ανοιχτή πόρτα.\",\"caption_en\":\"An SUV parked diagonally with its rear across the sidewalk, door wide open.\",\"joke_el\":\"Το πεζοδρόμιο είναι πολύ στενό για πεζούς, αλλά φαίνεται ότι για ένα SUV βρέθηκε χώρος.\",\"joke_en\":\"The sidewalk was apparently too narrow for pedestrians but just right for a crossover SUV to park across it.\",\"confidence\":\"high\",\"remark_conflict\":false,\"unclassifiable_reason\":null}"
+        }
+      ],
+      "container": null,
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 5022,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 385,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "diagnostics": null
+    }
+  }
+]

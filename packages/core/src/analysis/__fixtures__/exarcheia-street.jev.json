@@ -1,0 +1,105 @@
+[
+  {
+    "status": 200,
+    "body": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "result": {
+          "answers": {
+            "attr_forces-walking-on-road": {
+              "type": "noul",
+              "noul": 0.12
+            },
+            "attr_vehicle-involved": {
+              "type": "noul",
+              "noul": 0.06
+            },
+            "attr_standing-water": {
+              "type": "noul",
+              "noul": 0.03
+            },
+            "attr_active-worksite": {
+              "type": "noul",
+              "noul": 0.07
+            },
+            "attr_night-photo": {
+              "type": "noul",
+              "noul": 0.02
+            }
+          },
+          "usage": {
+            "input_tokens": 687,
+            "output_tokens": 107
+          },
+          "elapsedMs": 948
+        },
+        "creditsUsed": 1
+      }
+    }
+  },
+  {
+    "status": 200,
+    "body": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "result": {
+          "answers": {
+            "problem_visible": {
+              "type": "noul",
+              "noul": 0.28
+            },
+            "family": {
+              "type": "choice",
+              "choice": "pavement-walkway",
+              "probabilities": {
+                "road-surface": 0,
+                "pavement-walkway": 0.34,
+                "waste": 0.01,
+                "vehicles-parking": 0,
+                "street-furniture-lighting": 0.06,
+                "water-drainage": 0,
+                "buildings-utilities": 0.03,
+                "works-obstructions": 0,
+                "accessibility-design": 0.26,
+                "none": 0.3
+              },
+              "confidence": 0.27
+            },
+            "faces_visible": {
+              "type": "noul",
+              "noul": 0.03
+            },
+            "plates_visible": {
+              "type": "noul",
+              "noul": 0.05
+            },
+            "attr_on-sidewalk": {
+              "type": "noul",
+              "noul": 0.71
+            },
+            "attr_on-roadway": {
+              "type": "noul",
+              "noul": 0.16
+            },
+            "attr_at-crossing": {
+              "type": "noul",
+              "noul": 0.06
+            },
+            "attr_blocks-wheelchair-or-pram": {
+              "type": "noul",
+              "noul": 0.29
+            }
+          },
+          "usage": {
+            "input_tokens": 1047,
+            "output_tokens": 260
+          },
+          "elapsedMs": 2069
+        },
+        "creditsUsed": 1
+      }
+    }
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "status": 200,
+    "body": {
+      "model": "claude-haiku-5-5",
+      "id": "msg_011ChbioTj6K6U6DUU5Y1yAo",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS3goKEAgUGAI4AUIIdGhpbmtpbmcSDPqSgsxxn9qr5onqdBoMZajTW0xsRi2+L8QiIjDATFejfaJ2X4xKstNWfvs3drduWv0S0xkinOFx/19wseS1IrgrMVrQd+a1MWUHnn4q+wloIyRDS3yXPJ1TJHdkhhE5YNuOX1lUqFrqk9XJi9cuNpz1kD8gVw9QA9BtG/kS1m7Xcm3Z/SZ0080PJyOKYKo15RKMp8dw4UkiWvMe1KoPAvnTaaUKxui0OVx3X5EtjsMNgwlh7saLbgKaeBGUudpyFfZGioyHo4385p3z39KaLGQZ0DOX6oQyMnTJglgGaygzkjr6JBjepmdYBHqZeWDDXbQ+fHh6P6pKCw7hLksxBO0WRu5KHp7gIeRfsCPaRL4gaCWWxyD45a3nOtnvA3DDG0gjHuCY7cOVZqRkUXi00x8X1Fac2fnzPRsWxCSH4GlTBt6zk8r/7HOPPStD6a6wiyLtsbTJMR54lz5Akjpkt9B3+VIKqfNOSSiU9kYG2ET6u6YLnCJO8sVDbD3NLsuRvTUssVuJ0KdrqMcWfvsKWlrRX7RuOuOn+QifLtLlyzwXdd9nWPxTwVrfO2VRrPVPETliUB7Sp1OO3uaUwYqNgjKoz1nBNjxKYqOD3c0QpiowfVIvksKFYkD2xqiv9Q+vepnCBJ/75qM8zmImdYuEkNeUdCjskgIMaKq536SE772RhUcdVdE4iMR/7ewDGdr/Q5JzJN08XjR0QufshBvNz+eCY2csLlUi+AM9xbXPpzStHD1iIqclPdtgs59a8XiykcARj7c8Ss4bDdJU6Oi/BTAnZ/uw/4Bpzmd/blWrL5wLzNTNpJjJX8ayvW4wC9UAid7aulVZ9YYvb0Dm63vMADoe8Q3pNaPNWcLymSbJIp7W+RP2ldjO1rbjPsWUle14heri3H82ZYr20/msuQeteWzDvdIx6tiqZLvCO+HkpMkcOhmhpFrAE0d5XPbLqy6LrcMi9XQ5Lk2+dqJAtyd0ws8RNpcvNlfnZnx1FgCLx0hXvMYShH6qZbZ6xRQLevb0rAMGx4pQHWEaVJjW3EI1dqao2u2mzAxQUQV4C5HqBlUb/gTeMFGmQQ5quQhqTJSsEoT8nj3nmcEDeo7sn1TIGTHRdIydkB+Rh4rjXUH8/ZPGmuE7H2LxKT8aEbJJDc365NXgGMZo1iEZy/w9can5AQkVIUSph0EBU6C9FV8rf3umB4CX06Auc8fqnhEMNUtXOrGRp7VvHRxLQjkX/5aJosdp9ekPdaZbHJFDTEjHxM4nfi7ghmouFzxOlSY5k+XuFSY3g0KtSJQoib2S0NyxH5AAIpwW3tBXtwQ5tsmq09cJze/FPwaPzH3TphLVhvycHIQ5k88vqmY8CuF5H0+eo8bjjNOKjYsVpHB7Eu2lc+RJaW5wRDZ7mWmIJqf+VtfXOBgDdngS3RsEpZmSb7EgdzKL3JZLXHzBr4jH2x0uyHWCEDa1NIvyxSCQLTIynX0sdfGkCXC+0w+qhqdDOI3p7rK2p1At0iCChVX20Z9MFvtYUIj6uYUlleAHrfS4bEfo+mPy3CVL876FbpOrPajnL7yRL5qp2Tg2adliv3bFB0UwueZLtZv4nYHumOVuFZCoQpgs+gozIFjwLqe6ifaTYagxJHCapZlH9a0QnKDw8CdxgfZnQkSn8iDHiYzQqCg5oAMpv62KNVwoV+Ae/H04i2U+a09xPr7frj2MXVyX8ZCLYeo2demyGMd0m7yNBa13ElFOmoaqNS56rPXKGjRIJ0w5C7qKmnttfc8kCUc6tCCnmfK/nCYM3jSBruvHK4NuVIuEO5jOpfTh/0QYAQ=="
+        },
+        {
+          "type": "text",
+          "text": "{\"problem_visible\":true,\"family\":\"buildings-utilities\",\"attributes\":{\"on-sidewalk\":\"no\",\"on-roadway\":\"no\",\"at-crossing\":\"no\",\"blocks-wheelchair-or-pram\":\"no\",\"forces-walking-on-road\":\"no\",\"vehicle-involved\":\"no\",\"standing-water\":\"no\",\"active-worksite\":\"no\",\"night-photo\":\"no\"},\"faces_visible\":false,\"plates_visible\":false,\"confidence\":\"medium\"}"
+        }
+      ],
+      "container": null,
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2062,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 464,
+        "output_tokens_details": {
+          "thinking_tokens": 309
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "diagnostics": null
+    }
+  }
+]

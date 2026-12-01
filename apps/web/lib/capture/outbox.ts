@@ -96,7 +96,11 @@ export function flushOutbox(fetchImpl: typeof fetch = fetch): Promise<void> {
       const entries = await db.getAllFromIndex('entries', 'byCreated');
       for (const e of entries) {
         if (e.status !== 'pending') continue;
-        const outcome = await uploadEntry(e, fetchImpl);
+        // An unexpected error (corrupt entry, browser quirk) must not break the loop or reject
+        // the flush: keep the entry pending and try again on the next trigger.
+        const outcome: UploadOutcome = await uploadEntry(e, fetchImpl).catch(
+          () => 'retry' as const,
+        );
         if (outcome === 'done') await db.delete('entries', e.id);
         else if (outcome === 'retry') {
           await db.put('entries', { ...e, attempts: e.attempts + 1, lastError: 'network' });

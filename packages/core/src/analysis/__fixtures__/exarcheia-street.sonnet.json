@@ -1,0 +1,38 @@
+[
+  {
+    "status": 200,
+    "body": {
+      "model": "claude-sonnet-5-5",
+      "id": "msg_011Chbioi8mZq3VWaPeEPunP",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"observation\":\"A quiet pedestrian street lined with neoclassical buildings, trees and planters. Round stone bollards sit near the left wall. Handwritten graffiti and tags cover the cream facade beside an ornate metal gate. The paving is mostly intact and the street is otherwise tidy.\",\"category\":\"graffiti-vandalism\",\"severity\":\"nuisance\",\"ridiculousness\":\"mild\",\"caption_el\":\"Συνθήματα και ταγκιές στη façade ενός νεοκλασικού σε πεζόδρομο.\",\"caption_en\":\"Scrawled slogans and tags cover the wall of a neoclassical building.\",\"joke_el\":\"Ο πεζόδρομος είναι όμορφος και δεντρόφυτος, αλλά ο τοίχος έχει γίνει ανοιχτός πίνακας ανακοινώσεων χωρίς δημοτική άδεια.\",\"joke_en\":\"A lovely tree-lined lane, where the neoclassical wall doubles as a free notice board nobody asked the council about.\",\"confidence\":\"medium\",\"remark_conflict\":false,\"unclassifiable_reason\":null}"
+        }
+      ],
+      "container": null,
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 3250,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 382,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "diagnostics": null
+    }
+  }
+]

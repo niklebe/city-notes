@@ -1,0 +1,38 @@
+[
+  {
+    "status": 200,
+    "body": {
+      "model": "claude-sonnet-5-5",
+      "id": "msg_011Chbiq1WojH36FUCykacMB",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"observation\":\"Close view of a rural-looking asphalt road with a large oval patch of broken surface filled with loose gravel and dust, surrounded by alligator cracking. Grass verges on both sides. No people or vehicles visible.\",\"category\":\"pothole\",\"severity\":\"hazard\",\"ridiculousness\":\"mild\",\"caption_el\":\"Μεγάλη τρύπα στο οδόστρωμα γεμάτη χαλίκια, με ραγισμένο ασφαλτικό γύρω της.\",\"caption_en\":\"Large road pothole filled with loose gravel and ringed by cracked asphalt.\",\"joke_el\":\"Ο δρόμος δοκίμασε να κάνει μόνος του αποκατάσταση με χαλίκι. Το αποτέλεσμα θυμίζει περισσότερο παραλία παρά άσφαλτο.\",\"joke_en\":\"The road has tried a do-it-yourself repair with loose gravel. It looks less like asphalt and more like a very flat beach.\",\"confidence\":\"high\",\"remark_conflict\":false,\"unclassifiable_reason\":null}"
+        }
+      ],
+      "container": null,
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 4500,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 367,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "diagnostics": null
+    }
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "status": 200,
+    "body": {
+      "model": "claude-sonnet-5-5",
+      "id": "msg_011ChbipMJfFG2GtmxjfQdeS",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"observation\":\"A battered round street bin on a paved sidewalk beside the kerb, piled high with food wrappers, foil, paper and a drink can spilling over the top. A plastic bag hangs off the side, and bottles and litter lie on the ground nearby. The bin is covered in layers of peeled posters and stickers, and a nearby pole has stickers and a tag. Two people stand behind it, with only their legs visible.\",\"category\":\"garbage-overflow\",\"severity\":\"nuisance\",\"ridiculousness\":\"mild\",\"caption_el\":\"Κάδος στο πεζοδρόμιο ξεχειλίζει από σκουπίδια που πέφτουν και γύρω του.\",\"caption_en\":\"A sidewalk bin overflows, with rubbish piled on top and spilling around it.\",\"joke_el\":\"Ο κάδος έχει φτάσει τη χωρητικότητά του και τώρα δοκιμάζει τη στατική του σκουπιδιού πάνω στο σκουπίδι. Η αποκομιδή, προφανώς, είναι θέμα χρόνου.\",\"joke_en\":\"The bin has moved past capacity into structural engineering, stacking rubbish like a tiny landfill skyscraper. Collection day remains a rumour.\",\"confidence\":\"high\",\"remark_conflict\":false,\"unclassifiable_reason\":null}"
+        }
+      ],
+      "container": null,
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 5370,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 451,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "diagnostics": null
+    }
+  }
+]
