@@ -1,6 +1,6 @@
 # Operations
 
-Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the checks the Owner runs on real devices. Sections marked _TODO_ are filled in when that work lands (task 6.11 of `redefine-project-foundation`; the live deploy, production smoke test and Cloudflare cache check belong to a later go-live change).
+Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the checks the Owner runs on real devices. The live deploy, production smoke test and Cloudflare cache check belong to a later go-live change; their sections are marked _TODO_.
 
 ## Deploy
 
@@ -109,7 +109,31 @@ How to run:
 
 ## Pipeline cost and disagreement
 
-_TODO (task 6.11):_ 20-photo end-to-end run against the real APIs.
+Re-run with real captures once they exist: `pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> --json out.json` (needs the dev stack and the keys in `.env`; each photo becomes a City Note in the dev database, visible in the review queue).
+
+### Run 1: 2026-12-02, 20 stock photos
+
+No Owner captures exist yet, so the set is close-ups of the kinds of problems the site is about, freely licensed from Wikimedia Commons ([Potholes](https://commons.wikimedia.org/wiki/Category:Potholes), [Damaged sidewalks](https://commons.wikimedia.org/wiki/Category:Damaged_sidewalks)): 10 potholes (road, sidewalk, gravel-patched, covered, a heap of rubble), 6 broken or uneven sidewalks, plus the 4 earlier fixture photos (pothole, overflowing bin, car on the sidewalk, an Exarchia street). Models: L1 `typesafe/jev-1.14` through thejevai.com, fallback `claude-haiku-5-5`, L2 `claude-sonnet-5-5` at low effort.
+
+| Measure | Result |
+|---|---|
+| Published automatically | 16 of 20 |
+| Sent to review | 4: layer disagreement 3, low L2 confidence 1 |
+| L1 answered by Jev | 19 of 20 (one fell back to Haiku, see below) |
+| Cost per City Note | **$0.0138** (Jev $0.0002, 2 credits; Sonnet $0.0136) |
+| Total | $0.275 (Jev $0.004, Sonnet $0.271) |
+| Time per City Note | 7.3 s on average, all four stages |
+
+Categories from L2: `pothole` 6, `broken-pavement` 6, `botched-repair` 3, `bad-parking`, `garbage-overflow`, `graffiti-vandalism`, `illegal-dumping` and `leftover-hazard` 1 each.
+
+The four review cases were all genuinely ambiguous: a missing patch of sidewalk paving (L1 road surface, L2 `broken-pavement`), the Exarchia street (L1 unsure about the pavement at 0.29, L2 graffiti), a pile of rubble at the kerb (L1 works at 0.28, L2 `illegal-dumping`) and a cluster of potholes L2 itself rated low confidence. No City Note was published with a wrong-looking Category.
+
+Findings and fixes:
+
+- **Jev on detailed wide photos.** A 1568×707 gravel close-up could not be shrunk under the gateway's ~22 KB image budget at JPEG quality 30, so Jev was never called and Haiku answered. `prepareJevImage` now goes down to quality 15 and a 280 px short side; the same photo then fits at 665×300 and Jev answered (road surface, 0.99). The stored Triage now also records the primary model's error whenever the fallback answers.
+- **Sonnet costs more than design D7 estimated** ($0.0136 against $0.006–0.01), mostly output tokens for the bilingual Captions and Jokes. Still under the $0.02 target; at the default cap of 200 L2 calls a day the worst case is about $2.75 a day.
+- **The thejevai credit lasts a long time:** at 2 credits per City Note, the €10 top-up covers roughly 50,000 City Notes, so the switch to TypeSafe direct is not a cost question.
+- Jokes read as written natively in both languages, for example "The repair is a scoop of loose gravel, as if asphalt were optional." / «Το μπάλωμα έγινε με χαλίκια, σαν η άσφαλτος να είναι προαιρετική.» None targeted a person, a business or a plate.
 
 ## Production smoke test and cache safety
 

@@ -1,13 +1,14 @@
 // @feature City Note Analysis (city-note-analysis)
 // Contract tests: real responses recorded by scripts/record-fixtures.ts are replayed through the
 // adapters, so parsing, cost and error classification are checked without network calls.
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createAnthropicClient, createHaikuTriage, createSonnetJudge } from './anthropic';
 import { triageWithFallback } from './fallback';
-import { createJevTriage } from './jev';
+import { createJevTriage, prepareJevImage } from './jev';
 import { ModelError } from './types';
 
 const FIX = path.resolve(import.meta.dirname, '__fixtures__');
@@ -90,6 +91,21 @@ describe('Jev L1 adapter (recorded)', () => {
     expect(await err(401)).toBe('auth');
     expect(await err(400)).toBe('content');
     expect(await err(502)).toBe('transient');
+  });
+});
+
+describe('prepareJevImage', () => {
+  it('fits even a wide, highly detailed photo into the gateway budget', async () => {
+    // Worst case: random noise in a 1568x707 panorama (a gravel close-up failed at quality 30).
+    const noise = await sharp(randomBytes(1568 * 707 * 3), {
+      raw: { width: 1568, height: 707, channels: 3 },
+    })
+      .jpeg({ quality: 85 })
+      .toBuffer();
+    const out = await prepareJevImage(noise, 22_000);
+    const m = await sharp(out).metadata();
+    expect(Math.ceil(out.length / 3) * 4).toBeLessThanOrEqual(22_000);
+    expect(Math.min(m.width!, m.height!)).toBeGreaterThanOrEqual(280);
   });
 });
 

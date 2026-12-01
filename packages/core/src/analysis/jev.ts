@@ -80,8 +80,8 @@ export const JEV_MAX_SIDE = 1568;
 
 /**
  * Fit the photo to the endpoint: within 1568 px, and, when the request body is capped (the
- * gateway rejects bodies over ~32 KB), shrink to a 300 px short side and lower JPEG quality
- * until the base64 image fits the budget.
+ * gateway rejects bodies over ~32 KB), shrink to a 300 px (then 280 px) short side and lower JPEG
+ * quality until the base64 image fits the budget.
  */
 export async function prepareJevImage(jpeg: Buffer, maxImageBase64Bytes: number): Promise<Buffer> {
   const meta = await sharp(jpeg).metadata();
@@ -89,16 +89,20 @@ export async function prepareJevImage(jpeg: Buffer, maxImageBase64Bytes: number)
   const h = meta.height ?? JEV_MAX_SIDE;
   const fits = (b: Buffer) => Math.ceil(b.length / 3) * 4 <= maxImageBase64Bytes;
   if (Math.max(w, h) <= JEV_MAX_SIDE && Math.min(w, h) >= JEV_MIN_SIDE && fits(jpeg)) return jpeg;
-  const short = maxImageBase64Bytes < 200_000 ? 300 : JEV_MAX_SIDE;
-  const scale = Math.min(short / Math.min(w, h), JEV_MAX_SIDE / Math.max(w, h), 1);
-  const width = Math.max(JEV_MIN_SIDE, Math.round(w * scale));
-  const height = Math.max(JEV_MIN_SIDE, Math.round(h * scale));
-  for (const quality of [80, 70, 60, 50, 40, 30]) {
-    const out = await sharp(jpeg)
-      .resize(width, height, { fit: 'fill' })
-      .jpeg({ quality, mozjpeg: true })
-      .toBuffer();
-    if (fits(out)) return out;
+  // Capped bodies: try a 300 px, then the minimum 280 px short side, lowering JPEG quality.
+  // Detailed textures (gravel, foliage) can need quality well below 30 to fit.
+  const shorts = maxImageBase64Bytes < 200_000 ? [300, JEV_MIN_SIDE] : [JEV_MAX_SIDE];
+  for (const short of shorts) {
+    const scale = Math.min(short / Math.min(w, h), JEV_MAX_SIDE / Math.max(w, h), 1);
+    const width = Math.max(JEV_MIN_SIDE, Math.round(w * scale));
+    const height = Math.max(JEV_MIN_SIDE, Math.round(h * scale));
+    for (const quality of [80, 70, 60, 50, 40, 30, 22, 15]) {
+      const out = await sharp(jpeg)
+        .resize(width, height, { fit: 'fill' })
+        .jpeg({ quality, mozjpeg: true })
+        .toBuffer();
+      if (fits(out)) return out;
+    }
   }
   throw new ModelError('content', 'photo cannot be shrunk to fit the Jev request limit');
 }

@@ -58,7 +58,15 @@ export async function triage(
           facesVisible: r.facesVisible,
           platesVisible: r.platesVisible,
           confidences: r.confidences,
-          raw: r.raw as object,
+          // When the fallback answered, keep why the primary failed next to its answer.
+          raw: (outcome.usedFallback
+            ? {
+                primaryError: outcome.primaryError
+                  ? { kind: outcome.primaryError.kind, message: outcome.primaryError.message }
+                  : null,
+                response: r.raw,
+              }
+            : r.raw) as object,
           usage: r.usage,
           costUsd: r.costUsd,
           errorClass: null,

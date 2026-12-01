@@ -53,7 +53,7 @@ Feature tags for code files: `@feature Platform Infrastructure (platform-infrast
 - [x] 6.8 `settle` (L3): agreement rules, `remark_conflict` and `unclassifiable` routing, status update, `revalidateTag` call. Verify: table-driven tests for agree, disagree, low confidence, `not_checked` and Remark conflict.
 - [x] 6.9 Retry classes, backoff, the `failed` status and the daily L2 cap using a Redis counter with next-day delay. Verify: tests show a rate-limit error stays `analysing`, 5 transient failures lead to `failed`, and a City Note over the cap is delayed.
 - [x] 6.10 Owner review queue (phone-first): `needs-review`, `failed` and low-confidence filters, each item with its reason, plus Override (Category, Severity, Ridiculousness, Captions, Jokes, Attributes), Hide/Unhide, Retry and Publish. Verify: Playwright tests: overriding the Category publishes and keeps the generated value; Hide removes the City Note from public views and Unhide restores it; Retry creates a new Judgement.
-- [ ] 6.11 Run the pipeline end to end on 20 sample Athens photos against the real APIs, and record cost per City Note and the disagreement rate in `docs/operations.md`. Verify: the numbers are written down, and the average cost is under $0.02 per City Note.
+- [x] 6.11 Run the pipeline end to end on 20 sample Athens photos against the real APIs, and record cost per City Note and the disagreement rate in `docs/operations.md`. Verify: the numbers are written down, and the average cost is under $0.02 per City Note.
 
 ## 7. Map and list browsing
 
