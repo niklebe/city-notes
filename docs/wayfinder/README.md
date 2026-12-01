@@ -21,7 +21,9 @@ Before the repo moved to OpenSpec (2026-12-01), planning ran as a "wayfinder" ma
 | 14 | [Grilling: MVP filter set and map visualisation experiments](14-grilling-mvp-filter-set-and-map-visualisation-experiments.md) | open |
 | 15 | [Task: owner device tests (iOS geolocation, Android EXIF, iOS marker scaling)](15-task-owner-device-tests-ios-geolocation-android-exif-ios-mar.md) | open |
 
-The open tickets (12–15) are unresolved questions. Pick them up with `openspec-explore` (or as part of a proposal) rather than on GitHub.
+The open tickets (12–15) are unresolved questions. Pick them up with `openspec-explore` (or as part of a proposal) rather than on GitHub. All tickets, the map included, were closed on GitHub on 2026-12-01; this folder is the record.
+
+The UI prototype the tickets refer to on branch `prototype/ui-direction` now lives at [docs/prototypes/ui-direction.html](../prototypes/ui-direction.html); the branch is deleted.
 
 ---
 

@@ -20,6 +20,7 @@ Decided in `docs/adr/` and `docs/wayfinder/`; nothing is installed yet.
 - `docs/wayfinder/`: pre-OpenSpec research and decisions. `README.md` is the index and lists open questions (tickets 12–15).
 - `openspec/specs/`: how the app behaves (the source of truth once changes are archived). Artifact rules live in `openspec/config.yaml`.
 - `docs/landing-page-copy.md`: the Owner's draft landing text, kept verbatim.
+- `docs/prototypes/`: throwaway prototypes kept for reference (`ui-direction.html`: the list/map UI direction; the Owner chose variant C).
 
 ## Code navigation: graphify first
 Once `graphify-out/` exists, it holds a knowledge graph of the repo. Use it to keep token use low.
