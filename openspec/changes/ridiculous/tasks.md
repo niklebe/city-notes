@@ -15,24 +15,24 @@
 ## 3. Languages and data model
 
 - [x] 3.1 Turn Taxonomy and Origin labels (and Attribute labels wherever they are defined) into per-code maps and add the test that every shipped city's languages have a complete pack, Owner catalogue included; verify unit tests pass
-- [ ] 3.2 Add the migration of design D4 and D5 (JSONB values with backfill including the four place tables, renamed address columns and rekeyed lookup names, `deployment`, `site_language`, new trigger and view) and update `schema.ts`; verify an integration test migrates a database holding Greek and English rows with places and addresses and reads the same text from the new columns
-- [ ] 3.3 Make the migrator check the city, seed `site_language` and `category_name` and reindex; verify integration tests for adopting an existing database, refusing a changed city and refusing an unknown search config
-- [ ] 3.4 Update search, filters, public queries, Owner review, `publishNote` and Overrides to per-language values and the city time zone; verify the browse and owner-review integration tests pass, including accent-less Greek search and an English-only fixture city
+- [x] 3.2 Add the migration of design D4 and D5 (JSONB values with backfill including the four place tables, renamed address columns and rekeyed lookup names, `deployment`, `site_language`, new trigger and view) and update `schema.ts`; verify an integration test migrates a database holding Greek and English rows with places and addresses and reads the same text from the new columns
+- [x] 3.3 Make the migrator check the city, seed `site_language` and `category_name` and reindex; verify integration tests for adopting an existing database, refusing a changed city and refusing an unknown search config
+- [x] 3.4 Update search, filters, public queries, Owner review, `publishNote` and Overrides to per-language values and the city time zone; verify the browse and owner-review integration tests pass, including accent-less Greek search and an English-only fixture city
 - [ ] 3.5 Write the Athens converter and `fetch-places.sh` under `cities/athens/` and make `seedPlaces` read the neutral format of design D6; verify the seed test reports 66 Municipalities, 124 Districts, 53 Quarters (38 official) and 143 Neighbourhoods with unchanged slugs, that rerunning the converter reproduces the files, and that cities with no places and with two levels seed
-- [ ] 3.6 Make place assignment follow design D6a; verify the existing Athens place tests pass unchanged and tests cover a city without Municipality boundaries
-- [ ] 3.7 Make the geocoder, address columns, search and public queries use local and Latin forms (D6b) and move transliteration into the `el` language pack; verify unit tests for a non-Latin local language, a Latin one (one request) and one without transliteration, and the street search tests
+- [x] 3.6 Make place assignment follow design D6a; verify the existing Athens place tests pass unchanged and tests cover a city without Municipality boundaries
+- [x] 3.7 Make the geocoder, address columns, search and public queries use local and Latin forms (D6b) and move transliteration into the `el` language pack; verify unit tests for a non-Latin local language, a Latin one (one request) and one without transliteration, and the street search tests
 
 ## 4. Analysis
 
-- [ ] 4.1 Build both prompts and the judgement schema from the City Entry, store per-language Captions and Jokes, bump the prompt versions and add city and prompt hash; verify unit tests pin the rendered Athens prompt, naming "Athens and Attica", and reject output missing a language
-- [ ] 4.2 Reshape the recorded fixtures and update `run-sample.ts` and `record-fixtures.ts`; verify the adapter and pipeline tests pass with no paid call
-- [ ] 4.3 Use the configured area for the provisional out-of-area flag at upload and pin moves and for the warning on the capture screen; verify the location, upload and coordinate tests pass, including Lavrio and swapped coordinates
+- [x] 4.1 Build both prompts and the judgement schema from the City Entry, store per-language Captions and Jokes, bump the prompt versions and add city and prompt hash; verify unit tests pin the rendered Athens prompt, naming "Athens and Attica", and reject output missing a language
+- [x] 4.2 Reshape the recorded fixtures and update `run-sample.ts` and `record-fixtures.ts`; verify the adapter and pipeline tests pass with no paid call
+- [x] 4.3 Use the configured area for the provisional out-of-area flag at upload and pin moves and for the warning on the capture screen; verify the location, upload and coordinate tests pass, including Lavrio and swapped coordinates
 
 ## 5. Web app
 
-- [ ] 5.1 Drive locales, proxy, public and Owner cache rules, service worker matcher, offline page, locale switch, `pick` and date formatting from the City Entry; verify unit tests for one, two and three languages, including the fallback order and an unoffered path
-- [ ] 5.2 Take site name, short name, tagline, city name, boundary credits, manifest, metadata and Owner titles from the entry, and offer only the place levels the city has; verify the PWA e2e test sees "Ridiculous Athens" and the detail page credits ELSTAT with its notice
-- [ ] 5.3 Take map views, pin start, time zone and the out-of-area and Captured at wording from the entry, and render the review form's Caption and Joke fields per Site Language; verify component tests and `pnpm test:e2e` pass
+- [x] 5.1 Drive locales, proxy, public and Owner cache rules, service worker matcher, offline page, locale switch, `pick` and date formatting from the City Entry; verify unit tests for one, two and three languages, including the fallback order and an unoffered path
+- [x] 5.2 Take site name, short name, tagline, city name, boundary credits, manifest, metadata and Owner titles from the entry, and offer only the place levels the city has; verify the PWA e2e test sees "Ridiculous Athens" and the detail page credits ELSTAT with its notice
+- [x] 5.3 Take map views, pin start, time zone and the out-of-area and Captured at wording from the entry, and render the review form's Caption and Joke fields per Site Language; verify component tests and `pnpm test:e2e` pass
 
 ## 6. Docs and spelling
 

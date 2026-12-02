@@ -17,18 +17,27 @@ async function appliedCount(client: pg.Client): Promise<number> {
   return Number(res.rows[0]?.n ?? 0);
 }
 
+/** Work done under the same lock: `before` may refuse the database untouched. */
+export type MigrationSteps = {
+  before?: (client: pg.Client) => Promise<void>;
+  after?: (client: pg.Client) => Promise<void>;
+};
+
 export async function runMigrations(
   databaseUrl: string,
   migrationsFolder: string,
+  steps: MigrationSteps = {},
 ): Promise<{ applied: number }> {
   const client = new pg.Client({ connectionString: databaseUrl });
   await client.connect();
   try {
     await client.query('select pg_advisory_lock($1)', [MIGRATION_LOCK_KEY]);
     try {
+      await steps.before?.(client);
       const before = await appliedCount(client);
       await migrate(drizzle(client), { migrationsFolder });
       const after = await appliedCount(client);
+      await steps.after?.(client);
       return { applied: after - before };
     } finally {
       await client.query('select pg_advisory_unlock($1)', [MIGRATION_LOCK_KEY]);

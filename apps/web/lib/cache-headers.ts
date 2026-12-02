@@ -2,14 +2,17 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // Cache policy (design.md D12). Cloudflare caches what we mark public; anything for the Owner,
-// anything that writes, and anything that sets a cookie must say private, no-store.
+// anything that writes, and anything that sets a cookie must say private, no-store. Loaded by
+// next.config and the service worker, so it is given the Site Languages rather than reading them.
 export const CACHE_PUBLIC = 'public, s-maxage=60, stale-while-revalidate=300';
 export const CACHE_PRIVATE = 'private, no-store';
 export const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
 
 /** An Owner page, with or without a locale. The service worker keeps these off its caches. */
-export const OWNER_PAGE_PATH = /^\/(?:(?:el|en)\/)?owner(?:\/|$)/;
+export const ownerPagePath = (languages: readonly string[]) =>
+  new RegExp(`^/(?:(?:${languages.join('|')})/)?owner(?:/|$)`);
 
 export type CacheRule = {
   source: string;
@@ -27,44 +30,49 @@ export type CacheRule = {
  * readability: private groups never overlap public ones. Route handlers also set the same value
  * explicitly via the helpers below, so the policy holds even if a rule is missed.
  */
-export const CACHE_RULES: CacheRule[] = [
-  // The root redirects by Accept-Language/cookie to /el or /en, so it must never be shared.
-  { source: '/', value: CACHE_PRIVATE, kind: 'private' },
-  // Owner-only pages and APIs
-  { source: '/owner', value: CACHE_PRIVATE, kind: 'private' },
-  { source: '/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
-  { source: '/:locale(el|en)/owner', value: CACHE_PRIVATE, kind: 'private' },
-  { source: '/:locale(el|en)/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
-  { source: '/api/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
-  // Sign-in and sessions (Better Auth)
-  { source: '/api/auth/:path*', value: CACHE_PRIVATE, kind: 'private' },
-  // Writes
-  { source: '/api/upload', value: CACHE_PRIVATE, kind: 'private' },
-  { source: '/api/feedback/:path*', value: CACHE_PRIVATE, kind: 'private' },
-  // Internal (worker -> web)
-  { source: '/api/internal/:path*', value: CACHE_PRIVATE, kind: 'private' },
-  { source: '/api/health', value: CACHE_PRIVATE, kind: 'private' },
-  // Public reads
-  { source: '/api/map', value: CACHE_PUBLIC, kind: 'public' },
-  { source: '/api/notes', value: CACHE_PUBLIC, kind: 'public' },
-  { source: '/api/notes/:path*', value: CACHE_PUBLIC, kind: 'public' },
-  { source: '/:locale(el|en)', value: CACHE_PUBLIC, kind: 'public' },
-  // Everything else under a locale. It excludes `owner` itself rather than relying on a later
-  // private rule winning, so reordering the rules cannot publish an Owner page.
-  {
-    source: '/:locale(el|en)/:section((?!owner(?:/|$))[^/]+)/:path*',
-    value: CACHE_PUBLIC,
-    kind: 'public',
-  },
-  // Image variants (content never changes for a given URL)
-  { source: '/img/:path*', value: CACHE_IMMUTABLE, kind: 'immutable', routeOnly: true },
-];
+export function cacheRules(languages: readonly string[]): CacheRule[] {
+  const locale = `/:locale(${languages.join('|')})`;
+  return [
+    // The root redirects by Accept-Language/cookie to /el or /en, so it must never be shared.
+    { source: '/', value: CACHE_PRIVATE, kind: 'private' },
+    // Owner-only pages and APIs
+    { source: '/owner', value: CACHE_PRIVATE, kind: 'private' },
+    { source: '/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
+    { source: `${locale}/owner`, value: CACHE_PRIVATE, kind: 'private' },
+    { source: `${locale}/owner/:path*`, value: CACHE_PRIVATE, kind: 'private' },
+    { source: '/api/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
+    // Sign-in and sessions (Better Auth)
+    { source: '/api/auth/:path*', value: CACHE_PRIVATE, kind: 'private' },
+    // Writes
+    { source: '/api/upload', value: CACHE_PRIVATE, kind: 'private' },
+    { source: '/api/feedback/:path*', value: CACHE_PRIVATE, kind: 'private' },
+    // Internal (worker -> web)
+    { source: '/api/internal/:path*', value: CACHE_PRIVATE, kind: 'private' },
+    { source: '/api/health', value: CACHE_PRIVATE, kind: 'private' },
+    // Public reads
+    { source: '/api/map', value: CACHE_PUBLIC, kind: 'public' },
+    { source: '/api/notes', value: CACHE_PUBLIC, kind: 'public' },
+    { source: '/api/notes/:path*', value: CACHE_PUBLIC, kind: 'public' },
+    { source: locale, value: CACHE_PUBLIC, kind: 'public' },
+    // Everything else under a locale. It excludes `owner` itself rather than relying on a later
+    // private rule winning, so reordering the rules cannot publish an Owner page.
+    {
+      source: `${locale}/:section((?!owner(?:/|$))[^/]+)/:path*`,
+      value: CACHE_PUBLIC,
+      kind: 'public',
+    },
+    // Image variants (content never changes for a given URL)
+    { source: '/img/:path*', value: CACHE_IMMUTABLE, kind: 'immutable', routeOnly: true },
+  ];
+}
 
-export function nextHeaders() {
-  return CACHE_RULES.filter((r) => !r.routeOnly).map((r) => ({
-    source: r.source,
-    headers: [{ key: 'Cache-Control', value: r.value }],
-  }));
+export function nextHeaders(languages: readonly string[]) {
+  return cacheRules(languages)
+    .filter((r) => !r.routeOnly)
+    .map((r) => ({
+      source: r.source,
+      headers: [{ key: 'Cache-Control', value: r.value }],
+    }));
 }
 
 export function privateNoStore(headers: HeadersInit = {}): Headers {

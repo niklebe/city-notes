@@ -1,15 +1,18 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // Seeds published City Notes straight into the dev database for public-page tests, and removes
 // them afterwards. Photos are not uploaded: the wall only needs rows (images may 404).
 import { randomUUID } from 'node:crypto';
 import { eq, inArray } from 'drizzle-orm';
+import { resolveCity } from '@city-notes/core/city';
 import { createDb } from '@city-notes/core/db';
 import { cityNote, judgement, triage } from '@city-notes/core/db/schema';
 import { recomputePlace } from '@city-notes/core/location';
 import { envExample } from '../playwright.config';
 
 const env = envExample as Record<string, string>;
+const city = resolveCity(env.CITY);
 
 export function publicSeeder() {
   const { db, pool } = createDb(env.DATABASE_URL!);
@@ -41,13 +44,13 @@ export function publicSeeder() {
       // So a running stack's worker never looks up test rows.
       geocodedAt: new Date(),
       ...(opts.street && {
-        addressRoadEl: opts.street.el,
-        addressRoadEn: opts.street.en,
+        addressRoadLocal: opts.street.el,
+        addressRoadLatin: opts.street.en,
         addressHouseNumber: '12',
         addressPostcode: '106 73',
       }),
     });
-    if (opts.street) await recomputePlace(db, id);
+    if (opts.street) await recomputePlace(db, id, city);
     const [t] = await db
       .insert(triage)
       .values({
@@ -69,10 +72,8 @@ export function publicSeeder() {
         category: opts.category ?? 'broken-pavement',
         severity: 'hazard',
         ridiculousness: opts.ridiculousness,
-        captionEl: 'Δοκιμαστική λεζάντα.',
-        captionEn: opts.captionEn ?? 'A test caption.',
-        jokeEl: 'Δοκιμαστικό αστείο.',
-        jokeEn: 'A test joke.',
+        caption: { el: 'Δοκιμαστική λεζάντα.', en: opts.captionEn ?? 'A test caption.' },
+        joke: { el: 'Δοκιμαστικό αστείο.', en: 'A test joke.' },
         confidence: 'high',
       })
       .returning();

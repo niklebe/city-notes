@@ -1,6 +1,7 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // Owner review queue against the dev stack. Each test seeds its own City Note (photo variants
 // in the bucket, Triage and Judgement rows) and deletes it afterwards.
 import { randomUUID } from 'node:crypto';
@@ -9,6 +10,7 @@ import { DelayedError } from 'bullmq';
 import { eq, inArray } from 'drizzle-orm';
 import { Redis } from 'ioredis';
 import type { JudgeModel, TriageModel } from '@city-notes/core/analysis/types';
+import { resolveCity } from '@city-notes/core/city';
 import { createDb } from '@city-notes/core/db';
 import { cityNote, judgement, triage } from '@city-notes/core/db/schema';
 import { recomputePlace } from '@city-notes/core/location';
@@ -31,6 +33,8 @@ import { ATTRIBUTE_IDS } from '@city-notes/core/taxonomy';
 import { testPhoto } from '@city-notes/core/testing/photos';
 import { envExample } from '../playwright.config';
 import { signInAsOwner } from './helpers';
+
+const city = resolveCity('athens');
 
 const env = envExample as Record<string, string>;
 const { db, pool } = createDb(env.DATABASE_URL!);
@@ -106,10 +110,8 @@ async function seedNote(status: 'needs-review' | 'published', seed: number) {
       category: 'broken-pavement',
       severity: 'hazard',
       ridiculousness: 'notable',
-      captionEl: 'Σπασμένο πεζοδρόμιο.',
-      captionEn: 'Broken pavement.',
-      jokeEl: 'Το πεζοδρόμιο παραιτήθηκε.',
-      jokeEn: 'The pavement has resigned.',
+      caption: { el: 'Σπασμένο πεζοδρόμιο.', en: 'Broken pavement.' },
+      joke: { el: 'Το πεζοδρόμιο παραιτήθηκε.', en: 'The pavement has resigned.' },
       confidence: 'high',
       observation: 'Cracked paving slabs.',
     })
@@ -212,10 +214,8 @@ test('Retry re-runs the Analysis and creates a new Judgement', async ({ page }) 
         category: 'pothole',
         severity: 'hazard',
         ridiculousness: 'mild',
-        caption_el: 'Λακούβα.',
-        caption_en: 'Pothole.',
-        joke_el: 'Αστείο.',
-        joke_en: 'Joke.',
+        caption: { el: 'Λακούβα.', en: 'Pothole.' },
+        joke: { el: 'Αστείο.', en: 'Joke.' },
         confidence: 'high',
         remark_conflict: false,
         unclassifiable_reason: null,
@@ -227,6 +227,7 @@ test('Retry re-runs the Analysis and creates a new Judgement', async ({ page }) 
   };
   const deps = {
     db,
+    city,
     storage,
     redis,
     queue,
@@ -274,7 +275,7 @@ test('the review page shows the places, the address and where its lookup stands'
   const open = () => page.goto(`/owner/review/${id}`);
 
   await db.update(cityNote).set({ geocodedAt: null }).where(eq(cityNote.id, id));
-  await recomputePlace(db, id);
+  await recomputePlace(db, id, city);
   await open();
   await expect(fact('Address')).toHaveText('pending');
   await expect(fact('Municipality')).toHaveText('Athens');
@@ -288,7 +289,7 @@ test('the review page shows the places, the address and where its lookup stands'
 
   await db
     .update(cityNote)
-    .set({ addressRoadEl: 'Ερμού', addressHouseNumber: '3', addressPostcode: '105 63' })
+    .set({ addressRoadLocal: 'Ερμού', addressHouseNumber: '3', addressPostcode: '105 63' })
     .where(eq(cityNote.id, id));
   await open();
   await expect(fact('Address')).toHaveText('Ερμού 3, 105 63');
@@ -301,19 +302,19 @@ test('the review page shows the places, address and labels of its locale', async
     .update(cityNote)
     .set({
       location: { x: 23.7325, y: 37.9885 },
-      addressRoadEl: 'Τοσίτσα',
-      addressRoadEn: 'Tositsa',
+      addressRoadLocal: 'Τοσίτσα',
+      addressRoadLatin: 'Tositsa',
       addressHouseNumber: '19',
       addressPostcode: '106 83',
     })
     .where(eq(cityNote.id, id));
-  await recomputePlace(db, id);
+  await recomputePlace(db, id, city);
   // Moving the point clears the address, as a new lookup would be due: put it back.
   await db
     .update(cityNote)
     .set({
-      addressRoadEl: 'Τοσίτσα',
-      addressRoadEn: 'Tositsa',
+      addressRoadLocal: 'Τοσίτσα',
+      addressRoadLatin: 'Tositsa',
       addressHouseNumber: '19',
       addressPostcode: '106 83',
       geocodedAt: new Date(),
@@ -321,19 +322,19 @@ test('the review page shows the places, address and labels of its locale', async
     .where(eq(cityNote.id, id));
   const fact = (name: string) => page.locator(`dt:text-is("${name}") + dd`);
   const overrideFields = async () => {
-    for (const field of ['captionEl', 'captionEn', 'jokeEl', 'jokeEn'])
-      await expect(page.locator(`textarea#${field}`)).toBeEditable();
+    for (const field of ['caption.el', 'caption.en', 'joke.el', 'joke.en'])
+      await expect(page.locator(`textarea[id="${field}"]`)).toBeEditable();
   };
 
   await page.goto(`/en/owner/review/${id}`);
-  await expect(page).toHaveTitle('Review City Note · Rediculous Athens');
+  await expect(page).toHaveTitle('Review City Note · Ridiculous Athens');
   await expect(fact('Address')).toHaveText('Tositsa 19, 106 83');
   await expect(fact('Municipality')).toHaveText('Athens');
   await expect(fact('District')).toHaveText('1st Municipal Community');
   await overrideFields();
 
   await page.goto(`/el/owner/review/${id}`);
-  await expect(page).toHaveTitle('Έλεγχος καταγραφής · Rediculous Athens');
+  await expect(page).toHaveTitle('Έλεγχος καταγραφής · Ridiculous Athens');
   await expect(page.locator('html')).toHaveAttribute('lang', 'el');
   await expect(fact('Διεύθυνση')).toHaveText('Τοσίτσα 19, 106 83');
   await expect(fact('Δήμος')).toHaveText(/\p{Script=Greek}/u);
@@ -351,7 +352,10 @@ test('the review page shows the places, address and labels of its locale', async
 
 test('a refused publish says why in Greek, and stays in Greek', async ({ page }) => {
   const id = await seedNote('needs-review', 63);
-  await db.update(judgement).set({ captionEn: null }).where(eq(judgement.noteId, id));
+  await db
+    .update(judgement)
+    .set({ caption: { el: 'Σπασμένο πεζοδρόμιο.' } })
+    .where(eq(judgement.noteId, id));
   await page.goto(`/el/owner/review/${id}`);
   await page.getByRole('button', { name: 'Δημοσίευση' }).click();
   // Next's route announcer is an empty alert of its own.

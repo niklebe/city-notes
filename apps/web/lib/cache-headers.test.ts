@@ -5,15 +5,19 @@ import { describe, expect, it } from 'vitest';
 import {
   CACHE_PRIVATE,
   CACHE_PUBLIC,
-  CACHE_RULES,
+  cacheRules,
   nextHeaders,
-  OWNER_PAGE_PATH,
+  ownerPagePath,
   privateNoStore,
 } from './cache-headers';
 
 /** Next's own matcher for `headers()` sources. */
 const matches = (source: string, path: string) =>
   getPathMatch(source, { strict: true, removeUnnamedParams: true })(path) !== false;
+
+const LANGUAGES = ['el', 'en'];
+const CACHE_RULES = cacheRules(LANGUAGES);
+const OWNER_PAGE_PATH = ownerPagePath(LANGUAGES);
 
 const OWNER_PAGES = [
   '',
@@ -72,7 +76,25 @@ describe('cache rules', () => {
   });
 
   it('leaves /img to its route handler so a 404 is never made immutable', () => {
-    expect(nextHeaders().map((h) => h.source)).not.toContain('/img/:path*');
-    expect(nextHeaders()).toHaveLength(CACHE_RULES.length - 1);
+    expect(nextHeaders(LANGUAGES).map((h) => h.source)).not.toContain('/img/:path*');
+    expect(nextHeaders(LANGUAGES)).toHaveLength(CACHE_RULES.length - 1);
+  });
+});
+
+describe.each([[['en']], [['nl', 'fr', 'de']]])('cache rules of a city with %s', (languages) => {
+  const rules = cacheRules(languages);
+  const applying = (path: string) =>
+    rules.filter((r) => matches(r.source, path)).map((r) => r.value);
+
+  it('caches public pages and never Owner pages, in each of its languages', () => {
+    for (const l of languages) {
+      expect(applying(`/${l}/feedback`)).toEqual([CACHE_PUBLIC]);
+      expect(applying(`/${l}/owner/review`)).toEqual([CACHE_PRIVATE]);
+      expect(`/${l}/owner/capture`).toMatch(ownerPagePath(languages));
+    }
+  });
+
+  it('has no rule for a language it does not offer', () => {
+    expect(applying('/ja')).toEqual([]);
   });
 });

@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Configuration (city-configuration)
 // `judge` (L2): one Sonnet structured-output call under the daily cap. Invalid output or a
 // refusal is retried once in place, then stored as an errored Judgement for L3 to route to
 // review. Transient errors are thrown for BullMQ to retry with backoff.
@@ -41,8 +42,7 @@ export async function judge(
       id: cityNote.id,
       remark: cityNote.remark,
       currentJudgementId: cityNote.currentJudgementId,
-      nbEl: neighbourhood.nameEl,
-      nbEn: neighbourhood.nameEn,
+      neighbourhood: neighbourhood.names,
     })
     .from(cityNote)
     .leftJoin(neighbourhood, eq(neighbourhood.id, cityNote.neighbourhoodId))
@@ -55,7 +55,7 @@ export async function judge(
   const input = {
     jpeg,
     remark: note.remark ?? undefined,
-    neighbourhood: note.nbEl && note.nbEn ? { el: note.nbEl, en: note.nbEn } : undefined,
+    neighbourhood: note.neighbourhood ?? undefined,
   };
 
   let result: JudgementResult | undefined;
@@ -74,7 +74,7 @@ export async function judge(
   const base = {
     noteId,
     model: deps.l2.id,
-    promptVersion: L2_PROMPT_VERSION,
+    promptVersion: deps.l2.promptVersion ?? L2_PROMPT_VERSION,
     taxonomyVersion: TAXONOMY_VERSION,
   };
   const [row] = result
@@ -87,10 +87,8 @@ export async function judge(
           category: result.output.category,
           severity: result.output.severity,
           ridiculousness: result.output.ridiculousness,
-          captionEl: result.output.caption_el,
-          captionEn: result.output.caption_en,
-          jokeEl: result.output.joke_el,
-          jokeEn: result.output.joke_en,
+          caption: result.output.caption,
+          joke: result.output.joke,
           confidence: result.output.confidence,
           remarkConflict: result.output.remark_conflict,
           unclassifiableReason: result.output.unclassifiable_reason,

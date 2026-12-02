@@ -1,16 +1,13 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
-// The Attica bounding area used to flag (not reject) uploads from elsewhere and to warn about
-// manual coordinates. A rough, early answer: the official boundaries give the exact one
-// (`recomputePlace`).
-export const ATTICA_BBOX = { minLon: 22.85, minLat: 35.8, maxLon: 24.15, maxLat: 38.35 } as const;
+// @feature City Configuration (city-configuration)
+// The City Entry's area flags (not rejects) uploads from elsewhere and drives the warning about
+// manual coordinates. A rough, early answer: Municipality boundaries, where a city has them, give
+// the exact one (`recomputePlace`). No imports at runtime: client components use this.
+import type { City } from './city';
 
-export function isInAtticaArea(lon: number, lat: number): boolean {
-  return (
-    lon >= ATTICA_BBOX.minLon &&
-    lon <= ATTICA_BBOX.maxLon &&
-    lat >= ATTICA_BBOX.minLat &&
-    lat <= ATTICA_BBOX.maxLat
-  );
+export function isInArea(area: City['area'], lon: number, lat: number): boolean {
+  const { minLon, minLat, maxLon, maxLat } = area.bbox;
+  return lon >= minLon && lon <= maxLon && lat >= minLat && lat <= maxLat;
 }

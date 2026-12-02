@@ -1,6 +1,7 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Configuration (city-configuration)
 // Manual pin placement: tap or drag the marker. Loaded only when a pin is needed. Without a value
 // there is no marker yet; a value that lands outside the view recentres the map.
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -13,7 +14,7 @@ import Map, {
   type MapRef,
 } from 'react-map-gl/maplibre';
 import { MapLogo } from '@/components/public/map-logo';
-import { ATHENS_CENTRE } from '@/lib/capture/coordinates';
+import { PIN_START } from '@/lib/capture/coordinates';
 import styles from './capture.module.css';
 
 export type PinMapProps = {
@@ -33,7 +34,7 @@ export default function PinMap({ value, onChange, styleUrl }: PinMapProps) {
   }, [lat, lon]);
   useEffect(showPoint, [showPoint]);
 
-  const start = value ?? ATHENS_CENTRE;
+  const start = value ?? PIN_START;
   return (
     <div className={styles.map}>
       <Map

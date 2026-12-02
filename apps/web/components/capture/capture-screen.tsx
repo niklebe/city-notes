@@ -1,6 +1,7 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // The Owner's capture screen (installed PWA start URL): photo, Location, optional Remark, then
 // straight into the on-device outbox. A camera photo gets the device Location; a photo chosen from
 // the gallery or files gets typed or pinned coordinates and an editable Captured at.
@@ -8,11 +9,11 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LocaleSwitch } from '@/components/public/locale-switch';
 import { checkCapturedAt, readCapturedAt } from '@/lib/capture/captured-at';
-import { ATHENS_CENTRE } from '@/lib/capture/coordinates';
+import { PIN_START } from '@/lib/capture/coordinates';
 import { downscaleImage, isAcceptedImage } from '@/lib/capture/downscale';
 import { requestDeviceFix, type LocationOutcome } from '@/lib/capture/location';
-import { formatTime, messages } from '@/lib/i18n';
-import type { Locale } from '@/lib/i18n/locales';
+import { formatTime } from '@/lib/i18n';
+import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 import { CapturedAtField, type CapturedAtDraft } from './captured-at-field';
 import { ManualLocation, readPoint, type CoordinateText } from './manual-location';
@@ -80,7 +81,7 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
       if (locRequest.current !== request) return; // that camera draft is gone
       setLoc({ phase: 'done', outcome });
       if (outcome.kind === 'needs-pin')
-        setPin(outcome.fix ? { lat: outcome.fix.lat, lon: outcome.fix.lon } : ATHENS_CENTRE);
+        setPin(outcome.fix ? { lat: outcome.fix.lat, lon: outcome.fix.lon } : PIN_START);
     });
   };
 
@@ -192,10 +193,10 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
           </p>
         )}
         {/* Switching language remounts the screen, which would lose an unsaved photo. */}
-        {photo ? (
+        {photo && LOCALES.length > 1 ? (
           <p className={styles.languageHint}>{language.unavailable}</p>
         ) : (
-          <LocaleSwitch locale={locale} label={messages(locale).site.switchTo} />
+          <LocaleSwitch locale={locale} />
         )}
       </header>
 

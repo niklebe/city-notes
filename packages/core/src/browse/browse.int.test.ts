@@ -1,14 +1,18 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // Wall, map and search queries against a migrated PostGIS container.
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cityNote, judgement, triage } from '../db/schema';
 import { CATEGORY_LABELS } from '../taxonomy';
+import { fixtureCity } from '../testing/cities';
 import { startMigratedDb } from '../testing/postgres';
-import { EMPTY_FILTERS, parseFilters, type Filters } from './filters';
+import { EMPTY_FILTERS, parseFilters, type Filters, type WallOrder } from './filters';
 import { countWall, getPublicCityNote, listPlaceOptions, listWall, mapFeed } from './queries';
+
+const ZONE = 'Europe/Athens';
 
 let pg: Awaited<ReturnType<typeof startMigratedDb>>;
 let exarcheia: number;
@@ -32,9 +36,9 @@ const square = (lon: number, lat: number, d = 0.005) =>
 
 async function place(slug: string, el: string, en: string, lon: number, lat: number) {
   const r = await pg.pool.query<{ id: number }>(
-    `insert into neighbourhood (slug, name_el, name_en, geom, source, source_version)
-     values ($1, $2, $3, ST_SetSRID(ST_GeomFromGeoJSON($4), 4326), 'test', '1') returning id`,
-    [slug, el, en, square(lon, lat)],
+    `insert into neighbourhood (slug, names, geom, source, source_version)
+     values ($1, $2, ST_SetSRID(ST_GeomFromGeoJSON($3), 4326), 'test', '1') returning id`,
+    [slug, JSON.stringify({ el, en }), square(lon, lat)],
   );
   return r.rows[0]!.id;
 }
@@ -98,10 +102,8 @@ async function seed(s: Seed = {}) {
       category: s.category ?? 'broken-pavement',
       severity: s.severity ?? 'nuisance',
       ridiculousness: s.ridiculousness ?? 'mild',
-      captionEl: s.captionEl ?? 'Σπασμένες πλάκες.',
-      captionEn: s.captionEn ?? 'Broken slabs.',
-      jokeEl: 'Αστείο.',
-      jokeEn: s.jokeEn ?? 'A joke.',
+      caption: { el: s.captionEl ?? 'Σπασμένες πλάκες.', en: s.captionEn ?? 'Broken slabs.' },
+      joke: { el: 'Αστείο.', en: s.jokeEn ?? 'A joke.' },
       confidence: 'high',
       observation: 'private observation',
     })
@@ -113,8 +115,8 @@ async function seed(s: Seed = {}) {
   return id;
 }
 
-const ids = async (f: Partial<Filters>, order: Parameters<typeof listWall>[2] = 'newest') =>
-  (await listWall(pg.db, { ...EMPTY_FILTERS, ...f }, order, 0, 100)).items.map((t) => t.id);
+const ids = async (f: Partial<Filters>, order: WallOrder = 'newest') =>
+  (await listWall(pg.db, ZONE, { ...EMPTY_FILTERS, ...f }, order, 0, 100)).items.map((t) => t.id);
 
 beforeAll(async () => {
   pg = await startMigratedDb();
@@ -125,8 +127,8 @@ afterAll(async () => pg?.stop());
 
 describe('Category names for search', () => {
   it('category_name holds exactly CATEGORY_LABELS', async () => {
-    const rows = (await pg.pool.query('select id, name_el, name_en from category_name')).rows;
-    const fromDb = Object.fromEntries(rows.map((r) => [r.id, { el: r.name_el, en: r.name_en }]));
+    const rows = (await pg.pool.query('select id, names from category_name')).rows;
+    const fromDb = Object.fromEntries(rows.map((r) => [r.id, r.names]));
     expect(fromDb).toEqual(CATEGORY_LABELS);
   });
 });
@@ -171,7 +173,7 @@ describe('wall query', () => {
     );
     const got = await ids(f);
     expect(got).toEqual([match]);
-    expect(await countWall(pg.db, f)).toBe(1);
+    expect(await countWall(pg.db, ZONE, f)).toBe(1);
     for (const other of [wrongOrigin, wrongSeverity, wrongPlace, wrongDate, wrongAttr])
       expect(got).not.toContain(other);
 
@@ -196,7 +198,7 @@ describe('wall query', () => {
     const legendary = await seed({ ridiculousness: 'legendary', capturedAt: new Date(t0) });
     const notable = await seed({ ridiculousness: 'notable', capturedAt: new Date(t0 + 1000) });
     const f = EMPTY_FILTERS;
-    const wall = (await listWall(pg.db, f, 'ridiculousness', 0, 500)).items;
+    const wall = (await listWall(pg.db, ZONE, f, 'ridiculousness', 0, 500)).items;
     const rank = { legendary: 3, notable: 2, mild: 1 } as const;
     const seq = wall.map((t) => rank[t.ridiculousness!]);
     expect(seq).toEqual([...seq].sort((a, b) => b - a));
@@ -204,11 +206,11 @@ describe('wall query', () => {
     expect(pos(legendary)).toBeLessThan(pos(notable));
     expect(pos(notable)).toBeLessThan(pos(mild));
 
-    const newest = (await listWall(pg.db, f, 'newest', 0, 500)).items.map((t) => t.id);
+    const newest = (await listWall(pg.db, ZONE, f, 'newest', 0, 500)).items.map((t) => t.id);
     expect(newest.indexOf(mild)).toBeLessThan(newest.indexOf(legendary));
 
-    const p0 = await listWall(pg.db, f, 'ridiculousness', 0, 2);
-    const p1 = await listWall(pg.db, f, 'ridiculousness', 1, 2);
+    const p0 = await listWall(pg.db, ZONE, f, 'ridiculousness', 0, 2);
+    const p1 = await listWall(pg.db, ZONE, f, 'ridiculousness', 1, 2);
     expect(p0.hasMore).toBe(true);
     expect(p0.items).toHaveLength(2);
     expect(p1.items.map((t) => t.id)).not.toContain(p0.items[0]!.id);
@@ -216,7 +218,7 @@ describe('wall query', () => {
 
   it('orders by Severity', async () => {
     const f = EMPTY_FILTERS;
-    const wall = (await listWall(pg.db, f, 'severity', 0, 500)).items;
+    const wall = (await listWall(pg.db, ZONE, f, 'severity', 0, 500)).items;
     const rank = { dangerous: 3, hazard: 2, nuisance: 1 } as const;
     const seq = wall.map((t) => rank[t.severity!]);
     expect(seq).toEqual([...seq].sort((a, b) => b - a));
@@ -271,7 +273,7 @@ describe('search', () => {
     const id = await seed({ captionEn: 'Original caption about a bench.' });
     await pg.db
       .update(cityNote)
-      .set({ overrideCaptionEn: 'Owner text about a flamingo.' })
+      .set({ overrideCaption: { en: 'Owner text about a flamingo.' } })
       .where(eq(cityNote.id, id));
     expect(await ids({ q: 'flamingo' })).toContain(id);
   });
@@ -294,8 +296,7 @@ async function area(
 ) {
   const row: Record<string, string | number> = {
     slug,
-    name_el: el,
-    name_en: en,
+    names: JSON.stringify({ el, en }),
     source: 'test',
     source_version: '1',
     geom: `SRID=4326;MULTIPOLYGON(((23.69 37.89,23.71 37.89,23.71 37.91,23.69 37.89)))`,
@@ -337,11 +338,15 @@ describe('places and addresses', () => {
       quarter: kolonaki,
       severity: 'dangerous',
       address: {
-        addressRoadEl: 'Σπύρου Τρικούπη',
-        addressRoadEn: 'Spyrou Trikoupi',
+        addressRoadLocal: 'Σπύρου Τρικούπη',
+        addressRoadLatin: 'Spyrou Trikoupi',
         addressHouseNumber: '12',
         addressPostcode: '106 83',
-        geocodeResult: { quarter: null, neighbourhood: null, raw: { el: 'rawsecret', en: null } },
+        geocodeResult: {
+          quarter: null,
+          neighbourhood: null,
+          raw: { local: 'rawsecret', en: null },
+        },
       },
     });
     inDistrict = await seed({ muni: athens, district: first, severity: 'nuisance' });
@@ -366,8 +371,8 @@ describe('places and addresses', () => {
 
   it('shows the address and every level publicly, but no raw lookup answer', async () => {
     expect(await getPublicCityNote(pg.db, inKolonaki)).toMatchObject({
-      addressRoadEl: 'Σπύρου Τρικούπη',
-      addressRoadEn: 'Spyrou Trikoupi',
+      addressRoadLocal: 'Σπύρου Τρικούπη',
+      addressRoadLatin: 'Spyrou Trikoupi',
       addressHouseNumber: '12',
       addressPostcode: '106 83',
       municipalitySlug: 'athens',
@@ -380,7 +385,7 @@ describe('places and addresses', () => {
   });
 
   it('keeps the address of a City Note that is not public out of search', async () => {
-    const address = { addressRoadEl: 'Μυστική', addressRoadEn: 'Mystiki' };
+    const address = { addressRoadLocal: 'Μυστική', addressRoadLatin: 'Mystiki' };
     const hidden = await seed({ hidden: true, address });
     const review = await seed({ status: 'needs-review', address });
     const got = await ids({ q: 'mystiki' });
@@ -393,17 +398,17 @@ describe('places and addresses', () => {
     expect((await ids(places)).sort()).toEqual([inKolonaki, inPiraeus].sort());
     expect(await ids({ ...places, severity: ['dangerous'], q: 'trikoupi' })).toEqual([inKolonaki]);
     expect(await ids({ district: ['dk-1'], severity: ['nuisance'] })).toEqual([inDistrict]);
-    const feed = await mapFeed(pg.db, places);
+    const feed = await mapFeed(pg.db, ZONE, places);
     expect(feed.features.map((f) => f.id).sort()).toEqual([inKolonaki, inPiraeus].sort());
   });
 
   it('offers only places with published City Notes, each under its parent', async () => {
     await area('municipality', 'empty', 'ΑΔΕΙΟΣ', 'Empty');
-    const options = await listPlaceOptions(pg.db);
+    const options = await listPlaceOptions(pg.db, 'en');
     expect(options.municipality.map((o) => o.slug)).toEqual(['athens', 'pireas']);
     expect(options.municipality[0]).toMatchObject({ count: 2, parent: null });
     expect(options.district).toMatchObject([
-      { slug: 'dk-1', parent: { slug: 'athens', nameEl: 'ΑΘΗΝΑΙΩΝ', nameEn: 'Athens' } },
+      { slug: 'dk-1', parent: { slug: 'athens', names: { el: 'ΑΘΗΝΑΙΩΝ', en: 'Athens' } } },
     ]);
     expect(options.quarter).toMatchObject([{ slug: 'kolonaki', parent: { slug: 'dk-1' } }]);
     expect(options.neighbourhood.map((o) => o.slug)).toEqual(
@@ -416,7 +421,7 @@ describe('places and addresses', () => {
 describe('map feed', () => {
   it('returns compact points with Origin and ignores the bbox', async () => {
     const id = await seed({ category: 'illegal-dumping', at: [23.6, 37.9] });
-    const feed = await mapFeed(pg.db, { ...EMPTY_FILTERS, bbox: [23.7, 37.95, 23.8, 38.0] });
+    const feed = await mapFeed(pg.db, ZONE, { ...EMPTY_FILTERS, bbox: [23.7, 37.95, 23.8, 38.0] });
     const f = feed.features.find((x) => x.id === id)!;
     expect(f.geometry.coordinates).toEqual([23.6, 37.9]);
     expect(f.properties).toEqual({
@@ -426,5 +431,56 @@ describe('map feed', () => {
       ridiculousness: 'mild',
     });
     expect(Object.keys(f.properties)).toHaveLength(4);
+  });
+});
+
+describe('a city with English only', () => {
+  let one: Awaited<ReturnType<typeof startMigratedDb>>;
+  beforeAll(async () => {
+    one = await startMigratedDb(fixtureCity());
+  });
+  afterAll(async () => one?.stop());
+
+  it('searches and shows its one language, with dates in its own time zone', async () => {
+    const id = randomUUID();
+    await one.db.insert(cityNote).values({
+      id,
+      status: 'published',
+      // 23:30 on 31 May in Springfield, 1 June in Athens.
+      capturedAt: new Date('2026-05-31T23:30:00-05:00'),
+      location: { x: -89.65, y: 39.8 },
+      locationSource: 'device',
+      originalExt: 'jpg',
+      addressRoadLocal: 'Evergreen Terrace',
+      addressRoadLatin: 'Evergreen Terrace',
+    });
+    const [j] = await one.db
+      .insert(judgement)
+      .values({
+        noteId: id,
+        model: 'stub',
+        promptVersion: 'p',
+        taxonomyVersion: 't',
+        category: 'pothole',
+        caption: { en: 'Potholes everywhere.' },
+        joke: { en: 'A joke.' },
+      })
+      .returning();
+    await one.db.update(cityNote).set({ currentJudgementId: j!.id }).where(eq(cityNote.id, id));
+    const found = async (q: string, to?: string) =>
+      (
+        await listWall(
+          one.db,
+          'America/Chicago',
+          { ...EMPTY_FILTERS, q, ...(to && { to }) },
+          'newest',
+        )
+      ).items.map((t) => t.id);
+    for (const q of ['pothole', 'evergreen terraces', 'potole'])
+      expect(await found(q), q).toEqual([id]);
+    expect(await found('pothole', '2026-05-31')).toEqual([id]);
+    expect((await getPublicCityNote(one.db, id))!.caption).toEqual({ en: 'Potholes everywhere.' });
+    const names = await one.pool.query("select names from category_name where id = 'pothole'");
+    expect(names.rows).toEqual([{ names: { en: 'Pothole' } }]);
   });
 });

@@ -1,10 +1,12 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // What every pipeline stage receives: its dependencies (injected, so tests swap models and
 // clocks) and the per-job context from BullMQ.
 import { eq, sql } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
 import type { JudgeModel, TriageModel } from '../analysis/types';
+import type { City } from '../city';
 import type { Db } from '../db';
 import { cityNote } from '../db/schema';
 import type { AnalysisQueue, GeocodeQueue, Stage } from '../queues';
@@ -21,6 +23,7 @@ export type PipelineConfig = {
 
 export type PipelineDeps = {
   db: Db;
+  city: City;
   storage: Storage;
   redis: Redis;
   queue: AnalysisQueue;

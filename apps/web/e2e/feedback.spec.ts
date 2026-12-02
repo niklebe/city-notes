@@ -89,7 +89,7 @@ test('the Owner moderates in Greek and stays in Greek', async ({ page, context }
   await signInAsOwner(context);
   const id = await add(`Needs rejection ${stamp}`, 'pending');
   await page.goto('/el/owner/feedback');
-  await expect(page).toHaveTitle('Προτάσεις · Rediculous Athens');
+  await expect(page).toHaveTitle('Προτάσεις · Ridiculous Athens');
   await expect(page.getByRole('heading', { name: 'Προτάσεις', level: 1 })).toBeVisible();
   const item = page.locator(`[data-suggestion-id="${id}"]`);
   await item.getByRole('button', { name: 'Απόρριψη' }).click();

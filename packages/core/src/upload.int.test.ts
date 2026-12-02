@@ -1,5 +1,7 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
+import { athens } from './testing/cities';
 import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -21,6 +23,7 @@ afterAll(async () => Promise.all([pg?.stop(), s3?.stop()]));
 const deps = () => ({
   db: pg.db,
   storage: s3.storage,
+  city: athens(),
   enqueueIngest: async (id: string) => {
     queued.push(id);
   },

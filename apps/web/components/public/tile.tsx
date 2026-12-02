@@ -15,13 +15,13 @@ export function imgSrcSet(id: string) {
 
 export function categoryLabel(locale: Locale, category: string | null): string {
   return category && category in CATEGORY_LABELS
-    ? CATEGORY_LABELS[category as Category][locale]
+    ? (CATEGORY_LABELS[category as Category][locale] ?? '')
     : '';
 }
 
 export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; eager?: boolean }) {
-  const joke = pick(locale, { el: tile.jokeEl, en: tile.jokeEn });
-  const caption = pick(locale, { el: tile.captionEl, en: tile.captionEn });
+  const joke = pick(locale, tile.joke);
+  const caption = pick(locale, tile.caption);
   const place = placeName(locale, tile);
   return (
     <li

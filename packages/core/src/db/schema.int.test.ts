@@ -1,6 +1,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -40,10 +41,8 @@ async function note(
       category: 'other',
       severity: 'hazard',
       ridiculousness: 'notable',
-      captionEl: 'Λακούβα',
-      captionEn: 'Pothole',
-      jokeEl: 'αστείο',
-      jokeEn: 'joke',
+      caption: { el: 'Λακούβα', en: 'Pothole' },
+      joke: { el: 'αστείο', en: 'joke' },
       confidence: 'high',
     })
     .returning();

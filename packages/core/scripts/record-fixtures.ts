@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Configuration (city-configuration)
 // Records real model responses for the adapter contract tests.
 //   pnpm --filter @city-notes/core exec tsx scripts/record-fixtures.ts <photo-dir>
 // Costs real money (Jev credits, Anthropic tokens). Reads keys from the repo-root .env.
@@ -11,6 +12,7 @@ import {
   createSonnetJudge,
 } from '../src/analysis/anthropic';
 import { createJevTriage } from '../src/analysis/jev';
+import { resolveCity } from '../src/city';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const env = Object.fromEntries(
@@ -25,6 +27,7 @@ const env = Object.fromEntries(
         .trim(),
     ]),
 );
+const city = resolveCity(env.CITY);
 const outDir = path.resolve(import.meta.dirname, '../src/analysis/__fixtures__');
 const photoDir = process.argv[2];
 if (!photoDir) throw new Error('usage: record-fixtures.ts <photo-dir>');
@@ -64,6 +67,7 @@ for (const file of readdirSync(photoDir).filter((f) => f.endsWith('.jpg'))) {
   const haiku = createHaikuTriage({
     client: createAnthropicClient(env.ANTHROPIC_API_KEY!, capturing(`${name}.haiku`)),
     model: env.L1_FALLBACK_MODEL!,
+    city,
   });
   const h = await haiku.triage({ jpeg });
   console.log(
@@ -73,13 +77,14 @@ for (const file of readdirSync(photoDir).filter((f) => f.endsWith('.jpg'))) {
   const sonnet = createSonnetJudge({
     client: createAnthropicClient(env.ANTHROPIC_API_KEY!, capturing(`${name}.sonnet`)),
     model: env.L2_MODEL!,
+    city,
   });
-  const j = await sonnet.judge({ jpeg, neighbourhood: { el: 'ΕΞΑΡΧΕΙΑ', en: 'Exarcheia' } });
+  const j = await sonnet.judge({ jpeg });
   console.log(
     `${name} sonnet ${j.output.category} ${j.output.severity}/${j.output.ridiculousness} conf=${j.output.confidence} $${j.costUsd.toFixed(5)}`,
   );
-  console.log(`   EN: ${j.output.caption_en} | ${j.output.joke_en}`);
-  console.log(`   EL: ${j.output.caption_el} | ${j.output.joke_el}`);
+  for (const l of city.languages)
+    console.log(`   ${l}: ${j.output.caption[l]} | ${j.output.joke[l]}`);
   total += t.costUsd + h.costUsd + j.costUsd;
 }
 console.log(`total ≈ $${total.toFixed(4)}`);

@@ -1,11 +1,13 @@
 // @feature City Note Capture (city-note-capture)
+// @feature City Configuration (city-configuration)
 import type { MetadataRoute } from 'next';
+import { city } from '@/lib/city';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Rediculous Athens',
-    short_name: 'Rediculous',
-    description: 'Everyday infrastructure absurdities of central Athens.',
+    name: city.siteName,
+    short_name: city.shortName,
+    description: city.text.tagline[city.defaultLanguage],
     start_url: '/owner/capture',
     scope: '/',
     display: 'standalone',

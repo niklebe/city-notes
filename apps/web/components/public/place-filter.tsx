@@ -29,17 +29,19 @@ export function PlaceFilter({
   places: PlaceOptions;
 }) {
   const t = messages(locale);
-  const name = (p: { nameEl: string; nameEn: string }) =>
-    pick(locale, { el: p.nameEl, en: p.nameEn });
+  const name = (p: { names: Record<string, string> }) => pick(locale, p.names);
   const option = (o: PlaceOption) => (
     <option key={o.slug} value={o.slug}>
       {name(o)} ({o.count})
     </option>
   );
+  const levels = PLACE_LEVELS.filter((level) => places[level].length);
+  // A city without boundaries, or with no City Note published yet, has nothing to offer.
+  if (!levels.length) return null;
   return (
     <fieldset className={s.group}>
       <legend>{t.filters.place}</legend>
-      {PLACE_LEVELS.filter((level) => places[level].length).map((level) => (
+      {levels.map((level) => (
         <label key={level} className={s.subgroup}>
           <span className={s.subhead}>{t.places[level]}</span>
           <select

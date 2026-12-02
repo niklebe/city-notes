@@ -1,54 +1,68 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature Owner Interface Language (owner-interface-language)
-// Message catalogues and locale-aware picks of generated text (Caption, Joke: the `_el` or
-// `_en` field). Plain objects so both server and client components can use them.
+// @feature City Configuration (city-configuration)
+// Message catalogues, one per supported language, and locale-aware picks of generated text
+// (Caption, Joke, names). Plain data and functions so both server and client components can use
+// them.
+import { city } from '../city';
+import { siteCopy, type SiteCopy } from './copy';
 import { el } from './messages/el';
 import { en, type Messages } from './messages/en';
-import type { Locale } from './locales';
+import { SITE, type Locale } from './locales';
 
 export * from './locales';
 export type { Messages };
 
-const CATALOGUES: Record<Locale, Messages> = { el, en };
+const CATALOGUES: Record<string, (copy: SiteCopy) => Messages> = { el, en };
 
 /** The languages with a public interface catalogue. */
 export const CATALOGUE_LANGUAGES = Object.keys(CATALOGUES);
 
+const built = new Map<Locale, Messages>();
+
 export function messages(locale: Locale): Messages {
-  return CATALOGUES[locale];
+  let m = built.get(locale);
+  if (!m) built.set(locale, (m = CATALOGUES[locale]!(siteCopy(locale))));
+  return m;
 }
 
-/** `pick(locale, { el: 'Γεια', en: 'Hi' })`; falls back to the other language when empty. */
+/**
+ * The text of `values` (by language code) in the locale, else in the default Site Language, else
+ * in any language that has it.
+ */
 export function pick(
   locale: Locale,
-  v: { el: string | null | undefined; en: string | null | undefined },
+  values: Record<string, string | null | undefined> | null | undefined,
+  site = SITE,
 ): string {
-  const first = locale === 'el' ? v.el : v.en;
-  const other = locale === 'el' ? v.en : v.el;
-  return first || other || '';
+  if (!values) return '';
+  const order = [locale, site.defaultLanguage, ...site.languages, ...Object.keys(values)];
+  const found = order.find((l) => values[l]);
+  return found ? values[found]! : '';
 }
 
-const INTL_LOCALE: Record<Locale, string> = { el: 'el-GR', en: 'en-GB' };
+/** BCP 47 tag of a Site Language. */
+export const intlLocale = (locale: Locale) => city.languageDefs[locale]?.intlLocale ?? locale;
 
 export function formatDate(locale: Locale, d: Date | string): string {
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: 'Europe/Athens',
+    timeZone: city.timeZone,
   }).format(new Date(d));
 }
 
 export function formatDateTime(locale: Locale, d: Date | string): string {
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: 'medium',
     timeStyle: 'medium',
-    timeZone: 'Europe/Athens',
+    timeZone: city.timeZone,
   }).format(new Date(d));
 }
 
 /** The time of day on this device, for things that happened on it. */
 export function formatTime(locale: Locale, ms: number): string {
-  return new Date(ms).toLocaleTimeString(INTL_LOCALE[locale]);
+  return new Date(ms).toLocaleTimeString(intlLocale(locale));
 }

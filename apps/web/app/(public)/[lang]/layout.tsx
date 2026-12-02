@@ -1,7 +1,8 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature Owner Interface Language (owner-interface-language)
-// Root layout for the public, localized site (/el, /en). The Owner's pages have their own root
+// @feature City Configuration (city-configuration)
+// Root layout for the public, localized site (/{code} per Site Language). The Owner's pages have their own root
 // layout in app/(owner), so they keep their own chrome.
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
     description: t.site.tagline,
     applicationName: t.site.name,
     icons: { apple: '/icons/apple-touch-icon.png', icon: '/icons/icon-192.png' },
-    alternates: { languages: { el: '/el', en: '/en' } },
+    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
   };
 }
 
@@ -50,13 +51,13 @@ export default async function PublicLayout({ children, params }: LayoutProps<'/[
           <nav className={s.nav} aria-label={t.site.name}>
             <Link href={`/${lang}`}>{t.site.nav.wall}</Link>
             <Link href={`/${lang}/feedback`}>{t.site.nav.feedback}</Link>
-            <LocaleSwitch locale={lang} label={t.site.switchTo} />
+            <LocaleSwitch locale={lang} />
           </nav>
         </header>
         {children}
         <footer className={s.footer}>
           <p>{t.footer.mapData}</p>
-          <p>{t.footer.places}</p>
+          <p>{[t.footer.addresses, t.footer.boundaries].filter(Boolean).join(' ')}</p>
         </footer>
       </body>
     </html>

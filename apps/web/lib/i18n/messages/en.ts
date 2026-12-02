@@ -1,14 +1,16 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature City Note Places (city-note-places)
-// English message catalogue. The Greek catalogue (el.ts) must have exactly the same shape.
-export const en = {
+// @feature City Configuration (city-configuration)
+// English message catalogue. The other catalogues must have exactly the same shape. Anything
+// about the city comes from `copy`.
+import type { SiteCopy } from '../copy';
+export const en = (copy: SiteCopy) => ({
   site: {
-    name: 'Rediculous Athens',
-    tagline: 'Everyday infrastructure absurdities of central Athens, on a photo wall and a map.',
+    name: copy.name,
+    tagline: copy.tagline,
     nav: { wall: 'Wall', feedback: 'Suggest a feature' },
     language: 'Language',
-    switchTo: 'Ελληνικά',
   },
   wall: {
     heading: 'The wall',
@@ -68,7 +70,7 @@ export const en = {
     neighbourhood: 'Neighbourhood',
   },
   map: {
-    label: 'Map of City Notes',
+    label: `Map of City Notes: ${copy.cityName}`,
     loading: 'Loading the map…',
     error: 'The map could not load.',
     close: 'Close',
@@ -77,8 +79,7 @@ export const en = {
   },
   feedback: {
     heading: 'Suggest a feature',
-    intro:
-      'What should Rediculous Athens do next? Suggest it, or upvote what others suggested. Every suggestion is read before it appears here.',
+    intro: `What should ${copy.name} do next? Suggest it, or upvote what others suggested. Every suggestion is read before it appears here.`,
     form: {
       title: 'Your suggestion',
       titleHint: '5 to 100 characters',
@@ -121,9 +122,9 @@ export const en = {
   },
   footer: {
     mapData: 'Map data © Maptoolkit, © OpenStreetMap contributors',
-    places:
-      'Addresses: © OpenStreetMap contributors. Boundaries: Δήμος Αθηναίων (CC BY 3.0 GR) and ELSTAT (adapted; ELSTAT is not responsible for the result).',
+    addresses: 'Addresses: © OpenStreetMap contributors.',
+    boundaries: copy.placesCredit,
   },
-};
+});
 
-export type Messages = typeof en;
+export type Messages = ReturnType<typeof en>;

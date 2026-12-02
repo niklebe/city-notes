@@ -1,0 +1,23 @@
+// @feature City Configuration (city-configuration)
+// The copy of one Site Language that comes from the City Entry; the catalogues are built with it.
+// A language's own catalogue never names a city, and copy that would need inflecting is written
+// whole in the entry.
+import type { City } from '@city-notes/core/city';
+import { city as served } from '../city';
+import type { Locale } from './locales';
+
+export function siteCopy(locale: Locale, city: City = served) {
+  const text = (values: Record<string, string>) => values[locale]!;
+  return {
+    name: city.siteName,
+    tagline: text(city.text.tagline),
+    cityName: text(city.text.cityName),
+    outOfArea: text(city.text.outOfArea),
+    outOfAreaWarning: text(city.text.outOfAreaWarning),
+    timeZoneNote: text(city.text.timeZoneNote),
+    /** Undefined for a city without boundary data. */
+    placesCredit: city.places && city.text.placesCredit?.[locale],
+  };
+}
+
+export type SiteCopy = ReturnType<typeof siteCopy>;

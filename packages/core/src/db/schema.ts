@@ -4,6 +4,7 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature City Configuration (city-configuration)
 // Postgres + PostGIS schema (design.md D9). Triage and Judgement are append-only (ADR 0004);
 // every public read goes through the `public_city_note` view, created in a hand-written
 // migration so the visibility rule lives in one place.
@@ -39,14 +40,21 @@ const multiPolygon = customType<{ data: string }>({
   dataType: () => 'geometry(MultiPolygon,4326)',
 });
 
-/** A name as the address lookup gives it, in both scripts. */
-export type AreaName = { el: string; en: string };
+/** Text by language code: place and Category names, Captions and Jokes. */
+export type Localised = Record<string, string>;
+
+/** A name as the address lookup gives it: in the city's local script and in Latin script, which
+ *  is missing where neither the map data nor a transliteration gives one. */
+export type AreaName = { local: string; latin: string | null };
 /** What a completed lookup leaves besides the address columns. Private: never in a public view. */
 export type GeocodeResult = {
   quarter: AreaName | null;
   neighbourhood: AreaName | null;
-  raw: { el: unknown; en: unknown };
+  /** The answers as received; `en` is null when no English one was asked for. */
+  raw: { local: unknown; en: unknown };
 };
+
+const names = () => jsonb('names').$type<Localised>().notNull();
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
@@ -75,14 +83,13 @@ export const roadmapStatus = pgEnum('roadmap_status', [
   'declined',
 ]);
 
-/** A Municipality (Δήμος) of Attica, from official boundaries. */
+/** A Municipality, from the city's boundary data. */
 export const municipality = pgTable(
   'municipality',
   {
     id: serial('id').primaryKey(),
     slug: text('slug').notNull().unique(),
-    nameEl: text('name_el').notNull(),
-    nameEn: text('name_en').notNull(),
+    names: names(),
     geom: multiPolygon('geom').notNull(),
     source: text('source').notNull(),
     sourceVersion: text('source_version').notNull(),
@@ -90,14 +97,13 @@ export const municipality = pgTable(
   (t) => [index('municipality_geom_idx').using('gist', t.geom)],
 );
 
-/** A District: a Municipal Community (Δημοτική Κοινότητα). */
+/** A District: a subdivision of a Municipality. */
 export const district = pgTable(
   'district',
   {
     id: serial('id').primaryKey(),
     slug: text('slug').notNull().unique(),
-    nameEl: text('name_el').notNull(),
-    nameEn: text('name_en').notNull(),
+    names: names(),
     municipalityId: integer('municipality_id').references(() => municipality.id),
     geom: multiPolygon('geom').notNull(),
     source: text('source').notNull(),
@@ -106,18 +112,17 @@ export const district = pgTable(
   (t) => [index('district_geom_idx').using('gist', t.geom)],
 );
 
-/** A Quarter (Συνοικία): an official polygon in the City of Athens, a geocoder name elsewhere. */
+/** A Quarter: a boundary polygon where the city has one, else a name from the address lookup. */
 export const quarter = pgTable(
   'quarter',
   {
     id: serial('id').primaryKey(),
     slug: text('slug').notNull().unique(),
-    nameEl: text('name_el').notNull(),
-    nameEn: text('name_en').notNull(),
+    names: names(),
     districtId: integer('district_id').references(() => district.id),
     municipalityId: integer('municipality_id').references(() => municipality.id),
-    /** True for the City of Athens' official Quarters; false for parks, other areas and
-     *  geocoder-named ones. */
+    /** True for officially defined Quarters; false for other named areas and geocoder-named
+     *  ones. */
     official: boolean('official').notNull().default(false),
     /** Null for geocoder-named Quarters. */
     geom: multiPolygon('geom'),
@@ -132,8 +137,7 @@ export const neighbourhood = pgTable(
   {
     id: serial('id').primaryKey(),
     slug: text('slug').notNull().unique(),
-    nameEl: text('name_el').notNull(),
-    nameEn: text('name_en').notNull(),
+    names: names(),
     districtId: integer('district_id').references(() => district.id),
     quarterId: integer('quarter_id').references(() => quarter.id),
     municipalityId: integer('municipality_id').references(() => municipality.id),
@@ -170,8 +174,8 @@ export const cityNote = pgTable(
     quarterId: integer('quarter_id').references(() => quarter.id),
     neighbourhoodId: integer('neighbourhood_id').references(() => neighbourhood.id),
     /** Street address of the public Location, from the address lookup. Cleared when it moves. */
-    addressRoadEl: text('address_road_el'),
-    addressRoadEn: text('address_road_en'),
+    addressRoadLocal: text('address_road_local'),
+    addressRoadLatin: text('address_road_latin'),
     addressHouseNumber: text('address_house_number'),
     addressPostcode: text('address_postcode'),
     /** When a lookup completed (with or without a street), and for which point. */
@@ -201,10 +205,8 @@ export const cityNote = pgTable(
     overrideCategory: text('override_category'),
     overrideSeverity: severity('override_severity'),
     overrideRidiculousness: ridiculousness('override_ridiculousness'),
-    overrideCaptionEl: text('override_caption_el'),
-    overrideCaptionEn: text('override_caption_en'),
-    overrideJokeEl: text('override_joke_el'),
-    overrideJokeEn: text('override_joke_en'),
+    overrideCaption: jsonb('override_caption').$type<Localised>(),
+    overrideJoke: jsonb('override_joke').$type<Localised>(),
     /** Per-Attribute Overrides, merged over the Triage answers ({"on-sidewalk": "yes"}). */
     overrideAttributes:
       jsonb('override_attributes').$type<Record<string, 'yes' | 'no' | 'unsure'>>(),
@@ -224,14 +226,28 @@ export const cityNote = pgTable(
   ],
 );
 
-/**
- * Category display names for search (Category names are searchable in both languages). Seeded
- * by migration 0004 from CATEGORY_LABELS in taxonomy.ts; an integration test keeps them equal.
- */
+/** Category display names for search, in every Site Language. The migrator writes them from
+ *  CATEGORY_LABELS in taxonomy.ts. */
 export const categoryName = pgTable('category_name', {
   id: text('id').primaryKey(),
-  nameEl: text('name_el').notNull(),
-  nameEn: text('name_en').notNull(),
+  names: names(),
+});
+
+/** The one City Entry this database was prepared for, recorded by the migrator. */
+export const deployment = pgTable(
+  'deployment',
+  {
+    singleton: boolean('singleton').primaryKey().default(true),
+    cityId: text('city_id').notNull(),
+    localSearchConfig: text('local_search_config').notNull(),
+  },
+  (t) => [check('deployment_one_row', sql`${t.singleton}`)],
+);
+
+/** The Site Languages and their search configurations, which the search trigger loops over. */
+export const siteLanguage = pgTable('site_language', {
+  code: text('code').primaryKey(),
+  searchConfig: text('search_config').notNull(),
 });
 
 /** L1 Triage results. Append-only: never updated, one row per run. */
@@ -278,10 +294,8 @@ export const judgement = pgTable(
     category: text('category'),
     severity: severity('severity'),
     ridiculousness: ridiculousness('ridiculousness'),
-    captionEl: text('caption_el'),
-    captionEn: text('caption_en'),
-    jokeEl: text('joke_el'),
-    jokeEn: text('joke_en'),
+    caption: jsonb('caption').$type<Localised>(),
+    joke: jsonb('joke').$type<Localised>(),
     confidence: judgementConfidence('confidence'),
     remarkConflict: boolean('remark_conflict'),
     unclassifiableReason: text('unclassifiable_reason'),
@@ -342,32 +356,26 @@ export const publicCityNote = pgView('public_city_note', {
   lat: doublePrecision('lat').notNull(),
   neighbourhoodId: integer('neighbourhood_id'),
   neighbourhoodSlug: text('neighbourhood_slug'),
-  neighbourhoodNameEl: text('neighbourhood_name_el'),
-  neighbourhoodNameEn: text('neighbourhood_name_en'),
+  neighbourhoodNames: jsonb('neighbourhood_names').$type<Localised>(),
   districtId: integer('district_id'),
   category: text('category'),
   severity: severity('severity'),
   ridiculousness: ridiculousness('ridiculousness'),
-  captionEl: text('caption_el'),
-  captionEn: text('caption_en'),
-  jokeEl: text('joke_el'),
-  jokeEn: text('joke_en'),
+  caption: jsonb('caption').$type<Localised>().notNull(),
+  joke: jsonb('joke').$type<Localised>().notNull(),
   attributes: jsonb('attributes').$type<Record<string, 'yes' | 'no' | 'unsure'>>().notNull(),
   searchDoc: tsvector('search_doc'),
   searchText: text('search_text'),
   districtSlug: text('district_slug'),
-  districtNameEl: text('district_name_el'),
-  districtNameEn: text('district_name_en'),
+  districtNames: jsonb('district_names').$type<Localised>(),
   quarterId: integer('quarter_id'),
   quarterSlug: text('quarter_slug'),
-  quarterNameEl: text('quarter_name_el'),
-  quarterNameEn: text('quarter_name_en'),
+  quarterNames: jsonb('quarter_names').$type<Localised>(),
   municipalityId: integer('municipality_id'),
   municipalitySlug: text('municipality_slug'),
-  municipalityNameEl: text('municipality_name_el'),
-  municipalityNameEn: text('municipality_name_en'),
-  addressRoadEl: text('address_road_el'),
-  addressRoadEn: text('address_road_en'),
+  municipalityNames: jsonb('municipality_names').$type<Localised>(),
+  addressRoadLocal: text('address_road_local'),
+  addressRoadLatin: text('address_road_latin'),
   addressHouseNumber: text('address_house_number'),
   addressPostcode: text('address_postcode'),
 }).existing();

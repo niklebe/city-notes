@@ -1,16 +1,17 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // Greek message catalogue. Written in Greek, not translated word for word.
+import type { SiteCopy } from '../copy';
 import type { Messages } from './en';
 
-export const el: Messages = {
+export const el = (copy: SiteCopy): Messages => ({
   site: {
-    name: 'Rediculous Athens',
-    tagline: 'Οι καθημερινοί παραλογισμοί της υποδομής στο κέντρο της Αθήνας, σε τοίχο και χάρτη.',
+    name: copy.name,
+    tagline: copy.tagline,
     nav: { wall: 'Τοίχος', feedback: 'Πρότεινε κάτι' },
     language: 'Γλώσσα',
-    switchTo: 'English',
   },
   wall: {
     heading: 'Ο τοίχος',
@@ -70,7 +71,7 @@ export const el: Messages = {
     neighbourhood: 'Γειτονιά',
   },
   map: {
-    label: 'Χάρτης καταγραφών',
+    label: `Χάρτης καταγραφών: ${copy.cityName}`,
     loading: 'Ο χάρτης φορτώνει…',
     error: 'Ο χάρτης δεν φόρτωσε.',
     close: 'Κλείσιμο',
@@ -79,8 +80,7 @@ export const el: Messages = {
   },
   feedback: {
     heading: 'Πρότεινε κάτι',
-    intro:
-      'Τι να κάνει μετά το Rediculous Athens; Πρότεινέ το ή ψήφισε ό,τι πρότειναν άλλοι. Κάθε πρόταση διαβάζεται πριν εμφανιστεί εδώ.',
+    intro: `Τι να κάνει μετά το ${copy.name}; Πρότεινέ το ή ψήφισε ό,τι πρότειναν άλλοι. Κάθε πρόταση διαβάζεται πριν εμφανιστεί εδώ.`,
     form: {
       title: 'Η πρότασή σου',
       titleHint: 'Από 5 έως 100 χαρακτήρες',
@@ -123,7 +123,7 @@ export const el: Messages = {
   },
   footer: {
     mapData: 'Δεδομένα χάρτη © Maptoolkit, © συντελεστές OpenStreetMap',
-    places:
-      'Διευθύνσεις: © συντελεστές OpenStreetMap. Όρια: Δήμος Αθηναίων (CC BY 3.0 GR) και ΕΛΣΤΑΤ (με προσαρμογές· η ΕΛΣΤΑΤ δεν ευθύνεται για το αποτέλεσμα).',
+    addresses: 'Διευθύνσεις: © συντελεστές OpenStreetMap.',
+    boundaries: copy.placesCredit,
   },
-};
+});

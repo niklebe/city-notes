@@ -38,7 +38,7 @@ export async function ingest(deps: PipelineDeps, noteId: string): Promise<StageR
     ),
     storage.put(analysisJpegKey(noteId), images.analysisJpeg, 'image/jpeg'),
   ]);
-  await recomputePlace(db, noteId);
+  await recomputePlace(db, noteId, deps.city);
 
   const h = images.phash.toString();
   const dup = await db.execute<{ id: string }>(sql`

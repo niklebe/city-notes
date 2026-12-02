@@ -1,6 +1,7 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // The Owner's review queue and actions: list City Notes needing attention, override generated
 // fields (the generated values stay in their Judgement/Triage rows), publish, hide and unhide.
 import { and, desc, eq, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
@@ -15,6 +16,7 @@ import {
   neighbourhood,
   quarter,
   triage,
+  type Localised,
 } from './db/schema';
 import {
   ATTRIBUTE_IDS,
@@ -59,17 +61,13 @@ const reviewColumns = {
   duplicateOf: cityNote.duplicateOf,
   outOfArea: cityNote.outOfArea,
   ingestedAt: cityNote.ingestedAt,
-  neighbourhoodEl: neighbourhood.nameEl,
-  neighbourhoodEn: neighbourhood.nameEn,
-  quarterEl: quarter.nameEl,
-  quarterEn: quarter.nameEn,
-  districtEl: district.nameEl,
-  districtEn: district.nameEn,
-  municipalityEl: municipality.nameEl,
-  municipalityEn: municipality.nameEn,
+  neighbourhoodNames: neighbourhood.names,
+  quarterNames: quarter.names,
+  districtNames: district.names,
+  municipalityNames: municipality.names,
   address: {
-    roadEl: cityNote.addressRoadEl,
-    roadEn: cityNote.addressRoadEn,
+    roadLocal: cityNote.addressRoadLocal,
+    roadLatin: cityNote.addressRoadLatin,
     houseNumber: cityNote.addressHouseNumber,
     postcode: cityNote.addressPostcode,
     lookedUpAt: cityNote.geocodedAt,
@@ -78,10 +76,8 @@ const reviewColumns = {
     category: cityNote.overrideCategory,
     severity: cityNote.overrideSeverity,
     ridiculousness: cityNote.overrideRidiculousness,
-    captionEl: cityNote.overrideCaptionEl,
-    captionEn: cityNote.overrideCaptionEn,
-    jokeEl: cityNote.overrideJokeEl,
-    jokeEn: cityNote.overrideJokeEn,
+    caption: cityNote.overrideCaption,
+    joke: cityNote.overrideJoke,
     attributes: cityNote.overrideAttributes,
   },
   generated: {
@@ -89,10 +85,8 @@ const reviewColumns = {
     category: judgement.category,
     severity: judgement.severity,
     ridiculousness: judgement.ridiculousness,
-    captionEl: judgement.captionEl,
-    captionEn: judgement.captionEn,
-    jokeEl: judgement.jokeEl,
-    jokeEn: judgement.jokeEn,
+    caption: judgement.caption,
+    joke: judgement.joke,
     confidence: judgement.confidence,
     observation: judgement.observation,
     errorClass: judgement.errorClass,
@@ -177,24 +171,35 @@ const optionalText = (max: number) =>
 const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
   z.preprocess(blankToNull, z.enum(values).nullable());
 
-export const overridesSchema = z.object({
-  category: optionalEnum(CATEGORY_IDS),
-  severity: optionalEnum(SEVERITIES),
-  ridiculousness: optionalEnum(RIDICULOUSNESS),
-  captionEl: optionalText(CAPTION_MAX_CHARS),
-  captionEn: optionalText(CAPTION_MAX_CHARS),
-  jokeEl: optionalText(JOKE_MAX_CHARS),
-  jokeEn: optionalText(JOKE_MAX_CHARS),
-  /** Only Attributes that differ from the Triage answer need to be sent. */
-  attributes: z
-    .partialRecord(z.enum(ATTRIBUTE_IDS), z.enum(ATTRIBUTE_VALUES))
-    .nullable()
-    .default(null),
-});
-type OverrideField =
-  'category' | 'severity' | 'ridiculousness' | 'captionEl' | 'captionEn' | 'jokeEl' | 'jokeEn';
+/** One text per Site Language; the languages left blank are not overridden. */
+const localisedOverride = (max: number, languages: readonly string[]) =>
+  z
+    .object(Object.fromEntries(languages.map((l) => [l, optionalText(max)])))
+    .nullish()
+    .transform((values): Localised | null => {
+      const set = Object.entries(values ?? {}).filter((e): e is [string, string] => e[1] !== null);
+      return set.length ? Object.fromEntries(set) : null;
+    });
+
+export const overridesSchema = (languages: readonly string[]) =>
+  z.object({
+    category: optionalEnum(CATEGORY_IDS),
+    severity: optionalEnum(SEVERITIES),
+    ridiculousness: optionalEnum(RIDICULOUSNESS),
+    caption: localisedOverride(CAPTION_MAX_CHARS, languages),
+    joke: localisedOverride(JOKE_MAX_CHARS, languages),
+    /** Only Attributes that differ from the Triage answer need to be sent. */
+    attributes: z
+      .partialRecord(z.enum(ATTRIBUTE_IDS), z.enum(ATTRIBUTE_VALUES))
+      .nullable()
+      .default(null),
+  });
 /** Raw form values; validated by `overridesSchema`. */
-export type OverridesInput = Partial<Record<OverrideField, string | null>> & {
+export type OverridesInput = Partial<
+  Record<'category' | 'severity' | 'ridiculousness', string | null>
+> & {
+  caption?: Record<string, string | null> | null;
+  joke?: Record<string, string | null> | null;
   attributes?: Record<string, string> | null;
 };
 
@@ -209,10 +214,11 @@ export type ActionResult =
  */
 export async function applyOverrides(
   db: Db,
+  languages: readonly string[],
   id: string,
   input: OverridesInput,
 ): Promise<ActionResult> {
-  const parsed = overridesSchema.safeParse(input);
+  const parsed = overridesSchema(languages).safeParse(input);
   if (!parsed.success) {
     return {
       ok: false,
@@ -235,10 +241,8 @@ export async function applyOverrides(
       overrideCategory: o.category,
       overrideSeverity: o.severity,
       overrideRidiculousness: o.ridiculousness,
-      overrideCaptionEl: o.captionEl,
-      overrideCaptionEn: o.captionEn,
-      overrideJokeEl: o.jokeEl,
-      overrideJokeEn: o.jokeEn,
+      overrideCaption: o.caption,
+      overrideJoke: o.joke,
       overrideAttributes: attributes,
       ...(publish
         ? { status: 'published' as const, reviewReason: null, statusChangedAt: sql`now()` }
@@ -249,16 +253,19 @@ export async function applyOverrides(
 }
 
 /**
- * Publish as is. Needs an effective Category that is a real problem, plus a Caption in each
- * language (generated or overridden), so the public views never show an empty City Note.
+ * Publish as is. Needs an effective Category that is a real problem, plus a Caption in each Site
+ * Language (generated or overridden), so the public views never show an empty City Note.
  */
-export async function publishNote(db: Db, id: string): Promise<ActionResult> {
+export async function publishNote(
+  db: Db,
+  languages: readonly string[],
+  id: string,
+): Promise<ActionResult> {
   const n = await getReviewNote(db, id);
   if (!n) return { ok: false, error: 'not-found' };
   const category = n.override.category ?? n.generated.category;
-  const captionEl = n.override.captionEl ?? n.generated.captionEl;
-  const captionEn = n.override.captionEn ?? n.generated.captionEn;
-  if (!category || category === 'unclassifiable' || !captionEl || !captionEn) {
+  const captioned = languages.every((l) => n.override.caption?.[l] ?? n.generated.caption?.[l]);
+  if (!category || category === 'unclassifiable' || !captioned) {
     return { ok: false, error: 'not-publishable' };
   }
   await db

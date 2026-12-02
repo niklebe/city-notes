@@ -1,9 +1,11 @@
 // @feature City Note Capture (city-note-capture)
+// @feature City Configuration (city-configuration)
 // Coordinates the Owner types or pastes for a photo chosen from the gallery or files: decimal
 // degrees, latitude first, with a decimal point or a single decimal comma.
+import { city } from '../city';
 
-/** Syntagma Square: where a pin map starts when there is no point yet. */
-export const ATHENS_CENTRE = { lat: 37.9755, lon: 23.7348 };
+/** Where a pin map starts when there is no point yet. */
+export const PIN_START = { lat: city.map.pinStart[1], lon: city.map.pinStart[0] };
 
 const LIMIT = { lat: 90, lon: 180 } as const;
 const NUMBER = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/;

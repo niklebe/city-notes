@@ -64,6 +64,13 @@
       "when": 1796219188868,
       "tag": "0008_places_search",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796241499333,
+      "tag": "0009_site_languages",
+      "breakpoints": true
     }
   ]
 }

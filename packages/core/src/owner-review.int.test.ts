@@ -1,5 +1,6 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,6 +14,8 @@ import {
   setHidden,
 } from './owner-review';
 import { startMigratedDb } from './testing/postgres';
+
+const LANGUAGES = ['el', 'en'];
 
 let pg: Awaited<ReturnType<typeof startMigratedDb>>;
 beforeAll(async () => {
@@ -60,10 +63,8 @@ async function note(opts: {
       category: opts.category === undefined ? 'broken-pavement' : opts.category,
       severity: 'hazard',
       ridiculousness: 'notable',
-      captionEl: 'Σπασμένο πεζοδρόμιο.',
-      captionEn: 'Broken pavement.',
-      jokeEl: 'Αστείο.',
-      jokeEn: 'Joke.',
+      caption: { el: 'Σπασμένο πεζοδρόμιο.', en: 'Broken pavement.' },
+      joke: { el: 'Αστείο.', en: 'Joke.' },
       confidence: opts.confidence ?? 'high',
     })
     .returning();
@@ -108,8 +109,8 @@ describe('review data in both languages', () => {
     await pg.db
       .update(cityNote)
       .set({
-        addressRoadEl: 'Τοσίτσα',
-        addressRoadEn: 'Tositsa',
+        addressRoadLocal: 'Τοσίτσα',
+        addressRoadLatin: 'Tositsa',
         addressHouseNumber: '19',
         addressPostcode: '106 83',
         geocodedAt: new Date(),
@@ -117,14 +118,13 @@ describe('review data in both languages', () => {
       .where(eq(cityNote.id, id));
     const item = (await getReviewNote(pg.db, id))!;
     expect(item.address).toMatchObject({
-      roadEl: 'Τοσίτσα',
-      roadEn: 'Tositsa',
+      roadLocal: 'Τοσίτσα',
+      roadLatin: 'Tositsa',
       houseNumber: '19',
       postcode: '106 83',
     });
     for (const level of ['neighbourhood', 'quarter', 'district', 'municipality'] as const) {
-      expect(item).toHaveProperty(`${level}El`);
-      expect(item).toHaveProperty(`${level}En`);
+      expect(item).toHaveProperty(`${level}Names`);
     }
   });
 });
@@ -132,9 +132,9 @@ describe('review data in both languages', () => {
 describe('Overrides', () => {
   it('overriding the Category publishes a needs-review City Note and keeps the generated value', async () => {
     const id = await note({ status: 'needs-review' });
-    const res = await applyOverrides(pg.db, id, {
+    const res = await applyOverrides(pg.db, LANGUAGES, id, {
       category: 'illegal-dumping',
-      captionEn: '  ',
+      caption: { en: '  ' },
       attributes: { 'vehicle-involved': 'yes' },
     });
     expect(res).toEqual({ ok: true, published: true });
@@ -142,7 +142,7 @@ describe('Overrides', () => {
     expect(n).toMatchObject({ status: 'published', reviewReason: null });
     expect(n!.override).toMatchObject({
       category: 'illegal-dumping',
-      captionEn: null,
+      caption: null,
       attributes: { 'vehicle-involved': 'yes' },
     });
     expect(n!.generated.category).toBe('broken-pavement');
@@ -154,12 +154,12 @@ describe('Overrides', () => {
 
   it('does not publish when only other fields change, or the Category is unclassifiable', async () => {
     const a = await note({ status: 'needs-review' });
-    expect(await applyOverrides(pg.db, a, { jokeEn: 'Better joke.' })).toEqual({
+    expect(await applyOverrides(pg.db, LANGUAGES, a, { joke: { en: 'Better joke.' } })).toEqual({
       ok: true,
       published: false,
     });
     const b = await note({ status: 'needs-review' });
-    expect(await applyOverrides(pg.db, b, { category: 'unclassifiable' })).toEqual({
+    expect(await applyOverrides(pg.db, LANGUAGES, b, { category: 'unclassifiable' })).toEqual({
       ok: true,
       published: false,
     });
@@ -168,15 +168,17 @@ describe('Overrides', () => {
 
   it('rejects unknown values', async () => {
     const id = await note({ status: 'needs-review' });
-    expect(await applyOverrides(pg.db, id, { category: 'spaceship' })).toMatchObject({
+    expect(await applyOverrides(pg.db, LANGUAGES, id, { category: 'spaceship' })).toMatchObject({
       ok: false,
       error: 'invalid',
     });
-    expect(await applyOverrides(pg.db, id, { jokeEn: 'x'.repeat(500) })).toMatchObject({
+    expect(
+      await applyOverrides(pg.db, LANGUAGES, id, { joke: { en: 'x'.repeat(500) } }),
+    ).toMatchObject({
       ok: false,
       error: 'invalid',
     });
-    expect(await applyOverrides(pg.db, randomUUID(), {})).toEqual({
+    expect(await applyOverrides(pg.db, LANGUAGES, randomUUID(), {})).toEqual({
       ok: false,
       error: 'not-found',
     });
@@ -186,10 +188,13 @@ describe('Overrides', () => {
 describe('publish and hide', () => {
   it('publishes as is, but refuses a City Note with no usable Category or Captions', async () => {
     const ok = await note({ status: 'needs-review' });
-    expect(await publishNote(pg.db, ok)).toEqual({ ok: true, published: true });
+    expect(await publishNote(pg.db, LANGUAGES, ok)).toEqual({ ok: true, published: true });
     const bad = await note({ status: 'needs-review', category: 'unclassifiable' });
-    expect(await publishNote(pg.db, bad)).toEqual({ ok: false, error: 'not-publishable' });
-    await applyOverrides(pg.db, bad, { category: 'pothole' });
+    expect(await publishNote(pg.db, LANGUAGES, bad)).toEqual({
+      ok: false,
+      error: 'not-publishable',
+    });
+    await applyOverrides(pg.db, LANGUAGES, bad, { category: 'pothole' });
     expect((await getReviewNote(pg.db, bad))!.status).toBe('published');
   });
 

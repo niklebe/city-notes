@@ -250,7 +250,7 @@
   font-size: var(--step--1);
   color: var(--color-muted);
 }
-/* The City of Athens' names arrive in the source's capitals, as on the public pages. */
+/* Some sources write names in capitals, as on the public pages. */
 .place {
   font-variant-caps: all-small-caps;
   letter-spacing: 0.04em;

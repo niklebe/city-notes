@@ -1,6 +1,7 @@
 // @feature City Note Places (city-note-places)
-// Greek to Latin script, following the ELOT 743 transcription, for place and street names that
-// come without a Latin form; and the slug made from such a name.
+// @feature City Configuration (city-configuration)
+// The Greek language pack's transliteration to Latin script, following ELOT 743, for place and
+// street names that come without a Latin form.
 
 const SINGLE: Record<string, string> = {
   α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm',
@@ -83,11 +84,3 @@ export function transliterate(s: string): string {
   }
   return out.normalize('NFC');
 }
-
-export const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');

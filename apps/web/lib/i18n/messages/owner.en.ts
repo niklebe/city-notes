@@ -4,10 +4,13 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
 // @feature Feedback Board (feedback-board)
-// English catalogue of the Owner screens and the offline page. The Greek one (owner.el.ts) must
+// @feature City Configuration (city-configuration)
+// English catalogue of the Owner screens and the offline page. The other catalogues (owner.<code>.ts) must
 // have exactly the same shape. Kept apart from en.ts so public bundles do not carry it. Names the
 // Taxonomy or the public catalogue already has in both languages are not repeated here.
-export const ownerEn = {
+import type { SiteCopy } from '../copy';
+
+export const ownerEn = (copy: SiteCopy) => ({
   titles: {
     signIn: 'Owner sign-in',
     home: 'Owner',
@@ -88,12 +91,11 @@ export const ownerEn = {
     lon: 'Longitude',
     invalid: (label: string, limit: number) =>
       `${label} must be a number from -${limit} to ${limit}.`,
-    outsideAttica:
-      'This point is outside Attica. Are latitude and longitude swapped? You can still save.',
+    outOfArea: copy.outOfAreaWarning,
   },
   capturedAt: {
     label: 'Captured at',
-    zone: '(Athens time)',
+    zone: copy.timeZoneNote,
     reading: 'Reading the photo…',
     hint: {
       photo: 'From the capture time recorded in the photo.',
@@ -148,7 +150,7 @@ export const ownerEn = {
     confidence: (level: string) => `confidence ${level}`,
     confidenceLevels: { low: 'low', medium: 'medium', high: 'high' } as Record<string, string>,
     captured: 'Captured',
-    outsideAttica: 'Outside Attica',
+    outOfArea: copy.outOfArea,
     addressPending: 'pending',
     noAddress: 'no address',
     triage: 'Triage (L1)',
@@ -187,8 +189,8 @@ export const ownerEn = {
     overrides: 'Overrides',
     generated: (value: string) => `Generated: ${value}`,
     overridden: '(overridden)',
-    captionIn: { el: 'Caption (Ελληνικά)', en: 'Caption (English)' },
-    jokeIn: { el: 'Joke (Ελληνικά)', en: 'Joke (English)' },
+    captionIn: (language: string) => `Caption (${language})`,
+    jokeIn: (language: string) => `Joke (${language})`,
     auto: (value: string) => `Auto (${value})`,
     attributeValues: { yes: 'yes', no: 'no', unsure: 'unsure' } as Record<string, string>,
     save: 'Save overrides',
@@ -235,6 +237,6 @@ export const ownerEn = {
     heading: 'You are offline',
     body: 'Captures you already saved are waiting in the outbox and upload when the connection is back.',
   },
-};
+});
 
-export type OwnerMessages = typeof ownerEn;
+export type OwnerMessages = ReturnType<typeof ownerEn>;

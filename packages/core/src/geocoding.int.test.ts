@@ -1,5 +1,7 @@
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // The geocode job and the sweep against real Postgres/PostGIS and Redis, with a fake geocoder.
+import { athens } from './testing/cities';
 import { randomUUID } from 'node:crypto';
 import { QueueEvents } from 'bullmq';
 import { eq, sql } from 'drizzle-orm';
@@ -25,7 +27,7 @@ const connection = () => ({ url: rd.url, maxRetriesPerRequest: null });
 
 beforeAll(async () => {
   [pg, rd] = await Promise.all([startMigratedDb(), startRedis()]);
-  await seedPlaces(pg.pool);
+  await seedPlaces(pg.pool, athens());
   queue = createGeocodeQueue(connection());
 });
 afterAll(async () => {
@@ -43,13 +45,13 @@ beforeEach(async () => {
 const PIRAEUS = { lon: 23.6465, lat: 37.9429 };
 
 const answer: GeocodeAnswer = {
-  roadEl: 'Βασιλέως Γεωργίου Α΄',
-  roadEn: 'Vasileos Georgiou A΄',
+  roadLocal: 'Βασιλέως Γεωργίου Α΄',
+  roadLatin: 'Vasileos Georgiou A΄',
   houseNumber: '5',
   postcode: '185 35',
   quarter: null,
-  neighbourhood: { el: 'Τερψιθέα', en: 'Terpsithea' },
-  raw: { el: { a: 1 }, en: { a: 2 } },
+  neighbourhood: { local: 'Τερψιθέα', latin: 'Terpsithea' },
+  raw: { local: { a: 1 }, en: { a: 2 } },
 };
 
 function fake(reverse: Geocoder['reverse'] = async () => answer) {
@@ -58,6 +60,7 @@ function fake(reverse: Geocoder['reverse'] = async () => answer) {
     asked,
     deps: {
       db: pg.db,
+      city: athens(),
       geocoder: {
         reverse: async (lon: number, lat: number) => {
           asked.push([lon, lat]);
@@ -94,8 +97,8 @@ describe('geocode job', () => {
     const row = await read(id);
     expect(row).toMatchObject({
       status: 'published',
-      addressRoadEl: answer.roadEl,
-      addressRoadEn: answer.roadEn,
+      addressRoadLocal: answer.roadLocal,
+      addressRoadLatin: answer.roadLatin,
       addressHouseNumber: '5',
       addressPostcode: '185 35',
       geocodedLocation: { x: PIRAEUS.lon, y: PIRAEUS.lat },
@@ -113,15 +116,15 @@ describe('geocode job', () => {
     const id = await insert();
     const { deps, asked } = fake(async () => ({
       ...answer,
-      roadEl: null,
-      roadEn: null,
+      roadLocal: null,
+      roadLatin: null,
       houseNumber: null,
       postcode: null,
       neighbourhood: null,
     }));
     expect(await runGeocode(deps, id)).toBe('done');
     expect(await runGeocode(deps, id)).toBe('already-done');
-    expect(await read(id)).toMatchObject({ addressRoadEl: null });
+    expect(await read(id)).toMatchObject({ addressRoadLocal: null });
     expect((await read(id)).geocodedAt).not.toBeNull();
     expect(asked).toHaveLength(1);
     expect((await sweepAddresses({ db: pg.db, geocodeQueue: queue })).queued).toEqual([]);
@@ -134,7 +137,7 @@ describe('geocode job', () => {
     });
     await expect(runGeocode(deps, id)).rejects.toThrow('503');
     const row = await read(id);
-    expect(row).toMatchObject({ status: 'analysing', geocodedAt: null, addressRoadEl: null });
+    expect(row).toMatchObject({ status: 'analysing', geocodedAt: null, addressRoadLocal: null });
     expect(row.geocodeAttemptedAt).not.toBeNull();
     expect(revalidated).toEqual([]);
   });
@@ -142,12 +145,12 @@ describe('geocode job', () => {
   it('drops an answer for a point the pin has left', async () => {
     const id = await insert();
     const { deps } = fake(async () => {
-      await moveLocation(pg.db, id, { lon: 23.649, lat: 37.9445 }, async () => {});
+      await moveLocation(pg.db, athens(), id, { lon: 23.649, lat: 37.9445 }, async () => {});
       return answer;
     });
     expect(await runGeocode(deps, id)).toBe('stale');
     expect(await read(id)).toMatchObject({
-      addressRoadEl: null,
+      addressRoadLocal: null,
       geocodedAt: null,
       geocodeResult: null,
       neighbourhoodId: null,

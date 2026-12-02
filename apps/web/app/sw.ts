@@ -2,12 +2,13 @@
 /// <reference lib="webworker" />
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // Service worker. Deliberately conservative: it precaches the build and the offline page, caches
 // static assets, and never caches Owner pages, APIs or image variants (those must stay fresh and
 // private). The capture outbox lives in IndexedDB and does not depend on this worker.
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist, StaleWhileRevalidate } from 'serwist';
-import { OWNER_PAGE_PATH } from '../lib/cache-headers';
+import { ownerPagePath } from '../lib/cache-headers';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -15,6 +16,10 @@ declare global {
   }
 }
 declare const self: ServiceWorkerGlobalScope;
+/** The city's Site Languages, defined by the build (app/serwist). */
+declare const __SITE_LANGUAGES__: string[];
+
+const OWNER_PAGE_PATH = ownerPagePath(__SITE_LANGUAGES__);
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,

@@ -1,10 +1,18 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Configuration (city-configuration)
 // Claude adapters: L2 Judgement (claude-sonnet-5-5) and the L1 Triage fallback
 // (claude-haiku-5-5), each one structured-output vision call, re-validated with Zod.
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import type { City } from '../city';
 import type { AttributeId, AttributeValue } from '../taxonomy';
-import { L1_FALLBACK_SYSTEM_PROMPT, L2_SYSTEM_PROMPT, l2UserText } from './prompts';
+import {
+  buildL1FallbackPrompt,
+  buildL2SystemPrompt,
+  l1FallbackPromptVersion,
+  l2PromptVersion,
+  l2UserText,
+} from './prompts';
 import {
   judgementOutputSchema,
   judgementRuleViolation,
@@ -79,26 +87,33 @@ export type Effort = 'low' | 'medium' | 'high';
 export function createSonnetJudge(opts: {
   client: Anthropic;
   model: string;
+  city: City;
   maxTokens?: number;
   effort?: Effort;
 }): JudgeModel {
+  const system = buildL2SystemPrompt(opts.city);
+  const schema = judgementOutputSchema(opts.city.languages);
   return {
     id: opts.model,
+    promptVersion: l2PromptVersion(opts.city),
     async judge(input) {
       let res;
       try {
         res = await opts.client.messages.parse({
           model: opts.model,
           max_tokens: opts.maxTokens ?? 4000,
-          system: L2_SYSTEM_PROMPT,
+          system,
           messages: [
             {
               role: 'user',
-              content: [imageBlock(input), { type: 'text', text: l2UserText(input) }],
+              content: [
+                imageBlock(input),
+                { type: 'text', text: l2UserText(input, opts.city.languages) },
+              ],
             },
           ],
           output_config: {
-            format: zodOutputFormat(judgementOutputSchema),
+            format: zodOutputFormat(schema),
             effort: opts.effort ?? 'low',
           },
         });
@@ -110,7 +125,7 @@ export function createSonnetJudge(opts: {
       if (res.stop_reason === 'max_tokens')
         throw new ModelError('invalid-output', 'output truncated', { raw });
       // Re-validate in app code (design.md D7), plus rules the schema cannot express.
-      const parsed = judgementOutputSchema.safeParse(res.parsed_output);
+      const parsed = schema.safeParse(res.parsed_output);
       if (!parsed.success) throw new ModelError('invalid-output', parsed.error.message, { raw });
       const rule = judgementRuleViolation(parsed.data);
       if (rule) throw new ModelError('invalid-output', rule, { raw });
@@ -135,8 +150,11 @@ const SELF_REPORTED: Record<'low' | 'medium' | 'high', number> = {
 export function createHaikuTriage(opts: {
   client: Anthropic;
   model: string;
+  city: City;
   effort?: Effort;
 }): TriageModel {
+  const system = buildL1FallbackPrompt(opts.city);
+  const promptVersion = l1FallbackPromptVersion(opts.city);
   return {
     id: opts.model,
     async triage(image) {
@@ -145,7 +163,7 @@ export function createHaikuTriage(opts: {
         res = await opts.client.messages.parse({
           model: opts.model,
           max_tokens: 2000,
-          system: L1_FALLBACK_SYSTEM_PROMPT,
+          system,
           messages: [
             {
               role: 'user',
@@ -170,6 +188,7 @@ export function createHaikuTriage(opts: {
       const usage = { inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens };
       return {
         model: opts.model,
+        promptVersion,
         calibrated: false,
         problemVisible: o.problem_visible,
         family: o.family,

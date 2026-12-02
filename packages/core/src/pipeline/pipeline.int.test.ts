@@ -1,6 +1,8 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // The Analysis pipeline against real Postgres/PostGIS, S3 and Redis, with stub models.
+import { athens } from '../testing/cities';
 import { randomUUID } from 'node:crypto';
 import { DelayedError, QueueEvents } from 'bullmq';
 import { eq, sql } from 'drizzle-orm';
@@ -43,7 +45,7 @@ let geocodeQueue: GeocodeQueue;
 
 beforeAll(async () => {
   [pg, s3, rd] = await Promise.all([startMigratedDb(), startS3(), startRedis()]);
-  await seedPlaces(pg.pool);
+  await seedPlaces(pg.pool, athens());
   queue = createAnalysisQueue({ url: rd.url, maxRetriesPerRequest: null });
   geocodeQueue = createGeocodeQueue({ url: rd.url, maxRetriesPerRequest: null });
 });
@@ -83,10 +85,11 @@ const goodOutput: JudgementOutput = {
   category: 'pothole',
   severity: 'hazard',
   ridiculousness: 'notable',
-  caption_el: 'Λακούβα στον δρόμο.',
-  caption_en: 'Pothole in the road.',
-  joke_el: 'Η λακούβα έχει πια δική της ταχυδρομική διεύθυνση.',
-  joke_en: 'The pothole now has its own postcode.',
+  caption: { el: 'Λακούβα στον δρόμο.', en: 'Pothole in the road.' },
+  joke: {
+    el: 'Η λακούβα έχει πια δική της ταχυδρομική διεύθυνση.',
+    en: 'The pothole now has its own postcode.',
+  },
   confidence: 'high',
   remark_conflict: false,
   unclassifiable_reason: null,
@@ -137,6 +140,7 @@ const revalidated: string[][] = [];
 function deps(over: Partial<PipelineDeps> = {}): PipelineDeps {
   return {
     db: pg.db,
+    city: athens(),
     storage: s3.storage,
     redis: rd.redis,
     queue,
@@ -438,10 +442,10 @@ describe('judge (L2)', () => {
     };
     await runAll(deps({ l2 }), id);
     const [nb] = await pg.db
-      .select({ el: neighbourhood.nameEl })
+      .select({ names: neighbourhood.names })
       .from(neighbourhood)
       .where(eq(neighbourhood.id, (await noteRow(id)).neighbourhoodId!));
-    expect(seen).toMatchObject({ remark: 'Μια τέλεια λεία άσφαλτος', nb: { el: nb!.el } });
+    expect(seen).toMatchObject({ remark: 'Μια τέλεια λεία άσφαλτος', nb: nb!.names });
     expect(await noteRow(id)).toMatchObject({
       status: 'needs-review',
       reviewReason: 'remark_conflict',
@@ -460,10 +464,10 @@ describe('settle (L3)', () => {
     expect(n).toMatchObject({ status: 'published', reviewReason: null, agreement: 'agree' });
     expect(revalidated).toContainEqual(['city-notes', `city-note-${id}`]);
     const pub = await pg.pool.query(
-      'select category, caption_en from public_city_note where id = $1',
+      "select category, caption ->> 'en' as caption from public_city_note where id = $1",
       [id],
     );
-    expect(pub.rows[0]).toEqual({ category: 'pothole', caption_en: 'Pothole in the road.' });
+    expect(pub.rows[0]).toEqual({ category: 'pothole', caption: 'Pothole in the road.' });
   });
 });
 

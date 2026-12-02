@@ -1,9 +1,18 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
-import { proxy } from '../../proxy';
-import { negotiateLocale, offlineLocale, preferredLanguages, switchLocalePath } from './locales';
+import { localeProxy, proxy } from '../../proxy';
+import { pick } from './index';
+import {
+  isLocale,
+  negotiateLocale,
+  offlineLocale,
+  preferredLanguages,
+  switchLocalePath,
+  toLocale,
+} from './locales';
 
 describe('negotiateLocale', () => {
   it('sends a Greek browser to el', () => {
@@ -68,4 +77,56 @@ describe('proxy', () => {
       expect(res.headers.get('cache-control')).toBe('private, no-store');
     },
   );
+});
+
+describe.each([
+  { languages: ['en'], defaultLanguage: 'en' },
+  { languages: ['el', 'en'], defaultLanguage: 'en' },
+  { languages: ['nl', 'fr', 'de'], defaultLanguage: 'fr' },
+])('a city with $languages', (site) => {
+  const { languages, defaultLanguage } = site;
+  const request = (path: string, headers: Record<string, string> = {}) =>
+    new NextRequest(new URL(path, 'http://localhost:3000'), { headers });
+  const target = (path: string, headers?: Record<string, string>) => {
+    const location = localeProxy(site)(request(path, headers)).headers.get('location');
+    return location && new URL(location).pathname;
+  };
+
+  it('offers exactly its languages', () => {
+    for (const l of languages) expect(isLocale(l, site)).toBe(true);
+    expect(isLocale('xx', site)).toBe(false);
+    expect(toLocale('xx', site)).toBe(defaultLanguage);
+  });
+
+  it('lets a path in one of them through', () => {
+    for (const l of languages) expect(target(`/${l}/feedback`)).toBeNull();
+  });
+
+  it('gives a browser asking for none of them the default', () => {
+    expect(negotiateLocale('ja-JP', undefined, site)).toBe(defaultLanguage);
+    expect(target('/', { 'accept-language': 'ja' })).toBe(`/${defaultLanguage}`);
+  });
+
+  it('treats a path in a language it does not offer as any other path, which is not found', () => {
+    expect(target('/ja/feedback')).toBe(`/${defaultLanguage}/ja/feedback`);
+  });
+
+  it('switches between them keeping the page', () => {
+    const to = languages.at(-1)!;
+    expect(switchLocalePath(`/${languages[0]}/notes/a`, '', to, site)).toBe(`/${to}/notes/a`);
+  });
+});
+
+describe('pick', () => {
+  const site = { languages: ['nl', 'fr', 'de'], defaultLanguage: 'fr' };
+
+  it('takes the active language, else the default, else any that has the text', () => {
+    expect(pick('de', { de: 'drei', fr: 'trois' }, site)).toBe('drei');
+    expect(pick('de', { nl: 'een', fr: 'trois' }, site)).toBe('trois');
+    expect(pick('de', { de: '', nl: 'een' }, site)).toBe('een');
+    // Text in a language the city no longer offers is still better than none.
+    expect(pick('de', { it: 'uno' }, site)).toBe('uno');
+    expect(pick('de', {}, site)).toBe('');
+    expect(pick('de', null, site)).toBe('');
+  });
 });

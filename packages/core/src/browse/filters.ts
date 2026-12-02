@@ -30,7 +30,7 @@ export type Filters = {
   district: string[];
   quarter: string[];
   neighbourhood: string[];
-  /** Captured-at range, inclusive, as Athens calendar dates (YYYY-MM-DD). */
+  /** Captured-at range, inclusive, as calendar dates in the city (YYYY-MM-DD). */
   from?: string;
   to?: string;
   q?: string;

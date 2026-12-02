@@ -1,12 +1,7 @@
 // @feature City Note Capture (city-note-capture)
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  athensWallToIso,
-  checkCapturedAt,
-  instantToAthensWall,
-  readCapturedAt,
-} from './captured-at';
+import { wallToIso, checkCapturedAt, instantToWall, readCapturedAt } from './captured-at';
 
 // A device far from Athens: nothing may depend on its time zone.
 beforeAll(() => void vi.stubEnv('TZ', 'Pacific/Auckland'));
@@ -66,15 +61,15 @@ describe('Athens wall time', () => {
     ['2026-03-29T03:30', '2026-03-29T01:30:00.000Z'], // skipped hour: shifted forward
   ])('%s is %s', (local, iso) => {
     expect(new Date().getTimezoneOffset()).toBeLessThan(-600);
-    expect(athensWallToIso(local)).toBe(iso);
+    expect(wallToIso(local)).toBe(iso);
   });
 
   it('turns an instant back into wall time', () => {
-    expect(instantToAthensWall(new Date('2026-07-14T21:00:00Z'))).toBe('2026-07-15T00:00:00');
+    expect(instantToWall(new Date('2026-07-14T21:00:00Z'))).toBe('2026-07-15T00:00:00');
   });
 
   it.each(['', '2026-07-14', '2026-02-30T10:00', 'yesterday'])('rejects %j', (local) => {
-    expect(athensWallToIso(local)).toBeNull();
+    expect(wallToIso(local)).toBeNull();
   });
 
   it('refuses empty and future values', () => {

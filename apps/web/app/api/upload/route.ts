@@ -1,9 +1,11 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // POST /api/upload: one multipart request per City Note from the Owner's outbox.
 import { enqueueGeocode, enqueueStage } from '@city-notes/core/queues';
 import { acceptUpload } from '@city-notes/core/upload';
 import { privateNoStore } from '@/lib/cache-headers';
+import { city } from '@/lib/city';
 import { database } from '@/lib/db';
 import { ownerGuard } from '@/lib/owner';
 import { analysisQueue, geocodeQueue } from '@/lib/queue';
@@ -32,6 +34,7 @@ export async function POST(request: Request) {
     {
       db: database().db,
       storage: storage(),
+      city,
       enqueueIngest: (id) => enqueueStage(analysisQueue(), id, 'ingest'),
       enqueueGeocode: (id, at) => enqueueGeocode(geocodeQueue(), id, at),
     },

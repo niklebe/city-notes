@@ -71,10 +71,8 @@ async function stubMap(page: Page, points: Point[]) {
         id,
         category: 'pothole',
         origin: 'neglect',
-        captionEn: `Caption for ${id}`,
-        captionEl: 'Λεζάντα',
-        jokeEn: 'Joke',
-        jokeEl: 'Αστείο',
+        caption: { en: `Caption for ${id}`, el: 'Λεζάντα' },
+        joke: { en: 'Joke', el: 'Αστείο' },
       },
     });
   });

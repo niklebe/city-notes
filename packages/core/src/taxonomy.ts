@@ -263,48 +263,57 @@ export const ATTRIBUTES = [
   {
     id: 'on-sidewalk',
     question: 'Is the problem on a sidewalk or footpath?',
-    labels: { en: 'On the sidewalk', el: 'Στο πεζοδρόμιο' },
   },
   {
     id: 'on-roadway',
     question: 'Is the problem on the roadway where vehicles drive?',
-    labels: { en: 'On the road', el: 'Στον δρόμο' },
   },
   {
     id: 'at-crossing',
     question: 'Is the problem at or next to a pedestrian crossing?',
-    labels: { en: 'At a crossing', el: 'Σε διάβαση' },
   },
   {
     id: 'blocks-wheelchair-or-pram',
     question: 'Would it block or endanger a wheelchair or pram?',
-    labels: { en: 'Blocks a wheelchair or pram', el: 'Εμποδίζει αμαξίδιο ή καρότσι' },
   },
   {
     id: 'forces-walking-on-road',
     question: 'Does it force pedestrians to walk on the road?',
-    labels: { en: 'Forces walking on the road', el: 'Αναγκάζει περπάτημα στον δρόμο' },
   },
   {
     id: 'vehicle-involved',
     question: 'Is a car, motorbike or scooter part of the problem?',
-    labels: { en: 'Vehicle involved', el: 'Εμπλέκεται όχημα' },
   },
   {
     id: 'standing-water',
     question: 'Is there standing water or flooding?',
-    labels: { en: 'Standing water', el: 'Λιμνάζοντα νερά' },
   },
   {
     id: 'active-worksite',
     question: 'Is this an active or abandoned construction or works site?',
-    labels: { en: 'Works site', el: 'Εργοτάξιο' },
   },
   {
     id: 'night-photo',
     question: 'Was the photo taken at night or in darkness?',
-    labels: { en: 'Night photo', el: 'Νυχτερινή φωτογραφία' },
   },
-] as const satisfies readonly { id: string; question: string; labels: Labels }[];
+] as const;
 export type AttributeId = (typeof ATTRIBUTES)[number]['id'];
+
+export const ATTRIBUTE_LABELS: Record<AttributeId, Labels> = {
+  'on-sidewalk': { en: 'On the sidewalk', el: 'Στο πεζοδρόμιο' },
+  'on-roadway': { en: 'On the road', el: 'Στον δρόμο' },
+  'at-crossing': { en: 'At a crossing', el: 'Σε διάβαση' },
+  'blocks-wheelchair-or-pram': {
+    en: 'Blocks a wheelchair or pram',
+    el: 'Εμποδίζει αμαξίδιο ή καρότσι',
+  },
+  'forces-walking-on-road': {
+    en: 'Forces walking on the road',
+    el: 'Αναγκάζει περπάτημα στον δρόμο',
+  },
+  'vehicle-involved': { en: 'Vehicle involved', el: 'Εμπλέκεται όχημα' },
+  'standing-water': { en: 'Standing water', el: 'Λιμνάζοντα νερά' },
+  'active-worksite': { en: 'Works site', el: 'Εργοτάξιο' },
+  'night-photo': { en: 'Night photo', el: 'Νυχτερινή φωτογραφία' },
+};
 export const ATTRIBUTE_IDS = ATTRIBUTES.map((a) => a.id) as [AttributeId, ...AttributeId[]];

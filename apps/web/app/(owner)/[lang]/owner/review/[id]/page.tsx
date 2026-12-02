@@ -1,6 +1,7 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // One City Note in review: photo, why it is here, what each layer said, the Override form and
 // the Publish / Hide / Retry actions. Works without JavaScript (plain forms + Server Actions).
 import type { Metadata } from 'next';
@@ -8,8 +9,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getReviewNote, type ReviewItem } from '@city-notes/core/owner-review';
-import { ATTRIBUTES, CATEGORIES, RIDICULOUSNESS, SEVERITIES } from '@city-notes/core/taxonomy';
+import {
+  ATTRIBUTE_LABELS,
+  ATTRIBUTES,
+  CATEGORIES,
+  RIDICULOUSNESS,
+  SEVERITIES,
+} from '@city-notes/core/taxonomy';
 import { CAPTION_MAX_CHARS, JOKE_MAX_CHARS } from '@city-notes/core/analysis/types';
+import { city } from '@/lib/city';
 import { database } from '@/lib/db';
 import { formatDateTime, messages, pick } from '@/lib/i18n';
 import { toLocale, type Locale } from '@/lib/i18n/locales';
@@ -33,8 +41,8 @@ function addressState(locale: Locale, a: ReviewItem['address']) {
   const t = ownerMessages(locale).review;
   if (!a.lookedUpAt) return t.addressPending;
   const line = addressLine(locale, {
-    addressRoadEl: a.roadEl,
-    addressRoadEn: a.roadEn,
+    addressRoadLocal: a.roadLocal,
+    addressRoadLatin: a.roadLatin,
     addressHouseNumber: a.houseNumber,
     addressPostcode: a.postcode,
   });
@@ -46,8 +54,8 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
   const { places, note } = messages(locale);
   const label = reviewLabels(locale);
   const tr = n.triage;
-  const place = (el: string | null, en: string | null) => pick(locale, { el, en });
-  const municipality = place(n.municipalityEl, n.municipalityEn);
+  const place = (names: Record<string, string> | null) => pick(locale, names);
+  const municipality = place(n.municipalityNames);
   return (
     <dl className={s.facts}>
       <dt>{t.status}</dt>
@@ -64,13 +72,13 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
       <dt>{t.captured}</dt>
       <dd>{formatDateTime(locale, n.capturedAt)}</dd>
       <dt>{places.neighbourhood}</dt>
-      <dd className={s.place}>{place(n.neighbourhoodEl, n.neighbourhoodEn) || '—'}</dd>
+      <dd className={s.place}>{place(n.neighbourhoodNames) || '—'}</dd>
       <dt>{places.quarter}</dt>
-      <dd className={s.place}>{place(n.quarterEl, n.quarterEn) || '—'}</dd>
+      <dd className={s.place}>{place(n.quarterNames) || '—'}</dd>
       <dt>{places.district}</dt>
-      <dd className={s.place}>{place(n.districtEl, n.districtEn) || '—'}</dd>
+      <dd className={s.place}>{place(n.districtNames) || '—'}</dd>
       <dt>{places.municipality}</dt>
-      <dd className={s.place}>{municipality || (n.outOfArea ? t.outsideAttica : '—')}</dd>
+      <dd className={s.place}>{municipality || (n.outOfArea ? t.outOfArea : '—')}</dd>
       <dt>{note.address}</dt>
       <dd>{addressState(locale, n.address)}</dd>
       {n.remark && (
@@ -281,38 +289,22 @@ async function Detail({ params, searchParams }: Props) {
           />
         </div>
         <div className={s.grid2}>
-          <TextField
-            locale={locale}
-            name="captionEl"
-            label={t.captionIn.el}
-            max={CAPTION_MAX_CHARS}
-            override={o.captionEl}
-            generated={g.captionEl}
-          />
-          <TextField
-            locale={locale}
-            name="captionEn"
-            label={t.captionIn.en}
-            max={CAPTION_MAX_CHARS}
-            override={o.captionEn}
-            generated={g.captionEn}
-          />
-          <TextField
-            locale={locale}
-            name="jokeEl"
-            label={t.jokeIn.el}
-            max={JOKE_MAX_CHARS}
-            override={o.jokeEl}
-            generated={g.jokeEl}
-          />
-          <TextField
-            locale={locale}
-            name="jokeEn"
-            label={t.jokeIn.en}
-            max={JOKE_MAX_CHARS}
-            override={o.jokeEn}
-            generated={g.jokeEn}
-          />
+          {(['caption', 'joke'] as const).flatMap((field) =>
+            city.languages.map((language) => {
+              const label = field === 'caption' ? t.captionIn : t.jokeIn;
+              return (
+                <TextField
+                  key={`${field}.${language}`}
+                  locale={locale}
+                  name={`${field}.${language}`}
+                  label={label(city.languageDefs[language]!.nativeName)}
+                  max={field === 'caption' ? CAPTION_MAX_CHARS : JOKE_MAX_CHARS}
+                  override={o[field]?.[language] ?? null}
+                  generated={g[field]?.[language] ?? null}
+                />
+              );
+            }),
+          )}
         </div>
         <fieldset className={s.attributes}>
           <legend className={s.legend}>{pub.note.attributes}</legend>
@@ -320,8 +312,13 @@ async function Detail({ params, searchParams }: Props) {
             const generated = label.attributeValue(n.triage.attributes?.[a.id]);
             const current = o.attributes?.[a.id] ?? 'generated';
             return (
-              <div key={a.id} className={s.attrRow} role="radiogroup" aria-label={a.labels[locale]}>
-                <span>{a.labels[locale]}</span>
+              <div
+                key={a.id}
+                className={s.attrRow}
+                role="radiogroup"
+                aria-label={ATTRIBUTE_LABELS[a.id][locale]}
+              >
+                <span>{ATTRIBUTE_LABELS[a.id][locale]}</span>
                 <span className={s.segmented}>
                   {(['generated', 'yes', 'no', 'unsure'] as const).map((v) => (
                     <label key={v}>

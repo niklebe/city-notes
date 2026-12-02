@@ -32,6 +32,7 @@ const anthropic = createAnthropicClient(env.ANTHROPIC_API_KEY);
 const worker = createAnalysisWorker(
   {
     db,
+    city,
     storage: createStorage(env),
     redis,
     queue,
@@ -41,8 +42,8 @@ const worker = createAnalysisWorker(
       apiKey: env.JEV_API_KEY,
       model: env.L1_MODEL,
     }),
-    l1Fallback: createHaikuTriage({ client: anthropic, model: env.L1_FALLBACK_MODEL }),
-    l2: createSonnetJudge({ client: anthropic, model: env.L2_MODEL }),
+    l1Fallback: createHaikuTriage({ client: anthropic, model: env.L1_FALLBACK_MODEL, city }),
+    l2: createSonnetJudge({ client: anthropic, model: env.L2_MODEL, city }),
     config: {
       l1High: env.L1_HIGH_CONFIDENCE,
       l1Low: env.L1_LOW_CONFIDENCE,
@@ -61,7 +62,12 @@ worker.on('failed', (job, err) => {
 const geocodeWorker = createGeocodeWorker(
   {
     db,
-    geocoder: createGeocoder({ baseUrl: env.GEOCODER_URL, userAgent: env.GEOCODER_USER_AGENT }),
+    city,
+    geocoder: createGeocoder({
+      baseUrl: env.GEOCODER_URL,
+      userAgent: env.GEOCODER_USER_AGENT,
+      localLanguage: city.localLanguage,
+    }),
     revalidate,
   },
   redis,

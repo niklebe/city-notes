@@ -1,5 +1,6 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // A City Note's shareable page: large photo, Caption, Joke, Category and Origin, Severity,
 // Ridiculousness, Attributes, Remark, Captured at, street address, places (each linking to the
 // wall filtered by it) and a small map, plus social preview metadata (the photo and the Caption)
@@ -9,11 +10,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { EMPTY_FILTERS, toQueryString } from '@city-notes/core/browse/filters';
-import { ATTRIBUTES, ORIGIN_LABELS } from '@city-notes/core/taxonomy';
+import { ATTRIBUTE_LABELS, ATTRIBUTES, ORIGIN_LABELS } from '@city-notes/core/taxonomy';
 import { MiniMapLazy } from '@/components/public/mini-map-lazy';
 import { categoryLabel, imgSrcSet } from '@/components/public/tile';
 import { serverEnv } from '@/lib/env';
-import { formatDate, isLocale, messages, pick } from '@/lib/i18n';
+import { formatDate, intlLocale, isLocale, LOCALES, messages, pick } from '@/lib/i18n';
 import { addressLine, notePlaces, placeName } from '@/lib/places';
 import { cachedPublicNote } from '@/lib/public-data';
 import s from './note.module.css';
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(lang)) notFound();
   const note = await cachedPublicNote(id);
   if (!note) notFound();
-  const caption = pick(lang, { el: note.captionEl, en: note.captionEn });
+  const caption = pick(lang, note.caption);
   const title = [categoryLabel(lang, note.category), placeName(lang, note)]
     .filter(Boolean)
     .join(' · ');
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: caption,
     alternates: {
       canonical: `/${lang}/notes/${id}`,
-      languages: { el: `/el/notes/${id}`, en: `/en/notes/${id}` },
+      languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}/notes/${id}`])),
     },
     openGraph: {
       type: 'article',
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: caption,
       url: `/${lang}/notes/${id}`,
-      locale: lang === 'el' ? 'el_GR' : 'en_GB',
+      locale: intlLocale(lang).replace('-', '_'),
       images: [image],
     },
     twitter: { card: 'summary_large_image', title, description: caption, images: [image.url] },
@@ -63,8 +64,8 @@ async function Detail({ params }: Props) {
   if (!note) notFound();
   const t = messages(lang);
   const env = serverEnv();
-  const caption = pick(lang, { el: note.captionEl, en: note.captionEn });
-  const joke = pick(lang, { el: note.jokeEl, en: note.jokeEn });
+  const caption = pick(lang, note.caption);
+  const joke = pick(lang, note.joke);
   const place = placeName(lang, note);
   const address = addressLine(lang, note);
   const attributes = ATTRIBUTES.filter((a) => note.attributes[a.id] === 'yes');
@@ -141,7 +142,7 @@ async function Detail({ params }: Props) {
           <section className={s.attributes} aria-label={t.note.attributes}>
             {attributes.map((a) => (
               <span key={a.id} className={s.tag}>
-                {a.labels[lang]}
+                {ATTRIBUTE_LABELS[a.id][lang]}
               </span>
             ))}
           </section>

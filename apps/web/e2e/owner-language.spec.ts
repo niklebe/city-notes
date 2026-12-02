@@ -33,7 +33,7 @@ test.describe('a Greek browser', () => {
     await page.goto('/owner/review?filter=failed');
     await expect(page).toHaveURL(/\/el\/owner\/review\?filter=failed$/);
     await expect(page.getByRole('heading', { name: 'Έλεγχος' })).toBeVisible();
-    await expect(page).toHaveTitle('Έλεγχος · Rediculous Athens');
+    await expect(page).toHaveTitle('Έλεγχος · Ridiculous Athens');
   });
 
   test('is sent to the Greek sign-in without a session, then captures in Greek', async ({
@@ -42,7 +42,7 @@ test.describe('a Greek browser', () => {
     await forgetAttempts();
     await page.goto('/el/owner/review');
     await expect(page).toHaveURL(/\/el\/owner\/sign-in$/);
-    await expect(page).toHaveTitle('Σύνδεση διαχειριστή · Rediculous Athens');
+    await expect(page).toHaveTitle('Σύνδεση διαχειριστή · Ridiculous Athens');
     await page.getByLabel('Email').fill(OWNER.email);
     await page.getByLabel('Κωδικός').fill(OWNER.password);
     await page.getByRole('button', { name: 'Σύνδεση' }).click();
@@ -128,7 +128,7 @@ test('offline, the offline page follows the address, else the remembered choice'
   await expect(page.getByRole('heading', { name: 'Είστε εκτός σύνδεσης' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'You are offline' })).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('lang', 'el');
-  await expect(page).toHaveTitle('Εκτός σύνδεσης · Rediculous Athens');
+  await expect(page).toHaveTitle('Εκτός σύνδεσης · Ridiculous Athens');
 
   await page.goto('/en/owner/capture');
   await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();

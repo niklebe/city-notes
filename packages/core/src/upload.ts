@@ -1,14 +1,16 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // Accepting an Owner upload (design.md D5): validate, store the original, insert the City Note
 // idempotently by the id generated on the phone, and queue `ingest`. Returns as soon as the City
 // Note is stored; Analysis happens in the worker.
 import { Readable } from 'node:stream';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import type { City } from './city';
 import type { Db } from './db';
 import { cityNote } from './db/schema';
-import { isInAtticaArea } from './geo';
+import { isInArea } from './geo';
 import { originalKey, type OriginalExt, type Storage } from './storage';
 
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
@@ -49,6 +51,7 @@ export async function acceptUpload(
   deps: {
     db: Db;
     storage: Storage;
+    city: Pick<City, 'area'>;
     enqueueIngest: (id: string) => Promise<void>;
     /** Queues the street address lookup of the stored Location. */
     enqueueGeocode: (id: string, at: { lon: number; lat: number }) => Promise<void>;
@@ -104,7 +107,7 @@ export async function acceptUpload(
     raw.photo.size,
   );
 
-  const outOfArea = !isInAtticaArea(f.lon, f.lat);
+  const outOfArea = !isInArea(deps.city.area, f.lon, f.lat);
   const inserted = await deps.db
     .insert(cityNote)
     .values({

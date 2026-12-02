@@ -1,10 +1,12 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
-// The offline page is one precached page for every address, so it carries both languages and,
+// @feature City Configuration (city-configuration)
+// The offline page is one precached page for every address, so it carries every Site Language and,
 // once its script runs, keeps the one the address, the remembered choice or the browser asks for.
 // The service worker could not choose: it cannot read cookies in every browser.
 import { useEffect, useSyncExternalStore } from 'react';
+import { city } from '@/lib/city';
 import { LOCALES, offlineLocale, type Locale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 
@@ -17,7 +19,7 @@ export function OfflineNotice() {
   useEffect(() => {
     if (!locale) return;
     document.documentElement.lang = locale;
-    document.title = `${ownerMessages(locale).titles.offline} · Rediculous Athens`;
+    document.title = `${ownerMessages(locale).titles.offline} · ${city.siteName}`;
   }, [locale]);
 
   return LOCALES.filter((l) => !locale || l === locale).map((l) => {

@@ -1,6 +1,14 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Configuration (city-configuration)
 // Contract tests: real responses recorded by scripts/record-fixtures.ts are replayed through the
 // adapters, so parsing, cost and error classification are checked without network calls.
+import {
+  buildL1FallbackPrompt,
+  buildL2SystemPrompt,
+  l1FallbackPromptVersion,
+  l2PromptVersion,
+} from './prompts';
+import { athens, fixtureCity } from '../testing/cities';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -9,7 +17,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createAnthropicClient, createHaikuTriage, createSonnetJudge } from './anthropic';
 import { triageWithFallback } from './fallback';
 import { createJevTriage, prepareJevImage } from './jev';
-import { ModelError } from './types';
+import { judgementOutputSchema, ModelError } from './types';
 
 const FIX = path.resolve(import.meta.dirname, '__fixtures__');
 const recorded = (name: string) =>
@@ -115,6 +123,7 @@ describe('Claude adapters (recorded)', () => {
     const r = await createHaikuTriage({
       client: createAnthropicClient('k', f),
       model: 'claude-haiku-5-5',
+      city: athens(),
     }).triage({ jpeg });
     expect(r).toMatchObject({
       family: 'waste',
@@ -136,11 +145,12 @@ describe('Claude adapters (recorded)', () => {
       const r = await createSonnetJudge({
         client: createAnthropicClient('k', f),
         model: 'claude-sonnet-5-5',
+        city: athens(),
       }).judge({ jpeg });
       expect(r.output.category).toBe(category);
-      for (const k of ['caption_el', 'caption_en', 'joke_el', 'joke_en'] as const)
-        expect(r.output[k].length).toBeGreaterThan(5);
-      expect(r.output.caption_el).toMatch(/[α-ωά-ώ]/);
+      for (const text of [r.output.caption, r.output.joke])
+        for (const language of ['el', 'en']) expect(text[language]!.length).toBeGreaterThan(5);
+      expect(r.output.caption.el).toMatch(/[α-ωά-ώ]/);
       expect(r.costUsd).toBeGreaterThan(0.001);
       expect(r.costUsd).toBeLessThan(0.02);
       // the image comes first in the user message
@@ -159,6 +169,7 @@ describe('Claude adapters (recorded)', () => {
     const e = await createSonnetJudge({
       client: createAnthropicClient('k', f),
       model: 'claude-sonnet-5-5',
+      city: athens(),
     })
       .judge({ jpeg })
       .catch((err: ModelError) => err);
@@ -172,6 +183,7 @@ describe('Claude adapters (recorded)', () => {
       return createSonnetJudge({
         client: createAnthropicClient('k', f),
         model: 'claude-sonnet-5-5',
+        city: athens(),
       })
         .judge({ jpeg })
         .catch((e: ModelError) => e.kind);
@@ -191,6 +203,7 @@ describe('L1 fallback', () => {
     const fallback = createHaikuTriage({
       client: createAnthropicClient('k', replay(recorded('pothole.haiku')).f),
       model: 'claude-haiku-5-5',
+      city: athens(),
     });
     const out = await triageWithFallback(primary, fallback, { jpeg }, { backoffMs: 1 });
     expect(out.ok).toBe(true);
@@ -211,8 +224,54 @@ describe('L1 fallback', () => {
         ]).f,
       ),
       model: 'claude-haiku-5-5',
+      city: athens(),
     });
     const out = await triageWithFallback(primary, fallback, { jpeg }, { backoffMs: 1 });
     expect(out.ok).toBe(false);
+  });
+});
+
+describe('prompts and Judgement schema of a City Entry', () => {
+  it('renders the Athens L2 prompt, naming Athens and Attica', () => {
+    const prompt = buildL2SystemPrompt(athens());
+    expect(prompt).toContain('"Ridiculous Athens"');
+    expect(prompt).toContain('problems in Athens and Attica.');
+    expect(prompt).not.toMatch(/central Athens/i);
+    expect(prompt).toMatchSnapshot();
+    expect(buildL1FallbackPrompt(athens())).toMatchSnapshot();
+  });
+
+  it('asks a one-language city for that language only', () => {
+    const prompt = buildL2SystemPrompt(fixtureCity());
+    expect(prompt).toContain('Springfield, Illinois');
+    expect(prompt).toContain('- caption.en:');
+    expect(prompt).toContain('Write natively in English.');
+    expect(prompt).not.toMatch(/Greek|caption\.el|Athens/);
+  });
+
+  it('records the city and a hash of the rendered prompt in the stored version', () => {
+    expect(l2PromptVersion(athens())).toMatch(/^l2p2\+athens\.[0-9a-f]{8}$/);
+    expect(l1FallbackPromptVersion(athens())).toMatch(/^l1p2\+athens\.[0-9a-f]{8}$/);
+    const edited = { ...athens(), analysis: { areaName: 'Athens', jokeVoice: 'Wry.' } };
+    expect(l2PromptVersion(edited)).not.toBe(l2PromptVersion(athens()));
+  });
+
+  const output = {
+    observation: 'A pothole.',
+    category: 'pothole',
+    severity: 'hazard',
+    ridiculousness: 'mild',
+    caption: { el: 'Λακούβα.', en: 'Pothole.' },
+    joke: { el: 'Αστείο.', en: 'Joke.' },
+    confidence: 'high',
+    remark_conflict: false,
+    unclassifiable_reason: null,
+  };
+
+  it('rejects output missing a Site Language', () => {
+    const schema = judgementOutputSchema(['el', 'en']);
+    expect(schema.safeParse(output).success).toBe(true);
+    expect(schema.safeParse({ ...output, joke: { en: 'Joke.' } }).success).toBe(false);
+    expect(judgementOutputSchema(['el', 'en', 'fr']).safeParse(output).success).toBe(false);
   });
 });

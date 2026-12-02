@@ -11,7 +11,7 @@ test('the manifest opens the capture screen standalone and the app is installabl
 }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
   expect(manifest).toMatchObject({
-    name: 'Rediculous Athens',
+    name: 'Ridiculous Athens',
     display: 'standalone',
     start_url: '/owner/capture',
   });

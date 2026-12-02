@@ -1,6 +1,8 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 import type { Metadata } from 'next';
+import { city } from '@/lib/city';
 import { toLocale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 import { SignInForm } from './sign-in-form';
@@ -17,7 +19,7 @@ export default async function SignInPage({ params }: Props) {
   return (
     <main className={`${styles.page} u-container`}>
       <div className={`${styles.card} flow`}>
-        <h1 className={styles.title}>Rediculous Athens</h1>
+        <h1 className={styles.title}>{city.siteName}</h1>
         <SignInForm locale={locale} />
       </div>
     </main>

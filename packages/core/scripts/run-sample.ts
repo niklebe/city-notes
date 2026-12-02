@@ -1,8 +1,9 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // End-to-end Analysis run on a folder of photos against the real models and the compose stack.
-// Each photo becomes a City Note in central Athens and goes through
+// Each photo becomes a City Note around the city's pin start and goes through
 // ingest -> triage -> judge -> settle in-process (other jobs in the dev queue are untouched).
 // The City Notes are kept so they show up in the Owner review queue.
 //   pnpm --filter @city-notes/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]
@@ -20,8 +21,9 @@ import {
   createSonnetJudge,
 } from '../src/analysis/anthropic';
 import { createJevTriage } from '../src/analysis/jev';
+import { resolveCity } from '../src/city';
 import { createDb } from '../src/db';
-import { runMigrations } from '../src/db/migrate';
+import { prepareDatabase } from '../src/db/prepare';
 import { cityNote, judgement, neighbourhood, triage } from '../src/db/schema';
 import { parseEnv, workerEnvSchema } from '../src/env';
 import type { PipelineDeps } from '../src/pipeline/context';
@@ -44,7 +46,10 @@ const jsonOut = process.argv.includes('--json')
   ? process.argv[process.argv.indexOf('--json') + 1]
   : null;
 
-await runMigrations(env.DATABASE_URL, path.resolve(import.meta.dirname, '../drizzle'));
+const city = resolveCity(env.CITY);
+await prepareDatabase(env.DATABASE_URL, city, {
+  migrationsFolder: path.resolve(import.meta.dirname, '../drizzle'),
+});
 const { db, pool } = createDb(env.DATABASE_URL);
 const storage = createStorage(env);
 const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
@@ -53,13 +58,14 @@ const geocodeQueue = createGeocodeQueue(redis);
 const anthropic = createAnthropicClient(env.ANTHROPIC_API_KEY);
 const deps: PipelineDeps = {
   db,
+  city,
   storage,
   redis,
   queue,
   geocodeQueue,
   l1: createJevTriage({ endpoint: env.JEV_BASE_URL, apiKey: env.JEV_API_KEY, model: env.L1_MODEL }),
-  l1Fallback: createHaikuTriage({ client: anthropic, model: env.L1_FALLBACK_MODEL }),
-  l2: createSonnetJudge({ client: anthropic, model: env.L2_MODEL }),
+  l1Fallback: createHaikuTriage({ client: anthropic, model: env.L1_FALLBACK_MODEL, city }),
+  l2: createSonnetJudge({ client: anthropic, model: env.L2_MODEL, city }),
   config: {
     l1High: env.L1_HIGH_CONFIDENCE,
     l1Low: env.L1_LOW_CONFIDENCE,
@@ -68,8 +74,9 @@ const deps: PipelineDeps = {
   revalidate: async () => {},
 };
 
-// Spread the City Notes ~100 m apart around Syntagma so none counts as a duplicate by place.
-const BASE = { lon: 23.7275, lat: 37.9795 };
+// Spread the City Notes ~100 m apart so none counts as a duplicate by place.
+const [lon, lat] = city.map.pinStart;
+const BASE = { lon, lat };
 
 type Row = Record<string, unknown>;
 const results: Row[] = [];
@@ -119,7 +126,7 @@ for (const [i, file] of files.entries()) {
   }
 
   const [n] = await db
-    .select({ note: cityNote, t: triage, j: judgement, nb: neighbourhood.nameEn })
+    .select({ note: cityNote, t: triage, j: judgement, nb: neighbourhood.names })
     .from(cityNote)
     .leftJoin(triage, eq(triage.id, cityNote.currentTriageId))
     .leftJoin(judgement, eq(judgement.id, cityNote.currentJudgementId))
@@ -134,7 +141,7 @@ for (const [i, file] of files.entries()) {
     agreement: n!.note.agreement,
     flags: n!.note.qualityFlags,
     duplicateOf: n!.note.duplicateOf,
-    neighbourhood: n!.nb,
+    neighbourhood: n!.nb?.[city.defaultLanguage],
     l1Model: n!.t?.model,
     l1Problem: n!.t?.problemVisible,
     l1Family: n!.t?.family,
@@ -148,9 +155,8 @@ for (const [i, file] of files.entries()) {
     l2Conf: n!.j?.confidence,
     l2Error: n!.j?.errorClass,
     l2Cost: n!.j?.costUsd ?? 0,
-    captionEn: n!.j?.captionEn,
-    jokeEn: n!.j?.jokeEn,
-    jokeEl: n!.j?.jokeEl,
+    caption: n!.j?.caption,
+    joke: n!.j?.joke,
     error,
   };
   results.push(r);

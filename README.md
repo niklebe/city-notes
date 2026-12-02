@@ -139,7 +139,7 @@ Lint, type checks and tests run on your machine and also need Node.js 22 and pnp
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms (City Note, Remark, Triage, Judgement, Override, ...) |
 | [docs/adr/](docs/adr/) | Architecture decisions and why they were made |
 | [openspec/specs/](openspec/specs/) | How the app behaves: the source of truth for behaviour |
-| [docs/landing-page-copy.md](docs/landing-page-copy.md) | The Owner's draft landing page text |
+| [cities/athens/landing-page-copy.md](cities/athens/landing-page-copy.md) | The draft landing page text of the `athens` city |
 | [docs/vendor/](docs/vendor/) | Library and service docs fetched for LLM use (index in [CLAUDE.md](CLAUDE.md)) |
 | [CLAUDE.md](CLAUDE.md) | Instructions for coding agents: stack, workflow, conventions |
 

@@ -8,7 +8,9 @@ import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MIGRATIONS_DIR, startPostgis } from '../testing/postgres';
+import { athens } from '../testing/cities';
 import { runMigrations } from './migrate';
+import { prepareDatabase } from './prepare';
 
 const CLI = path.resolve(import.meta.dirname, 'migrate-cli.ts');
 const TSX = path.resolve(import.meta.dirname, '../../../../node_modules/.bin/tsx');
@@ -52,6 +54,7 @@ describe('runMigrations', () => {
     const run = spawnSync(TSX, [CLI], {
       env: {
         ...process.env,
+        CITY: 'athens',
         DATABASE_URL: pgc.getConnectionUri(),
         MIGRATIONS_DIR: dir,
         SKIP_PLACE_SEED: '1',
@@ -89,7 +92,10 @@ describe('migrating a database that holds City Notes', () => {
          values (gen_random_uuid(), now(), ST_SetSRID(ST_MakePoint(23.7347, 37.9866), 4326),
                  'device', 'jpg', 'published', 'λακούβα')`,
       );
-      const { applied } = await runMigrations(url.toString(), MIGRATIONS_DIR);
+      const { applied } = await prepareDatabase(url.toString(), athens(), {
+        migrationsFolder: MIGRATIONS_DIR,
+        seed: false,
+      });
       expect(applied).toBe(journalSize(MIGRATIONS_DIR) - 6);
       const res = await client.query(
         'select count(*)::int as n from public_city_note where search_text like $1',

@@ -1,4 +1,5 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Configuration (city-configuration)
 // Map layers for City Notes (design.md D11): GeoJSON clustering, circle layers coloured by
 // Category Origin, clusters coloured by their majority Origin. Layers, not DOM markers, so
 // 2,000+ points stay smooth on phones. Keep ORIGIN_COLORS in step with --origin-* in globals.css.
@@ -7,13 +8,19 @@ import type {
   ExpressionSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl';
+import { city } from './city';
 
 export const SOURCE_ID = 'city-notes';
 export const CLUSTER_LAYER = 'city-note-clusters';
 export const CLUSTER_COUNT_LAYER = 'city-note-cluster-count';
 export const POINT_LAYER = 'city-note-points';
 
-export const ATHENS_CENTRE = { longitude: 23.7317, latitude: 37.9792, zoom: 13.2 };
+/** The City Entry's opening view. */
+export const START_VIEW = {
+  longitude: city.map.center[0],
+  latitude: city.map.center[1],
+  zoom: city.map.zoom,
+};
 
 export const ORIGIN_COLORS = {
   neglect: '#d97706',

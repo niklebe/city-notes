@@ -10,13 +10,13 @@
     "dev": "docker compose up --watch",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "CITY=${CITY:-athens} pnpm -r typecheck",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:e2e": "pnpm --filter @city-notes/web test:e2e"
+    "test:e2e": "CITY=${CITY:-athens} pnpm --filter @city-notes/web test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9",

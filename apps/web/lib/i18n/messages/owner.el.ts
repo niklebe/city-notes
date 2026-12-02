@@ -4,11 +4,13 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
 // @feature Feedback Board (feedback-board)
+// @feature City Configuration (city-configuration)
 // Greek catalogue of the Owner screens and the offline page. Written in Greek, not translated word
 // for word.
+import type { SiteCopy } from '../copy';
 import type { OwnerMessages } from './owner.en';
 
-export const ownerEl: OwnerMessages = {
+export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
   titles: {
     signIn: 'Σύνδεση διαχειριστή',
     home: 'Διαχείριση',
@@ -89,12 +91,11 @@ export const ownerEl: OwnerMessages = {
     lon: 'Γεωγραφικό μήκος',
     invalid: (label: string, limit: number) =>
       `${label}: χρειάζεται αριθμός από -${limit} έως ${limit}.`,
-    outsideAttica:
-      'Το σημείο είναι εκτός Αττικής. Μήπως το πλάτος και το μήκος μπήκαν ανάποδα; Μπορείτε ακόμα να αποθηκεύσετε.',
+    outOfArea: copy.outOfAreaWarning,
   },
   capturedAt: {
     label: 'Ώρα λήψης',
-    zone: '(ώρα Αθήνας)',
+    zone: copy.timeZoneNote,
     reading: 'Ανάγνωση της φωτογραφίας…',
     hint: {
       photo: 'Από την ώρα λήψης που είναι γραμμένη στη φωτογραφία.',
@@ -149,7 +150,7 @@ export const ownerEl: OwnerMessages = {
     confidence: (level: string) => `βεβαιότητα: ${level}`,
     confidenceLevels: { low: 'χαμηλή', medium: 'μέτρια', high: 'υψηλή' },
     captured: 'Λήψη',
-    outsideAttica: 'Εκτός Αττικής',
+    outOfArea: copy.outOfArea,
     addressPending: 'εκκρεμεί',
     noAddress: 'χωρίς διεύθυνση',
     triage: 'Διαλογή (L1)',
@@ -184,8 +185,8 @@ export const ownerEl: OwnerMessages = {
     overrides: 'Διορθώσεις',
     generated: (value: string) => `Αυτόματη τιμή: ${value}`,
     overridden: '(διορθωμένη)',
-    captionIn: { el: 'Λεζάντα (Ελληνικά)', en: 'Λεζάντα (English)' },
-    jokeIn: { el: 'Αστείο (Ελληνικά)', en: 'Αστείο (English)' },
+    captionIn: (language: string) => `Λεζάντα (${language})`,
+    jokeIn: (language: string) => `Αστείο (${language})`,
     auto: (value: string) => `Αυτόματα (${value})`,
     attributeValues: { yes: 'ναι', no: 'όχι', unsure: 'αβέβαιο' },
     save: 'Αποθήκευση διορθώσεων',
@@ -232,4 +233,4 @@ export const ownerEl: OwnerMessages = {
     heading: 'Είστε εκτός σύνδεσης',
     body: 'Οι καταγραφές που έχετε ήδη αποθηκεύσει περιμένουν στα εξερχόμενα και θα ανέβουν μόλις επιστρέψει η σύνδεση.',
   },
-};
+});

@@ -4,7 +4,14 @@
 // takes the City, or the values it needs, as a parameter.
 import { z } from 'zod';
 import rootConfig from '../../../cities.config';
-import { ATTRIBUTES, CATEGORY_IDS, CATEGORY_LABELS, ORIGIN_LABELS, ORIGINS } from './taxonomy';
+import {
+  ATTRIBUTE_IDS,
+  ATTRIBUTE_LABELS,
+  CATEGORY_IDS,
+  CATEGORY_LABELS,
+  ORIGIN_LABELS,
+  ORIGINS,
+} from './taxonomy';
 
 const code = z.string().regex(/^[a-z]{2}$/, 'must be a two-letter ISO 639-1 code');
 const text = z.string().trim().min(1);
@@ -100,7 +107,7 @@ export function missingLabels(language: string): string[] {
   return [
     ...CATEGORY_IDS.flatMap((id) => missing(`Category name of "${id}"`, CATEGORY_LABELS[id])),
     ...ORIGINS.flatMap((o) => missing(`Origin name of "${o}"`, ORIGIN_LABELS[o])),
-    ...ATTRIBUTES.flatMap((a) => missing(`Attribute name of "${a.id}"`, a.labels)),
+    ...ATTRIBUTE_IDS.flatMap((a) => missing(`Attribute name of "${a}"`, ATTRIBUTE_LABELS[a])),
   ];
 }
 

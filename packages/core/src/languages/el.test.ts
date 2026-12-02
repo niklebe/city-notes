@@ -1,6 +1,8 @@
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 import { describe, expect, it } from 'vitest';
-import { slugify, transliterate } from './transliterate';
+import { slugify } from '../slug';
+import { transliterate } from './el';
 
 describe('transliterate (ELOT 743)', () => {
   it.each([

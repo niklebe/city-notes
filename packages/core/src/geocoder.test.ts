@@ -1,4 +1,5 @@
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // The adapter against answers recorded from nominatim.openstreetmap.org on 2026-12-02. Nothing
 // here calls the service.
 import { readFileSync } from 'node:fs';
@@ -16,7 +17,11 @@ const recorded = (name: string) =>
     readFileSync(path.join(import.meta.dirname, `__fixtures__/nominatim/${name}.json`), 'utf8'),
   );
 
-function setup(answers: Array<{ body: unknown; status?: number }>, baseUrl = 'https://geo.test') {
+function setup(
+  answers: Array<{ body: unknown; status?: number }>,
+  baseUrl = 'https://geo.test',
+  localLanguage = 'el',
+) {
   let clock = 0;
   const calls: Array<{ url: URL; headers: Record<string, string>; at: number }> = [];
   const fetchImpl = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -32,6 +37,7 @@ function setup(answers: Array<{ body: unknown; status?: number }>, baseUrl = 'ht
   const geocoder = createGeocoder({
     baseUrl,
     userAgent: 'test-agent/1.0',
+    localLanguage,
     fetch: fetchImpl as typeof fetch,
     now: () => clock,
     sleep: async (ms) => void (clock += ms),
@@ -46,24 +52,28 @@ describe('reverse geocoding', () => {
     const { geocoder } = setup(pair('trikoupi'));
     const a = await geocoder.reverse(23.7347, 37.9879);
     expect(a).toMatchObject({
-      roadEl: 'Τοσίτσα',
+      roadLocal: 'Τοσίτσα',
       // The English answer keeps the road in Greek.
-      roadEn: 'Tositsa',
+      roadLatin: 'Tositsa',
       houseNumber: '16',
       postcode: '106 83',
-      quarter: { el: 'Εξάρχεια', en: 'Exarcheia' },
+      quarter: { local: 'Εξάρχεια', latin: 'Exarcheia' },
       neighbourhood: null,
     });
-    expect(a.raw).toEqual({ el: recorded('trikoupi.el'), en: recorded('trikoupi.en') });
+    expect(a.raw).toEqual({ local: recorded('trikoupi.el'), en: recorded('trikoupi.en') });
   });
 
   it('takes Neighbourhood from `neighbourhood` and Quarter from `suburb`', async () => {
     const piraeus = await setup(pair('piraeus')).geocoder.reverse(23.65094, 37.94096);
-    expect(piraeus.neighbourhood).toEqual({ el: 'Προφήτης Ηλίας', en: 'Profitis Ilias' });
+    expect(piraeus.neighbourhood).toEqual({ local: 'Προφήτης Ηλίας', latin: 'Profitis Ilias' });
     expect(piraeus.quarter).toBeNull();
     const kifisia = await setup(pair('kifisia')).geocoder.reverse(23.8111, 38.0742);
-    expect(kifisia.quarter).toEqual({ el: 'Κηφισιά', en: 'Kifissia' });
-    expect(kifisia).toMatchObject({ roadEl: 'Σολωμού', roadEn: 'Solomou', houseNumber: null });
+    expect(kifisia.quarter).toEqual({ local: 'Κηφισιά', latin: 'Kifissia' });
+    expect(kifisia).toMatchObject({
+      roadLocal: 'Σολωμού',
+      roadLatin: 'Solomou',
+      houseNumber: null,
+    });
   });
 
   it('prefers a Latin English road, and falls back to pedestrian then square', async () => {
@@ -73,12 +83,12 @@ describe('reverse geocoding', () => {
       answer({ pedestrian: 'Ερμού', square: 'Πλατεία' }),
       answer({ pedestrian: 'Ermou Street' }),
     ]).geocoder.reverse(23.7347, 37.9879);
-    expect(named).toMatchObject({ roadEl: 'Ερμού', roadEn: 'Ermou Street' });
+    expect(named).toMatchObject({ roadLocal: 'Ερμού', roadLatin: 'Ermou Street' });
     const square = await setup([answer({ square: 'Πλατεία Κοτζιά' }), answer({})]).geocoder.reverse(
       23.7347,
       37.9879,
     );
-    expect(square).toMatchObject({ roadEl: 'Πλατεία Κοτζιά', roadEn: 'Plateia Kotzia' });
+    expect(square).toMatchObject({ roadLocal: 'Πλατεία Κοτζιά', roadLatin: 'Plateia Kotzia' });
   });
 
   it('keeps a house number only within 40 m, and the street at any distance', async () => {
@@ -87,14 +97,14 @@ describe('reverse geocoding', () => {
     const near = await setup(pair('trikoupi')).geocoder.reverse(Number(lon), Number(lat) + 0.00035);
     expect(near.houseNumber).toBe('16');
     const far = await setup(pair('trikoupi')).geocoder.reverse(Number(lon), Number(lat) + 0.0008);
-    expect(far).toMatchObject({ roadEl: 'Τοσίτσα', houseNumber: null });
+    expect(far).toMatchObject({ roadLocal: 'Τοσίτσα', houseNumber: null });
   });
 
   it('treats "Unable to geocode" as a completed lookup with no address, asking once', async () => {
     const { geocoder, calls } = setup([{ body: recorded('nowhere.el') }]);
     expect(await geocoder.reverse(0, 0)).toMatchObject({
-      roadEl: null,
-      roadEn: null,
+      roadLocal: null,
+      roadLatin: null,
       houseNumber: null,
       postcode: null,
       quarter: null,
@@ -141,5 +151,42 @@ describe('reverse geocoding', () => {
     await geocoder.reverse(23.65094, 37.94096);
     expect(calls.map((c) => c.at)).toEqual([0, 1, 2, 3].map((n) => n * REQUEST_SPACING_MS));
     expect(REQUEST_SPACING_MS).toBeGreaterThanOrEqual(1100);
+  });
+});
+
+describe('the local language of a city', () => {
+  const at = [23.7347, 37.9879] as const;
+  const answer = (address: object) => ({ body: { ...recorded('trikoupi.el'), address } });
+
+  it('asks once when the local answer is already Latin, and uses it as both forms', async () => {
+    const { geocoder, calls } = setup(
+      [answer({ road: 'Rue de la Régence', suburb: 'Sablon' })],
+      undefined,
+      'fr',
+    );
+    expect(await geocoder.reverse(...at)).toMatchObject({
+      roadLocal: 'Rue de la Régence',
+      roadLatin: 'Rue de la Régence',
+      quarter: { local: 'Sablon', latin: 'Sablon' },
+      raw: { en: null },
+    });
+    expect(calls.map((c) => c.url.searchParams.get('accept-language'))).toEqual(['fr']);
+  });
+
+  it('asks in English for another script, leaving the Latin form empty without transliteration', async () => {
+    const { geocoder, calls } = setup(
+      [
+        answer({ road: 'ถนนสุขุมวิท', neighbourhood: 'คลองเตย' }),
+        answer({ road: 'Sukhumvit Road', neighbourhood: 'คลองเตย' }),
+      ],
+      undefined,
+      'th',
+    );
+    expect(await geocoder.reverse(...at)).toMatchObject({
+      roadLocal: 'ถนนสุขุมวิท',
+      roadLatin: 'Sukhumvit Road',
+      neighbourhood: { local: 'คลองเตย', latin: null },
+    });
+    expect(calls.map((c) => c.url.searchParams.get('accept-language'))).toEqual(['th', 'en']);
   });
 });

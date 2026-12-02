@@ -65,11 +65,7 @@ async function Queue({ params, searchParams }: Props) {
           {items.map((n) => {
             const category = n.override.category ?? n.generated.category;
             const caption =
-              pick(locale, {
-                el: n.override.captionEl ?? n.generated.captionEl,
-                en: n.override.captionEn ?? n.generated.captionEn,
-              }) ||
-              (n.remark ?? '');
+              pick(locale, { ...n.generated.caption, ...n.override.caption }) || (n.remark ?? '');
             return (
               <li key={n.id}>
                 <Link className={s.card} href={`${base}/review/${n.id}`} data-note-id={n.id}>

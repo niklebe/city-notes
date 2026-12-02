@@ -1,11 +1,16 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cityNote, district, municipality, neighbourhood, quarter } from './db/schema';
 import { recomputePlace } from './location';
-import { seedPlaces, titleCaseEn } from './places-seed';
+import { convertPlaces, PLACES_DIR, titleCaseEn } from '../../../cities/athens/convert-places';
+import { seedPlaces } from './places-seed';
+import { athens } from './testing/cities';
 import { startMigratedDb } from './testing/postgres';
 
 let t: Awaited<ReturnType<typeof startMigratedDb>>;
@@ -16,7 +21,7 @@ beforeAll(async () => {
   t = await startMigratedDb();
   // Stored before any place exists: the seed has to place it.
   beforeSeed = await insert(23.7347, 37.9866);
-  counts = await seedPlaces(t.pool);
+  counts = await seedPlaces(t.pool, athens());
 });
 afterAll(async () => t?.stop());
 
@@ -37,13 +42,13 @@ async function placesOf(id: string) {
   const [row] = await t.db
     .select({
       municipality: municipality.slug,
-      municipalityEn: municipality.nameEn,
+      municipalityEn: sql<string | null>`${municipality.names} ->> 'en'`,
       district: district.slug,
-      districtEn: district.nameEn,
+      districtEn: sql<string | null>`${district.names} ->> 'en'`,
       quarter: quarter.slug,
-      quarterEl: quarter.nameEl,
+      quarterEl: sql<string | null>`${quarter.names} ->> 'el'`,
       neighbourhood: neighbourhood.slug,
-      neighbourhoodEl: neighbourhood.nameEl,
+      neighbourhoodEl: sql<string | null>`${neighbourhood.names} ->> 'el'`,
       outOfArea: cityNote.outOfArea,
     })
     .from(cityNote)
@@ -57,7 +62,7 @@ async function placesOf(id: string) {
 
 async function placeAt(lon: number, lat: number, extra = {}) {
   const id = await insert(lon, lat, extra);
-  await recomputePlace(t.db, id);
+  await recomputePlace(t.db, id, athens());
   return placesOf(id);
 }
 
@@ -98,7 +103,7 @@ describe('place seed', () => {
       ).rows;
     const first = await snapshot();
     expect(first).toHaveLength(66 + 124 + 53 + 143);
-    await seedPlaces(t.pool);
+    await seedPlaces(t.pool, athens());
     expect(await snapshot()).toEqual(first);
   });
 
@@ -120,7 +125,7 @@ describe('place seed', () => {
     const res = await t.pool.query<{ slug: string; district: string }>(
       `select n.slug, d.slug as district from neighbourhood n
        join district d on d.id = n.district_id
-       where n.name_el = 'ΠΛΑΤΕΙΑ ΑΤΤΙΚΗΣ' order by d.slug`,
+       where n.names ->> 'el' = 'ΠΛΑΤΕΙΑ ΑΤΤΙΚΗΣ' order by d.slug`,
     );
     expect(res.rows.map((r) => r.district)).toEqual(['dk-4', 'dk-6']);
     expect(res.rows.map((r) => r.slug)).toContain('plateia-attikis');
@@ -135,10 +140,10 @@ describe('place seed', () => {
 
   it('puts Καμπά in the Quarter its geometry lies in', async () => {
     const res = await t.pool.query(
-      `select q.name_el from neighbourhood n join quarter q on q.id = n.quarter_id
-       where n.name_el = 'ΚΑΜΠΑ'`,
+      `select q.names ->> 'el' as name from neighbourhood n join quarter q on q.id = n.quarter_id
+       where n.names ->> 'el' = 'ΚΑΜΠΑ'`,
     );
-    expect(res.rows).toEqual([{ name_el: 'ΚΑΤΩ ΠΕΤΡΑΛΩΝΑ' }]);
+    expect(res.rows).toEqual([{ name: 'ΚΑΤΩ ΠΕΤΡΑΛΩΝΑ' }]);
   });
 
   it('places City Notes stored before the seed', async () => {
@@ -146,6 +151,16 @@ describe('place seed', () => {
       municipality: 'athens',
       neighbourhood: 'exarcheia',
     });
+  });
+
+  it('is made from the downloads by the converter, which reproduces the committed files', async () => {
+    const client = await t.pool.connect();
+    try {
+      for (const [name, text] of Object.entries(await convertPlaces(client)))
+        expect(text === readFileSync(path.join(PLACES_DIR, name), 'utf8'), name).toBe(true);
+    } finally {
+      client.release(true);
+    }
   });
 
   it('title-cases English names, keeping Roman numerals', () => {
@@ -234,9 +249,9 @@ describe('place assignment', () => {
 
   const looked = (quarterName: string | null, nbhd: string | null) => ({
     geocodeResult: {
-      quarter: quarterName ? { el: quarterName, en: `${quarterName} (en)` } : null,
-      neighbourhood: nbhd ? { el: nbhd, en: `${nbhd} (en)` } : null,
-      raw: { el: null, en: null },
+      quarter: quarterName ? { local: quarterName, latin: `${quarterName} (en)` } : null,
+      neighbourhood: nbhd ? { local: nbhd, latin: `${nbhd} (en)` } : null,
+      raw: { local: null, en: null },
     },
   });
 
@@ -281,7 +296,7 @@ describe('place assignment', () => {
 
   it('changes nothing when called again', async () => {
     const id = await insert(23.6465, 37.9429, looked('Φρεαττύδα', 'Ζέα'));
-    await recomputePlace(t.db, id);
+    await recomputePlace(t.db, id, athens());
     const state = async () =>
       (
         await t.db.execute(sql`
@@ -291,7 +306,7 @@ describe('place assignment', () => {
           from city_note c where c.id = ${id}`)
       ).rows[0];
     const first = await state();
-    await recomputePlace(t.db, id);
+    await recomputePlace(t.db, id, athens());
     expect(await state()).toEqual(first);
   });
 });

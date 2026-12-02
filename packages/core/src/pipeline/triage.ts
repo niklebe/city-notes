@@ -50,6 +50,7 @@ export async function triage(
         .insert(triageTable)
         .values({
           ...base,
+          promptVersion: r.promptVersion ?? base.promptVersion,
           model: r.model,
           calibrated: r.calibrated,
           problemVisible: r.problemVisible,

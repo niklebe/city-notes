@@ -1,10 +1,12 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // PATCH /api/owner/notes/{id}/location  { lon, lat }: the Owner moves a City Note's pin.
 import { z } from 'zod';
 import { moveLocation } from '@city-notes/core/location';
 import { enqueueGeocode } from '@city-notes/core/queues';
 import { privateNoStore } from '@/lib/cache-headers';
+import { city } from '@/lib/city';
 import { database } from '@/lib/db';
 import { ownerGuard } from '@/lib/owner';
 import { geocodeQueue } from '@/lib/queue';
@@ -22,7 +24,7 @@ export async function PATCH(request: Request, ctx: RouteContext<'/api/owner/note
   if (!parsed.success) {
     return Response.json({ error: 'invalid-location' }, { status: 400, headers: privateNoStore() });
   }
-  const { found } = await moveLocation(database().db, id, parsed.data, (noteId, at) =>
+  const { found } = await moveLocation(database().db, city, id, parsed.data, (noteId, at) =>
     enqueueGeocode(geocodeQueue(), noteId, at),
   );
   if (!found)

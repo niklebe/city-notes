@@ -8,7 +8,7 @@ import { and, eq, isNull, lt, or, sql } from 'drizzle-orm';
 import type { Db } from './db';
 import { cityNote } from './db/schema';
 import { GeocoderRateLimitError, type Geocoder } from './geocoder';
-import { recomputePlace } from './location';
+import { recomputePlace, type PlaceCity } from './location';
 import { cacheTags } from './pipeline/context';
 import { enqueueGeocode, GEOCODE_QUEUE, type GeocodeJobData, type GeocodeQueue } from './queues';
 
@@ -23,6 +23,7 @@ export const SWEEP_RETRY_AFTER_MS = 6 * 3600_000;
 export type GeocodingDeps = {
   db: Db;
   geocoder: Geocoder;
+  city: PlaceCity;
   revalidate: (tags: string[]) => Promise<void>;
 };
 
@@ -56,8 +57,8 @@ export async function runGeocode(
     const updated = await tx
       .update(cityNote)
       .set({
-        addressRoadEl: answer.roadEl,
-        addressRoadEn: answer.roadEn,
+        addressRoadLocal: answer.roadLocal,
+        addressRoadLatin: answer.roadLatin,
         addressHouseNumber: answer.houseNumber,
         addressPostcode: answer.postcode,
         geocodedAt: sql`now()`,
@@ -76,7 +77,7 @@ export async function runGeocode(
       )
       .returning({ id: cityNote.id });
     if (!updated[0]) return false;
-    await recomputePlace(tx, noteId);
+    await recomputePlace(tx, noteId, deps.city);
     return true;
   });
   if (!stored) return 'stale';

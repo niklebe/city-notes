@@ -19,7 +19,7 @@ import type { BBox } from '@city-notes/core/browse/filters';
 import type { MapFeed, PublicCityNote } from '@city-notes/core/browse/queries';
 import { messages, pick, type Locale } from '@/lib/i18n';
 import {
-  ATHENS_CENTRE,
+  START_VIEW,
   CLUSTER_LAYER,
   CLUSTER_MAX_ZOOM,
   CLUSTER_PROPERTIES,
@@ -143,7 +143,7 @@ export default function CityMap(props: CityMapProps) {
       <Map
         ref={mapRef}
         initialViewState={
-          initialBBox ? { bounds: initialBBox, fitBoundsOptions: { padding: 0 } } : ATHENS_CENTRE
+          initialBBox ? { bounds: initialBBox, fitBoundsOptions: { padding: 0 } } : START_VIEW
         }
         mapStyle={styleUrl}
         attributionControl={{ compact: false }}
@@ -208,7 +208,7 @@ function PreviewCard({
 }) {
   const t = messages(locale);
   const n = card.note;
-  const caption = n ? pick(locale, { el: n.captionEl, en: n.captionEn }) : '';
+  const caption = n ? pick(locale, n.caption) : '';
   return (
     <div className={s.card} data-testid="map-card" data-note-id={card.id}>
       {/* eslint-disable-next-line @next/next/no-img-element -- immutable /img variant */}

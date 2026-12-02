@@ -1,10 +1,13 @@
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // Reverse geocoding through Nominatim (docs/vendor/nominatim/), the public server by default. Its
 // usage policy binds every caller: at most 1 request per second, an identifying User-Agent,
 // results stored rather than asked for twice, and OpenStreetMap attribution where shown.
+// Answers are asked for in the city's local language, and in English only for names that need a
+// Latin form.
 import { z } from 'zod';
 import type { AreaName } from './db/schema';
-import { transliterate } from './transliterate';
+import { transliteratorFor } from './languages';
 
 /** Shortest time between the starts of two requests of one geocoder. */
 export const REQUEST_SPACING_MS = 1_100;
@@ -12,14 +15,14 @@ export const REQUEST_SPACING_MS = 1_100;
 export const HOUSE_NUMBER_MAX_M = 40;
 
 export type GeocodeAnswer = {
-  roadEl: string | null;
-  roadEn: string | null;
+  roadLocal: string | null;
+  roadLatin: string | null;
   houseNumber: string | null;
   postcode: string | null;
   quarter: AreaName | null;
   neighbourhood: AreaName | null;
   /** The answers as received; `en` is null when no English one was asked for. */
-  raw: { el: unknown; en: unknown };
+  raw: { local: unknown; en: unknown };
 };
 
 export type Geocoder = { reverse(lon: number, lat: number): Promise<GeocodeAnswer> };
@@ -55,11 +58,9 @@ type Place = z.infer<typeof placeSchema>;
 type Address = Place['address'];
 
 const road = (a: Address) => a.road ?? a.pedestrian ?? a.square;
-const GREEK = /\p{Script=Greek}/u;
-
-/** The English answer's name when it is in Latin script, else the Greek one transliterated. */
-const latin = (el: string, en: string | undefined) =>
-  en && !GREEK.test(en) ? en : transliterate(el);
+const quarterOf = (a: Address) => a.quarter ?? a.suburb;
+const NON_LATIN = /(?!\p{Script=Latin})\p{L}/u;
+const isLatin = (name: string) => !NON_LATIN.test(name);
 
 function metresBetween(aLon: number, aLat: number, bLon: number, bLat: number): number {
   const rad = Math.PI / 180;
@@ -72,6 +73,8 @@ function metresBetween(aLon: number, aLat: number, bLon: number, bLat: number): 
 export function createGeocoder(opts: {
   baseUrl: string;
   userAgent: string;
+  /** The city's local language: the language of the first request. */
+  localLanguage: string;
   fetch?: typeof fetch;
   /** Clock and timer, replaced in tests. */
   now?: () => number;
@@ -83,7 +86,12 @@ export function createGeocoder(opts: {
   const base = opts.baseUrl.endsWith('/') ? opts.baseUrl : `${opts.baseUrl}/`;
   let nextAt = 0;
 
-  async function ask(lon: number, lat: number, language: 'el' | 'en') {
+  const transliterate = transliteratorFor(opts.localLanguage);
+  /** The English name when it is in Latin script, else the local one if Latin or transliterable. */
+  const latin = (local: string, en: string | undefined) =>
+    en && isLatin(en) ? en : isLatin(local) ? local : (transliterate?.(local) ?? null);
+
+  async function ask(lon: number, lat: number, language: string) {
     const wait = nextAt - now();
     if (wait > 0) await sleep(wait);
     nextAt = now() + REQUEST_SPACING_MS;
@@ -111,34 +119,37 @@ export function createGeocoder(opts: {
 
   return {
     async reverse(lon, lat) {
-      const el = await ask(lon, lat, 'el');
-      if (!el.place) {
+      const local = await ask(lon, lat, opts.localLanguage);
+      if (!local.place) {
         return {
-          roadEl: null,
-          roadEn: null,
+          roadLocal: null,
+          roadLatin: null,
           houseNumber: null,
           postcode: null,
           quarter: null,
           neighbourhood: null,
-          raw: { el: el.raw, en: null },
+          raw: { local: local.raw, en: null },
         };
       }
-      const en = await ask(lon, lat, 'en');
-      const a = el.place.address;
-      const b: Address = en.place?.address ?? {};
+      const a = local.place.address;
+      const needsLatin =
+        opts.localLanguage !== 'en' &&
+        [road(a), quarterOf(a), a.neighbourhood].some((name) => name && !isLatin(name));
+      const en = needsLatin ? await ask(lon, lat, 'en') : null;
+      const b: Address = en?.place?.address ?? {};
       const area = (name: string | undefined, english: string | undefined): AreaName | null =>
-        name ? { el: name, en: latin(name, english) } : null;
-      const roadEl = road(a) ?? null;
-      const close = metresBetween(lon, lat, el.place.lon, el.place.lat) <= HOUSE_NUMBER_MAX_M;
+        name ? { local: name, latin: latin(name, english) } : null;
+      const roadLocal = road(a) ?? null;
+      const close = metresBetween(lon, lat, local.place.lon, local.place.lat) <= HOUSE_NUMBER_MAX_M;
       return {
-        roadEl,
-        roadEn: roadEl && latin(roadEl, road(b)),
+        roadLocal,
+        roadLatin: roadLocal && latin(roadLocal, road(b)),
         // Without a street a number says nothing.
-        houseNumber: roadEl && close ? (a.house_number ?? null) : null,
+        houseNumber: roadLocal && close ? (a.house_number ?? null) : null,
         postcode: a.postcode ?? null,
         quarter: a.quarter ? area(a.quarter, b.quarter) : area(a.suburb, b.suburb),
         neighbourhood: area(a.neighbourhood, b.neighbourhood),
-        raw: { el: el.raw, en: en.raw },
+        raw: { local: local.raw, en: en?.raw ?? null },
       };
     },
   };

@@ -15,6 +15,7 @@ import {
 } from '@city-notes/core/browse/filters';
 import type { PlaceOptions } from '@city-notes/core/browse/queries';
 import {
+  ATTRIBUTE_LABELS,
   ATTRIBUTES,
   CATEGORIES,
   CATEGORY_LABELS,
@@ -175,7 +176,7 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
                     name="attr"
                     value={a.id}
                     checked={filters.attributes.includes(a.id)}
-                    label={a.labels[locale]}
+                    label={ATTRIBUTE_LABELS[a.id][locale]}
                   />
                 ))}
               </div>

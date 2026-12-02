@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "CITY=${CITY:-athens} next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "gen:tokens": "node scripts/gen-utopia.mjs",
-    "test:e2e": "CITY=${CITY:-athens} next build && playwright test",
+    "test:e2e": "next build && playwright test",
     "gen:icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
