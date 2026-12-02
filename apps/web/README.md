@@ -13,8 +13,8 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | Route | What |
 |---|---|
 | `/` and any path without a locale | Redirect to `/el` or `/en` by cookie or `Accept-Language` ([`proxy.ts`](proxy.ts)) |
-| `/[lang]` | The photo wall and the map, with filters and search |
-| `/[lang]/notes/[id]` | One City Note: photo, Caption, Joke, mini map, social preview metadata |
+| `/[lang]` | The photo wall and the map of Attica, with filters (including the four place levels) and search (including streets) |
+| `/[lang]/notes/[id]` | One City Note: photo, Caption, Joke, street address and places linking to the wall, mini map, social preview metadata |
 | `/[lang]/feedback` | The feedback board: approved Suggestions, votes, the Suggestion form with Turnstile |
 | `GET /api/notes` | Further wall pages for endless scroll (`?{filters}&page=N`) |
 | `GET /api/map` | The GeoJSON feed for the map |
@@ -31,8 +31,8 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | `/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox. The PWA's start URL |
 | `/owner/review`, `/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry, move the pin |
 | `/owner/feedback` | Moderate Suggestions |
-| `POST /api/upload` | One multipart upload per City Note from the outbox |
-| `PATCH /api/owner/notes/[id]/location` | Move a City Note's pin |
+| `POST /api/upload` | One multipart upload per City Note from the outbox; queues `ingest` and the address lookup |
+| `PATCH /api/owner/notes/[id]/location` | Move a City Note's pin; clears the address and queues a new lookup |
 | `/~offline` | Offline fallback page, precached by the service worker |
 
 **Internal:**
@@ -70,6 +70,7 @@ lib/
   owner.ts           Owner session checks for pages, actions and routes
   feedback.ts        voter cookie, Turnstile and rate-limit wiring
   image-route.ts     /img variant lookup and streaming
+  places.ts          place names and the street address as shown
   map-style.ts       MapLibre layers for City Notes (clusters, colours)
   maplibre-worker.ts MapLibre worker URL for the bundler
   capture/           photo downscaling, location, the IndexedDB outbox
@@ -122,7 +123,7 @@ Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm tes
 
 ## Dependencies
 
-- **Postgres** (all reads and writes), **Redis** (queueing `ingest`, rate limits) and the **photos bucket** (originals on upload, variants for `/img`).
+- **Postgres** (all reads and writes), **Redis** (queueing `ingest` and address lookups, rate limits) and the **photos bucket** (originals on upload, variants for `/img`).
 - **Cloudflare Turnstile** (server-side token check on Suggestions).
 - **maptoolkit.org**, loaded by the browser, not the server.
 - The **worker** does the Analysis and calls back to `/api/internal/revalidate`.

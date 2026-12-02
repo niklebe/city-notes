@@ -1,7 +1,8 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Note Places (city-note-places)
 // Entry point bundled to dist/migrate.js and run by both image entrypoints before the server:
-// apply migrations (under the advisory lock), then upsert the City of Athens place polygons.
+// apply migrations (under the advisory lock), then upsert the place polygons.
 import path from 'node:path';
 import pg from 'pg';
 import { seedPlaces } from '../places-seed';
@@ -25,7 +26,8 @@ async function main(databaseUrl: string) {
   try {
     const n = await seedPlaces(client, seedDir);
     console.log(
-      `migrate: places seeded (${n.districts} districts, ${n.neighbourhoods} neighbourhoods)`,
+      `migrate: places seeded (${n.municipalities} municipalities, ${n.districts} districts, ` +
+        `${n.quarters} quarters, ${n.neighbourhoods} neighbourhoods)`,
     );
   } finally {
     await client.end();

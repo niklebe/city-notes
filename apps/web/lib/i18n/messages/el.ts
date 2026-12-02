@@ -1,5 +1,6 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature City Note Places (city-note-places)
 // Greek message catalogue. Written in Greek, not translated word for word.
 import type { Messages } from './en';
 
@@ -34,14 +35,13 @@ export const el: Messages = {
     clear: 'Καθαρισμός',
     close: 'Κλείσιμο',
     search: 'Αναζήτηση',
-    searchPlaceholder: 'Αναζήτηση σε λεζάντες, αστεία, περιοχές…',
+    searchPlaceholder: 'Αναζήτηση σε λεζάντες, αστεία, οδούς, περιοχές…',
     category: 'Κατηγορία',
     origin: 'Προέλευση',
     severity: 'Σοβαρότητα',
     ridiculousness: 'Παραλογισμός',
     attributes: 'Χαρακτηριστικά',
-    neighbourhood: 'Γειτονιά',
-    anyNeighbourhood: 'Όλες οι γειτονιές',
+    place: 'Περιοχή',
     dateFrom: 'Από',
     dateTo: 'Έως',
     active: (n: number) => (n === 1 ? '1 φίλτρο' : `${n} φίλτρα`),
@@ -59,10 +59,15 @@ export const el: Messages = {
     severity: 'Σοβαρότητα',
     ridiculousness: 'Παραλογισμός',
     attributes: 'Χαρακτηριστικά',
-    neighbourhood: 'Γειτονιά',
+    address: 'Διεύθυνση',
     location: 'Τοποθεσία',
     open: 'Άνοιγμα',
-    unknownPlace: 'Αθήνα',
+  },
+  places: {
+    municipality: 'Δήμος',
+    district: 'Δημοτική Κοινότητα',
+    quarter: 'Συνοικία',
+    neighbourhood: 'Γειτονιά',
   },
   map: {
     label: 'Χάρτης καταγραφών',
@@ -118,6 +123,7 @@ export const el: Messages = {
   },
   footer: {
     mapData: 'Δεδομένα χάρτη © Maptoolkit, © συντελεστές OpenStreetMap',
-    places: 'Γειτονιές: Δήμος Αθηναίων (CC BY 3.0 GR)',
+    places:
+      'Διευθύνσεις: © συντελεστές OpenStreetMap. Όρια: Δήμος Αθηναίων (CC BY 3.0 GR) και ΕΛΣΤΑΤ (με προσαρμογές· η ΕΛΣΤΑΤ δεν ευθύνεται για το αποτέλεσμα).',
   },
 };

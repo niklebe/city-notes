@@ -1,9 +1,12 @@
 // @feature Map And List Browsing (browse-map-and-list)
-// One photo-wall tile: the photo with the Joke over it, the Category and the Neighbourhood.
+// @feature City Note Places (city-note-places)
+// One photo-wall tile: the photo with the Joke over it, the Category and the most local
+// place known.
 // Responsive WebP variants through the immutable /img route (ADR 0007).
 import type { WallTile } from '@ra/core/browse/queries';
 import { CATEGORY_LABELS, type Category } from '@ra/core/taxonomy';
 import { pick, type Locale } from '@/lib/i18n';
+import { placeName } from '@/lib/places';
 import s from './wall.module.css';
 
 export function imgSrcSet(id: string) {
@@ -14,14 +17,6 @@ export function categoryLabel(locale: Locale, category: string | null): string {
   return category && category in CATEGORY_LABELS
     ? CATEGORY_LABELS[category as Category][locale]
     : '';
-}
-
-/** Neighbourhood names arrive in the source's capitals ("ΕΞΑΡΧΕΙΑ"); CSS shows them as small caps. */
-export function placeName(
-  locale: Locale,
-  t: Pick<WallTile, 'neighbourhoodNameEl' | 'neighbourhoodNameEn'>,
-) {
-  return pick(locale, { el: t.neighbourhoodNameEl, en: t.neighbourhoodNameEn });
 }
 
 export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; eager?: boolean }) {

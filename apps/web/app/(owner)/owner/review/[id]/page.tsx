@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Note Places (city-note-places)
 // One City Note in review: photo, why it is here, what each layer said, the Override form and
 // the Publish / Hide / Retry actions. Works without JavaScript (plain forms + Server Actions).
 import Link from 'next/link';
@@ -30,6 +31,13 @@ const ERRORS: Record<string, string> = {
 
 const pct = (n: number | undefined) => (n === undefined ? '—' : `${Math.round(n * 100)}%`);
 
+/** The street as stored (Greek), or where its lookup stands. */
+function addressState(a: ReviewItem['address']) {
+  if (!a.lookedUpAt) return 'pending';
+  if (!a.road) return 'no address';
+  return [[a.road, a.houseNumber].filter(Boolean).join(' '), a.postcode].filter(Boolean).join(', ');
+}
+
 function Facts({ n }: { n: ReviewItem }) {
   const t = n.triage;
   return (
@@ -48,7 +56,15 @@ function Facts({ n }: { n: ReviewItem }) {
       <dt>Captured</dt>
       <dd>{n.capturedAt.toLocaleString('en-GB', { timeZone: 'Europe/Athens' })}</dd>
       <dt>Neighbourhood</dt>
-      <dd>{n.neighbourhoodEn ?? (n.outOfArea ? 'Outside Athens' : '—')}</dd>
+      <dd>{n.neighbourhoodEn ?? '—'}</dd>
+      <dt>Quarter</dt>
+      <dd>{n.quarterEn ?? '—'}</dd>
+      <dt>District</dt>
+      <dd>{n.districtEn ?? '—'}</dd>
+      <dt>Municipality</dt>
+      <dd>{n.municipalityEn ?? (n.outOfArea ? 'Outside Attica' : '—')}</dd>
+      <dt>Address</dt>
+      <dd>{addressState(n.address)}</dd>
       {n.remark && (
         <>
           <dt>Remark</dt>

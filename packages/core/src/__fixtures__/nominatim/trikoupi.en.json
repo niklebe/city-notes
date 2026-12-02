@@ -1,0 +1,30 @@
+{
+  "place_id": 55819465,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "node",
+  "osm_id": 5173863421,
+  "lat": "37.9879040",
+  "lon": "23.7346837",
+  "category": "amenity",
+  "type": "pharmacy",
+  "place_rank": 30,
+  "importance": 8.327382314789071e-5,
+  "addresstype": "amenity",
+  "name": "",
+  "display_name": "16, Τοσίτσα, Exarcheia, 1st District of Athens, Athens, Municipality of Athens, Regional Unit of Central Athens, Attica, 106 83, Greece",
+  "address": {
+    "house_number": "16",
+    "road": "Τοσίτσα",
+    "quarter": "Exarcheia",
+    "city_district": "1st District of Athens",
+    "city": "Athens",
+    "municipality": "Municipality of Athens",
+    "county": "Regional Unit of Central Athens",
+    "state": "Attica",
+    "ISO3166-2-lvl5": "GR-I",
+    "postcode": "106 83",
+    "country": "Greece",
+    "country_code": "gr"
+  },
+  "boundingbox": ["37.9878540", "37.9879540", "23.7346337", "23.7347337"]
+}

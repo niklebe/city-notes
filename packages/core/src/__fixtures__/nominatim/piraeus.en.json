@@ -1,0 +1,30 @@
+{
+  "place_id": 56052964,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "way",
+  "osm_id": 270061411,
+  "lat": "37.9409590",
+  "lon": "23.6509402",
+  "category": "building",
+  "type": "commercial",
+  "place_rank": 30,
+  "importance": 8.327382314789071e-5,
+  "addresstype": "building",
+  "name": "",
+  "display_name": "5, Βασιλέως Γεωργίου Β', Προφήτης Ηλίας, 2nd District of Piraeus, Piraeus, Municipality of Piraeus, Regional Unit of Piraeus, Attica, 185 34, Greece",
+  "address": {
+    "house_number": "5",
+    "road": "Βασιλέως Γεωργίου Β'",
+    "neighbourhood": "Προφήτης Ηλίας",
+    "city_district": "2nd District of Piraeus",
+    "city": "Piraeus",
+    "municipality": "Municipality of Piraeus",
+    "county": "Regional Unit of Piraeus",
+    "state": "Attica",
+    "ISO3166-2-lvl5": "GR-I",
+    "postcode": "185 34",
+    "country": "Greece",
+    "country_code": "gr"
+  },
+  "boundingbox": ["37.9408953", "37.9410312", "23.6508603", "23.6510201"]
+}

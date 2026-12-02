@@ -1410,9 +1410,9 @@
     "semantic_hash": ""
   },
   "openspec/specs/platform-infrastructure/spec.md": {
-    "mtime": 1796213906.9315221,
-    "seen": 1796217244.4742172,
-    "ast_hash": "ae5a51181760403e462b793eab63da38",
+    "mtime": 1796217263.912004,
+    "seen": 1796217272.5752573,
+    "ast_hash": "44080d2e2af97970fa3d0caf3afaf771",
     "semantic_hash": ""
   },
   "packages/core/README.md": {
@@ -1445,12 +1445,6 @@
     "ast_hash": "d49e60fd8768e1f415d57e96c887ac1b",
     "semantic_hash": ""
   },
-  "openspec/changes/replace-handmade-auth-with-better-auth/.openspec.yaml": {
-    "mtime": 1796210982.160433,
-    "seen": 1796217244.4737,
-    "ast_hash": "8515ea53c5437b2534795da50d066517",
-    "semantic_hash": ""
-  },
   "packages/core/src/testing/compose.test.ts": {
     "mtime": 1796216150.2500129,
     "seen": 1796217244.4739943,
@@ -1473,30 +1467,6 @@
     "mtime": 1796212888.4049454,
     "seen": 1796217244.47412,
     "ast_hash": "5358dd448805b656d1f357a9a8292415",
-    "semantic_hash": ""
-  },
-  "openspec/changes/replace-handmade-auth-with-better-auth/design.md": {
-    "mtime": 1796217237.1133926,
-    "seen": 1796217244.4741876,
-    "ast_hash": "a9d5802079338c6e84b2f01263191814",
-    "semantic_hash": ""
-  },
-  "openspec/changes/replace-handmade-auth-with-better-auth/proposal.md": {
-    "mtime": 1796211091.8076882,
-    "seen": 1796217244.4741917,
-    "ast_hash": "63bb68bb62ac90e64e07ba7fa4e022a2",
-    "semantic_hash": ""
-  },
-  "openspec/changes/replace-handmade-auth-with-better-auth/specs/platform-infrastructure/spec.md": {
-    "mtime": 1796211096.5776525,
-    "seen": 1796217244.4741957,
-    "ast_hash": "79a607c95861fd821b410886a2790759",
-    "semantic_hash": ""
-  },
-  "openspec/changes/replace-handmade-auth-with-better-auth/tasks.md": {
-    "mtime": 1796216150.246013,
-    "seen": 1796217244.4741995,
-    "ast_hash": "b437d645e0310ea09b129f7b72383797",
     "semantic_hash": ""
   },
   "apps/web/app/api/auth/get-session/route.ts": {

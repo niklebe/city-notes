@@ -1,5 +1,6 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature City Note Places (city-note-places)
 // End-to-end Analysis run on a folder of photos against the real models and the compose stack.
 // Each photo becomes a City Note in central Athens and goes through
 // ingest -> triage -> judge -> settle in-process (other jobs in the dev queue are untouched).
@@ -25,7 +26,13 @@ import { cityNote, judgement, neighbourhood, triage } from '../src/db/schema';
 import { parseEnv, workerEnvSchema } from '../src/env';
 import type { PipelineDeps } from '../src/pipeline/context';
 import { runStage } from '../src/pipeline/flow';
-import { createAnalysisQueue, stageJobId, STAGES, type Stage } from '../src/queues';
+import {
+  createAnalysisQueue,
+  createGeocodeQueue,
+  stageJobId,
+  STAGES,
+  type Stage,
+} from '../src/queues';
 import { createStorage, originalKey } from '../src/storage';
 import { readHostEnv } from '../src/testing/env-file';
 
@@ -42,12 +49,14 @@ const { db, pool } = createDb(env.DATABASE_URL);
 const storage = createStorage(env);
 const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 const queue = createAnalysisQueue(redis);
+const geocodeQueue = createGeocodeQueue(redis);
 const anthropic = createAnthropicClient(env.ANTHROPIC_API_KEY);
 const deps: PipelineDeps = {
   db,
   storage,
   redis,
   queue,
+  geocodeQueue,
   l1: createJevTriage({ endpoint: env.JEV_BASE_URL, apiKey: env.JEV_API_KEY, model: env.L1_MODEL }),
   l1Fallback: createHaikuTriage({ client: anthropic, model: env.L1_FALLBACK_MODEL }),
   l2: createSonnetJudge({ client: anthropic, model: env.L2_MODEL }),
@@ -169,6 +178,6 @@ const summary = {
 console.log(JSON.stringify(summary, null, 2));
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ summary, results }, null, 2));
 
-await queue.close();
+await Promise.all([queue.close(), geocodeQueue.close()]);
 redis.disconnect();
 await pool.end();

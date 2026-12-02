@@ -1,4 +1,5 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // Cached public reads (design.md D12). Every entry is tagged `city-notes` (and one City Note's
 // own tag), so settle and Owner actions drop them through revalidateTag; the short lifetime is
 // a backstop. All reads go through the public_city_note view (packages/core/src/browse).
@@ -8,7 +9,7 @@ import type { Filters, WallOrder } from '@ra/core/browse/filters';
 import {
   countWall,
   getPublicCityNote,
-  listNeighbourhoodOptions,
+  listPlaceOptions,
   listWall,
   mapFeed,
 } from '@ra/core/browse/queries';
@@ -38,11 +39,11 @@ export async function cachedMapFeed(f: Filters) {
   return mapFeed(database().db, f);
 }
 
-export async function cachedNeighbourhoods() {
+export async function cachedPlaceOptions() {
   'use cache';
   cacheLife('minutes');
   cacheTag(LIST_TAG);
-  return listNeighbourhoodOptions(database().db);
+  return listPlaceOptions(database().db);
 }
 
 export async function cachedPublicNote(id: string) {

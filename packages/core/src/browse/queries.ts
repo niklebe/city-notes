@@ -1,18 +1,26 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // Public read queries for the wall, the map and the detail page. Every query reads the
 // `public_city_note` view, so the visibility rule (published, not Hidden, Overrides applied,
 // no private fields) lives in one place (design.md D9).
-import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '../db';
-import { publicCityNote as v } from '../db/schema';
+import { district, municipality, neighbourhood, publicCityNote as v, quarter } from '../db/schema';
 import { categoriesOfOrigin, originOf, type Origin } from '../taxonomy';
-import type { Filters, WallOrder } from './filters';
+import { PLACE_LEVELS, type Filters, type PlaceLevel, type WallOrder } from './filters';
 
 export const WALL_PAGE_SIZE = 24;
 /** Trigram word similarity needed for a typo match (design.md D10). */
 export const SEARCH_TRGM_THRESHOLD = 0.5;
 /** Safety cap for the map feed; far above the expected few thousand City Notes. */
 export const MAP_MAX_POINTS = 20_000;
+
+const PLACE_SLUG = {
+  municipality: v.municipalitySlug,
+  district: v.districtSlug,
+  quarter: v.quarterSlug,
+  neighbourhood: v.neighbourhoodSlug,
+} satisfies Record<PlaceLevel, unknown>;
 
 /** The user's text as a tsquery in both languages, accents removed like the indexed text. */
 function tsQuery(q: string): SQL {
@@ -35,7 +43,11 @@ export function filterConditions(f: Filters): SQL[] {
   if (f.severity.length) c.push(inArray(v.severity, f.severity));
   if (f.ridiculousness.length) c.push(inArray(v.ridiculousness, f.ridiculousness));
   for (const a of f.attributes) c.push(sql`${v.attributes} ->> ${a} = 'yes'`);
-  if (f.neighbourhood.length) c.push(inArray(v.neighbourhoodSlug, f.neighbourhood));
+  // Selected places add up, within a level and across levels.
+  const places = PLACE_LEVELS.filter((level) => f[level].length).map((level) =>
+    inArray(PLACE_SLUG[level], f[level]),
+  );
+  if (places.length) c.push(or(...places)!);
   // Dates are Athens calendar days, inclusive at both ends.
   if (f.from)
     c.push(sql`${v.capturedAt} >= (${f.from}::date)::timestamp AT TIME ZONE 'Europe/Athens'`);
@@ -81,6 +93,10 @@ const tileColumns = {
   neighbourhoodSlug: v.neighbourhoodSlug,
   neighbourhoodNameEl: v.neighbourhoodNameEl,
   neighbourhoodNameEn: v.neighbourhoodNameEn,
+  quarterNameEl: v.quarterNameEl,
+  quarterNameEn: v.quarterNameEn,
+  municipalityNameEl: v.municipalityNameEl,
+  municipalityNameEn: v.municipalityNameEn,
 };
 
 type TileRow = { [K in keyof typeof tileColumns]: (typeof tileColumns)[K]['_']['data'] | null };
@@ -179,7 +195,32 @@ export async function mapFeed(db: Db, f: Filters): Promise<MapFeed> {
   };
 }
 
+const detailColumns = {
+  remark: v.remark,
+  lon: v.lon,
+  lat: v.lat,
+  attributes: v.attributes,
+  districtSlug: v.districtSlug,
+  districtNameEl: v.districtNameEl,
+  districtNameEn: v.districtNameEn,
+  quarterSlug: v.quarterSlug,
+  municipalitySlug: v.municipalitySlug,
+  addressRoadEl: v.addressRoadEl,
+  addressRoadEn: v.addressRoadEn,
+  addressHouseNumber: v.addressHouseNumber,
+  addressPostcode: v.addressPostcode,
+};
+
 export type PublicCityNote = WallTile & {
+  districtSlug: string | null;
+  districtNameEl: string | null;
+  districtNameEn: string | null;
+  quarterSlug: string | null;
+  municipalitySlug: string | null;
+  addressRoadEl: string | null;
+  addressRoadEn: string | null;
+  addressHouseNumber: string | null;
+  addressPostcode: string | null;
   remark: string | null;
   lon: number;
   lat: number;
@@ -190,27 +231,75 @@ export type PublicCityNote = WallTile & {
 export async function getPublicCityNote(db: Db, id: string): Promise<PublicCityNote | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const [r] = await db
-    .select({ ...tileColumns, remark: v.remark, lon: v.lon, lat: v.lat, attributes: v.attributes })
+    .select({ ...tileColumns, ...detailColumns })
     .from(v)
     .where(eq(v.id, id));
   if (!r) return null;
-  return { ...toTile(r), remark: r.remark, lon: r.lon, lat: r.lat, attributes: r.attributes };
+  return toTile(r) as PublicCityNote;
 }
 
-export type NeighbourhoodOption = { slug: string; nameEl: string; nameEn: string; count: number };
+export type PlaceName = { slug: string; nameEl: string; nameEn: string };
+export type PlaceOption = PlaceName & {
+  count: number;
+  /** The place it is listed under: the nearest larger level it belongs to. */
+  parent: PlaceName | null;
+};
+export type PlaceOptions = Record<PlaceLevel, PlaceOption[]>;
 
-/** Neighbourhoods that have at least one published City Note, for the filter list. */
-export async function listNeighbourhoodOptions(db: Db): Promise<NeighbourhoodOption[]> {
-  const rows = await db
-    .select({
-      slug: v.neighbourhoodSlug,
-      nameEl: v.neighbourhoodNameEl,
-      nameEn: v.neighbourhoodNameEn,
-      count: sql<number>`count(*)::int`,
-    })
-    .from(v)
-    .where(sql`${v.neighbourhoodSlug} IS NOT NULL`)
-    .groupBy(v.neighbourhoodSlug, v.neighbourhoodNameEl, v.neighbourhoodNameEn)
-    .orderBy(v.neighbourhoodNameEn);
-  return rows as NeighbourhoodOption[];
+const PLACE_TABLES = {
+  municipality: { table: municipality, id: v.municipalityId, parents: [] },
+  district: { table: district, id: v.districtId, parents: ['municipality'] },
+  quarter: { table: quarter, id: v.quarterId, parents: ['district', 'municipality'] },
+  neighbourhood: {
+    table: neighbourhood,
+    id: v.neighbourhoodId,
+    parents: ['quarter', 'municipality'],
+  },
+} as const;
+
+/** The places that have at least one published City Note, per level, for the filter lists. */
+export async function listPlaceOptions(db: Db): Promise<PlaceOptions> {
+  const out = {} as PlaceOptions;
+  for (const level of PLACE_LEVELS) {
+    const { table, id, parents } = PLACE_TABLES[level];
+    const parentJoins = parents.map(
+      (p) =>
+        sql`left join ${sql.identifier(p)} on ${sql.identifier(p)}.id = ${sql.identifier(level)}.${sql.identifier(`${p}_id`)}`,
+    );
+    const first = (column: string) =>
+      parents.length === 0
+        ? sql`null::text`
+        : sql`coalesce(${sql.join(
+            parents.map((p) => sql`${sql.identifier(p)}.${sql.identifier(column)}`),
+            sql`, `,
+          )}, null)`;
+    const res = await db.execute<{
+      slug: string;
+      name_el: string;
+      name_en: string;
+      count: number;
+      parent_slug: string | null;
+      parent_el: string | null;
+      parent_en: string | null;
+    }>(sql`
+      select ${sql.identifier(level)}.slug, ${sql.identifier(level)}.name_el,
+        ${sql.identifier(level)}.name_en, c.count,
+        ${first('slug')} as parent_slug, ${first('name_el')} as parent_el,
+        ${first('name_en')} as parent_en
+      from (select ${id} as id, count(*)::int as count from ${v} where ${id} is not null group by 1) c
+      join ${table} on ${table.id} = c.id
+      ${sql.join(parentJoins, sql` `)}
+      order by parent_en nulls first, ${sql.identifier(level)}.name_en
+    `);
+    out[level] = res.rows.map((r) => ({
+      slug: r.slug,
+      nameEl: r.name_el,
+      nameEn: r.name_en,
+      count: r.count,
+      parent: r.parent_slug
+        ? { slug: r.parent_slug, nameEl: r.parent_el!, nameEn: r.parent_en! }
+        : null,
+    }));
+  }
+  return out;
 }

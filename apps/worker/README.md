@@ -1,20 +1,24 @@
 # @ra/worker
 
-The Analysis worker of Rediculous Athens. It takes stage jobs from the BullMQ `analysis` queue in Redis and runs each City Note through `ingest → triage → judge → settle`, writing every result to Postgres. It has no public port; a small HTTP server answers health checks only.
+The Analysis worker of Rediculous Athens. It takes stage jobs from the BullMQ `analysis` queue in Redis and runs each City Note through `ingest → triage → judge → settle`, writing every result to Postgres. From a second queue, `geocode`, it looks up each City Note's street address. It has no public port; a small HTTP server answers health checks only.
 
-The worker itself is thin: [`src/main.ts`](src/main.ts) validates the environment, builds the database pool, storage, model adapters and revalidation client from [`@ra/core`](../../packages/core/README.md), starts the BullMQ worker, schedules the sweep and starts the health server. The stages are in `packages/core`. How the stages fit the whole path of a City Note: [docs/architecture.md](../../docs/architecture.md#the-path-of-a-city-note).
+The worker itself is thin: [`src/main.ts`](src/main.ts) validates the environment, builds the database pool, storage, model adapters, geocoder and revalidation client from [`@ra/core`](../../packages/core/README.md), starts the two BullMQ workers, schedules the sweep and starts the health server. The stages are in `packages/core`. How the stages fit the whole path of a City Note: [docs/architecture.md](../../docs/architecture.md#the-path-of-a-city-note).
 
 ## Analysis stages
 
 | Stage | Layer | Code in `packages/core/src/` |
 |---|---|---|
-| `ingest` | L0 checks: WebP variants, analysis JPEG, phash, quality flags, Neighbourhood, near-duplicates | `pipeline/ingest.ts`, `pipeline/image.ts` |
+| `ingest` | L0 checks: WebP variants, analysis JPEG, phash, quality flags, places, near-duplicates | `pipeline/ingest.ts`, `pipeline/image.ts` |
 | `triage` | L1 Jev Triage, Haiku fallback | `pipeline/triage.ts`, `analysis/jev.ts`, `analysis/fallback.ts`, `analysis/anthropic.ts` |
 | `judge` | L2 Sonnet Judgement under the daily cap | `pipeline/judge.ts`, `analysis/anthropic.ts`, `analysis/prompts.ts` |
 | `settle` | L3 agreement: publish or send to review, then revalidate | `pipeline/settle.ts` |
-| `sweep` | Every 5 minutes: requeue City Notes stuck without a live job | `pipeline/flow.ts` |
+| `sweep` | Every 5 minutes: requeue City Notes stuck without a live job, and queue missing address lookups | `pipeline/flow.ts`, `geocoding.ts` |
 
 The job runner, retry schedule and sweep are in `pipeline/flow.ts`; queue names and job ids in `queues.ts`.
+
+## Address lookups
+
+The `geocode` queue is separate from Analysis and never changes a City Note's Status ([ADR 0016](../../docs/adr/0016-street-addresses-from-public-nominatim.md)). The upload and pin-move routes queue a lookup; the job (`geocoding.ts`) asks the geocoder (`geocoder.ts`) in Greek and English, stores the street, house number and postcode unless the pin has moved meanwhile, places the City Note again and drops the cached pages. It runs one job at a time, at most one per 2.5 s across workers, tries three times with exponential backoff from 60 s, and rests for 15 minutes on HTTP 429. Anything still missing is queued again by the sweep: at most 20 a run, none tried in the last 6 hours.
 
 ## Health check
 
@@ -40,6 +44,8 @@ Validated at startup against `workerEnvSchema` in [`packages/core/src/env.ts`](.
 | `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE` | no | `0.85`, `0.6` |
 | `L2_DAILY_CAP` | no: Sonnet calls per UTC day | `200` |
 | `WORKER_CONCURRENCY` | no: jobs processed in parallel | `2` |
+| `GEOCODER_URL` | no: the Nominatim server for street addresses | `https://nominatim.openstreetmap.org` |
+| `GEOCODER_USER_AGENT` | no: how the worker identifies itself there | `rediculous-athens/1.0` |
 | `HEALTH_PORT` | no | `8081` |
 | `NODE_ENV` | no | `development` |
 
@@ -56,14 +62,15 @@ Run from the repo root. To run the worker, start the whole stack: `docker compos
 | `pnpm --filter @ra/worker start` | `node dist/main.js` |
 | `pnpm --filter @ra/worker typecheck` / `lint` | `tsc` / ESLint |
 
-On SIGTERM or SIGINT it stops the health server, lets active jobs finish, then closes the queue, the pool and Redis.
+On SIGTERM or SIGINT it stops the health server, lets active jobs finish, then closes the queues, the pool and Redis.
 
 The worker does not migrate the database; locally the stack's `migrate` service does it before the worker starts ([docs/development.md](../../docs/development.md#database-migrations)). In production the image's entrypoint runs the migrator before starting `dist/main.js`.
 
 ## Dependencies
 
-- **Postgres** (City Notes, Triage and Judgement rows, places), **Redis** (the queue, the daily L2 counter) and the **photos bucket** (reads originals, writes variants and the analysis JPEG).
+- **Postgres** (City Notes, Triage and Judgement rows, places), **Redis** (the two queues, the daily L2 counter) and the **photos bucket** (reads originals, writes variants and the analysis JPEG).
 - **Jev** through the thejevai.com gateway, and the **Claude API** for Haiku and Sonnet.
+- **Nominatim** (`GEOCODER_URL`) for street addresses; Analysis does not depend on it.
 - **web**, for cache revalidation after `settle`. If web cannot be reached, the City Note's new status is already saved; the job logs a failure, its retry finds the City Note settled and stops, and the cached pages catch up when they expire a few minutes later.
 
 The production image is the `worker` target of the root [`Dockerfile`](../../Dockerfile), which Coolify builds, with `pnpm deploy --prod` so it carries only production dependencies; the same file's `dev` target is what the local stack runs.

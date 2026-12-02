@@ -1,4 +1,5 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // The shared filter model for the wall and the map, encoded in the URL so a filtered view can be
 // shared. Decoding is forgiving (unknown values are dropped, repeated or comma-separated params
 // both work, so a plain HTML GET form submits correctly); encoding is canonical.
@@ -24,7 +25,10 @@ export type Filters = {
   ridiculousness: Ridiculousness[];
   /** Attributes that must be `yes`. */
   attributes: AttributeId[];
-  /** Neighbourhood slugs. */
+  /** Place slugs, one list per level. A City Note in any selected place matches. */
+  municipality: string[];
+  district: string[];
+  quarter: string[];
   neighbourhood: string[];
   /** Captured-at range, inclusive, as Athens calendar dates (YYYY-MM-DD). */
   from?: string;
@@ -45,6 +49,9 @@ export const PARAM = {
   severity: 'severity',
   ridiculousness: 'ridiculousness',
   attributes: 'attr',
+  municipality: 'muni',
+  district: 'district',
+  quarter: 'quarter',
   neighbourhood: 'nbhd',
   from: 'from',
   to: 'to',
@@ -59,8 +66,17 @@ export const EMPTY_FILTERS: Filters = {
   severity: [],
   ridiculousness: [],
   attributes: [],
+  municipality: [],
+  district: [],
+  quarter: [],
   neighbourhood: [],
 };
+
+/** The place filters, from the largest level to the smallest. */
+export const PLACE_LEVELS = ['municipality', 'district', 'quarter', 'neighbourhood'] as const;
+export type PlaceLevel = (typeof PLACE_LEVELS)[number];
+/** Most places of one level in a URL. */
+const MAX_PLACES = 20;
 
 export type ParamSource = URLSearchParams | Record<string, string | string[] | undefined>;
 
@@ -92,6 +108,9 @@ function validDate(s: string | undefined): string | undefined {
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(s) ? s : undefined;
 }
 
+const slugs = (src: ParamSource, name: string) =>
+  [...new Set(values(src, name).filter((s) => SLUG.test(s)))].sort().slice(0, MAX_PLACES);
+
 function parseBBox(src: ParamSource): BBox | undefined {
   const raw = src instanceof URLSearchParams ? src.get(PARAM.bbox) : src[PARAM.bbox];
   const s = Array.isArray(raw) ? raw[0] : raw;
@@ -116,9 +135,10 @@ export function parseFilters(src: ParamSource): Filters {
     severity: oneOf(SEVERITIES, values(src, PARAM.severity)),
     ridiculousness: oneOf(RIDICULOUSNESS, values(src, PARAM.ridiculousness)),
     attributes: oneOf(ATTRIBUTE_IDS, values(src, PARAM.attributes)),
-    neighbourhood: [...new Set(values(src, PARAM.neighbourhood).filter((s) => SLUG.test(s)))]
-      .sort()
-      .slice(0, 20),
+    municipality: slugs(src, PARAM.municipality),
+    district: slugs(src, PARAM.district),
+    quarter: slugs(src, PARAM.quarter),
+    neighbourhood: slugs(src, PARAM.neighbourhood),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
     ...(q ? { q } : {}),
@@ -151,7 +171,7 @@ export function serializeFilters(f: Filters, order?: WallOrder): URLSearchParams
   list(PARAM.severity, f.severity);
   list(PARAM.ridiculousness, f.ridiculousness);
   list(PARAM.attributes, f.attributes);
-  list(PARAM.neighbourhood, f.neighbourhood);
+  for (const level of PLACE_LEVELS) list(PARAM[level], f[level]);
   if (f.from) p.set(PARAM.from, f.from);
   if (f.to) p.set(PARAM.to, f.to);
   if (f.q) p.set(PARAM.q, f.q);
@@ -174,7 +194,7 @@ export function activeFilterCount(f: Filters): number {
     f.severity.length +
     f.ridiculousness.length +
     f.attributes.length +
-    f.neighbourhood.length +
+    PLACE_LEVELS.reduce((n, level) => n + f[level].length, 0) +
     (f.from ? 1 : 0) +
     (f.to ? 1 : 0)
   );

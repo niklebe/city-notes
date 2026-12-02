@@ -1,5 +1,6 @@
 'use client';
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // The filter sheet (Radix Dialog, ADR 0010). It is a plain GET form, so it also works without
 // JavaScript (the URL parser accepts repeated params); with JavaScript the result is pushed as
 // the canonical URL. Filters apply to both the wall and the map.
@@ -12,7 +13,7 @@ import {
   type Filters,
   type WallOrder,
 } from '@ra/core/browse/filters';
-import type { NeighbourhoodOption } from '@ra/core/browse/queries';
+import type { PlaceOptions } from '@ra/core/browse/queries';
 import {
   ATTRIBUTES,
   CATEGORIES,
@@ -22,14 +23,15 @@ import {
   RIDICULOUSNESS,
   SEVERITIES,
 } from '@ra/core/taxonomy';
-import { messages, pick, type Locale } from '@/lib/i18n';
+import { messages, type Locale } from '@/lib/i18n';
+import { PlaceFilter } from './place-filter';
 import s from './browse.module.css';
 
 type Props = {
   locale: Locale;
   filters: Filters;
   order: WallOrder;
-  neighbourhoods: NeighbourhoodOption[];
+  places: PlaceOptions;
 };
 
 function Check({
@@ -51,7 +53,7 @@ function Check({
   );
 }
 
-export function FilterDialog({ locale, filters, order, neighbourhoods }: Props) {
+export function FilterDialog({ locale, filters, order, places }: Props) {
   const t = messages(locale);
   const router = useRouter();
   const count = activeFilterCount(filters);
@@ -179,23 +181,7 @@ export function FilterDialog({ locale, filters, order, neighbourhoods }: Props) 
               </div>
             </fieldset>
 
-            <fieldset className={s.group}>
-              <legend>{t.filters.neighbourhood}</legend>
-              <select
-                name="nbhd"
-                multiple
-                className={s.select}
-                defaultValue={filters.neighbourhood}
-                aria-label={t.filters.neighbourhood}
-                size={Math.min(8, Math.max(3, neighbourhoods.length))}
-              >
-                {neighbourhoods.map((n) => (
-                  <option key={n.slug} value={n.slug}>
-                    {pick(locale, { el: n.nameEl, en: n.nameEn })} ({n.count})
-                  </option>
-                ))}
-              </select>
-            </fieldset>
+            <PlaceFilter locale={locale} filters={filters} places={places} />
 
             <fieldset className={`${s.group} ${s.dates}`}>
               <label>

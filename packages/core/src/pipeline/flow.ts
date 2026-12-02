@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Note Places (city-note-places)
 // The staged flow ingest -> triage -> judge -> settle on one BullMQ queue (design.md D6). Each
 // stage stores its result before queueing the next, so a retried or requeued stage skips work
 // already done. Postgres Status is the truth; the sweep repairs anything the queue lost.
@@ -15,6 +16,7 @@ import {
   type Stage,
   type StageJobData,
 } from '../queues';
+import { sweepAddresses } from '../geocoding';
 import { newRunId } from './retry';
 import { setStatus, type PipelineDeps, type StageContext, type StageResult } from './context';
 import { ingest } from './ingest';
@@ -86,9 +88,13 @@ const LIVE_STATES = new Set(['waiting', 'active', 'delayed', 'prioritized', 'wai
 /**
  * Requeue City Notes stuck in `uploaded`/`analysing` whose pending stage has no live job
  * (lost, or finished without queueing the next stage). Jobs waiting on backoff or the daily cap
- * are live and left alone. A requeue starts a new run so its job ids are fresh.
+ * are live and left alone. A requeue starts a new run so its job ids are fresh. Missing address
+ * lookups are queued in the same pass.
  */
-export async function sweep(deps: Pick<PipelineDeps, 'db' | 'queue'>, now = new Date()) {
+export async function sweep(
+  deps: Pick<PipelineDeps, 'db' | 'queue' | 'geocodeQueue'>,
+  now = new Date(),
+) {
   const stuck = await deps.db
     .select({
       id: cityNote.id,
@@ -117,7 +123,8 @@ export async function sweep(deps: Pick<PipelineDeps, 'db' | 'queue'>, now = new 
     await enqueueStage(deps.queue, n.id, stage, run);
     requeued.push(n.id);
   }
-  return { requeued };
+  const { queued } = await sweepAddresses(deps, now);
+  return { requeued, geocoding: queued };
 }
 
 /** BullMQ backoff: the fixed schedule, or longer when the provider asked us to wait. */

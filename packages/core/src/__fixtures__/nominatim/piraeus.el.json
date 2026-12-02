@@ -1,0 +1,30 @@
+{
+  "place_id": 55757056,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "way",
+  "osm_id": 270061411,
+  "lat": "37.9409590",
+  "lon": "23.6509402",
+  "category": "building",
+  "type": "commercial",
+  "place_rank": 30,
+  "importance": 8.327382314789071e-5,
+  "addresstype": "building",
+  "name": "",
+  "display_name": "5, Βασιλέως Γεωργίου Β', Προφήτης Ηλίας, 2η Κοινότητα Πειραιά, Πειραιάς, Δήμος Πειραιώς, Περιφερειακή Ενότητα Πειραιώς, Περιφέρεια Αττικής, Αποκεντρωμένη Διοίκηση Αττικής, 185 34, Ελλάδα",
+  "address": {
+    "house_number": "5",
+    "road": "Βασιλέως Γεωργίου Β'",
+    "neighbourhood": "Προφήτης Ηλίας",
+    "city_district": "2η Κοινότητα Πειραιά",
+    "city": "Πειραιάς",
+    "municipality": "Δήμος Πειραιώς",
+    "county": "Περιφερειακή Ενότητα Πειραιώς",
+    "state": "Περιφέρεια Αττικής",
+    "ISO3166-2-lvl5": "GR-I",
+    "postcode": "185 34",
+    "country": "Ελλάδα",
+    "country_code": "gr"
+  },
+  "boundingbox": ["37.9408953", "37.9410312", "23.6508603", "23.6510201"]
+}

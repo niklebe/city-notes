@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Note Places (city-note-places)
 // The Analysis pipeline against real Postgres/PostGIS, S3 and Redis, with stub models.
 import { randomUUID } from 'node:crypto';
 import { DelayedError, QueueEvents } from 'bullmq';
@@ -16,9 +17,11 @@ import { cityNote, judgement, neighbourhood, triage as triageTable } from '../db
 import { seedPlaces } from '../places-seed';
 import {
   createAnalysisQueue,
+  createGeocodeQueue,
   enqueueStage,
   stageJobId,
   type AnalysisQueue,
+  type GeocodeQueue,
   type Stage,
 } from '../queues';
 import { analysisJpegKey, originalKey, variantKey } from '../storage';
@@ -36,14 +39,17 @@ let pg: Awaited<ReturnType<typeof startMigratedDb>>;
 let s3: Awaited<ReturnType<typeof startS3>>;
 let rd: Awaited<ReturnType<typeof startRedis>>;
 let queue: AnalysisQueue;
+let geocodeQueue: GeocodeQueue;
 
 beforeAll(async () => {
   [pg, s3, rd] = await Promise.all([startMigratedDb(), startS3(), startRedis()]);
   await seedPlaces(pg.pool);
   queue = createAnalysisQueue({ url: rd.url, maxRetriesPerRequest: null });
+  geocodeQueue = createGeocodeQueue({ url: rd.url, maxRetriesPerRequest: null });
 });
 afterAll(async () => {
   await queue?.close();
+  await geocodeQueue?.close();
   await Promise.all([pg?.stop(), s3?.stop(), rd?.stop()]);
 });
 beforeEach(async () => {
@@ -134,6 +140,7 @@ function deps(over: Partial<PipelineDeps> = {}): PipelineDeps {
     storage: s3.storage,
     redis: rd.redis,
     queue,
+    geocodeQueue,
     l1: stubL1([triageResult()]),
     l1Fallback: null,
     l2: stubL2([goodOutput]),
@@ -213,7 +220,7 @@ describe('queue and sweep', () => {
       .set({ statusChangedAt: sql`now() - interval '20 minutes'` })
       .where(eq(cityNote.id, id));
 
-    const { requeued } = await sweep({ db: pg.db, queue });
+    const { requeued } = await sweep({ db: pg.db, queue, geocodeQueue });
     expect(requeued).toEqual([id]);
     const run = (await noteRow(id)).analysisRun!;
     expect(run).toMatch(/^s/);
@@ -221,7 +228,7 @@ describe('queue and sweep', () => {
     expect(job?.data).toEqual({ noteId: id, run });
 
     // A second sweep straight away leaves it alone (fresh status time, live job).
-    expect((await sweep({ db: pg.db, queue })).requeued).toEqual([]);
+    expect((await sweep({ db: pg.db, queue, geocodeQueue })).requeued).toEqual([]);
   });
 
   it('leaves a stuck City Note alone while its job is delayed (backoff or daily cap)', async () => {
@@ -235,7 +242,7 @@ describe('queue and sweep', () => {
       .update(cityNote)
       .set({ status: 'analysing', statusChangedAt: sql`now() - interval '40 minutes'` })
       .where(eq(cityNote.id, id));
-    expect((await sweep({ db: pg.db, queue })).requeued).not.toContain(id);
+    expect((await sweep({ db: pg.db, queue, geocodeQueue })).requeued).not.toContain(id);
   });
 
   it('ignores jobs from an older run', async () => {

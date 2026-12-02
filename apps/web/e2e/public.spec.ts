@@ -1,11 +1,13 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // Locale routing, the photo wall and the detail page against the dev stack.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { envExample } from '../playwright.config';
 import { publicSeeder } from './public-seed';
 
 const seeder = publicSeeder();
 let detailId = '';
+let placedId = '';
 
 test.beforeAll(async ({ baseURL }) => {
   const t0 = Date.now();
@@ -20,6 +22,13 @@ test.beforeAll(async ({ baseURL }) => {
     ridiculousness: 'notable',
     category: 'bad-parking',
     captionEn: 'A car parked across the whole ramp.',
+  });
+  placedId = await seeder.seed({
+    ridiculousness: 'mild',
+    capturedAt: new Date(t0 - 3600_000),
+    // Kolonaki Square
+    at: [23.7431, 37.9779],
+    street: { el: 'Ζαλοκώστα', en: 'Zalokosta' },
   });
   await seeder.revalidate(baseURL!);
 });
@@ -84,6 +93,46 @@ test('a filtered view is shared through the URL and applies to the wall', async 
   const origins = await tiles.evaluateAll((els) => els.map((e) => e.getAttribute('data-origin')));
   expect(new Set(origins)).toEqual(new Set(['misuse']));
   await expect(page.getByRole('button', { name: /Filters/ })).toContainText('1');
+});
+
+const tile = (page: Page, id: string) => page.getByTestId('wall').locator(`[data-note-id="${id}"]`);
+
+test('filtering by a Quarter narrows the wall', async ({ page }) => {
+  await page.goto('/en');
+  await page.getByRole('button', { name: /Filters/ }).click();
+  await page.getByRole('listbox', { name: /Quarter/ }).selectOption('kolonaki');
+  await page.getByRole('button', { name: 'Show results' }).click();
+  await expect(page).toHaveURL(/\/en\?quarter=kolonaki$/);
+  await expect(tile(page, placedId)).toBeVisible();
+  await expect(tile(page, detailId)).toHaveCount(0);
+});
+
+test('a place on the detail page leads to the wall of that place', async ({ page }) => {
+  await page.goto(`/en/notes/${placedId}`);
+  const main = page.getByRole('main');
+  await expect(main.getByText('Zalokosta 12, 106 73')).toBeVisible();
+  await expect(main.getByRole('link', { name: '1st Municipal Community' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Athens', exact: true })).toBeVisible();
+  const credits = page.getByRole('contentinfo');
+  await expect(credits).toContainText('OpenStreetMap contributors');
+  await expect(credits).toContainText('Δήμος Αθηναίων');
+  await expect(credits).toContainText('ELSTAT');
+
+  await main.getByRole('link', { name: 'Kolonaki', exact: true }).first().click();
+  await expect(page).toHaveURL(/[?&](quarter|nbhd)=kolonaki/);
+  await expect(tile(page, placedId)).toBeVisible();
+  await expect(tile(page, detailId)).toHaveCount(0);
+});
+
+test('searching a street in Latin or Greek letters finds the City Note', async ({ page }) => {
+  for (const q of ['zalokosta', 'ζαλοκωστα']) {
+    await page.goto('/en');
+    await page.getByLabel('Search', { exact: true }).fill(q);
+    await page.getByLabel('Search', { exact: true }).press('Enter');
+    await expect(page).toHaveURL(/[?&]q=/);
+    await expect(tile(page, placedId)).toBeVisible();
+    await expect(tile(page, detailId)).toHaveCount(0);
+  }
 });
 
 test('the detail page carries social preview metadata', async ({ page, request }) => {

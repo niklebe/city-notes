@@ -1,4 +1,5 @@
 # @feature Platform Infrastructure (platform-infrastructure)
+# @feature City Note Places (city-note-places)
 # The whole local system with one command (ADR 0013):
 #
 #   cp .env.example .env        # once
@@ -198,6 +199,8 @@ services:
       L1_LOW_CONFIDENCE: ${L1_LOW_CONFIDENCE}
       L2_DAILY_CAP: ${L2_DAILY_CAP}
       WORKER_CONCURRENCY: ${WORKER_CONCURRENCY}
+      GEOCODER_URL: ${GEOCODER_URL}
+      GEOCODER_USER_AGENT: ${GEOCODER_USER_AGENT}
       WEB_INTERNAL_URL: ${WEB_INTERNAL_URL}
       HEALTH_PORT: ${HEALTH_PORT}
     ports: ['127.0.0.1:${DEV_WORKER_PORT:-8081}:${HEALTH_PORT:-8081}']

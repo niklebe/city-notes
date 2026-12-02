@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // @feature City Note Capture (city-note-capture)
+// @feature City Note Places (city-note-places)
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -270,12 +271,20 @@ describe('CaptureScreen manual coordinates', () => {
     else expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('warns about swapped values outside Athens but still allows saving', async () => {
+  it('warns about swapped values outside Attica but still allows saving', async () => {
     renderScreen();
     await choosePhoto();
     typePoint('23.7275', '37.9838');
-    expect(screen.getByRole('status')).toHaveTextContent(/outside Athens.*swapped/);
+    expect(screen.getByRole('status')).toHaveTextContent(/outside Attica.*swapped/);
     expect(await saved()).toMatchObject({ lat: 23.7275, lon: 37.9838 });
+  });
+
+  it('shows no warning for a point in Lavrio', async () => {
+    renderScreen();
+    await choosePhoto();
+    typePoint('37.7141', '24.0564');
+    expect(screen.queryByText(/outside Attica/)).toBeNull();
+    expect(saveButton()).toBeEnabled();
   });
 });
 

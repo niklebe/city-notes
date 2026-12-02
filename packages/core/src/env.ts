@@ -2,6 +2,7 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Feedback Board (feedback-board)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // Environment schemas. Each process validates its own set at startup and exits on the first
 // missing or malformed variable, so a misconfigured deploy never becomes healthy.
 import { z } from 'zod';
@@ -56,6 +57,11 @@ export const workerEnvSchema = commonEnvSchema.extend({
   L1_LOW_CONFIDENCE: prob(0.6),
   L2_DAILY_CAP: int(200),
   WORKER_CONCURRENCY: int(2),
+  /** The Nominatim server that looks up street addresses; the public one by default, whose usage
+   *  policy applies (docs/operations.md). */
+  GEOCODER_URL: url.default('https://nominatim.openstreetmap.org'),
+  /** Identifies the application to that server. No personal contact details. */
+  GEOCODER_USER_AGENT: z.string().min(1).default('rediculous-athens/1.0'),
   /** Base URL the worker uses to reach web's internal revalidation route. */
   WEB_INTERNAL_URL: url,
   HEALTH_PORT: int(8081),
