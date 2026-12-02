@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Local database is ready before the apps start
-The local stack SHALL apply pending migrations, seed the District and Neighbourhood polygons and the Site Languages of the configured city, and create the storage buckets before the web app or worker starts.
+The local stack SHALL apply pending migrations, seed the place boundaries and the Site Languages of the configured city, and create the storage buckets before the web app or worker starts.
 
 #### Scenario: Empty database
 - **WHEN** the stack starts with no existing data

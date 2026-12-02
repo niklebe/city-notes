@@ -38,7 +38,7 @@ Owner screens SHALL have addresses under `/{code}/owner` for each Site Language.
 - **THEN** it is sent to the Greek sign-in page
 
 ### Requirement: Owner screens show content in the locale
-Category, Origin, Severity, Ridiculousness and Attribute names, review reasons and statuses, the Caption in the review queue, place names, the street address and dates SHALL be shown in the locale's language, with dates in the city's time zone and the street address in Greek script in Greek and in Latin script otherwise. Where a value does not exist in that language, it is shown as missing generated text is. The Caption and Joke of every Site Language SHALL remain editable in any locale.
+Category, Origin, Severity, Ridiculousness and Attribute names, review reasons and statuses, the Caption in the review queue, place names, the street address and dates SHALL be shown in the locale's language, with dates in the city's time zone and the street address in local script in the city's local language and in Latin script otherwise. Where a value does not exist in that language, it is shown as missing generated text is. The Caption and Joke of every Site Language SHALL remain editable in any locale.
 
 #### Scenario: Address in English
 - **WHEN** the Owner reviews a City Note on Τοσίτσα in the English locale

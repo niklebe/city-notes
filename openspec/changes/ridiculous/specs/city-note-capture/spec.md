@@ -18,7 +18,11 @@ When manually given coordinates fall outside the City Entry's area, the capture 
 
 #### Scenario: Latitude and longitude swapped
 - **WHEN** the Owner of the `athens` deployment enters latitude 23.7275 and longitude 37.9838
-- **THEN** a warning says the point is outside Athens and asks whether the values are swapped, and saving stays possible
+- **THEN** a warning says the point is outside Attica and asks whether the values are swapped, and saving stays possible
+
+#### Scenario: Elsewhere in Attica
+- **WHEN** the Owner of the `athens` deployment enters a point in Lavrio
+- **THEN** no warning is shown
 
 ### Requirement: Captured at for chosen photos
 For a photo chosen from the gallery or files, the capture screen SHALL show an editable Captured at date and time in the city's time zone, prefilled from the photo's recorded capture time, or from the file's date when the photo records none, and SHALL say which was used. An empty or future value SHALL NOT be saveable. Camera photos need no such field.

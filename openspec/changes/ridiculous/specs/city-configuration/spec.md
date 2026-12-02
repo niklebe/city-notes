@@ -68,8 +68,8 @@ Where generated or overridden text is missing in the active Site Language, the p
 - **THEN** the Caption and Joke appear in the default Site Language until the City Note is analysed again
 
 ### Requirement: Places come from the City Entry
-Districts and Neighbourhoods, their names and their credit SHALL come from the boundary data of the selected City Entry. Place boundaries are optional.
+Municipalities, Districts, Quarters and Neighbourhoods, their names, their nesting and their credits SHALL come from the boundary data of the selected City Entry. Boundaries are optional at every level.
 
 #### Scenario: City without place boundaries
 - **WHEN** an entry provides no boundary data
-- **THEN** City Notes publish without a Neighbourhood, and no Neighbourhood filter or place credit is shown
+- **THEN** City Notes publish without places, no place filter or boundary credit is shown, a City Note is out-of-area when outside the entry's area, and street addresses are still looked up
