@@ -4,7 +4,7 @@ Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the che
 
 ## Deploy
 
-Not yet carried out: the live deploy belongs to a later go-live change. This is the procedure to follow then; steps marked _check on go-live_ name what to confirm. Reference docs: `docs/vendor/coolify/`, `docs/vendor/cloudflare/`, `docs/vendor/hetzner-object-storage/`.
+Not yet carried out: the live deploy belongs to a later go-live change. This is the procedure to follow then; steps marked _check on go-live_ name what to confirm. Known blocker: the `web` and `worker` images currently fail to build (Next.js prerenders `/el/feedback` without runtime variables); fix that first. Reference docs: `docs/vendor/coolify/`, `docs/vendor/cloudflare/`, `docs/vendor/hetzner-object-storage/`.
 
 ### 1. Hetzner
 
@@ -22,30 +22,32 @@ Not yet carried out: the live deploy belongs to a later go-live change. This is 
 6. **GitHub source:** connect the repository through the Coolify GitHub App so pushes to `main` deploy automatically.
 7. **`web` app:** Dockerfile build pack, branch `main`, base directory `/`, Dockerfile `Dockerfile`, build stage target `web`, port 3000, domain `https://<domain>`, health check path `/api/health`. On the Domains page set **Redirect HTTP to HTTPS: Disabled** (the tunnel speaks HTTP to Coolify's proxy). Environment variables: see Secrets below. _Check on go-live:_ the image is the `web` target, not the default last stage (`worker`).
 8. **`worker` app:** same repository and branch, build stage target `worker`, no domain and no exposed port. The image's own `HEALTHCHECK` (port 8081) tells Coolify whether it is healthy. Set `WEB_INTERNAL_URL` to the `web` app's internal URL on the Coolify network (for example `http://<web-container-name>:3000`).
-9. Both apps run `migrate.js` before starting (advisory-locked, so whichever starts first migrates and seeds the places).
+9. `web` and `worker` run `migrate.js` before starting (advisory-locked, so whichever starts first migrates and seeds the places).
+10. **`queues` app** (the read-only queue dashboard, [ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)): same repository and branch, Dockerfile build pack, build stage target `queues`, port 3000, domain `https://queues.<domain>`, **Redirect HTTP to HTTPS: Disabled**. Leave Coolify's own health check off: the image's `HEALTHCHECK` applies, and it counts a 401 as healthy. Set only `REDIS_URL`, `BULL_BOARD_USER` and `BULL_BOARD_PASSWORD` (generate it with `openssl rand -base64 48`). The container exits, naming the setting, if one is missing or the password is shorter than 32 characters.
 
 ### 3. Cloudflare
 
 1. Add the domain to Cloudflare (nameservers at the registrar).
 2. **Tunnel:** Zero Trust → Networks → Tunnels → create a tunnel, copy its token. In Coolify, add the **Cloudflared** service with that token and deploy it.
-3. **Route:** in the tunnel, add a public hostname `<domain>` → service `http://localhost:80` (Coolify's proxy, which routes by domain to `web`). DNS gets a proxied CNAME automatically.
-4. **SSL/TLS:** mode Full. **Cache rules:** respect origin `Cache-Control` (the app sends `private, no-store` on Owner and write routes, `public, s-maxage=60` on public pages, `immutable` on `/img/*`), and bypass cache when the `ra_owner` cookie is present.
+3. **Route:** in the tunnel, add a public hostname `<domain>` → service `http://localhost:80` (Coolify's proxy, which routes by domain to `web`). DNS gets a proxied CNAME automatically. Add a second public hostname `queues.<domain>` → the same service.
+4. **SSL/TLS:** mode Full. **Cache rules:** respect origin `Cache-Control` (the app sends `private, no-store` on Owner and write routes, `public, s-maxage=60` on public pages, `immutable` on `/img/*`), and bypass cache when the `ra_owner` cookie is present. Add a second rule: hostname equals `queues.<domain>` → bypass cache.
 5. **Turnstile:** create a widget for `<domain>`; put its keys in the `web` environment.
 
 ### 4. Verify (_check on go-live_)
 
 - `https://<domain>/api/health` answers 200 through Cloudflare.
+- `curl -si https://queues.<domain>/api/queues` answers 401 with no queue data. With `-u <user>:<password>` added it lists the `analysis` queue, and on a repeated request `cf-cache-status` is never `HIT`.
 - `curl -m 5 http://<server-ip>/` and `https://<server-ip>/` time out (firewall), so the origin is reachable only through the tunnel.
 - After 03:00 the first scheduled dump is in `ra-backups`.
 
 ## Secrets
 
-Every variable in `.env.example`. Production values live only in Coolify's environment settings for each app (mark secret ones as **Secret** so they are hidden in logs and the UI); never in git.
+Every variable in `.env.example`, plus the queue dashboard's two credentials. Production values live only in Coolify's environment settings for each app (mark secret ones as **Secret** so they are hidden in logs and the UI); never in git.
 
 | Variable | App | What it is | How to rotate |
 |---|---|---|---|
 | `DATABASE_URL` | web, worker | Internal Postgres URL from the Coolify resource | Change the DB password in Coolify, update both apps, redeploy |
-| `REDIS_URL` | web, worker | Internal Redis URL | As above |
+| `REDIS_URL` | web, worker, queues | Internal Redis URL | Change the Redis password in Coolify, update all three apps, redeploy |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_PHOTOS`, `S3_FORCE_PATH_STYLE` | web, worker | `https://fsn1.your-objectstorage.com`, `fsn1`, `ra-photos`, `false` | Not secret |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | web, worker | Hetzner S3 key pair | Create a new key in the Hetzner console, update both apps and the Coolify S3 storage, redeploy, then delete the old key |
 | `REVALIDATE_SECRET` | web, worker | Shared secret for `/api/internal/revalidate` (≥ 32 chars) | Set the same new value on both apps and redeploy both |
@@ -56,6 +58,7 @@ Every variable in `.env.example`. Production values live only in Coolify's envir
 | `IP_HASH_SALT` | web | Salt for hashed IPs on the feedback board | Changing it only makes old and new hashes incomparable |
 | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | web | maptoolkit style URLs | Not secret; build-time values |
 | `SITE_URL` | web | Public origin, e.g. `https://rediculous.athens.example` (absolute `og:image` links in shared previews) | Not secret; change and redeploy |
+| `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` | queues | Basic auth for the queue dashboard (password ≥ 32 chars); not the Owner secret. Basic auth has no rate limit, so keep the password generated | Generate a new password, update the `queues` app, redeploy; browsers ask again |
 | `ANTHROPIC_API_KEY` | worker | Claude API key (L2, L1 fallback) | Create a new key in the Claude Console, update, redeploy, revoke the old one |
 | `JEV_API_KEY`, `JEV_BASE_URL`, `L1_MODEL` | worker | thejevai.com gateway key now (`typesafe/jev-1.14`); TypeSafe direct later (`https://api.typesafe.ai/v1/systemone`, `jev-1.14.0`) | New key at the provider, update, redeploy |
 | `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY` | worker | Model ids and tuning | Not secret |

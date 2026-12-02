@@ -13,7 +13,9 @@ flowchart LR
   phone([Owner phone]) --> cf[Cloudflare<br/>CDN + Tunnel]
   viewers([Viewers]) --> cf
   cf --> web
+  cf --> queues
   subgraph server[One Hetzner server, Coolify]
+    queues[queues<br/>read-only dashboard] --> redis
     web[web] --> pg[(Postgres + PostGIS)]
     web --> redis[(Redis)]
     worker[worker] --> pg
@@ -29,6 +31,7 @@ flowchart LR
 |---|---|---|
 | `web` | Next.js PWA: Owner capture and review, public wall, map and detail pages, feedback board, photo variants at `/img/{id}/{w}.webp`, health check | [`apps/web`](apps/web/README.md) |
 | `worker` | BullMQ worker running the Analysis stages `ingest → triage → judge → settle`; health check on port 8081, no public port | [`apps/worker`](apps/worker/README.md) |
+| `queues` | Read-only Bull Board dashboard of the Analysis queue, on its own hostname behind basic auth | [`Dockerfile`](Dockerfile) target `queues`, [`docker/queues-entrypoint.sh`](docker/queues-entrypoint.sh) |
 | Postgres + PostGIS | The single system of record | schema in [`packages/core`](packages/core/README.md) |
 | Redis | Queue state and rate limits only (AOF, `noeviction`) | |
 
@@ -51,9 +54,9 @@ How a City Note travels through all this: [docs/architecture.md](docs/architectu
 apps/web/          Next.js web app (PWA)                     → apps/web/README.md
 apps/worker/       Analysis worker                           → apps/worker/README.md
 packages/core/     shared domain code, schema, migrations    → packages/core/README.md
-docker/            image entrypoints (migrate, then start)
+docker/            image entrypoints (migrate or check credentials, then start)
 scripts/db/        backup, restore and restore rehearsal
-Dockerfile         one file, two targets: web and worker
+Dockerfile         one file, three targets: web, queues and worker
 compose.dev.yml    local Postgres, Redis and S3 stand-ins
 docs/              guides, ADRs, runbook, vendored library docs
 openspec/          behaviour specs and changes
@@ -81,15 +84,15 @@ pnpm --filter @ra/web dev                                   # terminal 1: http:/
 set -a; . ./.env; set +a; pnpm --filter @ra/worker dev      # terminal 2: health on :8081
 ```
 
-Sign in as the Owner at http://localhost:3000/owner/sign-in with the `OWNER_SECRET` from `.env`.
+Sign in as the Owner at http://localhost:3000/owner/sign-in with the `OWNER_SECRET` from `.env`. To watch the Analysis queue, start the optional [queue dashboard](docs/development.md#queue-dashboard-optional).
 
 ## Deployment
 
-> **Not yet carried out.** This is the plan for the go-live change. Writing these docs did not include building and starting the `web` and `worker` images, so check that first. The exact settings, the secrets table, backups and restore are in the runbook, [docs/operations.md](docs/operations.md); each step below links to its section there.
+> **Not yet carried out.** This is the plan for the go-live change. The `web` and `worker` images currently **fail to build** (Next.js prerenders `/el/feedback` without runtime variables), so that has to be fixed first; the `queues` image builds. The exact settings, the secrets table, backups and restore are in the runbook, [docs/operations.md](docs/operations.md); each step below links to its section there.
 
 **Prerequisites:** a Hetzner Cloud account (server and Object Storage), a domain you can point at Cloudflare, a Cloudflare account, push access to the GitHub repository, a Claude API key, and a Jev key for the thejevai.com gateway.
 
-**Topology:** one Hetzner server runs Coolify, which builds the two images from the root `Dockerfile` (targets `web` and `worker`) on every push to `main` and runs them next to a Postgres + PostGIS resource and a Redis resource. The server's firewall allows only SSH from your IP; all web traffic arrives through a Cloudflare Tunnel run by a `cloudflared` container. Photos and database dumps go to Hetzner Object Storage in the same location (`fsn1`). See [ADR 0001](docs/adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md).
+**Topology:** one Hetzner server runs Coolify, which builds three images from the root `Dockerfile` (targets `web`, `queues` and `worker`) on every push to `main` and runs them next to a Postgres + PostGIS resource and a Redis resource. The server's firewall allows only SSH from your IP; all web traffic arrives through a Cloudflare Tunnel run by a `cloudflared` container. Photos and database dumps go to Hetzner Object Storage in the same location (`fsn1`). See [ADR 0001](docs/adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md).
 
 **Steps, in order:**
 
@@ -101,8 +104,9 @@ Sign in as the Owner at http://localhost:3000/owner/sign-in with the `OWNER_SECR
    4. Connect the GitHub repository.
    5. Create the `web` app (Dockerfile build pack, target `web`, port 3000, health check `/api/health`, HTTP-to-HTTPS redirect off).
    6. Create the `worker` app (target `worker`, no domain or port; the image's health check on 8081).
-   Both run the migrator before they start.
-3. **Cloudflare** ([details](docs/operations.md#3-cloudflare)): add the domain, create a Tunnel and run its `cloudflared` service in Coolify, route the hostname to Coolify's proxy, set SSL/TLS to Full and a cache rule that bypasses the cache when the `ra_owner` cookie is present, and create a Turnstile widget.
+   7. Create the `queues` app (target `queues`, port 3000, domain `https://queues.<domain>`, HTTP-to-HTTPS redirect off, the image's own health check).
+   `web` and `worker` run the migrator before they start.
+3. **Cloudflare** ([details](docs/operations.md#3-cloudflare)): add the domain, create a Tunnel and run its `cloudflared` service in Coolify, route the site hostname and `queues.<domain>` to Coolify's proxy, set SSL/TLS to Full and cache rules that bypass the cache when the `ra_owner` cookie is present and for the whole of `queues.<domain>`, and create a Turnstile widget.
 4. **Variables** ([secrets table](docs/operations.md#secrets)): set them in each Coolify app, marking the secret ones as Secret. Generate long random values with `openssl rand -base64 48`.
 
    | App | Required | Optional, with defaults |
@@ -110,10 +114,11 @@ Sign in as the Owner at http://localhost:3000/owner/sign-in with the `OWNER_SECR
    | both | `DATABASE_URL`, `REDIS_URL`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS`, `REVALIDATE_SECRET` (same on both) | `S3_FORCE_PATH_STYLE` (`false`, right for Hetzner) |
    | `web` | `OWNER_SECRET`, `SESSION_KEY`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `IP_HASH_SALT`, `SITE_URL` (the public `https://` origin) | `OWNER_SECRET_VERSION`, `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` |
    | `worker` | `ANTHROPIC_API_KEY`, `JEV_API_KEY`, `WEB_INTERNAL_URL` (the `web` container's internal URL) | `JEV_BASE_URL`, `L1_MODEL`, `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY`, `HEALTH_PORT` |
+   | `queues` (needs only these) | `REDIS_URL`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` (at least 32 characters) | |
 
    `SITE_URL` has a default (`http://localhost:3000`) but production needs the real origin for social previews. Each app validates its variables at startup and refuses to become healthy if one is missing or malformed.
 
-5. **Verify** ([details](docs/operations.md#4-verify-check-on-go-live)): `https://<domain>/api/health` answers 200 through Cloudflare, the server's IP does not answer on 80 or 443, and the first nightly dump appears in `ra-backups`. Then run the production smoke test and cache check ([operations.md](docs/operations.md#production-smoke-test-and-cache-safety)).
+5. **Verify** ([details](docs/operations.md#4-verify-check-on-go-live)): `https://<domain>/api/health` answers 200 through Cloudflare, `https://queues.<domain>/` answers 401 without the dashboard credentials, the server's IP does not answer on 80 or 443, and the first nightly dump appears in `ra-backups`. Then run the production smoke test and cache check ([operations.md](docs/operations.md#production-smoke-test-and-cache-safety)).
 
 **Backups and restore:** Coolify dumps Postgres nightly to `ra-backups`; photos live only in `ra-photos`. The restore procedure and the restore rehearsal are in [docs/operations.md](docs/operations.md#disaster-recovery).
 

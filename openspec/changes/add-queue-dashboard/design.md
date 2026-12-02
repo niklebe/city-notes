@@ -8,9 +8,9 @@ Bull Board facts, from `docs/vendor/bull-board/` and the source of `@bull-board/
 - The official image `ghcr.io/felixmosh/bull-board` is the CLI on `node:22-alpine`, listens on `0.0.0.0:3000`, runs as `node`, and its `HEALTHCHECK` accepts a 401.
 - Basic auth covers every route. Setting only one of user and password is an error, but **setting neither starts an open dashboard** with just a warning.
 - `--read-only` rejects every write with 405 and hides the buttons.
-- It discovers queues under the `bull` prefix and detects BullMQ v6.
+- It discovers queues under the `bull` prefix. For Redis it reads them with its bundled **BullMQ 5** (5.81.6 in 9.14.0), without writing their metadata; its BullMQ 6 copy serves only the PostgreSQL mode.
 
-These were read from docs and source; the image has not been run yet (task 1.3 does that).
+The BullMQ point was found by running the image: a queue seeded by BullMQ 6.7.10 showed correct counts, job data, attempts and failure reason, and writes were rejected.
 
 ## Goals / Non-Goals
 
@@ -49,9 +49,9 @@ Records the second public service, basic auth instead of the Owner cookie, and r
 - [Basic auth has no rate limit] → the 32-character minimum makes guessing infeasible; the runbook says to generate it with `openssl rand -base64 48`.
 - [Dashboard access is a view into Redis: job data, errors, server stats] → read-only; job data holds only City Note ids and a run suffix.
 - [A third-party image with network access to Redis, which also holds rate-limit and cap counters] → exact version and digest pin.
-- [The image's BullMQ may differ from the worker's 6.7.10] → same major is required; check on every upgrade of either (noted in the Dockerfile).
+- [The image reads the queue with BullMQ 5 while the worker writes it with 6.7.10, which upstream does not promise to support] → keep the official image and verify that it reads a queue written by the worker's version, again on every upgrade of either (noted in the Dockerfile). A break would affect only the dashboard. Rejected: swapping the bundled copy for its v6 one, which patches a third-party image into a mode its CLI is not built for.
 - [A second credential to manage] → listed in the secrets table with rotation steps.
 
 ## Migration Plan
 
-Nothing is deployed yet; the go-live change follows the updated runbook. Rollback is deleting the Coolify app and tunnel hostname; no data or schema changes.
+Nothing is deployed yet, and the `web` and `worker` images currently fail to build (Next.js prerenders `/el/feedback` without runtime variables); a separate change fixes that. The go-live change follows the updated runbook. Rollback is deleting the Coolify app and tunnel hostname; no data or schema changes.

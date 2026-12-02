@@ -15,6 +15,7 @@ flowchart LR
   subgraph server[Hetzner server, Coolify]
     web[web<br/>Next.js]
     worker[worker<br/>BullMQ]
+    queues[queues<br/>Bull Board, read-only]
     pg[(Postgres<br/>+ PostGIS)]
     redis[(Redis<br/>AOF, noeviction)]
   end
@@ -26,6 +27,8 @@ flowchart LR
   owner --> edge
   viewer --> edge
   edge --> tunnel --> web
+  tunnel --> queues
+  queues --> redis
   web --> pg
   web --> redis
   web --> s3
@@ -39,12 +42,13 @@ flowchart LR
   owner -. map tiles .-> tiles
 ```
 
-Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open inbound port ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)). Postgres is the single system of record ([ADR 0002](adr/0002-postgis-postgres-as-single-system-of-record.md)); Redis holds only queue state and rate-limit counters. Photos live in a private bucket and reach the public only through the web app ([ADR 0007](adr/0007-photos-in-private-hetzner-bucket-served-through-web-app.md)). Browsers fetch the basemap straight from maptoolkit.org ([ADR 0008](adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)).
+Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open inbound port ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)). Postgres is the single system of record ([ADR 0002](adr/0002-postgis-postgres-as-single-system-of-record.md)); Redis holds only queue state and rate-limit counters. Photos live in a private bucket and reach the public only through the web app ([ADR 0007](adr/0007-photos-in-private-hetzner-bucket-served-through-web-app.md)). The `web` app and the queue dashboard are the only services reachable from the internet; the dashboard has its own hostname and basic auth, and only reads Redis ([ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)). Browsers fetch the basemap straight from maptoolkit.org ([ADR 0008](adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)).
 
 | Service | Code | Role |
 |---|---|---|
 | `web` | [`apps/web`](../apps/web/README.md) | The Next.js PWA: Owner capture and review, public wall, map and detail pages, feedback board, image route, health check, internal revalidation route |
 | `worker` | [`apps/worker`](../apps/worker/README.md) | Runs the Analysis stages from the BullMQ queue; a small health server on port 8081; no public port |
+| `queues` | [`Dockerfile`](../Dockerfile) target `queues`, [`docker/queues-entrypoint.sh`](../docker/queues-entrypoint.sh) | The official Bull Board image showing the `analysis` queue's jobs, read-only; refuses to start without credentials |
 | Postgres | `postgis/postgis:17-3.5` | City Notes, Triage and Judgement rows, places, Suggestions and Votes, search index |
 | Redis | `redis:7.4` | The `analysis` queue, the daily L2 call counter, rate-limit windows |
 | Object Storage | Hetzner, `fsn1` | Originals, WebP variants and analysis JPEGs in `ra-photos`; database dumps in `ra-backups` |
@@ -152,4 +156,4 @@ There is one Owner and no user accounts. `/owner/sign-in` compares the submitted
 
 ## Configuration and startup
 
-Each process validates its environment at startup against `webEnvSchema` or `workerEnvSchema` (`packages/core/src/env.ts`) and exits on the first problem, so a misconfigured deploy never turns healthy. In the Docker images, both entrypoints first run the bundled migrator (`packages/core/dist/migrate.js`), which applies migrations under a Postgres advisory lock and seeds the City of Athens place polygons; a failed migration stops the container before it serves. Both expose a health check that pings Redis and Postgres: `GET /api/health` on web, `GET /health` on port 8081 on the worker.
+Each process validates its environment at startup against `webEnvSchema` or `workerEnvSchema` (`packages/core/src/env.ts`) and exits on the first problem, so a misconfigured deploy never turns healthy. In the `web` and `worker` images, the entrypoints first run the bundled migrator (`packages/core/dist/migrate.js`), which applies migrations under a Postgres advisory lock and seeds the City of Athens place polygons; a failed migration stops the container before it serves. Both expose a health check that pings Redis and Postgres: `GET /api/health` on web, `GET /health` on port 8081 on the worker. The `queues` image has no migrations; its entrypoint checks `REDIS_URL` and the dashboard credentials instead.

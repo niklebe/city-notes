@@ -33,6 +33,18 @@ docker compose -f compose.dev.yml up -d
 
 Data lives in the named volumes `pgdata`, `redisdata` and `s3data`, so it survives `docker compose down` (add `-v` to wipe it).
 
+### Queue dashboard (optional)
+
+The `queues` service is a read-only [Bull Board](vendor/bull-board/) on the dev Redis, built from the `queues` target of the [`Dockerfile`](../Dockerfile), the same one production runs. It is behind the compose profile `queues`, so the command above does not start it:
+
+```sh
+docker compose -f compose.dev.yml --profile queues up -d --build queues
+```
+
+Open http://127.0.0.1:3010 and sign in with user `dev`, password `dev-only-queue-dashboard-password` (throwaway values from `compose.dev.yml`). The `analysis` queue lists its jobs by state, each with its stage (the job name), City Note id (`noteId` in the job data), attempts and failure reason. Nothing can be changed from here; retry a City Note from `/owner/review`.
+
+Stop it with `docker compose -f compose.dev.yml --profile queues rm -sf queues`.
+
 ## 3. Environment
 
 Every variable is listed, with a comment, in [`.env.example`](../.env.example); its values already match `compose.dev.yml`. Each process validates its own set at startup (`webEnvSchema` and `workerEnvSchema` in [`packages/core/src/env.ts`](../packages/core/src/env.ts)) and exits listing every missing or malformed variable.
