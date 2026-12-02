@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature Owner Interface Language (owner-interface-language)
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -98,6 +99,33 @@ describe('review queue', () => {
       generated: { category: 'broken-pavement' },
       triage: { family: 'waste' },
     });
+  });
+});
+
+describe('review data in both languages', () => {
+  it('returns every place level and the street in both scripts', async () => {
+    const id = await note({ status: 'needs-review' });
+    await pg.db
+      .update(cityNote)
+      .set({
+        addressRoadEl: 'Τοσίτσα',
+        addressRoadEn: 'Tositsa',
+        addressHouseNumber: '19',
+        addressPostcode: '106 83',
+        geocodedAt: new Date(),
+      })
+      .where(eq(cityNote.id, id));
+    const item = (await getReviewNote(pg.db, id))!;
+    expect(item.address).toMatchObject({
+      roadEl: 'Τοσίτσα',
+      roadEn: 'Tositsa',
+      houseNumber: '19',
+      postcode: '106 83',
+    });
+    for (const level of ['neighbourhood', 'quarter', 'district', 'municipality'] as const) {
+      expect(item).toHaveProperty(`${level}El`);
+      expect(item).toHaveProperty(`${level}En`);
+    }
   });
 });
 

@@ -1,4 +1,5 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature Owner Interface Language (owner-interface-language)
 // Every Owner page, Server Action and route handler refuses a request without a session. The files
 // are discovered, so a new one is covered (or fails here until it is classified).
 import { setOwnerAccount } from '@ra/core/auth/owner-account';
@@ -34,7 +35,7 @@ const actions = import.meta.glob<Module>('../app/**/actions.ts');
 const pages = import.meta.glob<Module>('../app/**/page.tsx');
 const ownerRoutes = Object.keys(routes).filter((f) => !PUBLIC_ROUTES.includes(f));
 const ownerPages = Object.keys(pages).filter(
-  (f) => f.includes('/(owner)/owner/') && !f.includes('/sign-in/'),
+  (f) => f.includes('/(owner)/[lang]/owner/') && !f.includes('/sign-in/'),
 );
 
 let pg: Awaited<ReturnType<typeof startMigratedDb>>;
@@ -100,17 +101,19 @@ describe('without an Owner session', () => {
     const exported = Object.values(await actions[file]!()).filter((v) => typeof v === 'function');
     expect(exported.length).toBeGreaterThan(0);
     for (const action of exported) {
-      await expect(action('x', new FormData())).rejects.toThrow('Owner sign-in required');
+      await expect(action('el', 'x', new FormData())).rejects.toThrow('Owner sign-in required');
     }
   });
 
-  it.each(ownerPages)('%s redirects to sign-in', async (file) => {
-    const props = { params: Promise.resolve({ id: 'x' }), searchParams: Promise.resolve({}) };
+  const localePages = ownerPages.flatMap((file) => ['el', 'en'].map((lang) => [file, lang]));
+
+  it.each(localePages)('%s (%s) redirects to that sign-in', async (file, lang) => {
+    const props = { params: Promise.resolve({ lang, id: 'x' }), searchParams: Promise.resolve({}) };
     const inner = suspended((await pages[file]!()).default!(props) as ReactNode);
     expect(inner).toBeDefined();
     const component = inner!.type as (p: unknown) => Promise<unknown>;
     await expect(component(inner!.props)).rejects.toMatchObject({
-      digest: expect.stringContaining('/owner/sign-in'),
+      digest: expect.stringContaining(`;/${lang}/owner/sign-in;`),
     });
   });
 });

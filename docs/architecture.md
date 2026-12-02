@@ -99,7 +99,7 @@ sequenceDiagram
   K->>W: POST /api/internal/revalidate {tags}
 ```
 
-**Capture** ([city-note-capture spec](../openspec/specs/city-note-capture/spec.md)). The capture screen (`/owner/capture`) downscales the photo on the phone to at most 2048 px, takes the device location (or a pin the Owner places), and writes the City Note to an IndexedDB outbox before any network attempt. The outbox uploads on save, when the app becomes visible and when the network returns; it does not rely on Background Sync. The City Note id is generated on the phone, so a repeated upload is idempotent. `POST /api/upload` checks the Owner cookie, validates the fields, stores the original in the bucket, inserts the City Note and queues `ingest` and the address lookup, then returns; Analysis happens later in the worker.
+**Capture** ([city-note-capture spec](../openspec/specs/city-note-capture/spec.md)). The capture screen (`/[lang]/owner/capture`) downscales the photo on the phone to at most 2048 px, takes the device location (or a pin the Owner places), and writes the City Note to an IndexedDB outbox before any network attempt. The outbox uploads on save, when the app becomes visible and when the network returns; it does not rely on Background Sync. The City Note id is generated on the phone, so a repeated upload is idempotent. `POST /api/upload` checks the Owner cookie, validates the fields, stores the original in the bucket, inserts the City Note and queues `ingest` and the address lookup, then returns; Analysis happens later in the worker.
 
 **Analysis** ([city-note-analysis spec](../openspec/specs/city-note-analysis/spec.md)). One BullMQ queue, `analysis`, carries four staged jobs ([ADR 0003](adr/0003-postgres-status-is-truth-staged-disposable-jobs.md)). Each stage stores its result in Postgres before queueing the next, so a retried or requeued stage skips work already done. Job ids are deterministic (`{noteId}_{stage}_{promptVersion}_{taxonomyVersion}`), so queueing twice is harmless.
 
@@ -128,7 +128,7 @@ stateDiagram-v2
 
 **Places and Address** ([ADR 0015](adr/0015-four-place-levels-from-official-boundaries.md), [ADR 0016](adr/0016-street-addresses-from-public-nominatim.md)). `recomputePlace` (`location.ts`) writes a City Note's Municipality, District, Quarter and Neighbourhood from its public Location: official polygons first, and outside the City of Athens the Quarter and Neighbourhood names of the stored lookup. `ingest`, the lookup job, pin moves and the place seed all call it. The `geocode` queue (`geocoding.ts`, `geocoder.ts`) reverse-geocodes the Location, in Greek and English, and stores the Address; a lookup that fails is queued again by the sweep, and none of it changes the Status or delays publishing. Moving the pin clears the old Address at once.
 
-**Review and publish.** `/owner/review` lists City Notes that need review, failed, or have low confidence (`owner-review.ts`). The Owner can override generated fields (the generated values stay in their Judgement rows), publish, hide or unhide, move the pin (`PATCH /api/owner/notes/{id}/location`, which recomputes the places, clears the Address and queues a new lookup), or retry Analysis as a new run with fresh job ids (earlier Triage and Judgement rows stay; Overrides are kept).
+**Review and publish.** `/[lang]/owner/review` lists City Notes that need review, failed, or have low confidence (`owner-review.ts`). The Owner can override generated fields (the generated values stay in their Judgement rows), publish, hide or unhide, move the pin (`PATCH /api/owner/notes/{id}/location`, which recomputes the places, clears the Address and queues a new lookup), or retry Analysis as a new run with fresh job ids (earlier Triage and Judgement rows stay; Overrides are kept).
 
 **Revalidation.** The public pages read through Next.js `'use cache'` functions tagged `city-notes` and `city-note-{id}` (`apps/web/lib/public-data.ts`). When `settle` finishes, the worker POSTs the tags to `/api/internal/revalidate` with `REVALIDATE_SECRET` as a bearer token, and the route calls `revalidateTag` for each, so the next request renders fresh data. Owner review actions drop the same tags directly. The cache lifetime of a few minutes is the backstop if a call is lost.
 
@@ -136,7 +136,7 @@ stateDiagram-v2
 
 [browse-map-and-list spec](../openspec/specs/browse-map-and-list/spec.md).
 
-- **Locales.** Public pages live under `/el` and `/en`. `proxy.ts` redirects any other public path by the remembered cookie or `Accept-Language`; the redirect is never cached.
+- **Locales.** Every page, public and Owner, lives under `/el` or `/en` ([ADR 0017](adr/0017-every-page-carries-the-locale-in-its-path.md)). `proxy.ts` redirects a page address without a locale by the remembered cookie or `Accept-Language`; the redirect is never cached. The language switch sets that cookie for both. Owner text is in its own catalogues (`apps/web/lib/i18n/messages/owner.*.ts`), and the capture screen withholds the switch while it holds an unsaved photo. The offline page is the one unprefixed page and picks its language in the browser.
 - **Pages.** `/[lang]` is the wall and the map (one view, toggled), `/[lang]/notes/[id]` the detail page with a mini map and social preview metadata, `/[lang]/feedback` the board.
 - **Data.** Every public read goes through the `public_city_note` view (`packages/core/src/browse/queries.ts`), so the visibility rule (published, not Hidden, Overrides applied, no private fields) lives in one place. Search is Postgres full-text plus trigram typo matching in both languages, kept up to date by a trigger ([ADR 0011](adr/0011-search-maintained-in-postgres-by-trigger.md)).
 - **Map.** MapLibre GL through react-map-gl, with the basemap style URL from `NEXT_PUBLIC_MAP_STYLE_LIGHT`/`_DARK`. City Notes come from `/api/map`, one compact cached GeoJSON feed for the active filters, drawn as clustered circle layers coloured by Category Origin (`apps/web/lib/map-style.ts`), not DOM markers, so thousands of points stay smooth on phones.
@@ -146,7 +146,7 @@ stateDiagram-v2
 
 [feedback-board spec](../openspec/specs/feedback-board/spec.md), [ADR 0009](adr/0009-moderated-anonymous-feedback-board.md).
 
-Viewers suggest roadmap items without an account. `POST /api/feedback/suggestions` checks a Turnstile token and a rate limit (3 per IP per hour) and stores the Suggestion as pending, with a salted hash of the IP, never the IP itself. The Owner approves, rejects or merges it into another at `/owner/feedback`, and can set a roadmap status and a public response. Votes (`POST /api/feedback/votes`) are tied to a random first-party `ra_voter` cookie and limited to 60 per IP per hour. Rules and queries are in `packages/core/src/feedback.ts`.
+Viewers suggest roadmap items without an account. `POST /api/feedback/suggestions` checks a Turnstile token and a rate limit (3 per IP per hour) and stores the Suggestion as pending, with a salted hash of the IP, never the IP itself. The Owner approves, rejects or merges it into another at `/[lang]/owner/feedback`, and can set a roadmap status and a public response. Votes (`POST /api/feedback/votes`) are tied to a random first-party `ra_voter` cookie and limited to 60 per IP per hour. Rules and queries are in `packages/core/src/feedback.ts`.
 
 ## Caching
 
@@ -154,11 +154,11 @@ The policy lives in one table, `CACHE_RULES` in [`apps/web/lib/cache-headers.ts`
 
 | Routes | `Cache-Control` |
 |---|---|
-| Owner pages and APIs, writes, `/api/internal/*`, `/api/health`, the `/` locale redirect | `private, no-store` |
-| Public pages under `/el` and `/en`, `/api/map`, `/api/notes` | `public, s-maxage=60, stale-while-revalidate=300` |
+| Owner pages (with and without a locale) and APIs, writes, `/api/internal/*`, `/api/health`, the `/` locale redirect | `private, no-store` |
+| Public pages under `/el` and `/en` (a source that cannot match `owner`), `/api/map`, `/api/notes` | `public, s-maxage=60, stale-while-revalidate=300` |
 | `/img/*` | `public, max-age=31536000, immutable` |
 
-Cloudflare caches what the app marks public and must bypass its cache when the `ra.session_token` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages, APIs or image variants.
+Cloudflare caches what the app marks public and must bypass its cache when the `ra.session_token` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages (in any locale), APIs or image variants.
 
 ## Owner authentication
 

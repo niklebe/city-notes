@@ -1,13 +1,14 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature Owner Interface Language (owner-interface-language)
 // Root layout for the public, localized site (/el, /en). The Owner's pages have their own root
-// layout in app/(owner), so <html lang> is always right.
+// layout in app/(owner), so they keep their own chrome.
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { LocaleSwitch } from '@/components/public/locale-switch';
 import { isLocale, LOCALES, messages } from '@/lib/i18n';
-import '../globals.css';
+import '../../globals.css';
 import s from './layout.module.css';
 
 export function generateStaticParams() {

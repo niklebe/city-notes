@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
+// @feature Owner Interface Language (owner-interface-language)
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => '/en/owner/capture',
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('next/dynamic', () => ({
   default: () =>
     function PinMapStub(props: {
@@ -37,7 +43,7 @@ vi.mock('@/lib/capture/downscale', async (orig) => ({
 }));
 
 import { readCapturedAt, type CapturedAtPrefill } from '@/lib/capture/captured-at';
-import { addToOutbox } from '@/lib/capture/outbox';
+import { addToOutbox, openOutbox, type OutboxEntry } from '@/lib/capture/outbox';
 import { CaptureScreen } from './capture-screen';
 
 type GeoResult = {
@@ -100,8 +106,8 @@ async function saved() {
   return vi.mocked(addToOutbox).mock.calls[0]![0].fields;
 }
 
-function renderScreen() {
-  render(<CaptureScreen mapStyleUrl="https://example.test/style.json" />);
+function renderScreen(locale: 'el' | 'en' = 'en') {
+  render(<CaptureScreen locale={locale} mapStyleUrl="https://example.test/style.json" />);
 }
 
 beforeEach(() => {
@@ -119,7 +125,7 @@ afterEach(() => {
 describe('CaptureScreen location branches', () => {
   it('uses an accurate device fix directly', async () => {
     mockGeolocation({ coords: { latitude: 37.98, longitude: 23.73, accuracy: 9 } });
-    render(<CaptureScreen mapStyleUrl="https://example.test/style.json" />);
+    renderScreen();
     await takePhoto();
     expect(await screen.findByTestId('location-fix')).toHaveTextContent('±9 m');
     expect(screen.queryByTestId('pin-map')).toBeNull();
@@ -131,7 +137,7 @@ describe('CaptureScreen location branches', () => {
     [3, 'No location fix in time'],
   ])('error %i shows the pin map and requires a confirmed pin', async (code, text) => {
     mockGeolocation({ code });
-    render(<CaptureScreen mapStyleUrl="https://example.test/style.json" />);
+    renderScreen();
     await takePhoto();
     expect(await screen.findByTestId('pin-reason')).toHaveTextContent(text);
     expect(screen.getByTestId('pin-map')).toBeInTheDocument();
@@ -143,7 +149,7 @@ describe('CaptureScreen location branches', () => {
 
   it('a 120 m fix prompts the Owner to confirm or drag the pin, starting at the fix', async () => {
     mockGeolocation({ coords: { latitude: 37.99, longitude: 23.74, accuracy: 120 } });
-    render(<CaptureScreen mapStyleUrl="https://example.test/style.json" />);
+    renderScreen();
     await takePhoto();
     expect(await screen.findByTestId('pin-reason')).toHaveTextContent('rough');
     expect(screen.getByTestId('pin-map')).toHaveTextContent('pin at 37.99,23.74');
@@ -155,7 +161,7 @@ describe('CaptureScreen location branches', () => {
 
   it('rejects a non-image file and queues nothing', async () => {
     mockGeolocation({ coords: { latitude: 37.98, longitude: 23.73, accuracy: 9 } });
-    render(<CaptureScreen mapStyleUrl="https://example.test/style.json" />);
+    renderScreen();
     await takePhoto(new File(['%PDF'], 'doc.pdf', { type: 'application/pdf' }));
     expect(screen.getByRole('alert')).toHaveTextContent('not a JPEG, PNG, HEIC or WebP');
     expect(screen.getByRole('button', { name: 'Save City Note' })).toBeDisabled();
@@ -163,7 +169,7 @@ describe('CaptureScreen location branches', () => {
 
   it('saving puts the capture in the outbox and shows it waiting while offline', async () => {
     mockGeolocation({ coords: { latitude: 37.98, longitude: 23.73, accuracy: 9 } });
-    render(<CaptureScreen mapStyleUrl="https://example.test/style.json" />);
+    renderScreen();
     await takePhoto();
     await screen.findByTestId('location-fix');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Λακούβα' } });
@@ -361,5 +367,74 @@ describe('CaptureScreen Captured at', () => {
     await takePhoto(file);
     expect(screen.queryByLabelText(/Captured at \(/)).toBeNull();
     expect((await saved()).capturedAt).toBe(new Date(file.lastModified).toISOString());
+  });
+});
+
+describe('CaptureScreen language', () => {
+  const languageLink = () => screen.queryByRole('link', { name: 'Ελληνικά' });
+
+  it('offers the other language only while no photo is unsaved', async () => {
+    renderScreen();
+    expect(languageLink()).toBeInTheDocument();
+    await choosePhoto();
+    expect(languageLink()).toBeNull();
+    expect(screen.getByText(/Save or discard the photo/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Discard photo' }));
+    expect(languageLink()).toBeInTheDocument();
+    expect(screen.getByText('No photo yet')).toBeInTheDocument();
+  });
+
+  it('offers it again once the City Note is saved', async () => {
+    renderScreen();
+    await choosePhoto();
+    typePoint('37.9838', '23.7275');
+    await saved();
+    await waitFor(() => expect(languageLink()).toBeInTheDocument());
+  });
+
+  it('shows its headings, hints and warnings in Greek', async () => {
+    renderScreen('el');
+    expect(screen.getByRole('heading', { name: 'Νέα καταγραφή' })).toBeInTheDocument();
+    expect(screen.getByText('Επιλογή από συλλογή ή αρχεία')).toBeInTheDocument();
+    await takePhoto(new File(['%PDF'], 'doc.pdf', { type: 'application/pdf' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('δεν είναι φωτογραφία JPEG');
+    prefill({ local: '2026-03-10T10:15:30', source: 'file' });
+    await choosePhoto();
+    expect(screen.getByText(/ημερομηνία του αρχείου/)).toBeInTheDocument();
+    type('Γεωγραφικό πλάτος', '23.7275');
+    type('Γεωγραφικό μήκος', '37.9838');
+    expect(screen.getByRole('status')).toHaveTextContent('εκτός Αττικής');
+    type('Γεωγραφικό πλάτος', 'abc');
+    expect(screen.getByRole('alert')).toHaveTextContent('χρειάζεται αριθμός');
+    type(/Ώρα λήψης \(/, '2999-01-01T00:00');
+    expect(screen.getByText(/δεν μπορεί να είναι στο μέλλον/)).toBeInTheDocument();
+  });
+
+  it('asks for a pin in Greek', async () => {
+    mockGeolocation({ code: 1 });
+    renderScreen('el');
+    await takePhoto();
+    expect(await screen.findByTestId('pin-reason')).toHaveTextContent('Βάλτε την πινέζα');
+    expect(screen.getByRole('button', { name: 'Επιβεβαίωση πινέζας' })).toBeInTheDocument();
+  });
+
+  it('shows the outbox states in Greek', async () => {
+    // Stored directly: jsdom's photo does not survive fake-indexeddb well enough to be uploaded.
+    const db = await openOutbox();
+    await db.clear('entries');
+    const entry = {
+      fields: {} as OutboxEntry['fields'],
+      photo: new Blob(),
+      photoName: 'p.jpg',
+      attempts: 1,
+      createdAt: Date.now(),
+    };
+    await db.put('entries', { ...entry, id: 'waiting', status: 'pending' });
+    await db.put('entries', { ...entry, id: 'failed', status: 'failed', lastError: 'signed-out' });
+    renderScreen('el');
+    expect(await screen.findByText(/περιμένει να ανέβει/)).toBeInTheDocument();
+    expect(screen.getByText(/απέτυχε: έχετε αποσυνδεθεί/)).toBeInTheDocument();
+    expect(screen.getByTestId('outbox-count')).toHaveTextContent('1 σε αναμονή · 1 απέτυχε');
+    expect(screen.getByRole('region', { name: 'Εξερχόμενα' })).toBeInTheDocument();
   });
 });

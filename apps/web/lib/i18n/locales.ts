@@ -1,5 +1,6 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature Owner Interface Language (owner-interface-language)
 // Two locales under /el and /en (design.md D16). The first visit is routed from Accept-Language;
 // the Viewer's explicit choice is remembered in a cookie that wins over the header.
 export const LOCALES = ['el', 'en'] as const;
@@ -12,6 +13,11 @@ export const LOCALE_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
 
 export function isLocale(s: unknown): s is Locale {
   return typeof s === 'string' && (LOCALES as readonly string[]).includes(s);
+}
+
+/** The locale of a route segment or a Server Action argument; English for anything else. */
+export function toLocale(s: unknown): Locale {
+  return isLocale(s) ? s : DEFAULT_LOCALE;
 }
 
 /** Language tags from an Accept-Language header, best first ("el-GR;q=0.9" -> "el"). */
@@ -43,4 +49,22 @@ export function negotiateLocale(
 export function switchLocalePath(pathname: string, search: string, to: Locale): string {
   const rest = pathname.replace(/^\/(el|en)(?=\/|$)/, '');
   return `/${to}${rest}${search}`;
+}
+
+/**
+ * The offline page's language: it is one unprefixed page, so it reads the address that was asked
+ * for, else the remembered choice in `document.cookie`, else the browser's languages.
+ */
+export function offlineLocale(
+  pathname: string,
+  cookies: string,
+  languages: readonly string[],
+): Locale {
+  const prefix = pathname.split('/')[1];
+  if (isLocale(prefix)) return prefix;
+  const remembered = cookies
+    .split(';')
+    .map((c) => c.trim().split('='))
+    .find(([name]) => name === LOCALE_COOKIE)?.[1];
+  return negotiateLocale(languages.join(','), remembered);
 }

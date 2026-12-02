@@ -2,6 +2,7 @@
 // @feature Feedback Board (feedback-board)
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
+// @feature Owner Interface Language (owner-interface-language)
 // Owner guards. Every Owner page, Server Action and route handler asks Better Auth for the
 // session. Any session is the Owner's: only the operator command can create an account.
 import 'server-only';
@@ -10,6 +11,7 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { ownerAuth } from './auth';
 import { privateNoStore } from './cache-headers';
+import { toLocale, type Locale } from './i18n/locales';
 
 export class UnauthorizedError extends Error {
   override name = 'UnauthorizedError';
@@ -29,9 +31,11 @@ export async function requireOwner(): Promise<void> {
   if (!(await isOwner())) throw new UnauthorizedError('Owner sign-in required');
 }
 
-/** For Owner pages: sends anyone else to the sign-in page. */
-export async function requireOwnerPage(): Promise<void> {
-  if (!(await isOwner())) redirect('/owner/sign-in');
+/** For Owner pages: sends anyone else to the sign-in page of the page's locale. */
+export async function requireOwnerPage(lang: string): Promise<Locale> {
+  const locale = toLocale(lang);
+  if (!(await isOwner())) redirect(`/${locale}/owner/sign-in`);
+  return locale;
 }
 
 /** For route handlers: a 401 Response when the request is not from the Owner, else null. */

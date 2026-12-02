@@ -1,5 +1,6 @@
 'use client';
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature Owner Interface Language (owner-interface-language)
 // The visible language switch. It remembers the choice in a first-party cookie set here in the
 // browser, so public (cached) responses never carry Set-Cookie.
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';

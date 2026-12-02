@@ -1,4 +1,5 @@
 // @feature Feedback Board (feedback-board)
+// @feature Owner Interface Language (owner-interface-language)
 // The public board and voting against the dev stack. Suggestions are seeded in the database
 // (the Turnstile submission path is covered by core integration tests).
 import { expect, test } from '@playwright/test';
@@ -82,4 +83,16 @@ test('the Owner approves a pending Suggestion and it appears on the board', asyn
   await expect(page.getByRole('status')).toHaveText('Approved.');
   await page.goto('/en/feedback');
   await expect(page.locator(`[data-suggestion-id="${id}"]`)).toBeVisible();
+});
+
+test('the Owner moderates in Greek and stays in Greek', async ({ page, context }) => {
+  await signInAsOwner(context);
+  const id = await add(`Needs rejection ${stamp}`, 'pending');
+  await page.goto('/el/owner/feedback');
+  await expect(page).toHaveTitle('Προτάσεις · Rediculous Athens');
+  await expect(page.getByRole('heading', { name: 'Προτάσεις', level: 1 })).toBeVisible();
+  const item = page.locator(`[data-suggestion-id="${id}"]`);
+  await item.getByRole('button', { name: 'Απόρριψη' }).click();
+  await expect(page.getByRole('status')).toHaveText('Απορρίφθηκε.');
+  await expect(page).toHaveURL(/\/el\/owner\/feedback\?done=rejected$/);
 });

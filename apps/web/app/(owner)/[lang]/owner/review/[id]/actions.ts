@@ -1,13 +1,16 @@
 'use server';
 // @feature City Note Analysis (city-note-analysis)
+// @feature Owner Interface Language (owner-interface-language)
 // Owner review actions. Each checks the Owner session, changes Postgres, then drops cached public
-// data for the list and the City Note so public views update within the one-minute bound.
+// data for the list and the City Note so public views update within the one-minute bound. Each is
+// bound to the page's locale, and ends back on the page in that locale.
 import { revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { applyOverrides, publishNote, setHidden } from '@ra/core/owner-review';
 import { retryAnalysis } from '@ra/core/pipeline/retry';
 import { ATTRIBUTE_IDS } from '@ra/core/taxonomy';
 import { database } from '@/lib/db';
+import { toLocale } from '@/lib/i18n/locales';
 import { requireOwner } from '@/lib/owner';
 import { analysisQueue } from '@/lib/queue';
 
@@ -15,12 +18,16 @@ function refreshPublic(id: string) {
   for (const tag of ['city-notes', `city-note-${id}`]) revalidateTag(tag, { expire: 0 });
 }
 
+function back(lang: string, id: string, query: string): never {
+  redirect(`/${toLocale(lang)}/owner/review/${id}?${query}`);
+}
+
 const field = (form: FormData, name: string) => {
   const v = form.get(name);
   return typeof v === 'string' ? v : undefined;
 };
 
-export async function saveOverrides(id: string, form: FormData) {
+export async function saveOverrides(lang: string, id: string, form: FormData) {
   await requireOwner();
   const attributes: Record<string, string> = {};
   for (const a of ATTRIBUTE_IDS) {
@@ -38,31 +45,31 @@ export async function saveOverrides(id: string, form: FormData) {
     jokeEn: field(form, 'jokeEn'),
     attributes,
   });
-  if (!res.ok) redirect(`/owner/review/${id}?error=${res.error}`);
+  if (!res.ok) back(lang, id, `error=${res.error}`);
   refreshPublic(id);
-  redirect(`/owner/review/${id}?done=${res.published ? 'published' : 'saved'}`);
+  back(lang, id, `done=${res.published ? 'published' : 'saved'}`);
 }
 
-export async function publish(id: string) {
+export async function publish(lang: string, id: string) {
   await requireOwner();
   const res = await publishNote(database().db, id);
-  if (!res.ok) redirect(`/owner/review/${id}?error=${res.error}`);
+  if (!res.ok) back(lang, id, `error=${res.error}`);
   refreshPublic(id);
-  redirect(`/owner/review/${id}?done=published`);
+  back(lang, id, `done=published`);
 }
 
-export async function hide(id: string, hidden: boolean) {
+export async function hide(lang: string, id: string, hidden: boolean) {
   await requireOwner();
   const res = await setHidden(database().db, id, hidden);
-  if (!res.ok) redirect(`/owner/review/${id}?error=${res.error}`);
+  if (!res.ok) back(lang, id, `error=${res.error}`);
   refreshPublic(id);
-  redirect(`/owner/review/${id}?done=${hidden ? 'hidden' : 'unhidden'}`);
+  back(lang, id, `done=${hidden ? 'hidden' : 'unhidden'}`);
 }
 
-export async function retry(id: string) {
+export async function retry(lang: string, id: string) {
   await requireOwner();
   const res = await retryAnalysis(database().db, analysisQueue(), id);
-  if (!res.found) redirect(`/owner/review/${id}?error=not-found`);
+  if (!res.found) back(lang, id, `error=not-found`);
   refreshPublic(id);
-  redirect(`/owner/review/${id}?done=retrying`);
+  back(lang, id, `done=retrying`);
 }

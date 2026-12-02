@@ -1,11 +1,15 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature Owner Interface Language (owner-interface-language)
 // Cache policy (design.md D12). Cloudflare caches what we mark public; anything for the Owner,
 // anything that writes, and anything that sets a cookie must say private, no-store.
 export const CACHE_PUBLIC = 'public, s-maxage=60, stale-while-revalidate=300';
 export const CACHE_PRIVATE = 'private, no-store';
 export const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
+
+/** An Owner page, with or without a locale. The service worker keeps these off its caches. */
+export const OWNER_PAGE_PATH = /^\/(?:(?:el|en)\/)?owner(?:\/|$)/;
 
 export type CacheRule = {
   source: string;
@@ -29,6 +33,8 @@ export const CACHE_RULES: CacheRule[] = [
   // Owner-only pages and APIs
   { source: '/owner', value: CACHE_PRIVATE, kind: 'private' },
   { source: '/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
+  { source: '/:locale(el|en)/owner', value: CACHE_PRIVATE, kind: 'private' },
+  { source: '/:locale(el|en)/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
   { source: '/api/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
   // Sign-in and sessions (Better Auth)
   { source: '/api/auth/:path*', value: CACHE_PRIVATE, kind: 'private' },
@@ -43,7 +49,13 @@ export const CACHE_RULES: CacheRule[] = [
   { source: '/api/notes', value: CACHE_PUBLIC, kind: 'public' },
   { source: '/api/notes/:path*', value: CACHE_PUBLIC, kind: 'public' },
   { source: '/:locale(el|en)', value: CACHE_PUBLIC, kind: 'public' },
-  { source: '/:locale(el|en)/:path*', value: CACHE_PUBLIC, kind: 'public' },
+  // Everything else under a locale. It excludes `owner` itself rather than relying on a later
+  // private rule winning, so reordering the rules cannot publish an Owner page.
+  {
+    source: '/:locale(el|en)/:section((?!owner(?:/|$))[^/]+)/:path*',
+    value: CACHE_PUBLIC,
+    kind: 'public',
+  },
   // Image variants (content never changes for a given URL)
   { source: '/img/:path*', value: CACHE_IMMUTABLE, kind: 'immutable', routeOnly: true },
 ];

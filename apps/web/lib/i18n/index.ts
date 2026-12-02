@@ -1,5 +1,6 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature Owner Interface Language (owner-interface-language)
 // Message catalogues and locale-aware picks of generated text (Caption, Joke: the `_el` or
 // `_en` field). Plain objects so both server and client components can use them.
 import { el } from './messages/el';
@@ -25,11 +26,26 @@ export function pick(
   return first || other || '';
 }
 
+const INTL_LOCALE: Record<Locale, string> = { el: 'el-GR', en: 'en-GB' };
+
 export function formatDate(locale: Locale, d: Date | string): string {
-  return new Intl.DateTimeFormat(locale === 'el' ? 'el-GR' : 'en-GB', {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone: 'Europe/Athens',
   }).format(new Date(d));
+}
+
+export function formatDateTime(locale: Locale, d: Date | string): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    dateStyle: 'medium',
+    timeStyle: 'medium',
+    timeZone: 'Europe/Athens',
+  }).format(new Date(d));
+}
+
+/** The time of day on this device, for things that happened on it. */
+export function formatTime(locale: Locale, ms: number): string {
+  return new Date(ms).toLocaleTimeString(INTL_LOCALE[locale]);
 }

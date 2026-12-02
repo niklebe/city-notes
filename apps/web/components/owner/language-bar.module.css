@@ -1,0 +1,10 @@
+/* @feature Owner Interface Language (owner-interface-language) */
+.bar {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-start: var(--space-xs);
+}
+.bar a {
+  color: var(--color-muted);
+  text-underline-offset: 0.2em;
+}

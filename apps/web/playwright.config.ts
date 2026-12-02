@@ -1,6 +1,7 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature Owner Interface Language (owner-interface-language)
 import path from 'node:path';
 import { readHostEnv } from '@ra/core/testing/env-file';
 import { defineConfig, devices } from '@playwright/test';
@@ -25,7 +26,7 @@ export default defineConfig({
   projects: [{ name: 'mobile-chrome', use: { ...devices['Pixel 7'] } }],
   webServer: {
     command: `pnpm next start -p ${PORT}`,
-    url: `http://localhost:${PORT}/owner/sign-in`,
+    url: `http://localhost:${PORT}/en/owner/sign-in`,
     reuseExistingServer: false,
     env: { ...envExample, NODE_ENV: 'production' },
   },

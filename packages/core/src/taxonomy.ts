@@ -1,5 +1,6 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature Owner Interface Language (owner-interface-language)
 // Taxonomy v1, problem families and Attributes v1 (design.md D8, ADR 0006). Closed and versioned:
 // changing anything here means bumping TAXONOMY_VERSION in versions.ts.
 export { TAXONOMY_VERSION } from './versions';
