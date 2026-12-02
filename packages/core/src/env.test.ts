@@ -39,16 +39,21 @@ describe('parseEnv', () => {
     expect(env.WORKER_CONCURRENCY).toBe(2);
   });
 
-  it('rejects a short Owner session key', () => {
+  it('rejects a short authentication secret', () => {
     expect(() =>
       parseEnv(webEnvSchema, {
         ...common,
-        OWNER_SECRET: 'x'.repeat(16),
-        SESSION_KEY: 'short',
+        BETTER_AUTH_SECRET: 'short',
         TURNSTILE_SECRET_KEY: 't',
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: 't',
         IP_HASH_SALT: 'y'.repeat(16),
       }),
-    ).toThrow(/SESSION_KEY/);
+    ).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it('rejects a revalidation secret that cannot be a bearer token', () => {
+    expect(() =>
+      parseEnv(commonEnvSchema, { ...common, REVALIDATE_SECRET: `${'x'.repeat(32)} !` }),
+    ).toThrow(/REVALIDATE_SECRET/);
   });
 });

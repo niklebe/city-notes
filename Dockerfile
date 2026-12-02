@@ -45,6 +45,8 @@ COPY --from=build --chown=app:app /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=app:app /repo/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=app:app /repo/apps/web/public ./apps/web/public
 COPY --from=build --chown=app:app /repo/packages/core/dist/migrate.js ./migrate/migrate.js
+# The operator's Owner account command: node /app/migrate/owner.js (docs/operations.md).
+COPY --from=build --chown=app:app /repo/packages/core/dist/owner.js ./migrate/owner.js
 COPY --from=build --chown=app:app /repo/packages/core/drizzle ./migrate/drizzle
 COPY --from=build --chown=app:app /repo/packages/core/seed ./migrate/seed
 COPY --chown=app:app docker/web-entrypoint.sh /usr/local/bin/entrypoint

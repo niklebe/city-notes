@@ -12,6 +12,8 @@ const envExample = readHostEnv(path.resolve(import.meta.dirname, '../../.env.exa
 envExample.REDIS_URL = `${envExample.REDIS_URL}/1`;
 
 const PORT = 3400;
+// Sign-in is accepted from this origin only.
+envExample.SITE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: './e2e',

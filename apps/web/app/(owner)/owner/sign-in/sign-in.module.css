@@ -16,10 +16,6 @@
 .title {
   font-size: var(--step-3);
 }
-.lede {
-  color: var(--color-muted);
-  font-size: var(--step-n1);
-}
 .form {
   --flow-space: var(--space-2xs);
 }

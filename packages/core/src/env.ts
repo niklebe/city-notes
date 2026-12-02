@@ -23,23 +23,23 @@ export const commonEnvSchema = z.object({
   S3_BUCKET_PHOTOS: z.string().min(3),
   /** Hetzner uses virtual-host addressing; the local gateway needs path-style. */
   S3_FORCE_PATH_STYLE: z.stringbool().default(false),
-  /** Shared secret for the internal revalidation route (worker -> web). */
-  REVALIDATE_SECRET: secret(),
+  /** Shared secret for the internal revalidation route (worker -> web), sent as a bearer token. */
+  REVALIDATE_SECRET: secret().regex(
+    /^[A-Za-z0-9._~+/-]+=*$/,
+    'must be a bearer token: letters, digits and . _ ~ + / - (as from `openssl rand -base64 48`)',
+  ),
 });
 
 export const webEnvSchema = commonEnvSchema.extend({
-  OWNER_SECRET: secret(16),
-  /** Bump to revoke every existing Owner cookie. */
-  OWNER_SECRET_VERSION: int(1),
-  /** HMAC key for the Owner cookie. */
-  SESSION_KEY: secret(),
+  /** Signs the Owner's session cookie (Better Auth). */
+  BETTER_AUTH_SECRET: secret(),
   TURNSTILE_SECRET_KEY: z.string().min(1),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1),
   /** Salt for hashing client IPs on the feedback board. */
   IP_HASH_SALT: secret(16),
   NEXT_PUBLIC_MAP_STYLE_LIGHT: url.default('https://styles.maptoolkit.org/light.json'),
   NEXT_PUBLIC_MAP_STYLE_DARK: url.default('https://styles.maptoolkit.org/dark.json'),
-  /** Public origin, for absolute URLs in social preview metadata (og:image). */
+  /** Public origin: the only one sign-in accepts, and the base of social preview URLs. */
   SITE_URL: url.default('http://localhost:3000'),
 });
 

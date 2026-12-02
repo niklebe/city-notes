@@ -10,9 +10,6 @@ export default function SignInPage() {
     <main className={`${styles.page} u-container`}>
       <div className={`${styles.card} flow`}>
         <h1 className={styles.title}>Rediculous Athens</h1>
-        <p className={styles.lede}>
-          Owner sign-in. Once per device; you stay signed in for a year.
-        </p>
         <SignInForm />
       </div>
     </main>

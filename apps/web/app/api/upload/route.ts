@@ -9,7 +9,7 @@ import { analysisQueue } from '@/lib/queue';
 import { storage } from '@/lib/storage';
 
 export async function POST(request: Request) {
-  const denied = ownerGuard(request);
+  const denied = await ownerGuard(request);
   if (denied) return denied;
 
   let form: FormData;

@@ -19,6 +19,8 @@ const OWNER_AND_WRITE_PATHS = [
   '/owner/review/0b6f2a3e-4c1d-4e8f-9a7b-2c3d4e5f6a7b',
   '/api/owner/notes/x/override',
   '/api/upload',
+  '/api/auth/sign-in/email',
+  '/api/auth/get-session',
   '/api/feedback/suggestions',
   '/api/feedback/votes',
   '/api/internal/revalidate',

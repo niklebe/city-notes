@@ -1,9 +1,9 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Map And List Browsing (browse-map-and-list)
 // Worker -> web cache invalidation (design.md D12): the worker POSTs data-cache tags to an
-// internal route guarded by REVALIDATE_SECRET; the route calls revalidateTag for each.
+// internal route that requires REVALIDATE_SECRET as a bearer token (checked by Hono's middleware
+// in the web app); the route calls revalidateTag for each.
 import { z } from 'zod';
-import { secretMatches } from './auth';
 
 export const REVALIDATE_PATH = '/api/internal/revalidate';
 
@@ -11,20 +11,10 @@ export const REVALIDATE_PATH = '/api/internal/revalidate';
 const TAG = /^(city-notes|city-note-[0-9a-f-]{36})$/;
 const bodySchema = z.object({ tags: z.array(z.string().regex(TAG)).min(1).max(20) });
 
-export type RevalidateRequest =
-  { ok: true; tags: string[] } | { ok: false; status: 400 | 401; error: string };
-
-export function parseRevalidateRequest(
-  authorization: string | null,
-  body: unknown,
-  secret: string,
-): RevalidateRequest {
-  const token = authorization?.startsWith('Bearer ') ? authorization.slice(7) : '';
-  if (!token || !secretMatches(token, secret))
-    return { ok: false, status: 401, error: 'unauthorized' };
+/** The distinct tags of a request body, or null when it is not a list of known tags. */
+export function parseRevalidateTags(body: unknown): string[] | null {
   const parsed = bodySchema.safeParse(body);
-  if (!parsed.success) return { ok: false, status: 400, error: 'invalid-tags' };
-  return { ok: true, tags: [...new Set(parsed.data.tags)] };
+  return parsed.success ? [...new Set(parsed.data.tags)] : null;
 }
 
 export function createRevalidateClient(

@@ -21,11 +21,12 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | `GET /img/{id}/{w}.webp` | A photo variant (w = 320, 800, 1600) streamed from the private bucket |
 | `POST /api/feedback/suggestions`, `GET`/`POST /api/feedback/votes` | Submit a Suggestion; list and toggle this browser's votes (never cached) |
 
-**Owner** (private, behind the `ra_owner` cookie; route group `app/(owner)/`; [city-note-capture](../../openspec/specs/city-note-capture/spec.md), [city-note-analysis](../../openspec/specs/city-note-analysis/spec.md)):
+**Owner** (private, behind the Owner's session; route group `app/(owner)/`; [city-note-capture](../../openspec/specs/city-note-capture/spec.md), [city-note-analysis](../../openspec/specs/city-note-analysis/spec.md)):
 
 | Route | What |
 |---|---|
-| `/owner/sign-in` | Enter `OWNER_SECRET`; sets the cookie |
+| `/owner/sign-in` | Email and password; sets the session cookie |
+| `POST /api/auth/sign-in/email`, `GET /api/auth/get-session`, `POST /api/auth/sign-out` | Better Auth; no other auth endpoint is mounted |
 | `/owner` | Links to the three screens below |
 | `/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox. The PWA's start URL |
 | `/owner/review`, `/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry, move the pin |
@@ -65,7 +66,8 @@ lib/
   db.ts, redis.ts, storage.ts, queue.ts   lazily created clients
   public-data.ts     cached public reads ('use cache' + cache tags)
   cache-headers.ts   the Cache-Control policy for every route group
-  owner.ts           Owner cookie checks for pages, actions and routes
+  auth.ts            the Better Auth instance and the /api/auth handler
+  owner.ts           Owner session checks for pages, actions and routes
   feedback.ts        voter cookie, Turnstile and rate-limit wiring
   image-route.ts     /img variant lookup and streaming
   map-style.ts       MapLibre layers for City Notes (clusters, colours)
@@ -93,9 +95,7 @@ Validated against `webEnvSchema` in [`packages/core/src/env.ts`](../../packages/
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS` | yes | |
 | `S3_FORCE_PATH_STYLE` | no | `false` (set `true` for the local S3 gateway) |
 | `REVALIDATE_SECRET` | yes, ≥ 32 characters, same value as the worker | |
-| `OWNER_SECRET` | yes, ≥ 16 characters | |
-| `OWNER_SECRET_VERSION` | no: bump to sign out every Owner device | `1` |
-| `SESSION_KEY` | yes, ≥ 32 characters | |
+| `BETTER_AUTH_SECRET` | yes, ≥ 32 characters | |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | yes | |
 | `IP_HASH_SALT` | yes, ≥ 16 characters | |
 | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | no | the maptoolkit.org light and dark styles |

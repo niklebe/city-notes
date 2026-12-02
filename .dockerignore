@@ -12,3 +12,4 @@ graphify-out
 **/*.int.test.ts
 test-results
 playwright-report
+apps/web/e2e/.auth

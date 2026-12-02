@@ -13,3 +13,5 @@ coverage/
 *.tsbuildinfo
 test-results/
 playwright-report/
+# Browser state of the signed-in e2e Owner
+apps/web/e2e/.auth

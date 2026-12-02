@@ -9,7 +9,7 @@ import { ownerGuard } from '@/lib/owner';
 const body = z.object({ lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) });
 
 export async function PATCH(request: Request, ctx: RouteContext<'/api/owner/notes/[id]/location'>) {
-  const denied = ownerGuard(request);
+  const denied = await ownerGuard(request);
   if (denied) return denied;
   const { id } = await ctx.params;
   if (!z.uuid().safeParse(id).success) {

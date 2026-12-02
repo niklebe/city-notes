@@ -11,22 +11,18 @@ beforeAll(async () => {
 afterAll(async () => r?.stop());
 
 describe('sliding-window rate limiter', () => {
-  it('throttles the 6th sign-in attempt within 15 minutes, then frees up', async () => {
+  it('refuses past the limit without recording, per client, until the window passes', async () => {
     const rl = createRateLimiter(r.redis, 'rl-test-1');
+    const rule = { name: 'five', limit: 5, windowMs: 15 * 60_000 };
     const t0 = 1_000_000;
     for (let i = 0; i < 5; i++) {
-      expect((await rl.check(RULES.ownerSignIn, '203.0.113.7', t0 + i)).allowed).toBe(true);
-      await rl.hit(RULES.ownerSignIn, '203.0.113.7', t0 + i);
+      expect((await rl.consume(rule, '203.0.113.7', t0 + i)).allowed).toBe(true);
     }
-    const sixth = await rl.check(RULES.ownerSignIn, '203.0.113.7', t0 + 10);
+    const sixth = await rl.check(rule, '203.0.113.7', t0 + 10);
     expect(sixth.allowed).toBe(false);
     expect(sixth.retryAfterMs).toBeGreaterThan(14 * 60_000);
-    // another client is unaffected
-    expect((await rl.check(RULES.ownerSignIn, '198.51.100.2', t0 + 10)).allowed).toBe(true);
-    // after the window passes the client may try again
-    expect((await rl.check(RULES.ownerSignIn, '203.0.113.7', t0 + 15 * 60_000 + 5)).allowed).toBe(
-      true,
-    );
+    expect((await rl.check(rule, '198.51.100.2', t0 + 10)).allowed).toBe(true);
+    expect((await rl.check(rule, '203.0.113.7', t0 + 15 * 60_000 + 5)).allowed).toBe(true);
   });
 
   it('consume() refuses a fourth Suggestion within an hour', async () => {

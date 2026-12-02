@@ -30,6 +30,8 @@ export const CACHE_RULES: CacheRule[] = [
   { source: '/owner', value: CACHE_PRIVATE, kind: 'private' },
   { source: '/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
   { source: '/api/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
+  // Sign-in and sessions (Better Auth)
+  { source: '/api/auth/:path*', value: CACHE_PRIVATE, kind: 'private' },
   // Writes
   { source: '/api/upload', value: CACHE_PRIVATE, kind: 'private' },
   { source: '/api/feedback/:path*', value: CACHE_PRIVATE, kind: 'private' },

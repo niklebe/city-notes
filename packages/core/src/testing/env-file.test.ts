@@ -52,8 +52,11 @@ describe('toHostEnv', () => {
   });
 
   it('drops inline comments and keeps quoted values whole', () => {
-    const env = toHostEnv("S3_ENDPOINT=http://s3:9000   # local\nOWNER_SECRET='pa$$word #1'\n", {});
-    expect(env).toEqual({ S3_ENDPOINT: 'http://127.0.0.1:9000', OWNER_SECRET: 'pa$$word #1' });
+    const env = toHostEnv(
+      "S3_ENDPOINT=http://s3:9000   # local\nOWNER_PASSWORD='pa$$word #1'\n",
+      {},
+    );
+    expect(env).toEqual({ S3_ENDPOINT: 'http://127.0.0.1:9000', OWNER_PASSWORD: 'pa$$word #1' });
   });
 
   it('reads the example file into host addresses', () => {

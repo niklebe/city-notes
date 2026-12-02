@@ -44,7 +44,8 @@ Needs no outside identity provider or mail service. Minimum length 16. Social si
 `createOwnerAuth({ db, secret, baseUrl })` is used by `web` and by the operator command. Settings:
 - Drizzle adapter; tables `user`, `session`, `account`, `verification`, `rate_limit`, generated with the Better Auth CLI into the schema and migrated with drizzle-kit (ADR 0002).
 - `emailAndPassword`: enabled, `disableSignUp`, `minPasswordLength: 16`. No reset-mail sender on the served instance.
-- `disabledPaths` for every account endpoint the app does not use (sign-up, password reset and change, email and user updates), so only sign-in, session and sign-out are reachable.
+- `disabledPaths` for every account endpoint the app does not use (sign-up, password reset and change, email and user updates). It matches exact strings, so the two parameterised endpoints cannot be listed; D4 keeps them unreachable.
+- Origin and CSRF checks switched on explicitly: the library skips the origin check under a test runner unless told otherwise.
 - `session`: `expiresIn` one year, `disableSessionRefresh`, no cookie cache, so revocation is immediate.
 - `rateLimit`: `enabled: true`, `storage: 'database'`, `/sign-in/email` at 5 per 900 s.
 - `advanced`: `cookiePrefix: 'ra'`, `ipAddress.ipAddressHeaders: ['cf-connecting-ip']` (safe because the tunnel is the only way in, ADR 0001).
@@ -55,7 +56,7 @@ The web instance is created on first use, since the build has no environment.
 Redis as secondary storage was rejected: Postgres is the system of record, and one store is simpler to revoke.
 
 ### D4. Web integration
-- `app/api/auth/[...all]/route.ts` with `toNextJsHandler`.
+- Route files for `/api/auth/sign-in/email`, `/api/auth/get-session` and `/api/auth/sign-out` only, each handing the request to the library. A catch-all `[...all]` was rejected: it would also serve the parameterised endpoints and anything an upgrade adds.
 - The sign-in form calls the library's client (`signIn.email`), not a Server Action, so the throttle and origin check apply.
 - `lib/owner.ts` keeps its function names; each asks `auth.api.getSession`. Any session is the Owner, because only the operator command can create an account. `ownerGuard` becomes async.
 - `/api/auth/:path*` joins the private cache rules.

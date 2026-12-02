@@ -104,17 +104,25 @@ services:
         s3 ls
     restart: 'no'
 
-  # Runs once on every start: applies pending migrations and seeds the place polygons.
+  # Runs once on every start: applies pending migrations, seeds the place polygons and creates or
+  # updates the Owner account (sessions survive unchanged credentials).
   migrate:
     <<: *dev
     init: false
     working_dir: /repo/packages/core
-    command: ['pnpm', 'exec', 'tsx', 'src/db/migrate-cli.ts']
+    command:
+      - sh
+      - -ec
+      - |
+        pnpm exec tsx src/db/migrate-cli.ts
+        pnpm exec tsx src/auth/owner-cli.ts --if-changed
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       DATABASE_URL: ${DATABASE_URL:?copy .env.example to .env}
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
     restart: 'no'
 
   web:
@@ -134,9 +142,7 @@ services:
     depends_on: *app-depends-on
     environment:
       <<: *common-env
-      OWNER_SECRET: ${OWNER_SECRET}
-      OWNER_SECRET_VERSION: ${OWNER_SECRET_VERSION}
-      SESSION_KEY: ${SESSION_KEY}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
       IP_HASH_SALT: ${IP_HASH_SALT}

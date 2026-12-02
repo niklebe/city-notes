@@ -1,6 +1,7 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // Locale routing, the photo wall and the detail page against the dev stack.
 import { expect, test } from '@playwright/test';
+import { envExample } from '../playwright.config';
 import { publicSeeder } from './public-seed';
 
 const seeder = publicSeeder();
@@ -91,7 +92,7 @@ test('the detail page carries social preview metadata', async ({ page, request }
   const html = await res.text();
   expect(html).toMatch(
     new RegExp(
-      `<meta property="og:image" content="http://localhost:3000/img/${detailId}/1600.webp"`,
+      `<meta property="og:image" content="${envExample.SITE_URL}/img/${detailId}/1600.webp"`,
     ),
   );
   expect(html).toContain(

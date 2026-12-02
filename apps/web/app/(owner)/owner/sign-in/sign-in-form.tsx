@@ -1,33 +1,95 @@
 'use client';
 // @feature Platform Infrastructure (platform-infrastructure)
-import { useActionState } from 'react';
-import { signIn, type SignInState } from './actions';
+// Signs in through Better Auth's HTTP endpoint, so its throttle and origin check apply.
+import { createAuthClient } from 'better-auth/client';
+import { type SubmitEvent, useState, useSyncExternalStore } from 'react';
 import styles from './sign-in.module.css';
 
+const authClient = createAuthClient();
+
+type Failure = { kind: 'wrong-credentials' | 'unknown' } | { kind: 'throttled'; minutes: number };
+
+function message(failure: Failure): string {
+  if (failure.kind === 'throttled')
+    return `Too many attempts. Try again in ${failure.minutes} min.`;
+  if (failure.kind === 'wrong-credentials') return 'That email or password is not right.';
+  return 'Sign-in failed. Please try again.';
+}
+
+const subscribe = () => () => {};
+
 export function SignInForm() {
-  const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {});
+  const [failure, setFailure] = useState<Failure>();
+  const [pending, setPending] = useState(false);
+  // False in the server-rendered HTML: the button waits until the script can handle the form.
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setFailure(undefined);
+    let retryAfterS = 0;
+    const { error } = await authClient.signIn
+      .email(
+        { email: String(form.get('email')), password: String(form.get('password')) },
+        {
+          onError: (ctx) => void (retryAfterS = Number(ctx.response?.headers.get('x-retry-after'))),
+        },
+      )
+      .catch(() => ({ error: { status: 0 } }));
+    if (!error) {
+      // A full load, so nothing rendered for a Viewer is reused.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- see above
+      window.location.assign('/owner/capture');
+      return;
+    }
+    setPending(false);
+    if (error.status === 429)
+      setFailure({ kind: 'throttled', minutes: Math.max(1, Math.ceil(retryAfterS / 60)) });
+    else if (error.status === 400 || error.status === 401)
+      setFailure({ kind: 'wrong-credentials' });
+    else setFailure({ kind: 'unknown' });
+  }
+
+  const describedBy = failure ? 'sign-in-error' : undefined;
   return (
-    <form action={action} className={`${styles.form} flow`}>
-      <label htmlFor="secret" className={styles.label}>
-        Owner secret
+    // method="post": a submit before the script has loaded never puts the password in the URL.
+    <form method="post" onSubmit={submit} className={`${styles.form} flow`}>
+      <label htmlFor="email" className={styles.label}>
+        Email
       </label>
       <input
-        id="secret"
-        name="secret"
+        id="email"
+        name="email"
+        type="email"
+        autoComplete="username"
+        required
+        className={styles.input}
+        aria-describedby={describedBy}
+      />
+      <label htmlFor="password" className={styles.label}>
+        Password
+      </label>
+      <input
+        id="password"
+        name="password"
         type="password"
         autoComplete="current-password"
         required
         className={styles.input}
-        aria-describedby={state.error ? 'sign-in-error' : undefined}
+        aria-describedby={describedBy}
       />
-      {state.error && (
+      {failure && (
         <p id="sign-in-error" role="alert" className={styles.error}>
-          {state.error === 'throttled'
-            ? `Too many attempts. Try again in ${state.retryMinutes} min.`
-            : 'That secret is not right.'}
+          {message(failure)}
         </p>
       )}
-      <button type="submit" disabled={pending} className={styles.button}>
+      <button type="submit" disabled={!ready || pending} className={styles.button}>
         {pending ? 'Signing in…' : 'Sign in'}
       </button>
     </form>

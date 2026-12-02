@@ -10,7 +10,6 @@ export type RateLimitRule = { name: string; limit: number; windowMs: number };
 export type RateLimitResult = { allowed: boolean; count: number; retryAfterMs: number };
 
 export const RULES = {
-  ownerSignIn: { name: 'signin', limit: 5, windowMs: 15 * 60_000 },
   suggestionSubmit: { name: 'suggest', limit: 3, windowMs: 60 * 60_000 },
   vote: { name: 'vote', limit: 60, windowMs: 60 * 60_000 },
 } as const satisfies Record<string, RateLimitRule>;
@@ -61,14 +60,6 @@ export function createRateLimiter(redis: Redis, prefix = 'rl') {
     /** Record an event if allowed (check-and-record, atomic). */
     consume: (rule: RateLimitRule, subject: string, now = Date.now()) =>
       run(rule, subject, true, now),
-    /** Record an event unconditionally (e.g. a failed sign-in). */
-    async hit(rule: RateLimitRule, subject: string, now = Date.now()) {
-      await redis
-        .multi()
-        .zadd(key(rule, subject), now, `${now}:${randomUUID()}`)
-        .pexpire(key(rule, subject), rule.windowMs)
-        .exec();
-    },
   };
 }
 

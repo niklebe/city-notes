@@ -42,7 +42,7 @@ flowchart LR
   owner -. map tiles .-> tiles
 ```
 
-Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open inbound port ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)). Postgres is the single system of record ([ADR 0002](adr/0002-postgis-postgres-as-single-system-of-record.md)); Redis holds only queue state and rate-limit counters. Photos live in a private bucket and reach the public only through the web app ([ADR 0007](adr/0007-photos-in-private-hetzner-bucket-served-through-web-app.md)). The `web` app and the queue dashboard are the only services reachable from the internet; the dashboard has its own hostname and basic auth, and only reads Redis ([ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)). Browsers fetch the basemap straight from maptoolkit.org ([ADR 0008](adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)).
+Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open inbound port ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)). Postgres is the single system of record ([ADR 0002](adr/0002-postgis-postgres-as-single-system-of-record.md)); Redis holds only queue state and the feedback board's rate-limit counters. Photos live in a private bucket and reach the public only through the web app ([ADR 0007](adr/0007-photos-in-private-hetzner-bucket-served-through-web-app.md)). The `web` app and the queue dashboard are the only services reachable from the internet; the dashboard has its own hostname and basic auth, and only reads Redis ([ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)). Browsers fetch the basemap straight from maptoolkit.org ([ADR 0008](adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)).
 
 | Service | Code | Role |
 |---|---|---|
@@ -59,7 +59,7 @@ Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open i
 
 The repo is one pnpm workspace ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)).
 
-- **[`packages/core`](../packages/core/README.md)** (`@ra/core`) owns everything both apps share: the Drizzle schema and migrations, the environment schemas, storage keys and the S3 client, the queue names and job ids, the Analysis stages and model adapters, the Taxonomy, the public read queries, Owner review actions, feedback board rules, Owner session signing, rate limiting and the health check. It has no HTTP layer.
+- **[`packages/core`](../packages/core/README.md)** (`@ra/core`) owns everything both apps share: the Drizzle schema and migrations, the environment schemas, storage keys and the S3 client, the queue names and job ids, the Analysis stages and model adapters, the Taxonomy, the public read queries, Owner review actions, feedback board rules, Owner authentication (a configuration of Better Auth, and the operator command), rate limiting and the health check. It has no HTTP layer.
 - **[`apps/web`](../apps/web/README.md)** (`@ra/web`) is the HTTP layer: pages, route handlers, Server Actions, caching, the service worker, and the browser-side capture outbox. It calls into `@ra/core` for every rule and query.
 - **[`apps/worker`](../apps/worker/README.md)** (`@ra/worker`) is a thin process: it reads its environment, builds the model adapters and storage from `@ra/core`, and starts the Analysis worker and the health server.
 
@@ -150,11 +150,17 @@ The policy lives in one table, `CACHE_RULES` in [`apps/web/lib/cache-headers.ts`
 | Public pages under `/el` and `/en`, `/api/map`, `/api/notes` | `public, s-maxage=60, stale-while-revalidate=300` |
 | `/img/*` | `public, max-age=31536000, immutable` |
 
-Cloudflare caches what the app marks public and must bypass its cache when the `ra_owner` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages, APIs or image variants.
+Cloudflare caches what the app marks public and must bypass its cache when the `ra.session_token` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages, APIs or image variants.
 
 ## Owner authentication
 
-There is one Owner and no user accounts. `/owner/sign-in` compares the submitted secret with `OWNER_SECRET` in constant time; five wrong attempts per IP in 15 minutes lock it for the rest of the window (`packages/core/src/owner-signin.ts`, Redis-backed). On success the web app sets `ra_owner`, an HttpOnly cookie valid for a year, holding a token HMAC-signed with `SESSION_KEY` and stamped with `OWNER_SECRET_VERSION` (`packages/core/src/auth.ts`). Every Owner page, Server Action and route handler verifies it (`apps/web/lib/owner.ts`). Bumping `OWNER_SECRET_VERSION` signs out every device.
+There is one Owner and one account. Passwords, sessions, cookies, origin checks and sign-in throttling are [Better Auth](vendor/better-auth/)'s ([ADR 0014](adr/0014-authentication-delegated-to-better-auth.md)); [`owner-auth.ts`](../packages/core/src/auth/owner-auth.ts) only configures it.
+
+- **Account.** Only the operator command ([`owner-cli.ts`](../packages/core/src/auth/owner-cli.ts), `owner.js` in the `web` image) creates or changes it, using an instance that is never served. Changing the credentials ends every session. Locally the `migrate` service runs it on each start.
+- **Over HTTP** the web app mounts only `/api/auth/sign-in/email`, `/api/auth/get-session` and `/api/auth/sign-out`. Sign-in is limited to 5 attempts per client IP (`CF-Connecting-IP`) in 15 minutes and accepted only from `SITE_URL`.
+- **Sessions** are rows in Postgres, in a signed HttpOnly cookie `ra.session_token` valid for a year. Nothing is cached in the cookie, so revocation is immediate.
+- **Guards.** Any session is the Owner's. Every Owner page, Server Action and route handler asks for it ([`lib/owner.ts`](../apps/web/lib/owner.ts)); [`owner.int.test.ts`](../apps/web/lib/owner.int.test.ts) discovers them and checks each refuses a request without one.
+- **Worker to web.** `/api/internal/revalidate` requires `REVALIDATE_SECRET`, checked by Hono's bearer-auth middleware.
 
 ## Configuration and startup
 

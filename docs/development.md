@@ -113,19 +113,19 @@ Service addresses in `.env` are compose network names (`postgres`, `redis`, `s3`
 | `JEV_API_KEY` | `dev-placeholder`, the same. | You want L1 Triage from Jev (the thejevai.com gateway). |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare's always-pass test keys; keep them. | Production only. |
 | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | The public maptoolkit.org styles; keep them. | Never (they are public). |
-| `OWNER_SECRET`, `SESSION_KEY`, `REVALIDATE_SECRET`, `IP_HASH_SALT`, `BULL_BOARD_PASSWORD` | Throwaway values long enough to pass validation. | Production: generate real ones. |
+| `BETTER_AUTH_SECRET`, `OWNER_PASSWORD`, `REVALIDATE_SECRET`, `IP_HASH_SALT`, `BULL_BOARD_PASSWORD` | Throwaway values long enough to pass validation. | Production: generate real ones. |
 
 With placeholder model keys the worker runs and takes jobs, but every model call is refused: L1 Triage is recorded as "not checked", and the `judge` stage (L2) retries on its normal schedule for about 30 minutes, then the City Note ends as `failed` in the Owner review queue. Everything else (capture, upload, the wall, the map, the feedback board, the review screens) works without them.
 
 ## 4. Sign in as the Owner
 
-Open http://localhost:3000/owner/sign-in and enter the value of `OWNER_SECRET` (`change-me-owner-secret` with the example file). You land on the capture screen. From there:
+Open http://localhost:3000/owner/sign-in and enter `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env` (`owner@example.com` and `dev-only-owner-password` with the example file). The `migrate` service creates the account on every start and updates it when either value changes, which signs out every browser. You land on the capture screen. From there:
 
 - `/owner/capture`: take or pick a photo; it goes to the on-device outbox, then `POST /api/upload`, then the worker.
 - `/owner/review`: City Notes that need review, failed, or have low confidence.
 - `/owner/feedback`: moderate Suggestions.
 
-Five wrong secrets in 15 minutes lock sign-in for that IP until the window passes (stored in Redis, so restarting the stack does not clear it).
+Sign-in works only from the origin in `SITE_URL` (so not from `127.0.0.1` or a LAN address unless you change it). Each client gets 5 attempts in 15 minutes, successful ones included; the count is in Postgres, so restarting the stack does not clear it.
 
 ## Checks
 
@@ -195,18 +195,23 @@ To open a SQL shell on the local database: `docker compose exec postgres psql -U
 | The map is grey | The basemap style URL is unreachable (offline, or blocked). The City Note layers still draw. |
 | Uploads stay in `uploaded` and never reach `analysing` | The worker is not running: `docker compose logs worker`. The sweep requeues stuck City Notes every 5 minutes once it runs. |
 | City Notes end as `failed` (review reason `retries_exhausted:auth` or similar) | Expected with placeholder model keys. With real keys, the worker log shows the failing stage and error. Retry from the review screen. |
-| Sign-in says "too many attempts" | Five wrong secrets in 15 minutes. Wait, or delete the `rl:signin:*` keys: `docker compose exec redis redis-cli --scan --pattern 'rl:signin:*'`, then `redis-cli del` them. |
+| Sign-in says "too many attempts" | Five attempts in 15 minutes. Wait, or clear the counters: `docker compose exec postgres psql -U ra -d ra -c 'delete from rate_limit;'`. |
+| Sign-in says "Sign-in failed" with the right password | The page's origin is not `SITE_URL`. Open the site at that address, or change `SITE_URL` and restart. |
 | One or two e2e tests time out in a full run, and pass when run again | Known flaky under load (seen 2026-12-02 in `outbox`, `capture`, `feedback` and `public` specs). Re-run, or run the spec alone: `pnpm --filter @ra/web exec playwright test e2e/outbox.spec.ts`. |
 | `pnpm test:integration` hangs at start | Docker is not running, or Testcontainers cannot reach the Docker socket. |
 
 ## Coming from an older checkout
 
-Before `compose.yaml`, the stack was `compose.dev.yml` and the apps ran on the host with `apps/web/.env.local`. Volumes keep their names, so local data survives.
+Volumes keep their names, so local data survives both steps.
+
+**From before `compose.yaml`** (the stack was `compose.dev.yml` and the apps ran on the host with `apps/web/.env.local`):
 
 1. Stop any host dev servers and the old containers: `docker compose down` in the checkout.
-2. Copy your real keys and any own secrets out of the old `.env`, recreate it with `cp .env.example .env`, and put them back (`OWNER_SECRET` must be at least 16 characters).
+2. Copy your real keys and any own secrets out of the old `.env`, recreate it with `cp .env.example .env`, and put them back (`OWNER_PASSWORD` must be at least 16 characters).
 3. Delete `apps/web/.env.local`.
 4. `docker compose up --watch`.
+
+**From before Better Auth:** in `.env`, remove `OWNER_SECRET`, `OWNER_SECRET_VERSION` and `SESSION_KEY`, add `BETTER_AUTH_SECRET`, `OWNER_EMAIL` and `OWNER_PASSWORD` as in `.env.example`, run `pnpm install`, then `docker compose up --watch`. Browsers signed in earlier have to sign in again.
 
 ## Workflow
 

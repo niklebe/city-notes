@@ -37,3 +37,22 @@ test('a capture made offline waits in the outbox and uploads when the network re
   await expect.poll(() => uploads, { timeout: 10_000 }).toBe(1);
   await expect(page.getByTestId('outbox-count')).toHaveCount(0);
 });
+
+test('an upload after the session has ended is reported as signed out', async ({
+  page,
+  context,
+}) => {
+  await signInAsOwner(context);
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 37.9838, longitude: 23.7275, accuracy: 10 });
+  await page.goto('/owner/capture');
+  await page.getByText('Take photo').click();
+  await page
+    .getByTestId('camera-input')
+    .setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: TINY_JPEG });
+  await expect(page.getByTestId('location-fix')).toBeVisible();
+  // Not signOut(): that would end the session the other tests share.
+  await context.clearCookies();
+  await page.getByRole('button', { name: 'Save City Note' }).click();
+  await expect(page.getByText('failed: signed-out')).toBeVisible();
+});

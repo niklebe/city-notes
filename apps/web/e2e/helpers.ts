@@ -1,13 +1,13 @@
 // @feature City Note Capture (city-note-capture)
+import { readFileSync } from 'node:fs';
 import type { BrowserContext } from '@playwright/test';
-import { OWNER_COOKIE, signOwnerSession } from '@ra/core/auth';
-import { envExample } from '../playwright.config';
+import { OWNER_STATE } from './owner-session';
 
 export async function signInAsOwner(context: BrowserContext) {
-  const token = signOwnerSession(Number(envExample.OWNER_SECRET_VERSION), envExample.SESSION_KEY!);
-  await context.addCookies([
-    { name: OWNER_COOKIE, value: token, url: 'http://localhost:3400', httpOnly: true },
-  ]);
+  const state = JSON.parse(readFileSync(OWNER_STATE, 'utf8')) as {
+    cookies: Parameters<BrowserContext['addCookies']>[0];
+  };
+  await context.addCookies(state.cookies);
 }
 
 /** A tiny valid JPEG (1x1 px). */

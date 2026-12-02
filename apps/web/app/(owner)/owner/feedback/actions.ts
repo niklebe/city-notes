@@ -1,6 +1,6 @@
 'use server';
 // @feature Feedback Board (feedback-board)
-// Owner moderation of Suggestions. Each action checks the Owner cookie, then drops the cached
+// Owner moderation of Suggestions. Each action checks the Owner session, then drops the cached
 // public board so the change shows on the next request.
 import { revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';

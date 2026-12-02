@@ -1,6 +1,6 @@
 'use server';
 // @feature City Note Analysis (city-note-analysis)
-// Owner review actions. Each checks the Owner cookie, changes Postgres, then drops cached public
+// Owner review actions. Each checks the Owner session, changes Postgres, then drops cached public
 // data for the list and the City Note so public views update within the one-minute bound.
 import { revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';

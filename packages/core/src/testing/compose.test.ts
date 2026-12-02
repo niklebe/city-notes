@@ -43,6 +43,13 @@ describe('compose.yaml', () => {
     expect(holders).toEqual(['queues']);
   });
 
+  it('gives the Owner credentials to the migrator only', () => {
+    const holders = Object.keys(compose.services).filter((s) =>
+      received(s).some((k) => k === 'OWNER_EMAIL' || k === 'OWNER_PASSWORD'),
+    );
+    expect(holders).toEqual(['migrate']);
+  });
+
   it('references only variables that .env.example sets', () => {
     // Comments aside, and `$$` is a literal dollar for the container.
     const code = composeText.replace(/^\s*#.*$/gm, '').replaceAll('$$', '');

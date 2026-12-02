@@ -1,6 +1,6 @@
 # @ra/core
 
-The shared domain package of Rediculous Athens. Everything the web app and the worker have in common lives here: the database schema and migrations, the environment schemas, photo storage, the queue, the Analysis stages and model adapters, the Taxonomy, public read queries, Owner review, the feedback board rules, Owner sessions, rate limiting and health checks. It has no HTTP layer and no process of its own.
+The shared domain package of Rediculous Athens. Everything the web app and the worker have in common lives here: the database schema and migrations, the environment schemas, photo storage, the queue, the Analysis stages and model adapters, the Taxonomy, public read queries, Owner review, the feedback board rules, Owner authentication, rate limiting and health checks. It has no HTTP layer and no process of its own.
 
 How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). Local setup: [docs/development.md](../../docs/development.md).
 
@@ -12,6 +12,7 @@ src/
   env.ts              commonEnvSchema, webEnvSchema, workerEnvSchema, parseEnv
   db/
     schema.ts         Drizzle tables, enums and the public_city_note view
+    auth-schema.ts    Better Auth's tables (generated)
     index.ts          createDb (pg Pool + Drizzle)
     migrate.ts        runMigrations under a Postgres advisory lock
     migrate-cli.ts    entry point bundled to dist/migrate.js
@@ -26,10 +27,10 @@ src/
   owner-review.ts     review queue, Overrides, publish, hide
   location.ts         Owner pin correction, Neighbourhood lookup
   feedback.ts         Suggestions, Votes, moderation, Turnstile verifier, IP hashing
-  auth.ts             Owner session token signing and checks
-  owner-signin.ts     the sign-in decision (throttle + constant-time secret check)
-  ratelimit.ts        Redis sliding-window rate limiter and its rules
-  revalidate.ts       worker → web cache invalidation client and request parser
+  auth/               owner-auth.ts (Better Auth configuration), owner-account.ts and owner-cli.ts
+                      (the operator command, bundled to dist/owner.js)
+  ratelimit.ts        Redis sliding-window rate limiter and the feedback board's rules
+  revalidate.ts       worker → web cache invalidation client and tag parser
   taxonomy.ts         Taxonomy v1, problem families, Attributes v1
   versions.ts         prompt and Taxonomy versions (in every Triage/Judgement and job id)
   geo.ts              the Athens bounding area
@@ -53,12 +54,12 @@ There is no build step for consumers: `package.json` exports the TypeScript sour
 | `@ra/core/db/<name>` | `src/db/<name>.ts` (e.g. `@ra/core/db/schema`) |
 | `@ra/core/<path>` | `src/<path>.ts` (e.g. `@ra/core/pipeline/flow`, `@ra/core/browse/queries`) |
 
-- **`apps/web`** imports most modules: browse, feedback, storage, queues, upload, owner review, location, auth, sign-in, rate limiting, revalidation, health, env. Next.js compiles them (`transpilePackages` in `apps/web/next.config.ts`).
+- **`apps/web`** imports most modules: browse, feedback, storage, queues, upload, owner review, location, auth, rate limiting, revalidation, health, env. Next.js compiles them (`transpilePackages` in `apps/web/next.config.ts`).
 - **`apps/worker`** imports the env, db, storage, queues, the Analysis adapters, the pipeline flow, revalidation and health. Its `tsup` build bundles them into `apps/worker/dist/main.js`.
 
 ## Database
 
-The schema is in `src/db/schema.ts` (Postgres + PostGIS, ADR 0002). Migrations are generated into `drizzle/` and applied by the bundled migrator.
+The schema is in `src/db/schema.ts` and the generated `src/db/auth-schema.ts` (Postgres + PostGIS, ADR 0002). Migrations are generated into `drizzle/` and applied by the bundled migrator.
 
 | Task | Command |
 |---|---|
@@ -71,7 +72,7 @@ Review each generated SQL file before committing it, then apply it locally. The 
 
 ## Build output
 
-`pnpm --filter @ra/core build` runs `tsup` and writes one file, `dist/migrate.js`: the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. The `web` and `worker` production images (targets of the root [`Dockerfile`](../../Dockerfile)) copy it, together with `drizzle/` and `seed/`, and run it in their entrypoints before the app starts. It reads:
+`pnpm --filter @ra/core build` runs `tsup` and writes two self-contained files. `dist/owner.js` is the [Owner account command](../../docs/operations.md#owner-account) (`DATABASE_URL`, `OWNER_EMAIL`, `OWNER_PASSWORD`; `--if-changed` leaves working credentials alone), shipped in the `web` image. `dist/migrate.js` is the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. The `web` and `worker` production images (targets of the root [`Dockerfile`](../../Dockerfile)) copy it, together with `drizzle/` and `seed/`, and run it in their entrypoints before the app starts. The migrator reads:
 
 | Variable | Default | |
 |---|---|---|

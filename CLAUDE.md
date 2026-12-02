@@ -15,6 +15,7 @@ Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.
 - **Map**: MapLibre GL via react-map-gl, maptoolkit.org basemap behind a configurable style URL (ADR 0008)
 - **Analysis**: L1 Jev `jev-1.14.0` (fallback `claude-haiku-5-5`), L2 `claude-sonnet-5-5` structured output, all behind provider-agnostic adapters (ADR 0005); closed, versioned Taxonomy and Attributes (ADR 0006)
 - **Feedback board**: anonymous Suggestions and Votes, Turnstile, Owner moderation (ADR 0009)
+- **Auth**: nothing home-grown (ADR 0014): Better Auth for the one Owner account (email and password, sessions in Postgres, created by an operator command), Hono's bearer-auth on the internal route
 - **Design**: Utopia fluid type/space scales (`apps/web/app/styles/utopia.css`, generated) for all layout and style; Radix Primitives for interactive components (ADR 0010)
 
 ## Where knowledge lives
