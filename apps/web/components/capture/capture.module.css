@@ -50,6 +50,9 @@
   place-items: center;
   color: var(--color-muted);
   font-size: var(--step-n1);
+  padding: var(--space-s);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .photoActions {
   display: grid;
@@ -98,6 +101,38 @@
 }
 .location {
   --flow-space: var(--space-xs);
+}
+.coordinates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-xs);
+}
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3xs);
+}
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.hint {
+  font-size: var(--step-n1);
+  color: var(--color-muted);
+}
+.warning {
+  padding: var(--space-2xs) var(--space-xs);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-s);
+  font-size: var(--step-n1);
 }
 .map {
   position: relative;

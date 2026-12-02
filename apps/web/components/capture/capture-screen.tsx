@@ -1,11 +1,16 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
 // The Owner's capture screen (installed PWA start URL): photo, Location, optional Remark, then
-// straight into the on-device outbox.
+// straight into the on-device outbox. A camera photo gets the device Location; a photo chosen from
+// the gallery or files gets typed or pinned coordinates and an editable Captured at.
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { checkCapturedAt, readCapturedAt } from '@/lib/capture/captured-at';
+import { ATHENS_CENTRE } from '@/lib/capture/coordinates';
 import { downscaleImage, isAcceptedImage } from '@/lib/capture/downscale';
 import { requestDeviceFix, type LocationOutcome } from '@/lib/capture/location';
+import { CapturedAtField, type CapturedAtDraft } from './captured-at-field';
+import { ManualLocation, readPoint, type CoordinateText } from './manual-location';
 import {
   addToOutbox,
   discardEntry,
@@ -23,9 +28,6 @@ const PinMap = dynamic(() => import('./pin-map'), {
 });
 
 const MAX_REMARK = 500;
-/** Syntagma Square: where the pin starts when no fix exists at all. */
-const ATHENS_CENTRE = { lat: 37.9755, lon: 23.7348 };
-
 const PIN_REASON: Record<string, string> = {
   denied: 'Location permission is off. Place the pin on the map.',
   timeout: 'No location fix in time. Place the pin on the map.',
@@ -36,9 +38,17 @@ const PIN_REASON: Record<string, string> = {
 type LocState =
   { phase: 'idle' } | { phase: 'locating' } | { phase: 'done'; outcome: LocationOutcome };
 
+/** Which input delivered the photo; it decides where Location and Captured at come from. */
+type Photo = { file: File; origin: 'camera' | 'chosen' };
+
+const NO_COORDINATES: CoordinateText = { lat: '', lon: '' };
+
 export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photo, setPhoto] = useState<Photo | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [coordinates, setCoordinates] = useState(NO_COORDINATES);
+  const [capturedAt, setCapturedAt] = useState<CapturedAtDraft | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [loc, setLoc] = useState<LocState>({ phase: 'idle' });
   const [pin, setPin] = useState<{ lat: number; lon: number } | null>(null);
@@ -46,7 +56,8 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
   const [remark, setRemark] = useState('');
   const [saving, setSaving] = useState(false);
   const [entries, setEntries] = useState<OutboxEntry[]>([]);
-  const locRequest = useRef<Promise<void> | null>(null);
+  const locRequest = useRef<symbol | null>(null);
+  const currentFile = useRef<File | null>(null);
 
   const refresh = useCallback(() => void listOutbox().then(setEntries), []);
 
@@ -61,15 +72,25 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
   // Start geolocation on the tap that opens the camera, so the fix is ready with the photo.
   const startLocating = () => {
     if (locRequest.current) return;
+    const request = Symbol();
+    locRequest.current = request;
     setLoc({ phase: 'locating' });
-    locRequest.current = requestDeviceFix().then((outcome) => {
+    void requestDeviceFix().then((outcome) => {
+      if (locRequest.current !== request) return; // that camera draft is gone
       setLoc({ phase: 'done', outcome });
       if (outcome.kind === 'needs-pin')
         setPin(outcome.fix ? { lat: outcome.fix.lat, lon: outcome.fix.lon } : ATHENS_CENTRE);
     });
   };
 
-  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const forgetDeviceFix = () => {
+    locRequest.current = null;
+    setLoc({ phase: 'idle' });
+    setPin(null);
+    setPinConfirmed(false);
+  };
+
+  const onFile = (origin: Photo['origin'], e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
@@ -78,13 +99,24 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
       return;
     }
     setPhotoError(null);
-    setPhoto(file);
+    setPhoto({ file, origin });
     setPreview(URL.createObjectURL(file));
+    setPreviewFailed(false);
+    setCoordinates(NO_COORDINATES);
+    setCapturedAt(null);
+    currentFile.current = file;
+    if (origin === 'camera') return;
+    forgetDeviceFix();
+    void readCapturedAt(file).then((prefill) => {
+      // Never over a newer photo, or over what the Owner has already typed.
+      if (currentFile.current === file) setCapturedAt((typed) => typed ?? prefill);
+    });
   };
 
-  const outcome = loc.phase === 'done' ? loc.outcome : null;
+  const chosen = photo?.origin === 'chosen';
+  const outcome = !chosen && loc.phase === 'done' ? loc.outcome : null;
   const needsPin = outcome?.kind === 'needs-pin';
-  const location =
+  const deviceLocation =
     outcome?.kind === 'fix'
       ? {
           lat: outcome.fix.lat,
@@ -95,31 +127,41 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
       : needsPin && pin && pinConfirmed
         ? { lat: pin.lat, lon: pin.lon, accuracyM: undefined, source: 'manual-pin' as const }
         : null;
-  const canSave = !!photo && !!location && !saving;
+  const point = chosen ? readPoint(coordinates) : null;
+  const location = chosen
+    ? point && { ...point, accuracyM: undefined, source: 'manual-pin' as const }
+    : deviceLocation;
+  const capturedCheck = chosen ? checkCapturedAt(capturedAt?.local ?? '') : null;
+  const canSave = !!photo && !!location && (!capturedCheck || 'iso' in capturedCheck) && !saving;
 
   const reset = () => {
     setPhoto(null);
     setPreview(null);
-    setLoc({ phase: 'idle' });
-    setPin(null);
-    setPinConfirmed(false);
+    setCoordinates(NO_COORDINATES);
+    setCapturedAt(null);
+    currentFile.current = null;
+    forgetDeviceFix();
     setRemark('');
-    locRequest.current = null;
   };
 
   const save = async () => {
     if (!photo || !location) return;
+    const { file } = photo;
+    const taken =
+      capturedCheck && 'iso' in capturedCheck
+        ? capturedCheck.iso
+        : new Date(file.lastModified || Date.now()).toISOString();
     setSaving(true);
     try {
       const id = crypto.randomUUID();
-      const blob = await downscaleImage(photo);
+      const blob = await downscaleImage(file);
       await addToOutbox({
         id,
         photo: blob,
-        photoName: blob.type === 'image/jpeg' ? `${id}.jpg` : photo.name,
+        photoName: blob.type === 'image/jpeg' ? `${id}.jpg` : file.name,
         fields: {
           id,
-          capturedAt: new Date(photo.lastModified || Date.now()).toISOString(),
+          capturedAt: taken,
           lat: location.lat,
           lon: location.lon,
           accuracyM: location.accuracyM,
@@ -150,31 +192,38 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
       </header>
 
       <section className={styles.photo} aria-label="Photo">
-        {preview ? (
+        {preview && !previewFailed ? (
           // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
-          <img src={preview} alt="Captured photo preview" className={styles.preview} />
+          <img
+            src={preview}
+            alt="Captured photo preview"
+            className={styles.preview}
+            onError={() => setPreviewFailed(true)}
+          />
         ) : (
-          <div className={styles.placeholder}>No photo yet</div>
+          <div className={styles.placeholder}>
+            {photo ? `${photo.file.name} (no preview in this browser)` : 'No photo yet'}
+          </div>
         )}
         <div className={styles.photoActions}>
           <label className={styles.primary} onClick={startLocating}>
-            {photo ? 'Retake' : 'Take photo'}
+            {photo?.origin === 'camera' ? 'Retake' : 'Take photo'}
             <input
               type="file"
               accept="image/jpeg,image/png,image/heic,image/heif,image/webp"
               capture="environment"
               className="visually-hidden"
-              onChange={onFile}
+              onChange={(e) => onFile('camera', e)}
               data-testid="camera-input"
             />
           </label>
-          <label className={styles.secondary} onClick={startLocating}>
-            Choose from library
+          <label className={styles.secondary}>
+            Choose from gallery or files
             <input
               type="file"
               accept="image/jpeg,image/png,image/heic,image/heif,image/webp"
               className="visually-hidden"
-              onChange={onFile}
+              onChange={(e) => onFile('chosen', e)}
               data-testid="library-input"
             />
           </label>
@@ -188,8 +237,17 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
 
       <section className={`${styles.location} flow`} aria-label="Location">
         <h2 className={styles.sectionTitle}>Location</h2>
-        {loc.phase === 'idle' && <p className={styles.muted}>Located when you take the photo.</p>}
-        {loc.phase === 'locating' && <p className={styles.muted}>Finding your location…</p>}
+        {chosen && (
+          <ManualLocation value={coordinates} onChange={setCoordinates}>
+            {(value, onPin) => <PinMap value={value} styleUrl={mapStyleUrl} onChange={onPin} />}
+          </ManualLocation>
+        )}
+        {!chosen && loc.phase === 'idle' && (
+          <p className={styles.muted}>Located when you take the photo.</p>
+        )}
+        {!chosen && loc.phase === 'locating' && (
+          <p className={styles.muted}>Finding your location…</p>
+        )}
         {outcome?.kind === 'fix' && (
           <p data-testid="location-fix">Device location, ±{Math.round(outcome.fix.accuracyM)} m</p>
         )}
@@ -215,6 +273,14 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
           </>
         )}
       </section>
+
+      {chosen && (
+        <CapturedAtField
+          draft={capturedAt}
+          check={capturedCheck}
+          onChange={(local) => setCapturedAt({ local, source: 'owner' })}
+        />
+      )}
 
       <section className="flow" aria-label="Remark">
         <label htmlFor="remark" className={styles.sectionTitle}>

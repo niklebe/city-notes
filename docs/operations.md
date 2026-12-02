@@ -99,6 +99,9 @@ How to run:
 1. **iOS standalone geolocation prompt.** On an iPhone, open the site in Safari, add it to the Home Screen, sign in, and start a capture so the location prompt appears; allow it. Close the app fully (swipe it away), reopen it from the Home Screen and start another capture. Repeat after a phone restart. Record whether iOS asks again each launch, once per day, or never.
 2. **Android EXIF on camera captures.** In Chrome on Android, open the installed app and take a photo with the capture button (camera, not gallery). Before upload, the app reads the file; check in the browser dev tools (remote debugging) or by downloading the original from the bucket whether the JPEG still contains GPS EXIF. Informational only: the app uses the device fix, not EXIF.
 3. **iOS map performance.** On an iPhone in Safari, open the map with about 50 City Notes visible (or the 2,000-point fixture once it exists), pan and pinch-zoom for 30 seconds. Record whether panning stays smooth, whether markers and clusters keep their size, and whether the page ever reloads.
+4. **Gallery photos on iPhone and Android.** In the installed app, tap "Choose from gallery or files" and pick an older photo taken with the same phone (on the iPhone, one stored as HEIC). Record whether Captured at is prefilled from the photo or from the file's date, and whether the City Note uploads and gets through Analysis (its Status in the review queue, or on the wall). Known on 2026-12-02: the worker cannot decode an HEVC HEIC, so one that arrives unconverted ends in `needs-review` as `unreadable_photo`; a HEIC that the phone's browser converts to JPEG before upload is fine.
+
+This gallery/files path is also the way to capture from a desktop browser: the coordinates are typed, pasted or pinned, and the desktop's own location is never used. "Take photo" on a desktop opens a file dialog but records the desktop's location, so do not use it there.
 
 | # | Check | Device / OS / browser | Date | Result | Notes |
 |---|---|---|---|---|---|
@@ -107,6 +110,8 @@ How to run:
 | 3 | iOS Safari: map with ~50 markers smooth and correctly scaled? | | | | |
 | 4 | Android Chrome: "Install app", then launch from the home screen: opens standalone (no browser bar) on the capture screen when signed in? | | | | |
 | 5 | iOS Safari: "Add to Home Screen", then launch: opens standalone on the capture screen when signed in? | | | | |
+| 6 | iPhone gallery photo (HEIC): date prefills from the photo? Uploads and gets through Analysis? | | | | |
+| 7 | Android gallery photo: date prefills from the photo? Uploads and gets through Analysis? | | | | |
 
 ## Pipeline cost and disagreement
 

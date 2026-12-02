@@ -1,0 +1,85 @@
+'use client';
+// @feature City Note Capture (city-note-capture)
+// Location of a photo chosen from the gallery or files: latitude and longitude fields kept in step
+// with a pin map, with a warning (not a block) for points outside Athens.
+import { isInAthensArea } from '@ra/core/geo';
+import type { ReactNode } from 'react';
+import { formatCoordinate, parseCoordinate, splitPair, type Axis } from '@/lib/capture/coordinates';
+import styles from './capture.module.css';
+
+export type CoordinateText = Record<Axis, string>;
+type Point = { lat: number; lon: number };
+
+const FIELDS = [
+  { axis: 'lat', label: 'Latitude', limit: 90 },
+  { axis: 'lon', label: 'Longitude', limit: 180 },
+] as const;
+
+/** The point both fields describe, or null while either is empty or invalid. */
+export function readPoint(text: CoordinateText): Point | null {
+  const lat = parseCoordinate(text.lat, 'lat');
+  const lon = parseCoordinate(text.lon, 'lon');
+  return lat.kind === 'ok' && lon.kind === 'ok' ? { lat: lat.value, lon: lon.value } : null;
+}
+
+export function ManualLocation({
+  value,
+  onChange,
+  children,
+}: {
+  value: CoordinateText;
+  onChange: (next: CoordinateText) => void;
+  /** Renders the pin map. */
+  children: (point: Point | undefined, onPin: (p: Point) => void) => ReactNode;
+}) {
+  const point = readPoint(value);
+
+  const onPaste = (e: React.ClipboardEvent) => {
+    const pair = splitPair(e.clipboardData.getData('text'));
+    if (!pair) return;
+    e.preventDefault();
+    onChange(pair);
+  };
+
+  return (
+    <>
+      <p className={styles.muted}>
+        Type the coordinates, paste “lat, lon” into either field, or tap the map.
+      </p>
+      <div className={styles.coordinates}>
+        {FIELDS.map(({ axis, label, limit }) => {
+          const invalid = parseCoordinate(value[axis], axis).kind === 'invalid';
+          return (
+            <div key={axis} className={styles.field}>
+              <label htmlFor={axis}>{label}</label>
+              <input
+                id={axis}
+                className={styles.input}
+                inputMode="decimal"
+                autoComplete="off"
+                value={value[axis]}
+                aria-invalid={invalid}
+                aria-describedby={invalid ? `${axis}-error` : undefined}
+                onChange={(e) => onChange({ ...value, [axis]: e.target.value })}
+                onPaste={onPaste}
+              />
+              {invalid && (
+                <p id={`${axis}-error`} role="alert" className={styles.error}>
+                  {label} must be a number from -{limit} to {limit}.
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {point && !isInAthensArea(point.lon, point.lat) && (
+        <p role="status" className={styles.warning}>
+          This point is outside Athens. Are latitude and longitude swapped? You can still save.
+        </p>
+      )}
+      {children(point ?? undefined, (p) =>
+        onChange({ lat: formatCoordinate(p.lat), lon: formatCoordinate(p.lon) }),
+      )}
+    </>
+  );
+}

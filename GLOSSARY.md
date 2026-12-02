@@ -97,7 +97,7 @@ The City of Athens Municipal Community (Δημοτική Κοινότητα, 1st
 _Avoid_: Region, ward, municipality
 
 **Captured at**:
-The device time when the photo was taken. The City Note's public date.
+When the photo was taken: the device time for a camera photo; for a photo chosen from the gallery or files, the capture time recorded in the photo, or else the file's date, which the Owner can correct before saving (in Athens time). The City Note's public date.
 _Avoid_: Created at, date, taken at
 
 **Uploaded at**:
