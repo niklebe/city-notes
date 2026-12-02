@@ -14,7 +14,7 @@
 
 ## 3. Languages and data model
 
-- [ ] 3.1 Turn Taxonomy and Origin labels (and Attribute labels wherever they are defined) into per-code maps and add the test that every shipped city's languages have a complete pack; verify unit tests pass
+- [ ] 3.1 Turn Taxonomy and Origin labels (and Attribute labels wherever they are defined) into per-code maps and add the test that every shipped city's languages have a complete pack, Owner catalogue included; verify unit tests pass
 - [ ] 3.2 Add the migration of design D4 and D5 (JSONB values with backfill, `deployment`, `site_language`, new trigger and view) and update `schema.ts`; verify an integration test migrates a database holding Greek and English rows and reads the same text from the new columns
 - [ ] 3.3 Make the migrator check the city, seed `site_language` and `category_name` and reindex; verify integration tests for adopting an existing database, refusing a changed city and refusing an unknown search config
 - [ ] 3.4 Update search, filters, public queries, Owner review, `publishNote` and Overrides to per-language values and the city time zone; verify the browse and owner-review integration tests pass, including accent-less Greek search and an English-only fixture city
@@ -28,7 +28,7 @@
 
 ## 5. Web app
 
-- [ ] 5.1 Drive locales, proxy, cache rules, locale switch, `pick` and date formatting from the City Entry; verify unit tests for one, two and three languages, including the fallback order and an unoffered path
+- [ ] 5.1 Drive locales, proxy, public and Owner cache rules, service worker matcher, offline page, locale switch, `pick` and date formatting from the City Entry; verify unit tests for one, two and three languages, including the fallback order and an unoffered path
 - [ ] 5.2 Take site name, short name, tagline, city name, credits, manifest, metadata and Owner titles from the entry, and hide the place filter and credit without places; verify the PWA e2e test sees "Ridiculous Athens"
 - [ ] 5.3 Take map views, pin start, time zone and the out-of-area and Captured at wording from the entry, and render the review form's Caption and Joke fields per Site Language; verify component tests and `pnpm test:e2e` pass
 
@@ -43,7 +43,7 @@
 ## 7. Integration
 
 - [ ] 7.1 Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test:all` and `pnpm test:e2e`; verify all pass
-- [ ] 7.2 Start a second stack for `athens` with data migrated from before the change, and one for a scratch English-only city on a fresh database; verify wall, map, detail, search and capture in both, then remove the stacks with `down -v`
+- [ ] 7.2 Start a second stack for `athens` with data migrated from before the change, and one for a scratch English-only city on a fresh database; verify wall, map, detail, search, capture and the other Owner screens in both, then remove the stacks with `down -v`
 - [ ] 7.3 Verify neutrality: `git grep -niE 'athens|greek|europe/' -- apps packages` shows only language packs, tests, fixtures and applied migrations
 - [ ] 7.4 Check the `@feature` tags on all touched files (new capability tag `City Configuration (city-configuration)`) and run `graphify update .`
 

@@ -14,7 +14,7 @@ Constraints: the web app prerenders with `cacheComponents`; client components ne
 
 **Goals:** one typed file to describe a city; languages as data from database to prompt; behaviour of the Athens site unchanged apart from the spelling; proof of neutrality through a second, test-only city.
 
-**Non-Goals:** several cities in one deployment; choosing a city at web runtime; translating Owner screens; right-to-left layout; per-city icons, theme or Taxonomy; changing place levels or fixing the known merge of the two Πλατεία Αττικής neighbourhoods (left to `group-city-notes-by-places-and-address`).
+**Non-Goals:** several cities in one deployment; choosing a city at web runtime; right-to-left layout; per-city icons, theme or Taxonomy; changing place levels or fixing the known merge of the two Πλατεία Αττικής neighbourhoods (left to `group-city-notes-by-places-and-address`).
 
 ## Decisions
 
@@ -45,9 +45,9 @@ Alternatives: YAML or JSON (needs a loader for the client bundle, no types or co
 Alternative: render everything per request so one image serves any city. Rejected: it gives up prerendering (ADR 0001, cache policy) for a case that does not exist.
 
 ### D3. A language pack plus a list in the entry
-A language is supported when it has: an entry in `languages`, an interface catalogue `apps/web/lib/i18n/messages/<code>.ts`, and Category, Origin and Attribute labels in `taxonomy.ts` (`Record<code, string>`). Catalogue strings that mention the site or city become functions of the City Entry's text. A test checks every shipped city against these. So a new city in known languages is configuration only; a new language is a language pack.
+A language is supported when it has: an entry in `languages`, interface catalogues for public and Owner screens (`apps/web/lib/i18n/messages/<code>.ts` and `owner.<code>.ts`), and Category, Origin and Attribute labels in `taxonomy.ts` (`Record<code, string>`). Catalogue strings that mention the site or city become functions of the City Entry's text. A test checks every shipped city against these. So a new city in known languages is configuration only; a new language is a language pack.
 
-`LOCALES` becomes the city's list. The proxy matcher excludes only non-page routes, and the function passes through paths that start with a configured code. Cache rules build the `:locale(…)` pattern from the list. The switch is a link for two languages, a short list for more, nothing for one. `pick(locale, values)` falls back to default, then any.
+`LOCALES` becomes the city's list. The proxy matcher excludes only non-page routes, and the function passes through paths that start with a configured code. Cache rules build the `:locale(…)` pattern from the list. The Owner redirects, the private cache rules for `/{code}/owner`, the service worker matcher and the offline page, which `localise-owner-screens` builds for `el` and `en`, are driven by the same list. The switch is a link for two languages, a short list for more, nothing for one. `pick(locale, values)` falls back to default, then any.
 
 ### D4. Per-language values become JSONB
 New migration: `judgement.caption`, `judgement.joke`, `city_note.override_caption`, `city_note.override_joke`, `district.names`, `neighbourhood.names` and `category_name.names` are JSONB maps keyed by code; the `_el`/`_en` columns are backfilled into them and dropped. `public_city_note` and the search trigger are recreated. This rewrites stored Judgement rows once, a change of shape only; ADR 0004's append-only rule is unaffected.

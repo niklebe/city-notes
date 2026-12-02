@@ -46,7 +46,7 @@ The site name, taglines, city name, installed app names, social preview text and
 - **THEN** the page title and header read "Ridiculous Athens"
 
 ### Requirement: Site Languages are configured
-A City Entry SHALL list one or more Site Languages and one default among them. The public interface, its URLs and the language switch SHALL offer exactly those languages. The switch SHALL be absent when there is only one.
+A City Entry SHALL list one or more Site Languages and one default among them. The public and Owner interface, their URLs and the language switch SHALL offer exactly those languages. The switch SHALL be absent when there is only one.
 
 #### Scenario: Single-language city
 - **WHEN** an entry lists only English
