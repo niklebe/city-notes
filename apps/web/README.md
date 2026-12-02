@@ -1,0 +1,131 @@
+# @ra/web
+
+The web app of Rediculous Athens: a Next.js 16 PWA that serves the Owner's capture and review screens, the public photo wall, map and detail pages, the feedback board, the photo variants, and the internal routes the worker and Coolify call. All rules and queries come from [`@ra/core`](../../packages/core/README.md); this app is the HTTP layer around them.
+
+How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). Local setup: [docs/development.md](../../docs/development.md).
+
+> **Next.js 16 differs from older versions** (for example `proxy.ts` replaces `middleware.ts`, and caching uses `'use cache'` with Cache Components). Read [`AGENTS.md`](AGENTS.md) and the vendored docs in [`docs/vendor/nextjs/`](../../docs/vendor/nextjs/) before changing framework code.
+
+## Routes
+
+**Public** (cached, under a locale; [browse-map-and-list](../../openspec/specs/browse-map-and-list/spec.md), [feedback-board](../../openspec/specs/feedback-board/spec.md)):
+
+| Route | What |
+|---|---|
+| `/` and any path without a locale | Redirect to `/el` or `/en` by cookie or `Accept-Language` ([`proxy.ts`](proxy.ts)) |
+| `/[lang]` | The photo wall and the map, with filters and search |
+| `/[lang]/notes/[id]` | One City Note: photo, Caption, Joke, mini map, social preview metadata |
+| `/[lang]/feedback` | The feedback board: approved Suggestions, votes, the Suggestion form with Turnstile |
+| `GET /api/notes` | Further wall pages for endless scroll (`?{filters}&page=N`) |
+| `GET /api/map` | The GeoJSON feed for the map |
+| `GET /img/{id}/{w}.webp` | A photo variant (w = 320, 800, 1600) streamed from the private bucket |
+| `POST /api/feedback/suggestions`, `GET`/`POST /api/feedback/votes` | Submit a Suggestion; list and toggle this browser's votes (never cached) |
+
+**Owner** (private, behind the `ra_owner` cookie; route group `app/(owner)/`; [city-note-capture](../../openspec/specs/city-note-capture/spec.md), [city-note-analysis](../../openspec/specs/city-note-analysis/spec.md)):
+
+| Route | What |
+|---|---|
+| `/owner/sign-in` | Enter `OWNER_SECRET`; sets the cookie |
+| `/owner` | Links to the three screens below |
+| `/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox. The PWA's start URL |
+| `/owner/review`, `/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry, move the pin |
+| `/owner/feedback` | Moderate Suggestions |
+| `POST /api/upload` | One multipart upload per City Note from the outbox |
+| `PATCH /api/owner/notes/[id]/location` | Move a City Note's pin |
+| `/~offline` | Offline fallback page, precached by the service worker |
+
+**Internal:**
+
+| Route | Caller |
+|---|---|
+| `GET /api/health` | Coolify and the image's `HEALTHCHECK`: 200 when Redis and Postgres answer, else 503 |
+| `POST /api/internal/revalidate` | The worker after `settle`; bearer `REVALIDATE_SECRET`; drops the `city-notes` and `city-note-{id}` cache tags |
+| `/serwist/sw.js` | The service worker, built from [`app/sw.ts`](app/sw.ts) by Serwist |
+
+## Layout
+
+```
+app/
+  [lang]/            public pages (el, en)
+  (owner)/           Owner pages, sign-in, offline page, Server Actions (actions.ts)
+  api/               route handlers
+  img/[id]/[file]/   the image route
+  serwist/[path]/    service worker build and route
+  manifest.ts        PWA manifest
+  sw.ts              service worker source
+  globals.css        base styles, colour tokens
+  styles/utopia.css  generated fluid type and space tokens (do not edit)
+components/
+  capture/           capture screen, pin map
+  public/            wall, map, filters, tiles, mini map, locale switch
+  feedback/          Suggestion card and form, vote button
+  pwa/               service worker registration
+lib/
+  env.ts             serverEnv(): the validated environment
+  db.ts, redis.ts, storage.ts, queue.ts   lazily created clients
+  public-data.ts     cached public reads ('use cache' + cache tags)
+  cache-headers.ts   the Cache-Control policy for every route group
+  owner.ts           Owner cookie checks for pages, actions and routes
+  feedback.ts        voter cookie, Turnstile and rate-limit wiring
+  image-route.ts     /img variant lookup and streaming
+  map-style.ts       MapLibre layers for City Notes (clusters, colours)
+  maplibre-worker.ts MapLibre worker URL for the bundler
+  capture/           photo downscaling, location, the IndexedDB outbox
+  i18n/              locales and the Greek and English messages
+e2e/                 Playwright tests
+scripts/             gen-utopia.mjs, gen-icons.mjs
+public/icons/        generated PWA icons
+proxy.ts             locale redirect
+instrumentation.ts   validates the environment when the server starts
+```
+
+**Design.** All layout and type use the Utopia fluid scales in `app/styles/utopia.css` (custom properties such as `--step-1`, `--space-m`), and interactive components use Radix Primitives ([ADR 0010](../../docs/adr/0010-utopia-fluid-design-with-radix-primitives.md)). Styles are CSS Modules next to their component.
+
+**Map.** MapLibre GL through react-map-gl, basemap from maptoolkit.org behind a configurable style URL ([ADR 0008](../../docs/adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)). City Notes are drawn as layers, not DOM markers. maptoolkit's attribution must stay visible.
+
+## Configuration
+
+Validated against `webEnvSchema` in [`packages/core/src/env.ts`](../../packages/core/src/env.ts) when the server starts ([`instrumentation.ts`](instrumentation.ts)), and read only on the server through `serverEnv()` in [`lib/env.ts`](lib/env.ts). In development Next.js reads them from `apps/web/.env.local` (copy the root `.env`, see [docs/development.md](../../docs/development.md#3-environment)). Production values and rotation: [docs/operations.md](../../docs/operations.md#secrets).
+
+| Variable | Required | Default |
+|---|---|---|
+| `DATABASE_URL`, `REDIS_URL` | yes | |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS` | yes | |
+| `S3_FORCE_PATH_STYLE` | no | `false` (set `true` for the local S3 gateway) |
+| `REVALIDATE_SECRET` | yes, ≥ 32 characters, same value as the worker | |
+| `OWNER_SECRET` | yes, ≥ 16 characters | |
+| `OWNER_SECRET_VERSION` | no: bump to sign out every Owner device | `1` |
+| `SESSION_KEY` | yes, ≥ 32 characters | |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | yes | |
+| `IP_HASH_SALT` | yes, ≥ 16 characters | |
+| `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | no | the maptoolkit.org light and dark styles |
+| `SITE_URL` | no: public origin for absolute `og:image` links | `http://localhost:3000` |
+| `BUILD_REVISION` | no, build time only: versions the precached offline page | a random id |
+
+The code reads the `NEXT_PUBLIC_*` values only on the server, through `serverEnv()`, and passes them to client components as props. So they should take effect at runtime like the others, without a rebuild. This is **not yet verified** against a built image. [docs/operations.md](../../docs/operations.md#secrets) still calls them build-time values; check which is true before relying on either.
+
+## Commands
+
+Run from the repo root.
+
+| Command | What it does |
+|---|---|
+| `pnpm --filter @ra/web dev` | `next dev` on http://localhost:3000 |
+| `pnpm --filter @ra/web build` | `next build`, standalone output in `.next/standalone` (what the Docker image runs) |
+| `pnpm --filter @ra/web start` | `next start` on a build |
+| `pnpm --filter @ra/web typecheck` | `next typegen`, then `tsc --noEmit` |
+| `pnpm --filter @ra/web lint` | ESLint |
+| `pnpm --filter @ra/web gen:tokens` | Regenerate `app/styles/utopia.css` from `scripts/gen-utopia.mjs`; run `pnpm format` afterwards |
+| `pnpm --filter @ra/web gen:icons` | Regenerate `public/icons/*.png` from the SVG in `scripts/gen-icons.mjs` |
+| `pnpm test:e2e` (or `pnpm --filter @ra/web test:e2e`) | `next build`, then Playwright on port 3400 against the compose stack; see [docs/development.md](../../docs/development.md#checks) |
+
+Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm test`.
+
+## Dependencies
+
+- **Postgres** (all reads and writes), **Redis** (queueing `ingest`, rate limits) and the **photos bucket** (originals on upload, variants for `/img`).
+- **Cloudflare Turnstile** (server-side token check on Suggestions).
+- **maptoolkit.org**, loaded by the browser, not the server.
+- The **worker** does the Analysis and calls back to `/api/internal/revalidate`.
+
+The Docker image is the `web` target of the root [`Dockerfile`](../../Dockerfile).

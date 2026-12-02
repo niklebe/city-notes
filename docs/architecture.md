@@ -1,0 +1,155 @@
+# Architecture
+
+How Rediculous Athens fits together: the services, what each package owns, and how a City Note travels from the Owner's phone to the public wall and map. Behaviour is specified in [`openspec/specs/`](../openspec/specs/), the reasons behind each choice are in the [ADRs](adr/), and terms are defined in the [glossary](../GLOSSARY.md). This document explains; where it and a spec disagree, the spec wins.
+
+## Services
+
+```mermaid
+flowchart LR
+  owner([Owner phone<br/>PWA])
+  viewer([Viewers])
+  subgraph cf[Cloudflare]
+    edge[CDN cache<br/>+ Turnstile]
+    tunnel[Tunnel]
+  end
+  subgraph server[Hetzner server, Coolify]
+    web[web<br/>Next.js]
+    worker[worker<br/>BullMQ]
+    pg[(Postgres<br/>+ PostGIS)]
+    redis[(Redis<br/>AOF, noeviction)]
+  end
+  s3[(Hetzner Object Storage<br/>ra-photos, ra-backups)]
+  jev[Jev L1<br/>thejevai.com gateway]
+  claude[Claude API<br/>Sonnet L2, Haiku L1 fallback]
+  tiles[maptoolkit.org<br/>basemap]
+
+  owner --> edge
+  viewer --> edge
+  edge --> tunnel --> web
+  web --> pg
+  web --> redis
+  web --> s3
+  worker --> pg
+  worker --> redis
+  worker --> s3
+  worker --> jev
+  worker --> claude
+  worker -- revalidate tags --> web
+  viewer -. map tiles .-> tiles
+  owner -. map tiles .-> tiles
+```
+
+Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open inbound port ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)). Postgres is the single system of record ([ADR 0002](adr/0002-postgis-postgres-as-single-system-of-record.md)); Redis holds only queue state and rate-limit counters. Photos live in a private bucket and reach the public only through the web app ([ADR 0007](adr/0007-photos-in-private-hetzner-bucket-served-through-web-app.md)). Browsers fetch the basemap straight from maptoolkit.org ([ADR 0008](adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)).
+
+| Service | Code | Role |
+|---|---|---|
+| `web` | [`apps/web`](../apps/web/README.md) | The Next.js PWA: Owner capture and review, public wall, map and detail pages, feedback board, image route, health check, internal revalidation route |
+| `worker` | [`apps/worker`](../apps/worker/README.md) | Runs the Analysis stages from the BullMQ queue; a small health server on port 8081; no public port |
+| Postgres | `postgis/postgis:17-3.5` | City Notes, Triage and Judgement rows, places, Suggestions and Votes, search index |
+| Redis | `redis:7.4` | The `analysis` queue, the daily L2 call counter, rate-limit windows |
+| Object Storage | Hetzner, `fsn1` | Originals, WebP variants and analysis JPEGs in `ra-photos`; database dumps in `ra-backups` |
+
+## Packages
+
+The repo is one pnpm workspace ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)).
+
+- **[`packages/core`](../packages/core/README.md)** (`@ra/core`) owns everything both apps share: the Drizzle schema and migrations, the environment schemas, storage keys and the S3 client, the queue names and job ids, the Analysis stages and model adapters, the Taxonomy, the public read queries, Owner review actions, feedback board rules, Owner session signing, rate limiting and the health check. It has no HTTP layer.
+- **[`apps/web`](../apps/web/README.md)** (`@ra/web`) is the HTTP layer: pages, route handlers, Server Actions, caching, the service worker, and the browser-side capture outbox. It calls into `@ra/core` for every rule and query.
+- **[`apps/worker`](../apps/worker/README.md)** (`@ra/worker`) is a thin process: it reads its environment, builds the model adapters and storage from `@ra/core`, and starts the Analysis worker and the health server.
+
+## The path of a City Note
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant P as Owner phone
+  participant W as web
+  participant S as Object Storage
+  participant DB as Postgres
+  participant Q as Redis queue
+  participant K as worker
+  participant M as Jev / Claude
+
+  P->>P: photo, device fix, Remark → IndexedDB outbox
+  P->>W: POST /api/upload (multipart, id from the phone)
+  W->>S: original
+  W->>DB: insert City Note (status uploaded)
+  W->>Q: ingest job
+  W-->>P: 2xx, outbox entry cleared
+  K->>Q: take ingest
+  K->>S: WebP variants 320/800/1600, analysis JPEG
+  K->>DB: phash, quality flags, Neighbourhood, near-duplicate (status analysing)
+  K->>M: triage (L1): Jev, Haiku if Jev fails
+  K->>DB: Triage row
+  K->>M: judge (L2): Sonnet structured output
+  K->>DB: Judgement row (Category, Caption, Joke, el + en)
+  K->>DB: settle (L3): published or needs-review
+  K->>W: POST /api/internal/revalidate {tags}
+```
+
+**Capture** ([city-note-capture spec](../openspec/specs/city-note-capture/spec.md)). The capture screen (`/owner/capture`) downscales the photo on the phone to at most 2048 px, takes the device location (or a pin the Owner places), and writes the City Note to an IndexedDB outbox before any network attempt. The outbox uploads on save, when the app becomes visible and when the network returns; it does not rely on Background Sync. The City Note id is generated on the phone, so a repeated upload is idempotent. `POST /api/upload` checks the Owner cookie, validates the fields, stores the original in the bucket, inserts the City Note and queues `ingest`, then returns; Analysis happens later in the worker.
+
+**Analysis** ([city-note-analysis spec](../openspec/specs/city-note-analysis/spec.md)). One BullMQ queue, `analysis`, carries four staged jobs ([ADR 0003](adr/0003-postgres-status-is-truth-staged-disposable-jobs.md)). Each stage stores its result in Postgres before queueing the next, so a retried or requeued stage skips work already done. Job ids are deterministic (`{noteId}_{stage}_{promptVersion}_{taxonomyVersion}`), so queueing twice is harmless.
+
+| Stage | Layer | What it does | Code |
+|---|---|---|---|
+| `ingest` | L0 | No model call. WebP variants with EXIF stripped, the analysis JPEG, a perceptual hash, darkness and blur flags, Neighbourhood and District from the PostGIS polygons, and a link to a near-duplicate within 30 m | `pipeline/ingest.ts`, `pipeline/image.ts` |
+| `triage` | L1 | Typed questions to Jev (problem visible, family, faces, plates, Attributes) with calibrated probabilities; Haiku answers the same questions if Jev fails. A confident "no problem" skips L2. If both fail, L1 is "not checked" and L2 still runs | `pipeline/triage.ts`, `analysis/jev.ts`, `analysis/fallback.ts` |
+| `judge` | L2 | One Sonnet structured-output call under a daily cap (`L2_DAILY_CAP`), giving the Category, Severity, Ridiculousness, a confidence and the bilingual Caption and Joke. Invalid output or a refusal is retried once, then stored as an errored Judgement | `pipeline/judge.ts`, `analysis/anthropic.ts` |
+| `settle` | L3 | Publishes when L1's family fits L2's Category and L2 is not low-confidence; otherwise sets `needs-review` with a reason. Then drops the cached public data | `pipeline/settle.ts` |
+
+Paths are under `packages/core/src/`. Triage and Judgement rows are append-only; the Owner's corrections go into Override columns on the City Note ([ADR 0004](adr/0004-append-only-triage-and-judgement-with-override-columns.md)). L2 owns the Category, Jev is the second opinion ([ADR 0005](adr/0005-layered-analysis-jev-second-opinion-sonnet-owns-category.md)), and the Taxonomy and Attributes are closed and versioned in `taxonomy.ts` and `versions.ts` ([ADR 0006](adr/0006-closed-versioned-taxonomy-and-attributes.md)). The model adapters implement provider-agnostic interfaces (`analysis/types.ts`), so a model change is configuration.
+
+**Failures.** A stage that throws (network errors, 5xx, a refused API key) is retried after 1, 3, 8 and 18 minutes; when the fifth attempt fails too, the City Note becomes `failed` with the reason `retries_exhausted:<kind>`. After a 429 the next attempt waits at least as long as the provider asks. Every 5 minutes a `sweep` job requeues City Notes stuck in `uploaded` or `analysing` whose next stage has no live job, so a lost job or a Redis restart never strands one.
+
+```mermaid
+stateDiagram-v2
+  [*] --> uploaded: POST /api/upload
+  uploaded --> analysing: ingest
+  analysing --> published: settle, layers agree
+  analysing --> needs_review: settle, review reason
+  analysing --> failed: retries exhausted
+  needs_review --> published: Owner publishes or sets a Category
+  failed --> analysing: Owner retries
+  needs_review --> analysing: Owner retries
+```
+
+**Review and publish.** `/owner/review` lists City Notes that need review, failed, or have low confidence (`owner-review.ts`). The Owner can override generated fields (the generated values stay in their Judgement rows), publish, hide or unhide, move the pin (`PATCH /api/owner/notes/{id}/location`, which recomputes Neighbourhood and District), or retry Analysis as a new run with fresh job ids (earlier Triage and Judgement rows stay; Overrides are kept).
+
+**Revalidation.** The public pages read through Next.js `'use cache'` functions tagged `city-notes` and `city-note-{id}` (`apps/web/lib/public-data.ts`). When `settle` finishes, the worker POSTs the tags to `/api/internal/revalidate` with `REVALIDATE_SECRET` as a bearer token, and the route calls `revalidateTag` for each, so the next request renders fresh data. Owner review actions drop the same tags directly. The cache lifetime of a few minutes is the backstop if a call is lost.
+
+## Browsing and images
+
+[browse-map-and-list spec](../openspec/specs/browse-map-and-list/spec.md).
+
+- **Locales.** Public pages live under `/el` and `/en`. `proxy.ts` redirects any other public path by the remembered cookie or `Accept-Language`; the redirect is never cached.
+- **Pages.** `/[lang]` is the wall and the map (one view, toggled), `/[lang]/notes/[id]` the detail page with a mini map and social preview metadata, `/[lang]/feedback` the board.
+- **Data.** Every public read goes through the `public_city_note` view (`packages/core/src/browse/queries.ts`), so the visibility rule (published, not Hidden, Overrides applied, no private fields) lives in one place. Search is Postgres full-text plus trigram typo matching in both languages, kept up to date by a trigger ([ADR 0011](adr/0011-search-maintained-in-postgres-by-trigger.md)).
+- **Map.** MapLibre GL through react-map-gl, with the basemap style URL from `NEXT_PUBLIC_MAP_STYLE_LIGHT`/`_DARK`. City Notes come from `/api/map`, one compact cached GeoJSON feed for the active filters, drawn as clustered circle layers coloured by Category Origin (`apps/web/lib/map-style.ts`), not DOM markers, so thousands of points stay smooth on phones.
+- **Images.** `/img/{id}/{w}.webp` (w = 320, 800 or 1600) is the only public way to a photo. It streams the variant from the private bucket; originals and analysis JPEGs have no route. A given URL never changes, so it is served `immutable` and Cloudflare keeps it.
+
+## Feedback board
+
+[feedback-board spec](../openspec/specs/feedback-board/spec.md), [ADR 0009](adr/0009-moderated-anonymous-feedback-board.md).
+
+Viewers suggest roadmap items without an account. `POST /api/feedback/suggestions` checks a Turnstile token and a rate limit (3 per IP per hour) and stores the Suggestion as pending, with a salted hash of the IP, never the IP itself. The Owner approves, rejects or merges it into another at `/owner/feedback`, and can set a roadmap status and a public response. Votes (`POST /api/feedback/votes`) are tied to a random first-party `ra_voter` cookie and limited to 60 per IP per hour. Rules and queries are in `packages/core/src/feedback.ts`.
+
+## Caching
+
+The policy lives in one table, `CACHE_RULES` in [`apps/web/lib/cache-headers.ts`](../apps/web/lib/cache-headers.ts), applied through `next.config.ts` and repeated by the route handlers:
+
+| Routes | `Cache-Control` |
+|---|---|
+| Owner pages and APIs, writes, `/api/internal/*`, `/api/health`, the `/` locale redirect | `private, no-store` |
+| Public pages under `/el` and `/en`, `/api/map`, `/api/notes` | `public, s-maxage=60, stale-while-revalidate=300` |
+| `/img/*` | `public, max-age=31536000, immutable` |
+
+Cloudflare caches what the app marks public and must bypass its cache when the `ra_owner` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages, APIs or image variants.
+
+## Owner authentication
+
+There is one Owner and no user accounts. `/owner/sign-in` compares the submitted secret with `OWNER_SECRET` in constant time; five wrong attempts per IP in 15 minutes lock it for the rest of the window (`packages/core/src/owner-signin.ts`, Redis-backed). On success the web app sets `ra_owner`, an HttpOnly cookie valid for a year, holding a token HMAC-signed with `SESSION_KEY` and stamped with `OWNER_SECRET_VERSION` (`packages/core/src/auth.ts`). Every Owner page, Server Action and route handler verifies it (`apps/web/lib/owner.ts`). Bumping `OWNER_SECRET_VERSION` signs out every device.
+
+## Configuration and startup
+
+Each process validates its environment at startup against `webEnvSchema` or `workerEnvSchema` (`packages/core/src/env.ts`) and exits on the first problem, so a misconfigured deploy never turns healthy. In the Docker images, both entrypoints first run the bundled migrator (`packages/core/dist/migrate.js`), which applies migrations under a Postgres advisory lock and seeds the City of Athens place polygons; a failed migration stops the container before it serves. Both expose a health check that pings Redis and Postgres: `GET /api/health` on web, `GET /health` on port 8081 on the worker.

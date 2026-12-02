@@ -1,0 +1,137 @@
+# Rediculous Athens
+
+A public, comedic gallery of everyday infrastructure problems in Athens city centre. (The name is spelled this way on purpose.)
+
+The Owner photographs each problem from a phone PWA, recording it as a City Note. A worker runs a layered Analysis on it: deterministic checks, a Triage by the Jev model, a Judgement by Claude Sonnet, and an agreement check. The Analysis sets the Category and writes a Caption and a Joke in Greek and English. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board.
+
+**Status:** the foundation is built and runs locally. The site is **not deployed yet**: the deployment steps below have not been carried out and are untested until the go-live change.
+
+## Services
+
+```mermaid
+flowchart LR
+  phone([Owner phone]) --> cf[Cloudflare<br/>CDN + Tunnel]
+  viewers([Viewers]) --> cf
+  cf --> web
+  subgraph server[One Hetzner server, Coolify]
+    web[web] --> pg[(Postgres + PostGIS)]
+    web --> redis[(Redis)]
+    worker[worker] --> pg
+    worker --> redis
+    worker -- revalidate --> web
+  end
+  web --> s3[(Object Storage)]
+  worker --> s3
+  worker --> models[Jev, Claude API]
+```
+
+| Service | What it does | Code |
+|---|---|---|
+| `web` | Next.js PWA: Owner capture and review, public wall, map and detail pages, feedback board, photo variants at `/img/{id}/{w}.webp`, health check | [`apps/web`](apps/web/README.md) |
+| `worker` | BullMQ worker running the Analysis stages `ingest → triage → judge → settle`; health check on port 8081, no public port | [`apps/worker`](apps/worker/README.md) |
+| Postgres + PostGIS | The single system of record | schema in [`packages/core`](packages/core/README.md) |
+| Redis | Queue state and rate limits only (AOF, `noeviction`) | |
+
+External services:
+
+| Service | Used for |
+|---|---|
+| Hetzner Cloud and Object Storage | The server; the private `ra-photos` and `ra-backups` buckets |
+| Coolify | Builds and runs the containers, Postgres, Redis and backups on the server |
+| Cloudflare | DNS, the Tunnel (the only way in), CDN cache, Turnstile on the feedback board |
+| Jev via the thejevai.com gateway | L1 Triage |
+| Claude API | L2 Judgement (Sonnet) and the L1 fallback (Haiku) |
+| maptoolkit.org | The basemap, loaded by the browser |
+
+How a City Note travels through all this: [docs/architecture.md](docs/architecture.md).
+
+## Repository layout
+
+```
+apps/web/          Next.js web app (PWA)                     → apps/web/README.md
+apps/worker/       Analysis worker                           → apps/worker/README.md
+packages/core/     shared domain code, schema, migrations    → packages/core/README.md
+docker/            image entrypoints (migrate, then start)
+scripts/db/        backup, restore and restore rehearsal
+Dockerfile         one file, two targets: web and worker
+compose.dev.yml    local Postgres, Redis and S3 stand-ins
+docs/              guides, ADRs, runbook, vendored library docs
+openspec/          behaviour specs and changes
+GLOSSARY.md        domain terms
+```
+
+It is one pnpm workspace: `@ra/web`, `@ra/worker` and `@ra/core`.
+
+## Quickstart
+
+Needs Node.js 22, pnpm 9.15 (`corepack enable`) and Docker. The full guide, with what each step does and how to check it: [docs/development.md](docs/development.md).
+
+```sh
+pnpm install
+docker compose -f compose.dev.yml up -d
+
+cp .env.example .env
+# set ANTHROPIC_API_KEY and JEV_API_KEY in .env (placeholders are fine to start)
+cp .env apps/web/.env.local
+
+pnpm --filter @ra/core build
+DATABASE_URL=postgres://ra:ra@localhost:5432/ra pnpm --filter @ra/core exec node dist/migrate.js
+
+pnpm --filter @ra/web dev                                   # terminal 1: http://localhost:3000
+set -a; . ./.env; set +a; pnpm --filter @ra/worker dev      # terminal 2: health on :8081
+```
+
+Sign in as the Owner at http://localhost:3000/owner/sign-in with the `OWNER_SECRET` from `.env`.
+
+## Deployment
+
+> **Not yet carried out.** This is the plan for the go-live change. Writing these docs did not include building and starting the `web` and `worker` images, so check that first. The exact settings, the secrets table, backups and restore are in the runbook, [docs/operations.md](docs/operations.md); each step below links to its section there.
+
+**Prerequisites:** a Hetzner Cloud account (server and Object Storage), a domain you can point at Cloudflare, a Cloudflare account, push access to the GitHub repository, a Claude API key, and a Jev key for the thejevai.com gateway.
+
+**Topology:** one Hetzner server runs Coolify, which builds the two images from the root `Dockerfile` (targets `web` and `worker`) on every push to `main` and runs them next to a Postgres + PostGIS resource and a Redis resource. The server's firewall allows only SSH from your IP; all web traffic arrives through a Cloudflare Tunnel run by a `cloudflared` container. Photos and database dumps go to Hetzner Object Storage in the same location (`fsn1`). See [ADR 0001](docs/adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md).
+
+**Steps, in order:**
+
+1. **Hetzner** ([details](docs/operations.md#1-hetzner)): create the server (4 vCPU / 8 GB, Ubuntu LTS, `fsn1`), a Cloud Firewall allowing only TCP 22 from your IP, and the private buckets `ra-photos` and `ra-backups` with one S3 key pair.
+2. **Coolify** ([details](docs/operations.md#2-coolify)):
+   1. Install Coolify and reach its dashboard through an SSH tunnel.
+   2. Add Postgres (image `postgis/postgis:17-3.5`) and Redis (`appendonly yes`, `maxmemory-policy noeviction`), neither with a public port.
+   3. Add the Hetzner bucket as S3 storage and a daily Postgres backup to `ra-backups`, kept 14 days.
+   4. Connect the GitHub repository.
+   5. Create the `web` app (Dockerfile build pack, target `web`, port 3000, health check `/api/health`, HTTP-to-HTTPS redirect off).
+   6. Create the `worker` app (target `worker`, no domain or port; the image's health check on 8081).
+   Both run the migrator before they start.
+3. **Cloudflare** ([details](docs/operations.md#3-cloudflare)): add the domain, create a Tunnel and run its `cloudflared` service in Coolify, route the hostname to Coolify's proxy, set SSL/TLS to Full and a cache rule that bypasses the cache when the `ra_owner` cookie is present, and create a Turnstile widget.
+4. **Variables** ([secrets table](docs/operations.md#secrets)): set them in each Coolify app, marking the secret ones as Secret. Generate long random values with `openssl rand -base64 48`.
+
+   | App | Required | Optional, with defaults |
+   |---|---|---|
+   | both | `DATABASE_URL`, `REDIS_URL`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS`, `REVALIDATE_SECRET` (same on both) | `S3_FORCE_PATH_STYLE` (`false`, right for Hetzner) |
+   | `web` | `OWNER_SECRET`, `SESSION_KEY`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `IP_HASH_SALT`, `SITE_URL` (the public `https://` origin) | `OWNER_SECRET_VERSION`, `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` |
+   | `worker` | `ANTHROPIC_API_KEY`, `JEV_API_KEY`, `WEB_INTERNAL_URL` (the `web` container's internal URL) | `JEV_BASE_URL`, `L1_MODEL`, `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY`, `HEALTH_PORT` |
+
+   `SITE_URL` has a default (`http://localhost:3000`) but production needs the real origin for social previews. Each app validates its variables at startup and refuses to become healthy if one is missing or malformed.
+
+5. **Verify** ([details](docs/operations.md#4-verify-check-on-go-live)): `https://<domain>/api/health` answers 200 through Cloudflare, the server's IP does not answer on 80 or 443, and the first nightly dump appears in `ra-backups`. Then run the production smoke test and cache check ([operations.md](docs/operations.md#production-smoke-test-and-cache-safety)).
+
+**Backups and restore:** Coolify dumps Postgres nightly to `ra-backups`; photos live only in `ra-photos`. The restore procedure and the restore rehearsal are in [docs/operations.md](docs/operations.md#disaster-recovery).
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [docs/development.md](docs/development.md) | Local setup, checks and tests, generated files, paid scripts, troubleshooting, workflow |
+| [docs/architecture.md](docs/architecture.md) | Services, packages, the path of a City Note, browsing, feedback board, caching, Owner authentication |
+| [docs/operations.md](docs/operations.md) | Deploy runbook, secrets, backups and restore, device tests, pipeline cost |
+| [apps/web/README.md](apps/web/README.md) | The web app: routes, layout, configuration, commands |
+| [apps/worker/README.md](apps/worker/README.md) | The worker: stages, health check, configuration, commands |
+| [packages/core/README.md](packages/core/README.md) | The shared package: layout, exports, database, migrator |
+| [GLOSSARY.md](GLOSSARY.md) | Domain terms (City Note, Remark, Triage, Judgement, Override, ...) |
+| [docs/adr/](docs/adr/) | Architecture decisions and why they were made |
+| [openspec/specs/](openspec/specs/) | How the app behaves: the source of truth for behaviour |
+| [docs/landing-page-copy.md](docs/landing-page-copy.md) | The Owner's draft landing page text |
+| [docs/vendor/](docs/vendor/) | Library and service docs fetched for LLM use (index in [CLAUDE.md](CLAUDE.md)) |
+| [CLAUDE.md](CLAUDE.md) | Instructions for coding agents: stack, workflow, conventions |
+
+The repository has no licence file yet.

@@ -1,0 +1,89 @@
+# @ra/core
+
+The shared domain package of Rediculous Athens. Everything the web app and the worker have in common lives here: the database schema and migrations, the environment schemas, photo storage, the queue, the Analysis stages and model adapters, the Taxonomy, public read queries, Owner review, the feedback board rules, Owner sessions, rate limiting and health checks. It has no HTTP layer and no process of its own.
+
+How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). Local setup: [docs/development.md](../../docs/development.md).
+
+## Layout
+
+```
+src/
+  index.ts            PRODUCT_NAME
+  env.ts              commonEnvSchema, webEnvSchema, workerEnvSchema, parseEnv
+  db/
+    schema.ts         Drizzle tables, enums and the public_city_note view
+    index.ts          createDb (pg Pool + Drizzle)
+    migrate.ts        runMigrations under a Postgres advisory lock
+    migrate-cli.ts    entry point bundled to dist/migrate.js
+  analysis/           provider-agnostic model contracts (types.ts), Jev, Anthropic (Haiku, Sonnet),
+                      fallback, prompts, recorded fixtures for the contract tests
+  pipeline/           the Analysis stages ingest, triage, judge, settle; flow.ts (worker, sweep),
+                      retry.ts (Owner retry), image.ts (variants, phash, quality flags)
+  browse/             filters and public read queries (wall, map feed, detail, search)
+  queues.ts           queue name, stages, deterministic job ids, retry schedule
+  storage.ts          S3 client and object keys (originals, WebP variants, analysis JPEG)
+  upload.ts           accepting an Owner upload
+  owner-review.ts     review queue, Overrides, publish, hide
+  location.ts         Owner pin correction, Neighbourhood lookup
+  feedback.ts         Suggestions, Votes, moderation, Turnstile verifier, IP hashing
+  auth.ts             Owner session token signing and checks
+  owner-signin.ts     the sign-in decision (throttle + constant-time secret check)
+  ratelimit.ts        Redis sliding-window rate limiter and its rules
+  revalidate.ts       worker → web cache invalidation client and request parser
+  taxonomy.ts         Taxonomy v1, problem families, Attributes v1
+  versions.ts         prompt and Taxonomy versions (in every Triage/Judgement and job id)
+  geo.ts              the Athens bounding area
+  places-seed.ts      upsert District and Neighbourhood polygons
+  health.ts           Redis PING + Postgres SELECT 1
+  testing/            Testcontainers helpers for the integration tests
+drizzle/              generated SQL migrations and drizzle-kit metadata
+seed/athens/          City of Athens District and Neighbourhood GeoJSON (CC BY 3.0 GR, "Δήμος Αθηναίων")
+scripts/              run-sample.ts, record-fixtures.ts (call real models, cost money)
+```
+
+## Exports
+
+There is no build step for consumers: `package.json` exports the TypeScript sources, and the apps import them by path.
+
+| Import | Resolves to |
+|---|---|
+| `@ra/core` | `src/index.ts` |
+| `@ra/core/db` | `src/db/index.ts` |
+| `@ra/core/db/<name>` | `src/db/<name>.ts` (e.g. `@ra/core/db/schema`) |
+| `@ra/core/<path>` | `src/<path>.ts` (e.g. `@ra/core/pipeline/flow`, `@ra/core/browse/queries`) |
+
+- **`apps/web`** imports most modules: browse, feedback, storage, queues, upload, owner review, location, auth, sign-in, rate limiting, revalidation, health, env. Next.js compiles them (`transpilePackages` in `apps/web/next.config.ts`).
+- **`apps/worker`** imports the env, db, storage, queues, the Analysis adapters, the pipeline flow, revalidation and health. Its `tsup` build bundles them into `apps/worker/dist/main.js`.
+
+## Database
+
+The schema is in `src/db/schema.ts` (Postgres + PostGIS, ADR 0002). Migrations are generated into `drizzle/` and applied by the bundled migrator.
+
+| Task | Command |
+|---|---|
+| Generate a migration after editing `schema.ts` | `pnpm --filter @ra/core db:generate` |
+| Write a custom migration (views, triggers, extensions) | `pnpm --filter @ra/core exec drizzle-kit generate --custom --name <name>` |
+| Build the migrator | `pnpm --filter @ra/core build` |
+| Apply migrations and seed places | `DATABASE_URL=postgres://ra:ra@localhost:5432/ra pnpm --filter @ra/core exec node dist/migrate.js` |
+
+Review each generated SQL file before committing it. Then apply it locally with the migrator.
+
+## Build output
+
+`pnpm --filter @ra/core build` runs `tsup` and writes one file, `dist/migrate.js`: the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. Both Docker images copy it, together with `drizzle/` and `seed/`, and run it in their entrypoints before the app starts. It reads:
+
+| Variable | Default | |
+|---|---|---|
+| `DATABASE_URL` | required | |
+| `MIGRATIONS_DIR` | `./drizzle` (relative to the working directory) | The images set `/app/migrate/drizzle` |
+| `SEED_DIR` | `./seed/athens` | The images set `/app/migrate/seed/athens` |
+| `SKIP_PLACE_SEED` | unset | `1` skips the place upsert |
+
+## Tests
+
+Tests sit next to the code and run from the repo root (the Vitest config is there):
+
+- `*.test.ts`: unit tests, `pnpm test`.
+- `*.int.test.ts`: integration tests against throwaway Postgres, Redis and S3 containers (`src/testing/`), `pnpm test:integration`; needs Docker.
+
+Check this package alone with `pnpm --filter @ra/core typecheck` and `pnpm --filter @ra/core lint`.

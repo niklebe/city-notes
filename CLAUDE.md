@@ -20,7 +20,10 @@ Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.
 - `GLOSSARY.md`: domain terms (City Note, Remark, Triage, Judgement, ...). Use them, and avoid the synonyms each entry lists. "Sighting", "Note" and "Tone" are retired.
 - `docs/adr/`: lasting decisions. Flag any contradiction explicitly instead of overriding silently.
 - `openspec/specs/`: how the app behaves (the source of truth once changes are archived). Artifact rules live in `openspec/config.yaml`.
-- `docs/operations.md`: deploy, secrets, restore and device-test checklists (once written).
+- `README.md`: what the project is, its services, quickstart, deployment summary and the docs index. Each of `apps/web/`, `apps/worker/` and `packages/core/` has a `README.md` covering that directory's role, layout, configuration and commands.
+- `docs/development.md`: local setup, checks and tests, generated files, paid scripts, troubleshooting and workflow. Update it when a command, env variable or setup step changes.
+- `docs/architecture.md`: how the services and packages fit together and the path of a City Note. Update it when that flow changes.
+- `docs/operations.md`: deploy, secrets, restore and device-test checklists.
 - `docs/landing-page-copy.md`: the Owner's draft landing text, kept verbatim.
 - `docs/archive/`: the pre-OpenSpec plan (old ADRs, wayfinder tickets, the old Analysis contract and glossary, the UI prototype `prototypes/ui-direction.html`, variant C chosen). Reference only, never binding.
 
@@ -44,7 +47,7 @@ A decision that outlives one change also gets an ADR in `docs/adr/` (short, numb
 
 ## Git workflow
 - Commit directly to `main`: OpenSpec planning, implementation and archives alike. Don't open pull requests unless asked.
-- For parallel work, an `openspec-apply-change` may run in a worktree (`git worktree add ../city-notes-<change> -b <change> main`). Merge it back into `main` locally and remove the worktree afterwards.
+- Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> main`), never in the main checkout, because other sessions may be working there at the same time. Merge it back into `main` locally and remove the worktree afterwards.
 
 ## Finishing a task
 Always, without waiting to be asked:
