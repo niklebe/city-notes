@@ -84,3 +84,4 @@ All fetched 2026-12-01 unless noted. Each folder holds the tool's `llms.txt` (as
 - [Serwist](docs/vendor/serwist/): Next.js PWA service worker: getting started (webpack), Turbopack guide, configuring, core `Serwist` class (no llms.txt; HTML converted)
 - [Utopia](docs/vendor/utopia/): fluid type scales, fluid space palette (designing and painting with it), modular scales, the type/space/grid calculators, and the `utopia-core` README (the generator behind `utopia.css`) (no llms.txt; HTML converted)
 - [Radix Primitives](docs/vendor/radix/): introduction, getting started, styling, animation, accessibility; Dialog, Toggle Group, Select, Toast, Popover, Tabs, Checkbox, Slider (no llms.txt; HTML converted)
+- [exifr](docs/vendor/exifr/): the library README (no llms.txt), fetched 2026-12-02: bundles (`lite`), supported formats (no WebP), `pick` and `reviveValues` options
