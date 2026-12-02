@@ -49,8 +49,12 @@ The dashboard SHALL NOT start when the user name or password is missing, or when
 - **THEN** it exits with an error and serves nothing
 
 ### Requirement: Queue dashboard is read-only
-The dashboard SHALL NOT change the queue: it SHALL offer no way to add, retry, promote, edit or remove jobs, or to pause, empty or delete a queue, and SHALL reject such requests even from an authenticated user.
+The dashboard SHALL NOT change the queue: it SHALL offer no way to add, retry, promote, edit or remove jobs, or to pause, empty or delete a queue. A request to do any of these, even from an authenticated user, SHALL be refused or have no effect.
 
 #### Scenario: Write attempt is rejected
 - **WHEN** an authenticated user sends a request that would pause the queue or retry a job
 - **THEN** the request is refused and the queue is unchanged
+
+#### Scenario: Bulk pause changes nothing
+- **WHEN** an authenticated user sends a request to pause or resume all queues
+- **THEN** the queue is unchanged, even if the request is not answered with an error
