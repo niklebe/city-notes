@@ -1,6 +1,6 @@
 # Operations
 
-Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the checks the Owner runs on real devices. The live deploy, production smoke test and Cloudflare cache check belong to a later go-live change; their sections are marked _TODO_.
+Runbook for a city-notes deployment (one city, for example Ridiculous Athens): deploy, secrets, backups and restore, and the checks the Owner runs on real devices. The live deploy, production smoke test and Cloudflare cache check belong to a later go-live change; their sections are marked _TODO_.
 
 ## Deploy
 
@@ -20,9 +20,9 @@ Not yet carried out: the live deploy belongs to a later go-live change. This is 
 4. **S3 storage:** under Storages, add the Hetzner endpoint, region `fsn1`, bucket `city-notes-backups` and the key pair; validate it.
 5. **Backups:** on the Postgres resource, add a backup schedule: daily at 03:00 (`0 3 * * *`), database `city_notes` only (gives a `pg_dump --format=custom` file), S3 enabled with the storage above, **Local copy: delete after S3 upload**, S3 retention **Days to keep: 14**. Run it once by hand and check that the dump appears in `city-notes-backups`.
 6. **GitHub source:** connect the repository through the Coolify GitHub App so pushes to `main` deploy automatically.
-7. **`web` app:** Dockerfile build pack, branch `main`, base directory `/`, Dockerfile `Dockerfile`, build stage target `web`, port 3000, domain `https://<domain>`, health check path `/api/health`. On the Domains page set **Redirect HTTP to HTTPS: Disabled** (the tunnel speaks HTTP to Coolify's proxy). Environment variables: see Secrets below. _Check on go-live:_ the image is the `web` target, not the default last stage (`worker`).
+7. **`web` app:** Dockerfile build pack, branch `main`, base directory `/`, Dockerfile `Dockerfile`, build stage target `web`, port 3000, domain `https://<domain>`, health check path `/api/health`. On the Domains page set **Redirect HTTP to HTTPS: Disabled** (the tunnel speaks HTTP to Coolify's proxy). Environment variables: see Secrets below; `CITY` must be there both at build time (Coolify's build variable) and at run time. _Check on go-live:_ the image is the `web` target, not the default last stage (`worker`).
 8. **`worker` app:** same repository and branch, build stage target `worker`, no domain and no exposed port. The image's own `HEALTHCHECK` (port 8081) tells Coolify whether it is healthy. Set `WEB_INTERNAL_URL` to the `web` app's internal URL on the Coolify network (for example `http://<web-container-name>:3000`).
-9. `web` and `worker` run `migrate.js` before starting (advisory-locked, so whichever starts first migrates; both seed the places). Once `web` is healthy, create the [Owner account](#owner-account).
+9. `web` and `worker` run `migrate.js` before starting (advisory-locked, so whichever starts first migrates; both prepare the database for `CITY`: Site Languages, Category names and places). It refuses a database already prepared for another city. Once `web` is healthy, create the [Owner account](#owner-account).
 10. **`queues` app** (the read-only queue dashboard, [ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)): same repository and branch, Dockerfile build pack, build stage target `queues`, port 3000, domain `https://queues.<domain>`, **Redirect HTTP to HTTPS: Disabled**. Leave Coolify's own health check off: the image's `HEALTHCHECK` applies, and it counts a 401 as healthy. Set only `REDIS_URL`, `BULL_BOARD_USER` and `BULL_BOARD_PASSWORD` (generate it with `openssl rand -base64 48`). The container exits, naming the setting, if one is missing or the password is shorter than 32 characters.
 
 ### 3. Cloudflare
@@ -66,6 +66,7 @@ Every variable in `.env.example`. Production values live only in Coolify's envir
 
 | Variable | App | What it is | How to rotate |
 |---|---|---|---|
+| `CITY` | web (build and run), worker | The City Entry of `cities.config.ts` to serve, for example `athens` | Not secret. Changing it needs a new database and a `web` rebuild |
 | `DATABASE_URL` | web, worker | Internal Postgres URL from the Coolify resource | Change the DB password in Coolify, update both apps, redeploy |
 | `REDIS_URL` | web, worker, queues | Internal Redis URL | Change the Redis password in Coolify, update all three apps, redeploy |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_PHOTOS`, `S3_FORCE_PATH_STYLE` | web, worker | `https://fsn1.your-objectstorage.com`, `fsn1`, `city-notes-photos`, `false` | Not secret |
@@ -76,7 +77,7 @@ Every variable in `.env.example`. Production values live only in Coolify's envir
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile widget keys | Rotate the secret in the Cloudflare dashboard, update, redeploy (the site key is public; it is read at runtime, so updating the variable and redeploying is enough) |
 | `IP_HASH_SALT` | web | Salt for hashed IPs on the feedback board | Changing it only makes old and new hashes incomparable |
 | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | web | maptoolkit style URLs | Not secret; read at runtime, no rebuild needed |
-| `SITE_URL` | web | Public origin, e.g. `https://rediculous.athens.example`. Sign-in is accepted only from it; also the base of `og:image` links | Not secret; change and redeploy |
+| `SITE_URL` | web | Public origin, e.g. `https://notes.example`. Sign-in is accepted only from it; also the base of `og:image` links | Not secret; change and redeploy |
 | `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` | queues | Basic auth for the queue dashboard (password ≥ 32 chars); not the Owner password. Basic auth has no rate limit, so keep the password generated | Generate a new password, update the `queues` app, redeploy; browsers ask again |
 | `ANTHROPIC_API_KEY` | worker | Claude API key (L2, L1 fallback) | Create a new key in the Claude Console, update, redeploy, revoke the old one |
 | `JEV_API_KEY`, `JEV_BASE_URL`, `L1_MODEL` | worker | thejevai.com gateway key now (`typesafe/jev-1.14`); TypeSafe direct later (`https://api.typesafe.ai/v1/systemone`, `jev-1.14.0`) | New key at the provider, update, redeploy |

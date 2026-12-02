@@ -18,7 +18,7 @@
 - [x] 3.2 Add the migration of design D4 and D5 (JSONB values with backfill including the four place tables, renamed address columns and rekeyed lookup names, `deployment`, `site_language`, new trigger and view) and update `schema.ts`; verify an integration test migrates a database holding Greek and English rows with places and addresses and reads the same text from the new columns
 - [x] 3.3 Make the migrator check the city, seed `site_language` and `category_name` and reindex; verify integration tests for adopting an existing database, refusing a changed city and refusing an unknown search config
 - [x] 3.4 Update search, filters, public queries, Owner review, `publishNote` and Overrides to per-language values and the city time zone; verify the browse and owner-review integration tests pass, including accent-less Greek search and an English-only fixture city
-- [ ] 3.5 Write the Athens converter and `fetch-places.sh` under `cities/athens/` and make `seedPlaces` read the neutral format of design D6; verify the seed test reports 66 Municipalities, 124 Districts, 53 Quarters (38 official) and 143 Neighbourhoods with unchanged slugs, that rerunning the converter reproduces the files, and that cities with no places and with two levels seed
+- [x] 3.5 Write the Athens converter and `fetch-places.sh` under `cities/athens/` and make `seedPlaces` read the neutral format of design D6; verify the seed test reports 66 Municipalities, 124 Districts, 53 Quarters (38 official) and 143 Neighbourhoods with unchanged slugs, that rerunning the converter reproduces the files, and that cities with no places and with two levels seed
 - [x] 3.6 Make place assignment follow design D6a; verify the existing Athens place tests pass unchanged and tests cover a city without Municipality boundaries
 - [x] 3.7 Make the geocoder, address columns, search and public queries use local and Latin forms (D6b) and move transliteration into the `el` language pack; verify unit tests for a non-Latin local language, a Latin one (one request) and one without transliteration, and the street search tests
 
@@ -37,16 +37,16 @@
 ## 6. Docs and spelling
 
 - [ ] 6.1 Retitle the docs to city-notes and rewrite them as city-neutral, with Athens as the example entry and a "Add a city or a language" section in `docs/development.md`; cover `README.md`, `CLAUDE.md`, `GLOSSARY.md`, package READMEs, `docs/{development,architecture,operations}.md`, `openspec/config.yaml` (drop the on-purpose spelling rule) and code comments; verify the documented steps add a scratch city that starts locally
-- [ ] 6.2 Update the Purpose sections of the main specs that name Athens or Rediculous Athens (`browse-map-and-list`, `city-note-capture`, `city-note-places`, `platform-infrastructure`, and any other found by search); verify `openspec validate --specs` passes
-- [ ] 6.3 Correct "Athenias", "subornly" and "mistepping" in the landing page draft, move it to `cities/athens/landing-page-copy.md`, drop the verbatim note and fix its links; verify no link to the old path remains
-- [ ] 6.4 Spell-check the Markdown, comments and interface strings in both languages with the installed `aspell`, and fix real mistakes; verify `git grep -i rediculous` finds only `docs/archive/`, `openspec/changes/`, and generated graph files
-- [ ] 6.5 Add the ADR of design D9, point the affected ADRs to it, add **City Entry** and **Site Language** to `GLOSSARY.md` and update the vendored-docs and knowledge index in `CLAUDE.md`; verify every new link resolves
+- [x] 6.2 Update the Purpose sections of the main specs that name Athens or Rediculous Athens (`browse-map-and-list`, `city-note-capture`, `city-note-places`, `platform-infrastructure`, and any other found by search); verify `openspec validate --specs` passes
+- [x] 6.3 Correct "Athenias", "subornly" and "mistepping" in the landing page draft, move it to `cities/athens/landing-page-copy.md`, drop the verbatim note and fix its links; verify no link to the old path remains
+- [x] 6.4 Spell-check the Markdown, comments and interface strings in both languages with the installed `aspell`, and fix real mistakes; verify `git grep -i rediculous` finds only `docs/archive/`, `openspec/changes/`, and generated graph files
+- [x] 6.5 Add the ADR of design D9, point the affected ADRs to it, add **City Entry** and **Site Language** to `GLOSSARY.md` and update the vendored-docs and knowledge index in `CLAUDE.md`; verify every new link resolves
 
 ## 7. Integration
 
 - [ ] 7.1 Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test:all` and `pnpm test:e2e`; verify all pass
 - [ ] 7.2 Start a second stack for `athens` with data migrated from before the change, and one for a scratch English-only city on a fresh database; verify wall, map, detail, search, capture and the other Owner screens in both, then remove the stacks with `down -v`
-- [ ] 7.3 Verify neutrality: `git grep -niE 'athens|attica|elstat|greek|elot|europe/' -- apps packages` shows only language packs, tests, fixtures and applied migrations
+- [x] 7.3 Verify neutrality: `git grep -niE 'athens|attica|elstat|greek|elot|europe/' -- apps packages` shows only language packs, tests, fixtures and applied migrations
 - [ ] 7.4 Check the `@feature` tags on all touched files (new capability tag `City Configuration (city-configuration)`) and run `graphify update .`
 
 ## Workflow follow-up

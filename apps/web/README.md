@@ -1,6 +1,6 @@
 # @city-notes/web
 
-The web app of Rediculous Athens: a Next.js 16 PWA that serves the Owner's capture and review screens, the public photo wall, map and detail pages, the feedback board, the photo variants, and the internal routes the worker and Coolify call. All rules and queries come from [`@city-notes/core`](../../packages/core/README.md); this app is the HTTP layer around them.
+The web app of city-notes: a Next.js 16 PWA that serves the Owner's capture and review screens, the public photo wall, map and detail pages, the feedback board, the photo variants, and the internal routes the worker and Coolify call. All rules and queries come from [`@city-notes/core`](../../packages/core/README.md); this app is the HTTP layer around them.
 
 How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). Local setup: [docs/development.md](../../docs/development.md).
 
@@ -12,8 +12,8 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 
 | Route | What |
 |---|---|
-| `/` and any path without a locale | Redirect to `/el` or `/en` by cookie or `Accept-Language` ([`proxy.ts`](proxy.ts)) |
-| `/[lang]` | The photo wall and the map of Attica, with filters (including the four place levels) and search (including streets) |
+| `/` and any path without a locale | Redirect to a Site Language (`[lang]`) by cookie or `Accept-Language` ([`proxy.ts`](proxy.ts)) |
+| `/[lang]` | The photo wall and the map of the city, with filters (including the four place levels) and search (including streets) |
 | `/[lang]/notes/[id]` | One City Note: photo, Caption, Joke, street address and places linking to the wall, mini map, social preview metadata |
 | `/[lang]/feedback` | The feedback board: approved Suggestions, votes, the Suggestion form with Turnstile |
 | `GET /api/notes` | Further wall pages for endless scroll (`?{filters}&page=N`) |
@@ -21,7 +21,7 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | `GET /img/{id}/{w}.webp` | A photo variant (w = 320, 800, 1600) streamed from the private bucket |
 | `POST /api/feedback/suggestions`, `GET`/`POST /api/feedback/votes` | Submit a Suggestion; list and toggle this browser's votes (never cached) |
 
-**Owner** (private, behind the Owner's session; route group `app/(owner)/`; Greek or English by locale, [ADR 0017](../../docs/adr/0017-every-page-carries-the-locale-in-its-path.md); [city-note-capture](../../openspec/specs/city-note-capture/spec.md), [city-note-analysis](../../openspec/specs/city-note-analysis/spec.md)). An address without a locale (`/owner/…`) redirects like a public one:
+**Owner** (private, behind the Owner's session; route group `app/(owner)/`; in the Site Language of their locale, [ADR 0017](../../docs/adr/0017-every-page-carries-the-locale-in-its-path.md); [city-note-capture](../../openspec/specs/city-note-capture/spec.md), [city-note-analysis](../../openspec/specs/city-note-analysis/spec.md)). An address without a locale (`/owner/…`) redirects like a public one:
 
 | Route | What |
 |---|---|
@@ -47,7 +47,7 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 
 ```
 app/
-  (public)/[lang]/   public pages (el, en) and their root layout
+  (public)/[lang]/   public pages, one tree per Site Language, and their root layout
   (owner)/[lang]/    Owner pages, sign-in, Server Actions (actions.ts) and their root layout
   (offline)/         the offline page and its root layout
   api/               route handlers
@@ -64,6 +64,7 @@ components/
   feedback/          Suggestion card and form, vote button
   pwa/               service worker registration, the offline notice
 lib/
+  city.ts            the City Entry this build serves; city-check.ts refuses another at start-up
   env.ts             serverEnv(): the validated environment
   db.ts, redis.ts, storage.ts, queue.ts   lazily created clients
   public-data.ts     cached public reads ('use cache' + cache tags)
@@ -76,7 +77,8 @@ lib/
   map-style.ts       MapLibre layers for City Notes (clusters, colours)
   maplibre-worker.ts MapLibre worker URL for the bundler
   capture/           photo downscaling, location, the IndexedDB outbox
-  i18n/              locales and the Greek and English messages (owner.ts: the Owner screens')
+  i18n/              locales, the message catalogues per language (owner.ts: the Owner screens'),
+                     copy.ts: the text taken from the City Entry
 e2e/                 Playwright tests
 scripts/             gen-utopia.mjs, gen-icons.mjs
 public/icons/        generated PWA icons
@@ -94,6 +96,7 @@ Validated against `webEnvSchema` in [`packages/core/src/env.ts`](../../packages/
 
 | Variable | Required | Default |
 |---|---|---|
+| `CITY` | yes, at build time and at run time, the same value | |
 | `DATABASE_URL`, `REDIS_URL` | yes | |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS` | yes | |
 | `S3_FORCE_PATH_STYLE` | no | `false` (set `true` for the local S3 gateway) |
@@ -105,7 +108,7 @@ Validated against `webEnvSchema` in [`packages/core/src/env.ts`](../../packages/
 | `SITE_URL` | no: public origin for absolute `og:image` links | `http://localhost:3000` |
 | `BUILD_REVISION` | no, build time only: versions the precached offline page | a random id |
 
-The code reads the `NEXT_PUBLIC_*` values only on the server, through `serverEnv()`, and passes them to client components as props. So they take effect at runtime like the others, without a rebuild (checked against the built image on 2026-12-02). `next build` needs no variable at all: a page that reads one must render it per request (`await connection()`), as the feedback board's Suggestion form does.
+The code reads the `NEXT_PUBLIC_*` values only on the server, through `serverEnv()`, and passes them to client components as props. So they take effect at runtime like the others, without a rebuild (checked against the built image on 2026-12-02). `next build` needs only `CITY`: a page that reads one must render it per request (`await connection()`), as the feedback board's Suggestion form does.
 
 ## Commands
 
@@ -113,13 +116,13 @@ Run from the repo root. To run the app, start the whole stack: `docker compose u
 
 | Command | What it does |
 |---|---|
-| `pnpm --filter @city-notes/web build` | `next build`, standalone output in `.next/standalone` (what the Docker image runs) |
+| `CITY=<id> pnpm --filter @city-notes/web build` | `next build`, standalone output in `.next/standalone` (what the Docker image runs) |
 | `pnpm --filter @city-notes/web start` | `next start` on a build |
-| `pnpm --filter @city-notes/web typecheck` | `next typegen`, then `tsc --noEmit` |
+| `CITY=<id> pnpm --filter @city-notes/web typecheck` | `next typegen`, then `tsc --noEmit` |
 | `pnpm --filter @city-notes/web lint` | ESLint |
 | `pnpm --filter @city-notes/web gen:tokens` | Regenerate `app/styles/utopia.css` from `scripts/gen-utopia.mjs`; run `pnpm format` afterwards |
 | `pnpm --filter @city-notes/web gen:icons` | Regenerate `public/icons/*.png` from the SVG in `scripts/gen-icons.mjs` |
-| `pnpm test:e2e` (or `pnpm --filter @city-notes/web test:e2e`) | `next build`, then Playwright on port 3400 against the compose stack; see [docs/development.md](../../docs/development.md#checks) |
+| `pnpm test:e2e` | `next build`, then Playwright on port 3400 against the compose stack; see [docs/development.md](../../docs/development.md#checks) |
 
 Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm test`.
 
@@ -130,4 +133,4 @@ Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm tes
 - **maptoolkit.org**, loaded by the browser, not the server.
 - The **worker** does the Analysis and calls back to `/api/internal/revalidate`.
 
-The production image is the `web` target of the root [`Dockerfile`](../../Dockerfile), which Coolify builds; the same file's `dev` target is what the local stack runs. `next build` needs no runtime variables.
+The production image is the `web` target of the root [`Dockerfile`](../../Dockerfile), which Coolify builds; the same file's `dev` target is what the local stack runs. `next build` needs only `CITY` (the Dockerfile's build argument).

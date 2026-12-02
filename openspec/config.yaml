@@ -5,7 +5,6 @@ context: |
   Use the terms defined in GLOSSARY.md (City Note, Remark, Owner, Viewer, Analysis, Triage, Judgement, Override, Suggestion, ...) and none of the synonyms it lists under "Avoid". "Sighting", "Note" and "Tone" are retired terms.
   Lasting design decisions live in docs/adr/. If an artifact contradicts an ADR, say so explicitly and why it is worth reopening; a new lasting decision gets a new ADR.
   Behaviour lives in openspec/specs/. docs/archive/ holds the pre-OpenSpec plan as background only; it never overrides a spec or ADR.
-  The product name is spelled "Rediculous Athens" on purpose.
   Work is committed directly to main; no pull requests unless asked.
 
 rules:

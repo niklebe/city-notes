@@ -1,7 +1,7 @@
 # owner-interface-language Specification
 
 ## Purpose
-Lets the Owner work in Greek or English: which language the Owner screens and the offline page appear in, how it is chosen and switched, and how their addresses relate to the locale.
+Lets the Owner work in any Site Language: which language the Owner screens and the offline page appear in, how it is chosen and switched, and how their addresses relate to the locale.
 
 ## Requirements
 

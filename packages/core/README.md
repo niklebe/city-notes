@@ -1,6 +1,6 @@
 # @city-notes/core
 
-The shared domain package of Rediculous Athens. Everything the web app and the worker have in common lives here: the database schema and migrations, the environment schemas, photo storage, the queues, the Analysis stages and model adapters, place assignment and address lookup, the Taxonomy, public read queries, Owner review, the feedback board rules, Owner authentication, rate limiting and health checks. It has no HTTP layer and no process of its own.
+The shared domain package of city-notes. Everything the web app and the worker have in common lives here: the database schema and migrations, the environment schemas, photo storage, the queues, the Analysis stages and model adapters, place assignment and address lookup, the Taxonomy, public read queries, Owner review, the feedback board rules, Owner authentication, rate limiting and health checks. It has no HTTP layer and no process of its own.
 
 How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). Local setup: [docs/development.md](../../docs/development.md).
 
@@ -8,13 +8,15 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 
 ```
 src/
-  index.ts            PRODUCT_NAME
+  index.ts            resolveCity and the City type
+  city.ts             the schema of cities.config.ts (repository root) and resolveCity
   env.ts              commonEnvSchema, webEnvSchema, workerEnvSchema, parseEnv
   db/
     schema.ts         Drizzle tables, enums and the public_city_note view
     auth-schema.ts    Better Auth's tables (generated)
     index.ts          createDb (pg Pool + Drizzle)
     migrate.ts        runMigrations under a Postgres advisory lock
+    prepare.ts        make a database ready for one city: check, migrate, languages, places
     migrate-cli.ts    entry point bundled to dist/migrate.js
   analysis/           provider-agnostic model contracts (types.ts), Jev, Anthropic (Haiku, Sonnet),
                       fallback, prompts, recorded fixtures for the contract tests
@@ -29,7 +31,8 @@ src/
   places.ts           names shared by the seed and place assignment
   geocoder.ts         the Nominatim reverse-geocoding adapter
   geocoding.ts        the geocode job, its worker and the address sweep
-  transliterate.ts    Greek to Latin script (ELOT 743) and slugs
+  languages/          what a language pack needs in code: a transliteration to Latin script
+  slug.ts             URL slugs
   feedback.ts         Suggestions, Votes, moderation, Turnstile verifier, IP hashing
   auth/               owner-auth.ts (Better Auth configuration), owner-account.ts and owner-cli.ts
                       (the operator command, bundled to dist/owner.js)
@@ -37,14 +40,13 @@ src/
   revalidate.ts       worker → web cache invalidation client and tag parser
   taxonomy.ts         Taxonomy v1, problem families, Attributes v1
   versions.ts         prompt and Taxonomy versions (in every Triage/Judgement and job id)
-  geo.ts              the Attica bounding area
-  places-seed.ts      upsert the four place levels, then place every City Note again
+  geo.ts              whether a point is in the city's area
+  places-seed.ts      upsert the city's place files (up to four levels), then place every City Note
   health.ts           Redis PING + Postgres SELECT 1
   testing/            Testcontainers helpers for the integration tests; env-file.ts (the root env file
                       for tools on the host); compose.test.ts (compose, .env.example and schemas agree)
 drizzle/              generated SQL migrations and drizzle-kit metadata
-seed/athens/          boundary GeoJSON of the four place levels (see Place data and licences)
-scripts/              run-sample.ts, record-fixtures.ts (call real models, cost money); fetch-places.sh
+scripts/              run-sample.ts, record-fixtures.ts (call real models, cost money)
 ```
 
 ## Exports
@@ -69,34 +71,25 @@ The schema is in `src/db/schema.ts` and the generated `src/db/auth-schema.ts` (P
 |---|---|
 | Generate a migration after editing `schema.ts` | `pnpm --filter @city-notes/core db:generate` |
 | Write a custom migration (views, triggers, extensions) | `pnpm --filter @city-notes/core exec drizzle-kit generate --custom --name <name>` |
-| Apply migrations and seed places (local stack) | `docker compose up migrate` (every start does this too) |
+| Apply migrations and prepare the city (local stack) | `docker compose up migrate` (every start does this too) |
 | Build the bundled migrator for the production images | `pnpm --filter @city-notes/core build` |
 
 Review each generated SQL file before committing it, then apply it locally. The local `migrate` service runs `src/db/migrate-cli.ts` from source with `tsx`.
 
-## Place data and licences
+## City data
 
-The files in `seed/athens/` are committed (EPSG:4326). `scripts/fetch-places.sh` reproduces the last three with `curl`, `unzip`, `ogr2ogr` and `python3`.
-
-| File | Contents | Source | Licence and required credit |
-|---|---|---|---|
-| `dimotikes_koinotites.geojson` | the 7 Districts of the City of Athens | gis.cityofathens.gr | CC BY 3.0 GR, "Δήμος Αθηναίων" |
-| `geitonies.geojson` | 144 Neighbourhood polygons of the City | gis.cityofathens.gr | CC BY 3.0 GR, "Δήμος Αθηναίων" |
-| `synoikies.geojson` | 53 Quarter polygons of the City | gis.cityofathens.gr | CC BY 3.0 GR, "Δήμος Αθηναίων" |
-| `elstat_dimoi.geojson` | the 66 Municipalities of Attica | ELSTAT, `DHMOI_2021.zip` | ELSTAT reuse policy, "Πηγή: ΕΛΣΤΑΤ" |
-| `elstat_koinotites.geojson` | the 152 community polygons of Attica | ELSTAT, `DHM_KOIN_2021.zip` | ELSTAT reuse policy, "Πηγή: ΕΛΣΤΑΤ" |
-
-ELSTAT's [reuse policy](https://www.statistics.gr/pneumatika-diakaiomata-kai-epanachresimopoiese-stoicheion) (read on 2026-12-02) encourages free reuse of what it publishes, commercial or not, without payment or written permission ("μπορούν να επαναχρησιμοποιηθούν χωρίς καμία πληρωμή ή γραπτή άδεια"), on two conditions: the source is cited ("Αναφέρεται η πηγή τους"), and any modification is clearly stated to the user together with the fact that ELSTAT bears no responsibility for the result. It excludes material marked as third-party copyright and ELSTAT's logo. Our files are modified (Attica only, reprojected, 5 decimals, columns dropped); each says so in its header, and public pages credit ELSTAT and state the modification. ELSTAT also notes that these are census boundaries, not proof of administrative borders.
+The City Entries are in [`cities.config.ts`](../../cities.config.ts) and each city's files in `cities/<id>/`; the neutral place format is described in [docs/development.md](../../docs/development.md#add-a-city-or-a-language). Each city's directory records the sources and licences of its boundaries.
 
 ## Build output
 
-`pnpm --filter @city-notes/core build` runs `tsup` and writes two self-contained files. `dist/owner.js` is the [Owner account command](../../docs/operations.md#owner-account) (`DATABASE_URL`, `OWNER_EMAIL`, `OWNER_PASSWORD`; `--if-changed` leaves working credentials alone), shipped in the `web` image. `dist/migrate.js` is the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. The `web` and `worker` production images (targets of the root [`Dockerfile`](../../Dockerfile)) copy it, together with `drizzle/` and `seed/`, and run it in their entrypoints before the app starts. The migrator reads:
+`pnpm --filter @city-notes/core build` runs `tsup` and writes two self-contained files. `dist/owner.js` is the [Owner account command](../../docs/operations.md#owner-account) (`DATABASE_URL`, `OWNER_EMAIL`, `OWNER_PASSWORD`; `--if-changed` leaves working credentials alone), shipped in the `web` image. `dist/migrate.js` is the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. The `web` and `worker` production images (targets of the root [`Dockerfile`](../../Dockerfile)) copy it, together with `drizzle/` and `cities/`, and run it in their entrypoints before the app starts. The migrator reads:
 
 | Variable | Default | |
 |---|---|---|
 | `DATABASE_URL` | required | |
+| `CITY` | required | The City Entry to prepare the database for |
 | `MIGRATIONS_DIR` | `./drizzle` (relative to the working directory) | The images set `/app/migrate/drizzle` |
-| `SEED_DIR` | `./seed/athens` | The images set `/app/migrate/seed/athens` |
+| `CITIES_DIR` | the repository's `cities/` | The images set `/app/cities` |
 | `SKIP_PLACE_SEED` | unset | `1` skips the place upsert |
 
 ## Tests

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets anonymous Viewers explore published City Notes as an engaging photo wall and an interactive map of Athens, with shared filters, search and a bilingual interface.
+Lets anonymous Viewers explore published City Notes as an engaging photo wall and an interactive map of the city, with shared filters, search and an interface in its Site Languages.
 
 ## Requirements
 

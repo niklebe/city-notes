@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Lets the Owner turn a phone photo of an Athens infrastructure problem into a City Note from the installed PWA, with a trustworthy Location and safe delivery over unreliable mobile networks.
+Lets the Owner turn a phone photo of a city's infrastructure problem into a City Note from the installed PWA, with a trustworthy Location and safe delivery over unreliable mobile networks.
 
 ## Requirements
 
 ### Requirement: Installable PWA
-The site SHALL be installable to a phone's home screen as a standalone app titled "Rediculous Athens", with an app icon, a manifest and a service worker. The Owner's capture screen SHALL open directly from the installed app.
+The site SHALL be installable to a phone's home screen as a standalone app titled "Ridiculous Athens", with an app icon, a manifest and a service worker. The Owner's capture screen SHALL open directly from the installed app.
 
 #### Scenario: Install on a phone
 - **WHEN** the Owner adds the site to the home screen on iOS Safari or Android Chrome

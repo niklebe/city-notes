@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines how Rediculous Athens is deployed, secured and kept alive on a single self-hosted server behind Cloudflare: services, migrations, backups, image storage and delivery, and the Owner's authentication.
+Defines how city-notes is deployed, secured and kept alive on a single self-hosted server behind Cloudflare: services, migrations, backups, image storage and delivery, and the Owner's authentication.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # city-note-places Specification
 
 ## Purpose
-Places every City Note in its Municipality, District, Quarter and Neighbourhood anywhere in Attica, and gives it a stored, searchable street address, without ever holding back publishing.
+Places every City Note in its Municipality, District, Quarter and Neighbourhood in the places of its city, and gives it a stored, searchable street address, without ever holding back publishing.
 
 ## Requirements
 

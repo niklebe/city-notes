@@ -1,6 +1,6 @@
 # Development
 
-How to run Rediculous Athens on your machine, check your work and follow the project's workflow. For what the parts are and how they connect, see [architecture.md](architecture.md). For deploying, see the [README](../README.md#deployment) and [operations.md](operations.md).
+How to run city-notes on your machine, check your work and follow the project's workflow. For what the parts are and how they connect, see [architecture.md](architecture.md). For deploying, see the [README](../README.md#deployment) and [operations.md](operations.md).
 
 ## Prerequisites
 
@@ -23,7 +23,7 @@ Check that everything answers:
 |---|---|
 | `curl -s localhost:3000/api/health` | `{"ok":true,...}` with status 200 |
 | `curl -s localhost:8081/health` | the same report from the worker |
-| http://localhost:3000/ | redirects to `/el` or `/en`: the public wall and map (empty until City Notes are published) |
+| http://localhost:3000/ | redirects to a Site Language (`/el` or `/en` for `athens`): the public wall and map (empty until City Notes are published) |
 | http://localhost:3000/feedback | the feedback board |
 | http://127.0.0.1:3010 | the queue dashboard, user `dev`, password `dev-only-queue-dashboard-password` |
 
@@ -37,7 +37,7 @@ Check that everything answers:
 | `redis` | `redis:7.4-alpine` with AOF and `noeviction` | 127.0.0.1:6379 | The Coolify Redis resource |
 | `s3` | `versity/versitygw` serving a local directory | 127.0.0.1:9000 | Hetzner Object Storage |
 | `s3-buckets` | `amazon/aws-cli`, runs once: creates `city-notes-photos` and `city-notes-backups` | | Created by hand |
-| `migrate` | Runs once on every start: migrations, then the place polygons | | The image entrypoints |
+| `migrate` | Runs once on every start: migrations, then the city's Site Languages, Category names and place polygons | | The image entrypoints |
 | `web` | `next dev` from the `dev` target of the [`Dockerfile`](../Dockerfile) | port 3000 | The `web` image |
 | `worker` | `tsx watch` from the same target | 127.0.0.1:8081 (health) | The `worker` image |
 | `queues` | The read-only queue dashboard, the same image production runs | 127.0.0.1:3010 | The `queues` image |
@@ -69,6 +69,7 @@ The containers do not write into your checkout, and they do not use your `node_m
 
 ```
 migrate: applied 5 migration(s)
+migrate: athens (el, en)
 migrate: places seeded (66 municipalities, 124 districts, 53 quarters, 143 neighbourhoods)
 ```
 
@@ -99,7 +100,7 @@ The same exports point the end-to-end tests and `run-sample.ts` at it. A worktre
 
 ## 3. Environment
 
-The repo-root `.env` is the only env file. Every variable is listed, with a comment, in [`.env.example`](../.env.example). `compose.yaml` passes each service only the variables it uses, as Coolify does per app in production. Each process validates its own set at startup (`webEnvSchema` and `workerEnvSchema` in [`packages/core/src/env.ts`](../packages/core/src/env.ts)) and exits listing every missing or malformed variable. After editing `.env`, run the start command again.
+The repo-root `.env` is the only env file. `CITY` picks the City Entry to serve and is required; a database belongs to the first city it was prepared for, so to try another one use [a second stack](#a-second-stack) or start fresh. Every variable is listed, with a comment, in [`.env.example`](../.env.example). `compose.yaml` passes each service only the variables it uses, as Coolify does per app in production. Each process validates its own set at startup (`webEnvSchema` and `workerEnvSchema` in [`packages/core/src/env.ts`](../packages/core/src/env.ts)) and exits listing every missing or malformed variable. After editing `.env`, run the start command again.
 
 Adding a variable means three places: the schema, the service in `compose.yaml`, and `.env.example`. [`compose.test.ts`](../packages/core/src/testing/compose.test.ts) fails when they disagree. Add it to the [secrets table](operations.md#secrets) too.
 
@@ -121,7 +122,7 @@ With placeholder model keys the worker runs and takes jobs, but every model call
 
 ## 4. Sign in as the Owner
 
-Open http://localhost:3000/owner/sign-in and enter `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env` (`owner@example.com` and `dev-only-owner-password` with the example file). The `migrate` service creates the account on every start and updates it when either value changes, which signs out every browser. You land on the capture screen. Owner pages are Greek or English by locale (`/el/owner/…`, `/en/owner/…`); an address without one, like those here, redirects by the language switch's last choice or the browser. From there:
+Open http://localhost:3000/owner/sign-in and enter `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env` (`owner@example.com` and `dev-only-owner-password` with the example file). The `migrate` service creates the account on every start and updates it when either value changes, which signs out every browser. You land on the capture screen. Owner pages are in the Site Language of their address (`/el/owner/…`, `/en/owner/…` for `athens`); an address without one, like those here, redirects by the language switch's last choice or the browser. From there:
 
 - `/owner/capture`: take or pick a photo; it goes to the on-device outbox, then `POST /api/upload`, then the worker.
 - `/owner/review`: City Notes that need review, failed, or have low confidence.
@@ -136,7 +137,7 @@ Run these on your machine before committing, after `pnpm install`. They are the 
 | Command | What it does | Needs |
 |---|---|---|
 | `pnpm lint` | ESLint in every package | nothing |
-| `pnpm typecheck` | `tsc` in every package (`next typegen` first for web) | nothing |
+| `pnpm typecheck` | `tsc` in every package (`next typegen` first for web); builds for `athens` unless `CITY` is set | nothing |
 | `pnpm format:check` | Prettier check (`pnpm format` to fix). Markdown, `docs/` and `openspec/` are ignored | nothing |
 | `pnpm test` | Vitest unit tests (`*.test.ts[x]`) | nothing |
 | `pnpm test:integration` | Vitest integration tests (`*.int.test.ts`) against throwaway Postgres, Redis and S3 containers started by Testcontainers | Docker running (not the compose stack) |
@@ -154,7 +155,8 @@ Committed files produced by a script. Change the input, then regenerate; don't e
 | `apps/web/app/styles/utopia.css` (fluid type and space tokens, ADR 0010) | `pnpm --filter @city-notes/web gen:tokens` | `CONFIG` in `apps/web/scripts/gen-utopia.mjs` |
 | `apps/web/public/icons/*.png` (PWA icons) | `pnpm --filter @city-notes/web gen:icons` | The SVG in `apps/web/scripts/gen-icons.mjs` |
 | `packages/core/drizzle/*.sql` and `meta/` (migrations) | `pnpm --filter @city-notes/core db:generate` | `packages/core/src/db/schema.ts` |
-| `packages/core/seed/athens/{synoikies,elstat_dimoi,elstat_koinotites}.geojson` (place boundaries) | `packages/core/scripts/fetch-places.sh` (needs `curl`, `unzip`, `ogr2ogr`, `python3`) | The City of Athens GeoServer and ELSTAT's 2021 boundary files |
+| `cities/athens/source/*.geojson` (boundary downloads) | `cities/athens/fetch-places.sh` (needs `curl`, `unzip`, `ogr2ogr`, `python3`) | The City of Athens GeoServer and ELSTAT's 2021 boundary files |
+| `cities/athens/places/*.geojson` (the place files the seed reads) | `pnpm --filter @city-notes/core exec tsx ../../cities/athens/convert-places.ts` (needs Docker) | `cities/athens/source/` |
 
 For migrations: edit `schema.ts`, run `db:generate`, review the new SQL, then [apply it](#database-migrations). Changes drizzle-kit cannot express (views, triggers, extensions) go into a custom migration (`pnpm --filter @city-notes/core exec drizzle-kit generate --custom --name <name>`); see `docs/vendor/drizzle/`.
 
@@ -203,6 +205,55 @@ To open a SQL shell on the local database: `docker compose exec postgres psql -U
 | One or two e2e tests time out in a full run, and pass when run again | Known flaky under load (seen 2026-12-02 in `outbox`, `capture`, `feedback` and `public` specs). Re-run, or run the spec alone: `pnpm --filter @city-notes/web exec playwright test e2e/outbox.spec.ts`. |
 | `pnpm test:integration` hangs at start | Docker is not running, or Testcontainers cannot reach the Docker socket. |
 
+## Add a city or a language
+
+One deployment serves one City Entry of [`cities.config.ts`](../cities.config.ts) ([ADR 0018](adr/0018-one-city-per-deployment-from-a-committed-configuration.md)). [`city.ts`](../packages/core/src/city.ts) holds the schema; a build or start with a missing or wrong value fails naming it.
+
+### A city
+
+1. **Add an entry** under `cities`, keyed by a short id (it becomes `CITY`). Copy the `athens` entry and change every value:
+
+   | Field | What it is |
+   |---|---|
+   | `siteName`, `shortName` | The site's name, and the installed app's short one |
+   | `languages`, `defaultLanguage` | The Site Languages, in the order the switch lists them, and the one missing text falls back to |
+   | `localLanguage` | The language of street signs: addresses are looked up and stored in it. Any language defined under `languages` |
+   | `timeZone` | An IANA zone: Captured at, dates and date filters |
+   | `area.bbox` | A rough box around the city: flags uploads from elsewhere and warns about typed coordinates |
+   | `map` | The opening `center` and `zoom`, and `pinStart`, where a new pin starts (`[lon, lat]`) |
+   | `text` | `tagline`, `cityName`, `outOfArea`, `outOfAreaWarning`, `timeZoneNote` and, with boundaries, `placesCredit`: each written whole in every Site Language |
+   | `analysis` | `areaName` (in English, as the prompts name the city) and `jokeVoice` |
+   | `places` | `{ dir: 'cities/<id>/places' }`, or leave it out for a city without boundaries |
+
+2. **Add boundaries (optional).** Put up to four GeoJSON files in `cities/<id>/places/`, each optional: `municipalities`, `districts`, `quarters`, `neighbourhoods` (`.geojson`). Each is a `FeatureCollection` with a `source`, a `version` and an optional licence `notice`; each feature has a Polygon or MultiPolygon and these properties:
+
+   | Property | |
+   |---|---|
+   | `slug` | Lower-case Latin letters, digits and hyphens; unique in its level. Features sharing one are merged |
+   | `names` | By language code, for example `{ "en": "Riverside" }` |
+   | `municipality`, `district`, `quarter` | The slugs of its parents. A place in a city with Municipalities must name its `municipality` |
+   | `official` | Quarters only: officially defined |
+   | `source`, `version` | Where it differs from the file's |
+
+   Keep downloads and any conversion script beside them, as [`cities/athens/`](../cities/athens/README.md) does. Without Municipality boundaries, out-of-area follows `area.bbox`. Where a Municipality has no Quarter or Neighbourhood polygons, those two levels take the names the address lookup returns.
+
+3. **Run it** on its own database: in a [second stack](#a-second-stack) (or after `docker compose down -v`), set `CITY=<id>` in `.env` and `docker compose up --watch`. The `migrate` log names the city, its languages and the places seeded.
+
+4. `pnpm test` checks that every shipped entry is valid and has complete language packs.
+
+For production, set `CITY` on both Coolify apps; the `web` image is built for it ([operations.md](operations.md#2-coolify)).
+
+### A language
+
+A city that uses supported languages (`el`, `en`) is only configuration. A new one needs a language pack under its two-letter code:
+
+1. A definition under `languages` in `cities.config.ts`: `nativeName`, `englishName`, `intlLocale`, `searchConfig` (a Postgres text search configuration; `simple` without a stemmer) and `writingRules` for the Analysis.
+2. Interface catalogues `apps/web/lib/i18n/messages/<code>.ts` and `owner.<code>.ts`, listed in `lib/i18n/index.ts` and `owner.ts`. Their types keep them the same shape as the English ones.
+3. Category, Origin and Attribute names in `packages/core/src/taxonomy.ts`.
+4. For a language in another script, optionally a transliteration to Latin in `packages/core/src/languages/`, used where the map data has no Latin name.
+
+Then list it in a City Entry and give every `text` value in it. City Notes analysed before show their Caption and Joke in the default Site Language until they are analysed again. Right-to-left layout is not supported.
+
 ## Coming from an older checkout
 
 Volumes keep their names, so local data survives each step except a fresh start.
@@ -233,4 +284,4 @@ The full rules are in [`CLAUDE.md`](../CLAUDE.md); this is the short version.
 - **`@feature` tags.** Every code file carries one comment line per feature it serves, for example `// @feature City Note Capture (city-note-capture)`: a Title Case feature name and the OpenSpec capability folder. Find all code for a feature with `grep -rn "@feature City Note Capture" .`. Reuse existing names (grep first). JSON and generated files are exempt.
 - **Git.** Commit directly to `main`, no pull requests unless asked. Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> main`), merged back locally and removed afterwards. Other sessions may be using the local stack: verify with [a second stack](#a-second-stack) instead of stopping theirs.
 - **Vendored docs.** Library and service docs written for LLMs live in `docs/vendor/<tool>/` (index in `CLAUDE.md`); read them before relying on memory.
-- **Terms.** Use the [glossary](../GLOSSARY.md) terms (City Note, Remark, Triage, Judgement, Override, ...). The product name is spelled "Rediculous Athens" on purpose.
+- **Terms.** Use the [glossary](../GLOSSARY.md) terms (City Note, Remark, Triage, Judgement, Override, ...). Product code names no city and no language: they come from `cities.config.ts`, `cities/` and the language packs ([ADR 0018](adr/0018-one-city-per-deployment-from-a-committed-configuration.md)).

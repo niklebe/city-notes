@@ -1,6 +1,6 @@
 # Architecture
 
-How Rediculous Athens fits together: the services, what each package owns, and how a City Note travels from the Owner's phone to the public wall and map. Behaviour is specified in [`openspec/specs/`](../openspec/specs/), the reasons behind each choice are in the [ADRs](adr/), and terms are defined in the [glossary](../GLOSSARY.md). This document explains; where it and a spec disagree, the spec wins.
+How city-notes fits together: the services, what each package owns, and how a City Note travels from the Owner's phone to the public wall and map. Behaviour is specified in [`openspec/specs/`](../openspec/specs/), the reasons behind each choice are in the [ADRs](adr/), and terms are defined in the [glossary](../GLOSSARY.md). This document explains; where it and a spec disagree, the spec wins.
 
 ## Services
 
@@ -57,6 +57,10 @@ Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open i
 
 **Locally**, [`compose.yaml`](../compose.yaml) runs the same shape on one machine: Postgres, Redis, an S3 stand-in, a one-shot `migrate` service, `web` and `worker` from source (the `dev` target of the [`Dockerfile`](../Dockerfile)) and the queue dashboard, all configured by the root `.env` ([ADR 0013](adr/0013-compose-dev-stack-with-one-env-file.md), [development.md](development.md#2-the-local-stack)). Production does not use it: Coolify builds the `web`, `queues` and `worker` targets and holds each app's variables.
 
+## One city per deployment
+
+[`cities.config.ts`](../cities.config.ts) holds a City Entry per city and the definitions of the languages ([ADR 0018](adr/0018-one-city-per-deployment-from-a-committed-configuration.md), the `city-configuration` spec). `resolveCity` (`packages/core/src/city.ts`) validates the one `CITY` names. Only entry points read `CITY`: the worker, the migrator and scripts at run time, the web app at build time (`next.config.ts` inlines it, and the server refuses to start with another). Everything else takes the City, or the values it needs, as a parameter. A database records its city and the migrator refuses to prepare it for another.
+
 ## Packages
 
 The repo is one pnpm workspace ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)).
@@ -90,11 +94,11 @@ sequenceDiagram
   K->>M: triage (L1): Jev, Haiku if Jev fails
   K->>DB: Triage row
   K->>M: judge (L2): Sonnet structured output
-  K->>DB: Judgement row (Category, Caption, Joke, el + en)
+  K->>DB: Judgement row (Category, Caption and Joke per Site Language)
   K->>DB: settle (L3): published or needs-review
   K->>W: POST /api/internal/revalidate {tags}
   Note over K: geocode queue, independent of Status
-  K->>M: reverse geocode (Nominatim, el + en)
+  K->>M: reverse geocode (Nominatim, local language, English if needed)
   K->>DB: Address, places again
   K->>W: POST /api/internal/revalidate {tags}
 ```
@@ -105,9 +109,9 @@ sequenceDiagram
 
 | Stage | Layer | What it does | Code |
 |---|---|---|---|
-| `ingest` | L0 | No model call. WebP variants with EXIF stripped, the analysis JPEG, a perceptual hash, darkness and blur flags, the places from the PostGIS polygons, and a link to a near-duplicate within 30 m | `pipeline/ingest.ts`, `pipeline/image.ts` |
+| `ingest` | L0 | No model call. WebP variants with EXIF stripped, the analysis JPEG, a perceptual hash, darkness and blur flags, the places from the city's PostGIS polygons, and a link to a near-duplicate within 30 m | `pipeline/ingest.ts`, `pipeline/image.ts` |
 | `triage` | L1 | Typed questions to Jev (problem visible, family, faces, plates, Attributes) with calibrated probabilities; Haiku answers the same questions if Jev fails. A confident "no problem" skips L2. If both fail, L1 is "not checked" and L2 still runs | `pipeline/triage.ts`, `analysis/jev.ts`, `analysis/fallback.ts` |
-| `judge` | L2 | One Sonnet structured-output call under a daily cap (`L2_DAILY_CAP`), giving the Category, Severity, Ridiculousness, a confidence and the bilingual Caption and Joke. Invalid output or a refusal is retried once, then stored as an errored Judgement | `pipeline/judge.ts`, `analysis/anthropic.ts` |
+| `judge` | L2 | One Sonnet structured-output call under a daily cap (`L2_DAILY_CAP`), giving the Category, Severity, Ridiculousness, a confidence and a Caption and Joke in each Site Language; the prompt and the output schema are built from the City Entry, and the stored prompt version carries the city and a hash of the prompt. Invalid output or a refusal is retried once, then stored as an errored Judgement | `pipeline/judge.ts`, `analysis/anthropic.ts` |
 | `settle` | L3 | Publishes when L1's family fits L2's Category and L2 is not low-confidence; otherwise sets `needs-review` with a reason. Then drops the cached public data | `pipeline/settle.ts` |
 
 Paths are under `packages/core/src/`. Triage and Judgement rows are append-only; the Owner's corrections go into Override columns on the City Note ([ADR 0004](adr/0004-append-only-triage-and-judgement-with-override-columns.md)). L2 owns the Category, Jev is the second opinion ([ADR 0005](adr/0005-layered-analysis-jev-second-opinion-sonnet-owns-category.md)), and the Taxonomy and Attributes are closed and versioned in `taxonomy.ts` and `versions.ts` ([ADR 0006](adr/0006-closed-versioned-taxonomy-and-attributes.md)). The model adapters implement provider-agnostic interfaces (`analysis/types.ts`), so a model change is configuration.
@@ -126,7 +130,7 @@ stateDiagram-v2
   needs_review --> analysing: Owner retries
 ```
 
-**Places and Address** ([ADR 0015](adr/0015-four-place-levels-from-official-boundaries.md), [ADR 0016](adr/0016-street-addresses-from-public-nominatim.md)). `recomputePlace` (`location.ts`) writes a City Note's Municipality, District, Quarter and Neighbourhood from its public Location: official polygons first, and outside the City of Athens the Quarter and Neighbourhood names of the stored lookup. `ingest`, the lookup job, pin moves and the place seed all call it. The `geocode` queue (`geocoding.ts`, `geocoder.ts`) reverse-geocodes the Location, in Greek and English, and stores the Address; a lookup that fails is queued again by the sweep, and none of it changes the Status or delays publishing. Moving the pin clears the old Address at once.
+**Places and Address** ([ADR 0015](adr/0015-four-place-levels-from-official-boundaries.md), [ADR 0016](adr/0016-street-addresses-from-public-nominatim.md)). `recomputePlace` (`location.ts`) writes a City Note's Municipality, District, Quarter and Neighbourhood from its public Location: the city's boundaries first, and in a Municipality without Quarter or Neighbourhood polygons the names of the stored lookup. `ingest`, the lookup job, pin moves and the place seed all call it. The `geocode` queue (`geocoding.ts`, `geocoder.ts`) reverse-geocodes the Location in the city's local language, and in English when that answer is in another script, and stores the Address in local and Latin script; a lookup that fails is queued again by the sweep, and none of it changes the Status or delays publishing. Moving the pin clears the old Address at once.
 
 **Review and publish.** `/[lang]/owner/review` lists City Notes that need review, failed, or have low confidence (`owner-review.ts`). The Owner can override generated fields (the generated values stay in their Judgement rows), publish, hide or unhide, move the pin (`PATCH /api/owner/notes/{id}/location`, which recomputes the places, clears the Address and queues a new lookup), or retry Analysis as a new run with fresh job ids (earlier Triage and Judgement rows stay; Overrides are kept).
 
@@ -136,9 +140,9 @@ stateDiagram-v2
 
 [browse-map-and-list spec](../openspec/specs/browse-map-and-list/spec.md).
 
-- **Locales.** Every page, public and Owner, lives under `/el` or `/en` ([ADR 0017](adr/0017-every-page-carries-the-locale-in-its-path.md)). `proxy.ts` redirects a page address without a locale by the remembered cookie or `Accept-Language`; the redirect is never cached. The language switch sets that cookie for both. Owner text is in its own catalogues (`apps/web/lib/i18n/messages/owner.*.ts`), and the capture screen withholds the switch while it holds an unsaved photo. The offline page is the one unprefixed page and picks its language in the browser.
+- **Locales.** Every page, public and Owner, lives under the code of a Site Language, `/el` or `/en` for `athens` ([ADR 0017](adr/0017-every-page-carries-the-locale-in-its-path.md)). `proxy.ts` redirects a page address without a locale by the remembered cookie or `Accept-Language`; the redirect is never cached. The language switch (a link for two languages, a list for more, absent for one) sets that cookie for both. Owner text is in its own catalogues (`apps/web/lib/i18n/messages/owner.*.ts`), and the capture screen withholds the switch while it holds an unsaved photo. The offline page is the one unprefixed page and picks its language in the browser.
 - **Pages.** `/[lang]` is the wall and the map (one view, toggled), `/[lang]/notes/[id]` the detail page with a mini map and social preview metadata, `/[lang]/feedback` the board.
-- **Data.** Every public read goes through the `public_city_note` view (`packages/core/src/browse/queries.ts`), so the visibility rule (published, not Hidden, Overrides applied, no private fields) lives in one place. Search is Postgres full-text plus trigram typo matching in both languages, kept up to date by a trigger ([ADR 0011](adr/0011-search-maintained-in-postgres-by-trigger.md)).
+- **Data.** Every public read goes through the `public_city_note` view (`packages/core/src/browse/queries.ts`), so the visibility rule (published, not Hidden, Overrides applied, no private fields) lives in one place. Search is Postgres full-text plus trigram typo matching in every Site Language, kept up to date by a trigger ([ADR 0011](adr/0011-search-maintained-in-postgres-by-trigger.md)).
 - **Map.** MapLibre GL through react-map-gl, with the basemap style URL from `NEXT_PUBLIC_MAP_STYLE_LIGHT`/`_DARK`. City Notes come from `/api/map`, one compact cached GeoJSON feed for the active filters, drawn as clustered circle layers coloured by Category Origin (`apps/web/lib/map-style.ts`), not DOM markers, so thousands of points stay smooth on phones.
 - **Images.** `/img/{id}/{w}.webp` (w = 320, 800 or 1600) is the only public way to a photo. It streams the variant from the private bucket; originals and analysis JPEGs have no route. A given URL never changes, so it is served `immutable` and Cloudflare keeps it.
 
@@ -150,12 +154,12 @@ Viewers suggest roadmap items without an account. `POST /api/feedback/suggestion
 
 ## Caching
 
-The policy lives in one table, `CACHE_RULES` in [`apps/web/lib/cache-headers.ts`](../apps/web/lib/cache-headers.ts), applied through `next.config.ts` and repeated by the route handlers:
+The policy lives in one table, `cacheRules` in [`apps/web/lib/cache-headers.ts`](../apps/web/lib/cache-headers.ts), applied through `next.config.ts` and repeated by the route handlers:
 
 | Routes | `Cache-Control` |
 |---|---|
 | Owner pages (with and without a locale) and APIs, writes, `/api/internal/*`, `/api/health`, the `/` locale redirect | `private, no-store` |
-| Public pages under `/el` and `/en` (a source that cannot match `owner`), `/api/map`, `/api/notes` | `public, s-maxage=60, stale-while-revalidate=300` |
+| Public pages under each Site Language (a source that cannot match `owner`), `/api/map`, `/api/notes` | `public, s-maxage=60, stale-while-revalidate=300` |
 | `/img/*` | `public, max-age=31536000, immutable` |
 
 Cloudflare caches what the app marks public and must bypass its cache when the `cn.session_token` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages (in any locale), APIs or image variants.
@@ -172,4 +176,4 @@ There is one Owner and one account. Passwords, sessions, cookies, origin checks 
 
 ## Configuration and startup
 
-Each process validates its environment at startup against `webEnvSchema` or `workerEnvSchema` (`packages/core/src/env.ts`) and exits on the first problem, so a misconfigured deploy never turns healthy. In the `web` and `worker` images, the entrypoints first run the bundled migrator (`packages/core/dist/migrate.js`), which applies migrations under a Postgres advisory lock and seeds the place polygons of Attica (then places every City Note again); a failed migration stops the container before it serves. Both expose a health check that pings Redis and Postgres: `GET /api/health` on web, `GET /health` on port 8081 on the worker. The `queues` image has no migrations; its entrypoint checks `REDIS_URL` and the dashboard credentials instead.
+Each process validates its environment at startup against `webEnvSchema` or `workerEnvSchema` (`packages/core/src/env.ts`) and exits on the first problem, so a misconfigured deploy never turns healthy. In the `web` and `worker` images, the entrypoints first run the bundled migrator (`packages/core/dist/migrate.js`), which under a Postgres advisory lock checks that the database is `CITY`'s, applies migrations, writes the Site Languages and Category names, seeds the city's places and places every City Note again; a failure stops the container before it serves. Both expose a health check that pings Redis and Postgres: `GET /api/health` on web, `GET /health` on port 8081 on the worker. The `queues` image has no migrations; its entrypoint checks `REDIS_URL` and the dashboard credentials instead.

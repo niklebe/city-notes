@@ -1,6 +1,6 @@
 # @city-notes/worker
 
-The Analysis worker of Rediculous Athens. It takes stage jobs from the BullMQ `analysis` queue in Redis and runs each City Note through `ingest → triage → judge → settle`, writing every result to Postgres. From a second queue, `geocode`, it looks up each City Note's street address. It has no public port; a small HTTP server answers health checks only.
+The Analysis worker of city-notes. It takes stage jobs from the BullMQ `analysis` queue in Redis and runs each City Note through `ingest → triage → judge → settle`, writing every result to Postgres. From a second queue, `geocode`, it looks up each City Note's street address. It has no public port; a small HTTP server answers health checks only.
 
 The worker itself is thin: [`src/main.ts`](src/main.ts) validates the environment, builds the database pool, storage, model adapters, geocoder and revalidation client from [`@city-notes/core`](../../packages/core/README.md), starts the two BullMQ workers, schedules the sweep and starts the health server. The stages are in `packages/core`. How the stages fit the whole path of a City Note: [docs/architecture.md](../../docs/architecture.md#the-path-of-a-city-note).
 
@@ -18,7 +18,7 @@ The job runner, retry schedule and sweep are in `pipeline/flow.ts`; queue names 
 
 ## Address lookups
 
-The `geocode` queue is separate from Analysis and never changes a City Note's Status ([ADR 0016](../../docs/adr/0016-street-addresses-from-public-nominatim.md)). The upload and pin-move routes queue a lookup; the job (`geocoding.ts`) asks the geocoder (`geocoder.ts`) in Greek and English, stores the street, house number and postcode unless the pin has moved meanwhile, places the City Note again and drops the cached pages. It runs one job at a time, at most one per 2.5 s across workers, tries three times with exponential backoff from 60 s, and rests for 15 minutes on HTTP 429. Anything still missing is queued again by the sweep: at most 20 a run, none tried in the last 6 hours.
+The `geocode` queue is separate from Analysis and never changes a City Note's Status ([ADR 0016](../../docs/adr/0016-street-addresses-from-public-nominatim.md)). The upload and pin-move routes queue a lookup; the job (`geocoding.ts`) asks the geocoder (`geocoder.ts`) in the city's local language, and in English when needed, stores the street, house number and postcode unless the pin has moved meanwhile, places the City Note again and drops the cached pages. It runs one job at a time, at most one per 2.5 s across workers, tries three times with exponential backoff from 60 s, and rests for 15 minutes on HTTP 429. Anything still missing is queued again by the sweep: at most 20 a run, none tried in the last 6 hours.
 
 ## Health check
 
@@ -30,6 +30,7 @@ Validated at startup against `workerEnvSchema` in [`packages/core/src/env.ts`](.
 
 | Variable | Required | Default |
 |---|---|---|
+| `CITY` | yes: the City Entry to serve | |
 | `DATABASE_URL`, `REDIS_URL` | yes | |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS` | yes | |
 | `S3_FORCE_PATH_STYLE` | no | `false` (set `true` for the local S3 gateway) |

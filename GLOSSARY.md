@@ -1,10 +1,18 @@
-# Rediculous Athens
+# city-notes
 
-A public, comedic gallery of everyday infrastructure problems in Athens and the rest of Attica. One person records them as City Notes; Viewers browse them as a photo wall and a map, and suggest what the site should do next.
-
-The name is spelled "Rediculous" on purpose.
+A public, comedic gallery of a city's everyday infrastructure problems. One person records them as City Notes; Viewers browse them as a photo wall and a map, and suggest what the site should do next. One deployment serves one city.
 
 ## Language
+
+### City
+
+**City Entry**:
+The description of one city in `cities.config.ts`: site name and copy, Site Languages, local language, time zone, area, map views, place boundaries and the wording given to the Analysis. A deployment serves exactly one, selected by `CITY`; a database belongs to the first one it was prepared for. The shipped `athens` entry is Ridiculous Athens.
+_Avoid_: Tenant, instance, region, profile
+
+**Site Language**:
+A language a City Entry lists: the interface, URLs, Captions, Jokes, names and search exist in it. One is the default, which missing text falls back to. A language is supported when it has a definition, interface catalogues and Category, Origin and Attribute names.
+_Avoid_: Locale (the language of one address), translation
 
 ### People
 
@@ -23,15 +31,15 @@ One photo of one problem at one place and time, together with everything known a
 _Avoid_: Sighting (retired), Note (retired), report, observation, complaint, post, entry, issue
 
 **Remark**:
-The Owner's optional own words about a City Note, up to 500 characters in Greek or English. Shown publicly with it and given to the Analysis as context.
+The Owner's optional own words about a City Note, up to 500 characters, normally in a Site Language. Shown publicly with it and given to the Analysis as context.
 _Avoid_: Note (retired), description, comment, caption
 
 **Caption**:
-The plain, factual sentence saying what the problem is, at most about 12 words. Generated in Greek and in English.
+The plain, factual sentence saying what the problem is, at most about 12 words. Generated in every Site Language.
 _Avoid_: Description, title, summary
 
 **Joke**:
-The funny line about the problem, one or two sentences of at most about 25 words. Generated in Greek and in English, each written natively in its own language rather than translated.
+The funny line about the problem, one or two sentences of at most about 25 words. Generated in every Site Language, each written natively in its own language rather than translated.
 _Avoid_: Roast, punchline, description, quip
 
 **Override**:
@@ -89,27 +97,27 @@ The point where the problem is, with an accuracy in metres and a source (`device
 _Avoid_: Position, coordinates, address, GPS
 
 **Municipality**:
-The Municipality (Δήμος) of Attica containing a City Note's Location, from ELSTAT's official boundaries (the City of Athens' own Districts decide for Athens). Empty only for City Notes outside Attica.
+The largest place level containing a City Note's Location, from the city's boundary data (in `athens`, a Δήμος of Attica). Empty outside the boundaries, and in a city that provides none.
 _Avoid_: City, town, borough, region
 
 **District**:
-The Municipal Community (Δημοτική Κοινότητα) containing a City Note's Location: the 1st to 7th of the City of Athens, from the City's geodata, and ELSTAT's elsewhere in Attica. Empty where a Municipality is not divided into communities.
+The subdivision of a Municipality containing a City Note's Location, from the city's boundary data (in `athens`, a Δημοτική Κοινότητα). Empty where a Municipality is not divided.
 _Avoid_: Region, ward
 
 **Quarter**:
-The Συνοικία containing a City Note's Location. In the City of Athens, from the City's polygons (38 official Quarters plus 15 parks and other areas); elsewhere in Attica, the name the address lookup gives, when it gives one.
+The place below the District. In a Municipality for which the city has Quarter or Neighbourhood boundaries, from those (in the City of Athens, 38 official Συνοικίες plus 15 parks and other areas); elsewhere the name the address lookup gives, when it gives one.
 _Avoid_: Synoikia, suburb, area, zone
 
 **Neighbourhood**:
-The Γειτονιά containing a City Note's Location, the most local place. In the City of Athens, from the City's polygons (the 129 official ones plus unofficial areas such as parks and Syntagma); elsewhere in Attica, the name the address lookup gives, when it gives one.
+The most local place. In a Municipality for which the city has Quarter or Neighbourhood boundaries, from those (in the City of Athens, the 129 official Γειτονιές plus unofficial areas such as parks and Syntagma); elsewhere the name the address lookup gives, when it gives one.
 _Avoid_: Area, zone, suburb
 
 **Address**:
-The street, house number and postcode of a City Note's public Location, in Greek and Latin script, from reverse geocoding (© OpenStreetMap contributors). Looked up again when the Location moves; empty until looked up, or where there is no street.
+The street, house number and postcode of a City Note's public Location, in the city's local script and in Latin script, from reverse geocoding (© OpenStreetMap contributors). Looked up again when the Location moves; empty until looked up, or where there is no street.
 _Avoid_: Location (the point itself), street name, geocode
 
 **Captured at**:
-When the photo was taken: the device time for a camera photo; for a photo chosen from the gallery or files, the capture time recorded in the photo, or else the file's date, which the Owner can correct before saving (in Athens time). The City Note's public date.
+When the photo was taken: the device time for a camera photo; for a photo chosen from the gallery or files, the capture time recorded in the photo, or else the file's date, which the Owner can correct before saving (in the city's time zone). The City Note's public date.
 _Avoid_: Created at, date, taken at
 
 **Uploaded at**:

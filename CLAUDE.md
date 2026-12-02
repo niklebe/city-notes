@@ -1,12 +1,13 @@
-# Rediculous Athens
+# city-notes
 
-A public, comedic gallery of everyday infrastructure problems in Athens and the rest of Attica (the name is spelled this way on purpose). The Owner records each problem as a City Note from a phone PWA. A worker runs a layered Analysis (L0 checks, L1 Jev Triage, L2 Sonnet Judgement, L3 agreement) that sets the Category and writes a bilingual (Greek/English) Caption and Joke. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board. Map and visualisation quality is a first-class goal.
+A public, comedic gallery of a city's everyday infrastructure problems. One deployment serves one City Entry of `cities.config.ts`; the shipped `athens` entry is Ridiculous Athens (Athens and Attica, Greek and English). The Owner records each problem as a City Note from a phone PWA. A worker runs a layered Analysis (L0 checks, L1 Jev Triage, L2 Sonnet Judgement, L3 agreement) that sets the Category and writes a Caption and Joke in each Site Language. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board. Map and visualisation quality is a first-class goal.
 
 **Status: foundation being built.** The OpenSpec change `redefine-project-foundation` resets the definition and lays the first code. The pre-OpenSpec plan is archived in `docs/archive/` (reference only).
 
 ## Stack
 Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.md`.
 - **Repo**: one pnpm workspace: `apps/web`, `apps/worker`, `packages/core` (ADR 0001)
+- **Cities**: nothing in product code names a city or a language; both come from `cities.config.ts`, `cities/<id>/` and the language packs, selected by the required `CITY` setting (ADR 0018). Core functions take the City as a parameter; only entry points read `CITY`
 - **Local**: `docker compose up --watch` runs the whole system from `compose.yaml`, configured only by the root `.env` (copy `.env.example`); a new variable goes into the env schema, its compose service and `.env.example` (ADR 0013)
 - **Web**: Next.js PWA (Owner capture and review, public wall/map, feedback board), self-hosted on one Coolify server behind a Cloudflare Tunnel (ADR 0001)
 - **Worker**: BullMQ on Redis (AOF, `noeviction`); staged jobs `ingest → triage → judge → settle`; Postgres status is the truth (ADR 0003)
@@ -26,7 +27,7 @@ Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.
 - `docs/development.md`: local setup, checks and tests, generated files, paid scripts, troubleshooting and workflow. Update it when a command, env variable or setup step changes.
 - `docs/architecture.md`: how the services and packages fit together and the path of a City Note. Update it when that flow changes.
 - `docs/operations.md`: deploy, secrets, restore and device-test checklists.
-- `cities/athens/landing-page-copy.md`: the Owner's draft landing text for the `athens` City Entry.
+- `cities.config.ts`: the City Entries and the language definitions. `cities/<id>/`: each city's data files; `cities/athens/README.md` covers the boundary sources and licences, `cities/athens/landing-page-copy.md` holds the Owner's draft landing text.
 - `docs/archive/`: the pre-OpenSpec plan (old ADRs, wayfinder tickets, the old Analysis contract and glossary, the UI prototype `prototypes/ui-direction.html`, variant C chosen). Reference only, never binding.
 
 ## Code navigation: graphify first

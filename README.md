@@ -1,8 +1,8 @@
-# Rediculous Athens
+# city-notes
 
-A public, comedic gallery of everyday infrastructure problems in Athens and the rest of Attica. (The name is spelled this way on purpose.)
+A public, comedic gallery of a city's everyday infrastructure problems. One deployment serves one city, described by a City Entry in [`cities.config.ts`](cities.config.ts): its name and copy, Site Languages, time zone, area, map, place boundaries and the wording given to the Analysis. The shipped `athens` entry is **Ridiculous Athens**: Athens and the rest of Attica, in Greek and English. Another city is [a new entry and its data files](docs/development.md#add-a-city-or-a-language).
 
-The Owner photographs each problem from a phone PWA, recording it as a City Note. A worker runs a layered Analysis on it: deterministic checks, a Triage by the Jev model, a Judgement by Claude Sonnet, and an agreement check. The Analysis sets the Category and writes a Caption and a Joke in Greek and English. Each City Note is also placed in its Municipality, District, Quarter and Neighbourhood and gets a searchable street address. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board.
+The Owner photographs each problem from a phone PWA, recording it as a City Note. A worker runs a layered Analysis on it: deterministic checks, a Triage by the Jev model, a Judgement by Claude Sonnet, and an agreement check. The Analysis sets the Category and writes a Caption and a Joke in each Site Language. Each City Note is also placed in its Municipality, District, Quarter and Neighbourhood and gets a searchable street address. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board.
 
 **Status:** the foundation is built and runs locally. The site is **not deployed yet**: the deployment steps below have not been carried out and are untested until the go-live change.
 
@@ -47,7 +47,7 @@ External services:
 | Claude API | L2 Judgement (Sonnet) and the L1 fallback (Haiku) |
 | maptoolkit.org | The basemap, loaded by the browser |
 | nominatim.openstreetmap.org | Street addresses (© OpenStreetMap contributors), under its usage policy; configurable |
-| City of Athens geodata, ELSTAT | The committed place boundaries ([sources and licences](packages/core/README.md#place-data-and-licences)) |
+| Each city's boundary sources | The committed place boundaries; for `athens`, City of Athens geodata and ELSTAT ([sources and licences](cities/athens/README.md#place-data-and-licences)) |
 
 How a City Note travels through all this: [docs/architecture.md](docs/architecture.md).
 
@@ -57,6 +57,8 @@ How a City Note travels through all this: [docs/architecture.md](docs/architectu
 apps/web/          Next.js web app (PWA)                     → apps/web/README.md
 apps/worker/       Analysis worker                           → apps/worker/README.md
 packages/core/     shared domain code, schema, migrations    → packages/core/README.md
+cities.config.ts   the City Entries and their languages
+cities/            the data files of each city               → cities/athens/README.md
 docker/            image entrypoints (migrate or check credentials, then start)
 scripts/db/        backup, restore and restore rehearsal
 Dockerfile         production images (web, queues, worker) and the local dev target
@@ -74,7 +76,7 @@ It is one pnpm workspace: `@city-notes/web`, `@city-notes/worker` and `@city-not
 Needs Docker. The full guide, with what each service does and how to check it: [docs/development.md](docs/development.md).
 
 ```sh
-cp .env.example .env     # works unchanged; put real model keys in to run Analysis
+cp .env.example .env     # works unchanged and serves the athens city; put real model keys in to run Analysis
 docker compose up --watch
 ```
 
@@ -113,7 +115,7 @@ Lint, type checks and tests run on your machine and also need Node.js 22 and pnp
 
    | App | Required | Optional, with defaults |
    |---|---|---|
-   | both | `DATABASE_URL`, `REDIS_URL`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS`, `REVALIDATE_SECRET` (same on both) | `S3_FORCE_PATH_STYLE` (`false`, right for Hetzner) |
+   | both | `CITY` (the City Entry; for `web` also at build time), `DATABASE_URL`, `REDIS_URL`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS`, `REVALIDATE_SECRET` (same on both) | `S3_FORCE_PATH_STYLE` (`false`, right for Hetzner) |
    | `web` | `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `IP_HASH_SALT`, `SITE_URL` (the public `https://` origin) | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` |
    | `worker` | `ANTHROPIC_API_KEY`, `JEV_API_KEY`, `WEB_INTERNAL_URL` (the `web` container's internal URL) | `JEV_BASE_URL`, `L1_MODEL`, `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY`, `GEOCODER_URL`, `GEOCODER_USER_AGENT`, `HEALTH_PORT` |
    | `queues` (needs only these) | `REDIS_URL`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` (at least 32 characters) | |
@@ -139,6 +141,7 @@ Lint, type checks and tests run on your machine and also need Node.js 22 and pnp
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms (City Note, Remark, Triage, Judgement, Override, ...) |
 | [docs/adr/](docs/adr/) | Architecture decisions and why they were made |
 | [openspec/specs/](openspec/specs/) | How the app behaves: the source of truth for behaviour |
+| [cities/athens/README.md](cities/athens/README.md) | The `athens` city's boundary data, sources and licences |
 | [cities/athens/landing-page-copy.md](cities/athens/landing-page-copy.md) | The draft landing page text of the `athens` city |
 | [docs/vendor/](docs/vendor/) | Library and service docs fetched for LLM use (index in [CLAUDE.md](CLAUDE.md)) |
 | [CLAUDE.md](CLAUDE.md) | Instructions for coding agents: stack, workflow, conventions |
