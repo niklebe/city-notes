@@ -58,10 +58,14 @@ Alternatives: a translation table (extra joins on every public read for at most 
 ### D5. The migrator seeds city, languages and places
 New tables `deployment(city_id)` (one row) and `site_language(code, search_config)`. After migrating, the migrator: checks or records the city; replaces `site_language`, failing on a search config absent from `pg_ts_config`; upserts `category_name` from the Taxonomy labels; seeds places; then touches every City Note so the trigger reindexes. The trigger and `tsQuery` loop over `site_language`, with `unaccent` as today; languages without a Postgres stemmer use `simple`. The local street is indexed with the local language's configuration, the Latin street with `simple`, and the postcode with and without its space (ADR 0011 stays: search maintained by trigger).
 
+As built: `deployment` also holds `local_search_config`, so the local street is indexed correctly when the local language is not a Site Language, and the query side of the loop is the SQL function `city_search_query`, so the app passes no languages to search.
+
 ### D6. A neutral place data format
 Up to four GeoJSON files, each optional: `municipalities`, `districts`, `quarters` and `neighbourhoods`. Features carry `slug`, `names` (by language code) and the slugs of their parents; a Quarter also `official`. Features sharing a slug are merged. `seedPlaces` reads only this and then places every City Note again, as today. All Athens logic (ELSTAT prefixes and placeholder communities, transliterated English community names, a Neighbourhood's Quarter by largest area share, the suffix for a repeated name) moves into the converter `cities/athens/convert-places.ts`, run on downloads kept in `cities/athens/source/`, which `cities/athens/fetch-places.sh` (today's script plus the two original City layers) refreshes. Seeded counts and slugs must match today's: 66 Municipalities, 124 Districts, 53 Quarters (38 official), 143 Neighbourhoods. ELSTAT's modification notice stays in the files it produces. `SEED_DIR` is replaced by `CITIES_DIR`.
 
 Alternative: let `seedPlaces` keep parsing source formats, one parser per city. Rejected: a new city would need code.
+
+As built: in a city with Municipality boundaries every District, Quarter and Neighbourhood feature must name its `municipality`, which placing goes by.
 
 ### D6a. Place assignment without a named city
 `recomputePlace` stays the only writer (ADR 0015). Where it tests for `ATHENS_SLUG` it asks instead whether the Municipality has Quarter or Neighbourhood polygons: if so they rule and such a District wins a border overlap, else the stored lookup names are used. A city with no Municipality boundaries flags out-of-area from `area.bbox` and ignores lookup area names, which need a Municipality to belong to.
