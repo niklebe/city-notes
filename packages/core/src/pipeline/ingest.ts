@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Configuration (city-configuration)
 // `ingest` (L0): deterministic checks, no model call. Variants and the analysis JPEG go to the
 // bucket, then phash, quality flags, Neighbourhood and the near-duplicate link go to Postgres.
 import { eq, sql } from 'drizzle-orm';

@@ -1,5 +1,6 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 import { resolveCity } from '@city-notes/core/city';
 import { isInArea } from '@city-notes/core/geo';
 import { describe, expect, it } from 'vitest';

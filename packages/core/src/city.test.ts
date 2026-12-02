@@ -17,12 +17,12 @@ describe('resolveCity', () => {
   });
 
   it('never assumes a city', () => {
-    expect(() => resolveCity(undefined)).toThrow(/CITY is not set; known cities: athens/);
+    expect(() => resolveCity(undefined)).toThrow(/CITY is not set; known cities: .*athens/);
   });
 
   it('refuses an unknown id, listing the known ones', () => {
     expect(() => resolveCity('atlantis')).toThrow(
-      /CITY: unknown city "atlantis"; known cities: athens/,
+      /CITY: unknown city "atlantis"; known cities: .*athens/,
     );
   });
 

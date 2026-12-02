@@ -1,3 +1,5 @@
+# @feature Platform Infrastructure (platform-infrastructure)
+# @feature City Configuration (city-configuration)
 pnpm-lock.yaml
 docs/
 openspec/

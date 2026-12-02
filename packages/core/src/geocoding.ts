@@ -1,4 +1,5 @@
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // The `geocode` job (design.md D6): look up the street address of a City Note's public Location
 // and place it again. It never touches the Status, so an outage of the provider holds nothing
 // back. Postgres says what is done: a completed lookup is never repeated for the same point, and

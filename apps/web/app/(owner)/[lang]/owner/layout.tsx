@@ -1,6 +1,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // Root layout of the Owner's pages, under /{code}/owner for each Site Language (ADR 0017). Separate from the
 // public layout, so the Owner screens keep their own chrome.
 import type { Metadata, Viewport } from 'next';

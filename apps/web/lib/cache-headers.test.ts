@@ -1,5 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { describe, expect, it } from 'vitest';
 import {

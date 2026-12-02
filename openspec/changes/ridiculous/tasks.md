@@ -36,7 +36,7 @@
 
 ## 6. Docs and spelling
 
-- [ ] 6.1 Retitle the docs to city-notes and rewrite them as city-neutral, with Athens as the example entry and a "Add a city or a language" section in `docs/development.md`; cover `README.md`, `CLAUDE.md`, `GLOSSARY.md`, package READMEs, `docs/{development,architecture,operations}.md`, `openspec/config.yaml` (drop the on-purpose spelling rule) and code comments; verify the documented steps add a scratch city that starts locally
+- [x] 6.1 Retitle the docs to city-notes and rewrite them as city-neutral, with Athens as the example entry and a "Add a city or a language" section in `docs/development.md`; cover `README.md`, `CLAUDE.md`, `GLOSSARY.md`, package READMEs, `docs/{development,architecture,operations}.md`, `openspec/config.yaml` (drop the on-purpose spelling rule) and code comments; verify the documented steps add a scratch city that starts locally
 - [x] 6.2 Update the Purpose sections of the main specs that name Athens or Rediculous Athens (`browse-map-and-list`, `city-note-capture`, `city-note-places`, `platform-infrastructure`, and any other found by search); verify `openspec validate --specs` passes
 - [x] 6.3 Correct "Athenias", "subornly" and "mistepping" in the landing page draft, move it to `cities/athens/landing-page-copy.md`, drop the verbatim note and fix its links; verify no link to the old path remains
 - [x] 6.4 Spell-check the Markdown, comments and interface strings in both languages with the installed `aspell`, and fix real mistakes; verify `git grep -i rediculous` finds only `docs/archive/`, `openspec/changes/`, and generated graph files
@@ -44,10 +44,10 @@
 
 ## 7. Integration
 
-- [ ] 7.1 Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test:all` and `pnpm test:e2e`; verify all pass
-- [ ] 7.2 Start a second stack for `athens` with data migrated from before the change, and one for a scratch English-only city on a fresh database; verify wall, map, detail, search, capture and the other Owner screens in both, then remove the stacks with `down -v`
+- [x] 7.1 Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test:all` and `pnpm test:e2e`; verify all pass
+- [x] 7.2 Start a second stack for `athens` with data migrated from before the change, and one for a scratch English-only city on a fresh database; verify wall, map, detail, search, capture and the other Owner screens in both, then remove the stacks with `down -v`
 - [x] 7.3 Verify neutrality: `git grep -niE 'athens|attica|elstat|greek|elot|europe/' -- apps packages` shows only language packs, tests, fixtures and applied migrations
-- [ ] 7.4 Check the `@feature` tags on all touched files (new capability tag `City Configuration (city-configuration)`) and run `graphify update .`
+- [x] 7.4 Check the `@feature` tags on all touched files (new capability tag `City Configuration (city-configuration)`) and run `graphify update .`
 
 ## Workflow follow-up
 

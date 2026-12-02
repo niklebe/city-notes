@@ -1,4 +1,5 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature City Configuration (city-configuration)
 import { describe, expect, it } from 'vitest';
 import { commonEnvSchema, EnvError, parseEnv, webEnvSchema, workerEnvSchema } from './env';
 
@@ -23,9 +24,9 @@ describe('parseEnv', () => {
 
   it('requires a known CITY, naming it and the known ones', () => {
     const { CITY: _omit, ...rest } = common;
-    expect(() => parseEnv(commonEnvSchema, rest)).toThrow(/CITY: .*known cities: athens/);
+    expect(() => parseEnv(commonEnvSchema, rest)).toThrow(/CITY: .*known cities: .*athens/);
     expect(() => parseEnv(commonEnvSchema, { ...common, CITY: 'atlantis' })).toThrow(
-      /CITY: unknown city; known cities: athens/,
+      /CITY: unknown city; known cities: .*athens/,
     );
   });
 

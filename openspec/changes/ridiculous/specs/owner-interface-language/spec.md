@@ -48,6 +48,6 @@ Category, Origin, Severity, Ridiculousness and Attribute names, review reasons a
 - **WHEN** the Owner reviews the same City Note in the Greek locale
 - **THEN** the address reads "Τοσίτσα" and the places, labels and Category are in Greek
 
-#### Scenario: Editing another language
+#### Scenario: Editing the other language
 - **WHEN** the Owner is in one Site Language's locale
 - **THEN** the Caption and Joke of every Site Language can be overridden

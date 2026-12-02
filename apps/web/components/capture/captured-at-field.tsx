@@ -1,6 +1,7 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // Editable Captured at (in the city's time zone) for a photo chosen from the gallery or files, saying where the
 // prefilled value came from.
 import type { CapturedAtCheck, CapturedAtPrefill } from '@/lib/capture/captured-at';

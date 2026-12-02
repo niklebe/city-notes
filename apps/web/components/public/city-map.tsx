@@ -1,5 +1,6 @@
 'use client';
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Configuration (city-configuration)
 // The interactive map of published City Notes (design.md D11): maptoolkit.org basemap (light or
 // dark with the device), GeoJSON clustering, layers coloured by Origin, a preview card on tap,
 // and the map area reported to the wall when "only this area" is on.

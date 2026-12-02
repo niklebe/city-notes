@@ -1,5 +1,6 @@
 // @feature City Note Places (city-note-places)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Configuration (city-configuration)
 // One native multi-select per place level, each option listed under its parent place. Selections
 // across the lists add up; a plain form GET submits them as they are.
 import { PARAM, PLACE_LEVELS, type Filters } from '@city-notes/core/browse/filters';

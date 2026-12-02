@@ -1,4 +1,5 @@
 // @feature City Note Capture (city-note-capture)
+// @feature City Configuration (city-configuration)
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { wallToIso, checkCapturedAt, instantToWall, readCapturedAt } from './captured-at';

@@ -1,4 +1,5 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature City Configuration (city-configuration)
 // Apply pending Drizzle migrations under a Postgres advisory lock (design.md D15), so two
 // containers starting together never migrate at the same time: the second waits, then finds
 // nothing to do. A failing migration throws, and the CLI exits non-zero so the new container
