@@ -1,6 +1,6 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // Further pages of the photo wall for endless scroll: `?{filters}&page=N` (pages start at 0).
-import { parseFilters, parseOrder } from '@ra/core/browse/filters';
+import { parseFilters, parseOrder } from '@city-notes/core/browse/filters';
 import { publicShortLived } from '@/lib/cache-headers';
 import { cachedWallPage } from '@/lib/public-data';
 

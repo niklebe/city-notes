@@ -6,7 +6,7 @@
 import { Hono } from 'hono';
 import { bearerAuth } from 'hono/bearer-auth';
 import { revalidateTag } from 'next/cache';
-import { parseRevalidateTags } from '@ra/core/revalidate';
+import { parseRevalidateTags } from '@city-notes/core/revalidate';
 import { privateNoStore } from '@/lib/cache-headers';
 import { serverEnv } from '@/lib/env';
 

@@ -1,6 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // Generates app/styles/utopia.css: the fluid type, space and grid tokens (https://utopia.fyi)
-// every screen is laid out with. Run `pnpm --filter @ra/web gen:tokens` after changing CONFIG.
+// every screen is laid out with. Run `pnpm --filter @city-notes/web gen:tokens` after changing CONFIG.
 import { writeFileSync } from 'node:fs';
 import { calculateSpaceScale, calculateTypeScale } from 'utopia-core';
 

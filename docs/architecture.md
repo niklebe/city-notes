@@ -19,7 +19,7 @@ flowchart LR
     pg[(Postgres<br/>+ PostGIS)]
     redis[(Redis<br/>AOF, noeviction)]
   end
-  s3[(Hetzner Object Storage<br/>ra-photos, ra-backups)]
+  s3[(Hetzner Object Storage<br/>city-notes-photos, city-notes-backups)]
   jev[Jev L1<br/>thejevai.com gateway]
   claude[Claude API<br/>Sonnet L2, Haiku L1 fallback]
   tiles[maptoolkit.org<br/>basemap]
@@ -53,7 +53,7 @@ Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open i
 | `queues` | [`Dockerfile`](../Dockerfile) target `queues`, [`docker/queues-entrypoint.sh`](../docker/queues-entrypoint.sh) | The official Bull Board image showing the jobs of the `analysis` and `geocode` queues, read-only; refuses to start without credentials |
 | Postgres | `postgis/postgis:17-3.5` | City Notes, Triage and Judgement rows, places, Suggestions and Votes, search index |
 | Redis | `redis:7.4` | The `analysis` and `geocode` queues, the daily L2 call counter, rate-limit windows |
-| Object Storage | Hetzner, `fsn1` | Originals, WebP variants and analysis JPEGs in `ra-photos`; database dumps in `ra-backups` |
+| Object Storage | Hetzner, `fsn1` | Originals, WebP variants and analysis JPEGs in `city-notes-photos`; database dumps in `city-notes-backups` |
 
 **Locally**, [`compose.yaml`](../compose.yaml) runs the same shape on one machine: Postgres, Redis, an S3 stand-in, a one-shot `migrate` service, `web` and `worker` from source (the `dev` target of the [`Dockerfile`](../Dockerfile)) and the queue dashboard, all configured by the root `.env` ([ADR 0013](adr/0013-compose-dev-stack-with-one-env-file.md), [development.md](development.md#2-the-local-stack)). Production does not use it: Coolify builds the `web`, `queues` and `worker` targets and holds each app's variables.
 
@@ -61,9 +61,9 @@ Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open i
 
 The repo is one pnpm workspace ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)).
 
-- **[`packages/core`](../packages/core/README.md)** (`@ra/core`) owns everything both apps share: the Drizzle schema and migrations, the environment schemas, storage keys and the S3 client, the queue names and job ids, the Analysis stages and model adapters, the Taxonomy, the public read queries, Owner review actions, feedback board rules, Owner authentication (a configuration of Better Auth, and the operator command), rate limiting and the health check. It has no HTTP layer.
-- **[`apps/web`](../apps/web/README.md)** (`@ra/web`) is the HTTP layer: pages, route handlers, Server Actions, caching, the service worker, and the browser-side capture outbox. It calls into `@ra/core` for every rule and query.
-- **[`apps/worker`](../apps/worker/README.md)** (`@ra/worker`) is a thin process: it reads its environment, builds the model adapters and storage from `@ra/core`, and starts the Analysis worker and the health server.
+- **[`packages/core`](../packages/core/README.md)** (`@city-notes/core`) owns everything both apps share: the Drizzle schema and migrations, the environment schemas, storage keys and the S3 client, the queue names and job ids, the Analysis stages and model adapters, the Taxonomy, the public read queries, Owner review actions, feedback board rules, Owner authentication (a configuration of Better Auth, and the operator command), rate limiting and the health check. It has no HTTP layer.
+- **[`apps/web`](../apps/web/README.md)** (`@city-notes/web`) is the HTTP layer: pages, route handlers, Server Actions, caching, the service worker, and the browser-side capture outbox. It calls into `@city-notes/core` for every rule and query.
+- **[`apps/worker`](../apps/worker/README.md)** (`@city-notes/worker`) is a thin process: it reads its environment, builds the model adapters and storage from `@city-notes/core`, and starts the Analysis worker and the health server.
 
 ## The path of a City Note
 
@@ -146,7 +146,7 @@ stateDiagram-v2
 
 [feedback-board spec](../openspec/specs/feedback-board/spec.md), [ADR 0009](adr/0009-moderated-anonymous-feedback-board.md).
 
-Viewers suggest roadmap items without an account. `POST /api/feedback/suggestions` checks a Turnstile token and a rate limit (3 per IP per hour) and stores the Suggestion as pending, with a salted hash of the IP, never the IP itself. The Owner approves, rejects or merges it into another at `/[lang]/owner/feedback`, and can set a roadmap status and a public response. Votes (`POST /api/feedback/votes`) are tied to a random first-party `ra_voter` cookie and limited to 60 per IP per hour. Rules and queries are in `packages/core/src/feedback.ts`.
+Viewers suggest roadmap items without an account. `POST /api/feedback/suggestions` checks a Turnstile token and a rate limit (3 per IP per hour) and stores the Suggestion as pending, with a salted hash of the IP, never the IP itself. The Owner approves, rejects or merges it into another at `/[lang]/owner/feedback`, and can set a roadmap status and a public response. Votes (`POST /api/feedback/votes`) are tied to a random first-party `cn_voter` cookie and limited to 60 per IP per hour. Rules and queries are in `packages/core/src/feedback.ts`.
 
 ## Caching
 
@@ -158,7 +158,7 @@ The policy lives in one table, `CACHE_RULES` in [`apps/web/lib/cache-headers.ts`
 | Public pages under `/el` and `/en` (a source that cannot match `owner`), `/api/map`, `/api/notes` | `public, s-maxage=60, stale-while-revalidate=300` |
 | `/img/*` | `public, max-age=31536000, immutable` |
 
-Cloudflare caches what the app marks public and must bypass its cache when the `ra.session_token` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages (in any locale), APIs or image variants.
+Cloudflare caches what the app marks public and must bypass its cache when the `cn.session_token` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages (in any locale), APIs or image variants.
 
 ## Owner authentication
 
@@ -166,7 +166,7 @@ There is one Owner and one account. Passwords, sessions, cookies, origin checks 
 
 - **Account.** Only the operator command ([`owner-cli.ts`](../packages/core/src/auth/owner-cli.ts), `owner.js` in the `web` image) creates or changes it, using an instance that is never served. Changing the credentials ends every session. Locally the `migrate` service runs it on each start.
 - **Over HTTP** the web app mounts only `/api/auth/sign-in/email`, `/api/auth/get-session` and `/api/auth/sign-out`. Sign-in is limited to 5 attempts per client IP (`CF-Connecting-IP`) in 15 minutes and accepted only from `SITE_URL`.
-- **Sessions** are rows in Postgres, in a signed HttpOnly cookie `ra.session_token` valid for a year. Nothing is cached in the cookie, so revocation is immediate.
+- **Sessions** are rows in Postgres, in a signed HttpOnly cookie `cn.session_token` valid for a year. Nothing is cached in the cookie, so revocation is immediate.
 - **Guards.** Any session is the Owner's. Every Owner page, Server Action and route handler asks for it ([`lib/owner.ts`](../apps/web/lib/owner.ts)); [`owner.int.test.ts`](../apps/web/lib/owner.int.test.ts) discovers them and checks each refuses a request without one.
 - **Worker to web.** `/api/internal/revalidate` requires `REVALIDATE_SECRET`, checked by Hono's bearer-auth middleware.
 

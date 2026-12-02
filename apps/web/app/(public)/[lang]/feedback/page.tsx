@@ -15,7 +15,7 @@ import {
   ROADMAP_STATUSES,
   type BoardSort,
   type RoadmapStatus,
-} from '@ra/core/feedback';
+} from '@city-notes/core/feedback';
 import { SuggestionCard } from '@/components/feedback/suggestion-card';
 import { SuggestionForm } from '@/components/feedback/suggestion-form';
 import { VoteButton } from '@/components/feedback/vote-button';

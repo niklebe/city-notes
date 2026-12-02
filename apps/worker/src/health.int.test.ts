@@ -3,8 +3,8 @@ import type { AddressInfo } from 'node:net';
 import { Redis } from 'ioredis';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startPostgis } from '@ra/core/testing/postgres';
-import { startRedis } from '@ra/core/testing/redis';
+import { startPostgis } from '@city-notes/core/testing/postgres';
+import { startRedis } from '@city-notes/core/testing/redis';
 import { startHealthServer } from './health';
 
 let pgc: Awaited<ReturnType<typeof startPostgis>>;

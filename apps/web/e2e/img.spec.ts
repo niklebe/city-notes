@@ -2,7 +2,7 @@
 // The image route on a production build: config headers must not make a 404 immutable.
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { createStorage, originalKey, variantKey } from '@ra/core/storage';
+import { createStorage, originalKey, variantKey } from '@city-notes/core/storage';
 import { envExample } from '../playwright.config';
 
 const storage = createStorage({ ...envExample, S3_FORCE_PATH_STYLE: true } as never);

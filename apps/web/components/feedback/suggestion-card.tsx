@@ -1,7 +1,7 @@
 // @feature Feedback Board (feedback-board)
 // One approved Suggestion. All Viewer text is rendered as React text nodes: never HTML, never
 // Markdown, and URLs stay plain (not links).
-import type { BoardItem } from '@ra/core/feedback';
+import type { BoardItem } from '@city-notes/core/feedback';
 import { formatDate, messages, type Locale } from '@/lib/i18n';
 import s from './feedback.module.css';
 

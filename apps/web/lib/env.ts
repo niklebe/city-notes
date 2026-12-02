@@ -2,7 +2,7 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 import 'server-only';
-import { parseEnv, webEnvSchema, type WebEnv } from '@ra/core/env';
+import { parseEnv, webEnvSchema, type WebEnv } from '@city-notes/core/env';
 
 let cached: WebEnv | undefined;
 

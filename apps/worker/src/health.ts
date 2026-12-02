@@ -1,7 +1,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // The worker has no public port; this small HTTP server exists only for Coolify's health check.
 import { createServer, type Server } from 'node:http';
-import { checkHealth } from '@ra/core/health';
+import { checkHealth } from '@city-notes/core/health';
 import type { Redis } from 'ioredis';
 import type pg from 'pg';
 

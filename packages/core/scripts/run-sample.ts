@@ -5,7 +5,7 @@
 // Each photo becomes a City Note in central Athens and goes through
 // ingest -> triage -> judge -> settle in-process (other jobs in the dev queue are untouched).
 // The City Notes are kept so they show up in the Owner review queue.
-//   pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]
+//   pnpm --filter @city-notes/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]
 // Costs real money (Jev credits, Anthropic tokens). Reads the repo-root .env.
 import { randomUUID } from 'node:crypto';
 import { readdirSync, writeFileSync } from 'node:fs';

@@ -40,7 +40,7 @@ External services:
 
 | Service | Used for |
 |---|---|
-| Hetzner Cloud and Object Storage | The server; the private `ra-photos` and `ra-backups` buckets |
+| Hetzner Cloud and Object Storage | The server; the private `city-notes-photos` and `city-notes-backups` buckets |
 | Coolify | Builds and runs the containers, Postgres, Redis and backups on the server |
 | Cloudflare | DNS, the Tunnel (the only way in), CDN cache, Turnstile on the feedback board |
 | Jev via the thejevai.com gateway | L1 Triage |
@@ -67,7 +67,7 @@ openspec/          behaviour specs and changes
 GLOSSARY.md        domain terms
 ```
 
-It is one pnpm workspace: `@ra/web`, `@ra/worker` and `@ra/core`.
+It is one pnpm workspace: `@city-notes/web`, `@city-notes/worker` and `@city-notes/core`.
 
 ## Quickstart
 
@@ -98,17 +98,17 @@ Lint, type checks and tests run on your machine and also need Node.js 22 and pnp
 
 **Steps, in order:**
 
-1. **Hetzner** ([details](docs/operations.md#1-hetzner)): create the server (4 vCPU / 8 GB, Ubuntu LTS, `fsn1`), a Cloud Firewall allowing only TCP 22 from your IP, and the private buckets `ra-photos` and `ra-backups` with one S3 key pair.
+1. **Hetzner** ([details](docs/operations.md#1-hetzner)): create the server (4 vCPU / 8 GB, Ubuntu LTS, `fsn1`), a Cloud Firewall allowing only TCP 22 from your IP, and the private buckets `city-notes-photos` and `city-notes-backups` with one S3 key pair.
 2. **Coolify** ([details](docs/operations.md#2-coolify)):
    1. Install Coolify and reach its dashboard through an SSH tunnel.
    2. Add Postgres (image `postgis/postgis:17-3.5`) and Redis (`appendonly yes`, `maxmemory-policy noeviction`), neither with a public port.
-   3. Add the Hetzner bucket as S3 storage and a daily Postgres backup to `ra-backups`, kept 14 days.
+   3. Add the Hetzner bucket as S3 storage and a daily Postgres backup to `city-notes-backups`, kept 14 days.
    4. Connect the GitHub repository.
    5. Create the `web` app (Dockerfile build pack, target `web`, port 3000, health check `/api/health`, HTTP-to-HTTPS redirect off).
    6. Create the `worker` app (target `worker`, no domain or port; the image's health check on 8081).
    7. Create the `queues` app (target `queues`, port 3000, domain `https://queues.<domain>`, HTTP-to-HTTPS redirect off, the image's own health check).
    `web` and `worker` run the migrator before they start.
-3. **Cloudflare** ([details](docs/operations.md#3-cloudflare)): add the domain, create a Tunnel and run its `cloudflared` service in Coolify, route the site hostname and `queues.<domain>` to Coolify's proxy, set SSL/TLS to Full and cache rules that bypass the cache when the `ra.session_token` cookie is present and for the whole of `queues.<domain>`, and create a Turnstile widget.
+3. **Cloudflare** ([details](docs/operations.md#3-cloudflare)): add the domain, create a Tunnel and run its `cloudflared` service in Coolify, route the site hostname and `queues.<domain>` to Coolify's proxy, set SSL/TLS to Full and cache rules that bypass the cache when the `cn.session_token` cookie is present and for the whole of `queues.<domain>`, and create a Turnstile widget.
 4. **Variables** ([secrets table](docs/operations.md#secrets)): set them in each Coolify app, marking the secret ones as Secret. Generate long random values with `openssl rand -base64 48`.
 
    | App | Required | Optional, with defaults |
@@ -122,9 +122,9 @@ Lint, type checks and tests run on your machine and also need Node.js 22 and pnp
 
    Then create the [Owner account](docs/operations.md#owner-account) with the command in the `web` container.
 
-5. **Verify** ([details](docs/operations.md#4-verify-check-on-go-live)): `https://<domain>/api/health` answers 200 through Cloudflare, `https://queues.<domain>/` answers 401 without the dashboard credentials, the server's IP does not answer on 80 or 443, and the first nightly dump appears in `ra-backups`. Then run the production smoke test and cache check ([operations.md](docs/operations.md#production-smoke-test-and-cache-safety)).
+5. **Verify** ([details](docs/operations.md#4-verify-check-on-go-live)): `https://<domain>/api/health` answers 200 through Cloudflare, `https://queues.<domain>/` answers 401 without the dashboard credentials, the server's IP does not answer on 80 or 443, and the first nightly dump appears in `city-notes-backups`. Then run the production smoke test and cache check ([operations.md](docs/operations.md#production-smoke-test-and-cache-safety)).
 
-**Backups and restore:** Coolify dumps Postgres nightly to `ra-backups`; photos live only in `ra-photos`. The restore procedure and the restore rehearsal are in [docs/operations.md](docs/operations.md#disaster-recovery).
+**Backups and restore:** Coolify dumps Postgres nightly to `city-notes-backups`; photos live only in `city-notes-photos`. The restore procedure and the restore rehearsal are in [docs/operations.md](docs/operations.md#disaster-recovery).
 
 ## Documentation
 

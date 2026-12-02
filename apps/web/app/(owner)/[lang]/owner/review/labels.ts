@@ -2,7 +2,7 @@
 // @feature Owner Interface Language (owner-interface-language)
 // Names for the ids the review screens show, in one locale. Category and Attribute names come from
 // the Taxonomy; everything else from the Owner catalogue. An id without a name is shown as it is.
-import { CATEGORY_LABELS, type Category } from '@ra/core/taxonomy';
+import { CATEGORY_LABELS, type Category } from '@city-notes/core/taxonomy';
 import { messages, type Locale } from '@/lib/i18n';
 import { ownerMessages } from '@/lib/i18n/owner';
 

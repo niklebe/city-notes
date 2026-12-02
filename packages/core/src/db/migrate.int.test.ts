@@ -35,7 +35,7 @@ describe('runMigrations', () => {
   });
 
   it('exits non-zero when a migration fails', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'ra-migrations-'));
+    const dir = mkdtempSync(path.join(tmpdir(), 'city-notes-migrations-'));
     cpSync(MIGRATIONS_DIR, dir, { recursive: true });
     const journalPath = path.join(dir, 'meta/_journal.json');
     const journal = JSON.parse(readFileSync(journalPath, 'utf8'));
@@ -66,7 +66,7 @@ describe('runMigrations', () => {
 describe('migrating a database that holds City Notes', () => {
   it('applies the place migrations and keeps the City Note', async () => {
     // The journal as it was before the place levels: up to 0005.
-    const dir = mkdtempSync(path.join(tmpdir(), 'ra-migrations-'));
+    const dir = mkdtempSync(path.join(tmpdir(), 'city-notes-migrations-'));
     cpSync(MIGRATIONS_DIR, dir, { recursive: true });
     const journalPath = path.join(dir, 'meta/_journal.json');
     const journal = JSON.parse(readFileSync(journalPath, 'utf8'));

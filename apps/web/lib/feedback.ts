@@ -3,13 +3,13 @@
 // HttpOnly, one year; no personal data), the Turnstile verifier and the rate limiter.
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import { createTurnstileVerifier, isUuid } from '@ra/core/feedback';
-import { createRateLimiter } from '@ra/core/ratelimit';
+import { createTurnstileVerifier, isUuid } from '@city-notes/core/feedback';
+import { createRateLimiter } from '@city-notes/core/ratelimit';
 import { database } from './db';
 import { serverEnv } from './env';
 import { readyRedis } from './redis';
 
-export const VOTER_COOKIE = 'ra_voter';
+export const VOTER_COOKIE = 'cn_voter';
 const VOTER_MAX_AGE_S = 365 * 24 * 60 * 60;
 export const SUGGESTIONS_TAG = 'suggestions';
 

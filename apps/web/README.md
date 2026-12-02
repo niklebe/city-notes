@@ -1,6 +1,6 @@
-# @ra/web
+# @city-notes/web
 
-The web app of Rediculous Athens: a Next.js 16 PWA that serves the Owner's capture and review screens, the public photo wall, map and detail pages, the feedback board, the photo variants, and the internal routes the worker and Coolify call. All rules and queries come from [`@ra/core`](../../packages/core/README.md); this app is the HTTP layer around them.
+The web app of Rediculous Athens: a Next.js 16 PWA that serves the Owner's capture and review screens, the public photo wall, map and detail pages, the feedback board, the photo variants, and the internal routes the worker and Coolify call. All rules and queries come from [`@city-notes/core`](../../packages/core/README.md); this app is the HTTP layer around them.
 
 How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). Local setup: [docs/development.md](../../docs/development.md).
 
@@ -109,17 +109,17 @@ The code reads the `NEXT_PUBLIC_*` values only on the server, through `serverEnv
 
 ## Commands
 
-Run from the repo root. To run the app, start the whole stack: `docker compose up --watch` ([docs/development.md](../../docs/development.md#1-start)); its `web` service runs `pnpm --filter @ra/web dev` (`next dev`) on http://localhost:3000. The rest run on your machine.
+Run from the repo root. To run the app, start the whole stack: `docker compose up --watch` ([docs/development.md](../../docs/development.md#1-start)); its `web` service runs `pnpm --filter @city-notes/web dev` (`next dev`) on http://localhost:3000. The rest run on your machine.
 
 | Command | What it does |
 |---|---|
-| `pnpm --filter @ra/web build` | `next build`, standalone output in `.next/standalone` (what the Docker image runs) |
-| `pnpm --filter @ra/web start` | `next start` on a build |
-| `pnpm --filter @ra/web typecheck` | `next typegen`, then `tsc --noEmit` |
-| `pnpm --filter @ra/web lint` | ESLint |
-| `pnpm --filter @ra/web gen:tokens` | Regenerate `app/styles/utopia.css` from `scripts/gen-utopia.mjs`; run `pnpm format` afterwards |
-| `pnpm --filter @ra/web gen:icons` | Regenerate `public/icons/*.png` from the SVG in `scripts/gen-icons.mjs` |
-| `pnpm test:e2e` (or `pnpm --filter @ra/web test:e2e`) | `next build`, then Playwright on port 3400 against the compose stack; see [docs/development.md](../../docs/development.md#checks) |
+| `pnpm --filter @city-notes/web build` | `next build`, standalone output in `.next/standalone` (what the Docker image runs) |
+| `pnpm --filter @city-notes/web start` | `next start` on a build |
+| `pnpm --filter @city-notes/web typecheck` | `next typegen`, then `tsc --noEmit` |
+| `pnpm --filter @city-notes/web lint` | ESLint |
+| `pnpm --filter @city-notes/web gen:tokens` | Regenerate `app/styles/utopia.css` from `scripts/gen-utopia.mjs`; run `pnpm format` afterwards |
+| `pnpm --filter @city-notes/web gen:icons` | Regenerate `public/icons/*.png` from the SVG in `scripts/gen-icons.mjs` |
+| `pnpm test:e2e` (or `pnpm --filter @city-notes/web test:e2e`) | `next build`, then Playwright on port 3400 against the compose stack; see [docs/development.md](../../docs/development.md#checks) |
 
 Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm test`.
 

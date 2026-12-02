@@ -1,5 +1,5 @@
 // @feature City Note Places (city-note-places)
-import type { PublicCityNote } from '@ra/core/browse/queries';
+import type { PublicCityNote } from '@city-notes/core/browse/queries';
 import { describe, expect, it } from 'vitest';
 import { addressLine, notePlaces, placeName } from './places';
 

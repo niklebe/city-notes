@@ -1,4 +1,4 @@
-# @ra/core
+# @city-notes/core
 
 The shared domain package of Rediculous Athens. Everything the web app and the worker have in common lives here: the database schema and migrations, the environment schemas, photo storage, the queues, the Analysis stages and model adapters, place assignment and address lookup, the Taxonomy, public read queries, Owner review, the feedback board rules, Owner authentication, rate limiting and health checks. It has no HTTP layer and no process of its own.
 
@@ -53,10 +53,10 @@ There is no build step for consumers: `package.json` exports the TypeScript sour
 
 | Import | Resolves to |
 |---|---|
-| `@ra/core` | `src/index.ts` |
-| `@ra/core/db` | `src/db/index.ts` |
-| `@ra/core/db/<name>` | `src/db/<name>.ts` (e.g. `@ra/core/db/schema`) |
-| `@ra/core/<path>` | `src/<path>.ts` (e.g. `@ra/core/pipeline/flow`, `@ra/core/browse/queries`) |
+| `@city-notes/core` | `src/index.ts` |
+| `@city-notes/core/db` | `src/db/index.ts` |
+| `@city-notes/core/db/<name>` | `src/db/<name>.ts` (e.g. `@city-notes/core/db/schema`) |
+| `@city-notes/core/<path>` | `src/<path>.ts` (e.g. `@city-notes/core/pipeline/flow`, `@city-notes/core/browse/queries`) |
 
 - **`apps/web`** imports most modules: browse, feedback, storage, queues, upload, owner review, location, auth, rate limiting, revalidation, health, env. Next.js compiles them (`transpilePackages` in `apps/web/next.config.ts`).
 - **`apps/worker`** imports the env, db, storage, queues, the Analysis adapters, the pipeline flow, revalidation and health. Its `tsup` build bundles them into `apps/worker/dist/main.js`.
@@ -67,10 +67,10 @@ The schema is in `src/db/schema.ts` and the generated `src/db/auth-schema.ts` (P
 
 | Task | Command |
 |---|---|
-| Generate a migration after editing `schema.ts` | `pnpm --filter @ra/core db:generate` |
-| Write a custom migration (views, triggers, extensions) | `pnpm --filter @ra/core exec drizzle-kit generate --custom --name <name>` |
+| Generate a migration after editing `schema.ts` | `pnpm --filter @city-notes/core db:generate` |
+| Write a custom migration (views, triggers, extensions) | `pnpm --filter @city-notes/core exec drizzle-kit generate --custom --name <name>` |
 | Apply migrations and seed places (local stack) | `docker compose up migrate` (every start does this too) |
-| Build the bundled migrator for the production images | `pnpm --filter @ra/core build` |
+| Build the bundled migrator for the production images | `pnpm --filter @city-notes/core build` |
 
 Review each generated SQL file before committing it, then apply it locally. The local `migrate` service runs `src/db/migrate-cli.ts` from source with `tsx`.
 
@@ -90,7 +90,7 @@ ELSTAT's [reuse policy](https://www.statistics.gr/pneumatika-diakaiomata-kai-epa
 
 ## Build output
 
-`pnpm --filter @ra/core build` runs `tsup` and writes two self-contained files. `dist/owner.js` is the [Owner account command](../../docs/operations.md#owner-account) (`DATABASE_URL`, `OWNER_EMAIL`, `OWNER_PASSWORD`; `--if-changed` leaves working credentials alone), shipped in the `web` image. `dist/migrate.js` is the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. The `web` and `worker` production images (targets of the root [`Dockerfile`](../../Dockerfile)) copy it, together with `drizzle/` and `seed/`, and run it in their entrypoints before the app starts. The migrator reads:
+`pnpm --filter @city-notes/core build` runs `tsup` and writes two self-contained files. `dist/owner.js` is the [Owner account command](../../docs/operations.md#owner-account) (`DATABASE_URL`, `OWNER_EMAIL`, `OWNER_PASSWORD`; `--if-changed` leaves working credentials alone), shipped in the `web` image. `dist/migrate.js` is the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. The `web` and `worker` production images (targets of the root [`Dockerfile`](../../Dockerfile)) copy it, together with `drizzle/` and `seed/`, and run it in their entrypoints before the app starts. The migrator reads:
 
 | Variable | Default | |
 |---|---|---|
@@ -106,4 +106,4 @@ Tests sit next to the code and run from the repo root (the Vitest config is ther
 - `*.test.ts`: unit tests, `pnpm test`.
 - `*.int.test.ts`: integration tests against throwaway Postgres, Redis and S3 containers (`src/testing/`), `pnpm test:integration`; needs Docker.
 
-Check this package alone with `pnpm --filter @ra/core typecheck` and `pnpm --filter @ra/core lint`.
+Check this package alone with `pnpm --filter @city-notes/core typecheck` and `pnpm --filter @city-notes/core lint`.

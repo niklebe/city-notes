@@ -1,7 +1,7 @@
 // @feature Feedback Board (feedback-board)
 // Submit a Suggestion: Turnstile, rate limit (3 per client IP per hour), lengths. It is stored as
 // `pending` and only becomes visible after Owner approval. Never cached.
-import { submitSuggestion } from '@ra/core/feedback';
+import { submitSuggestion } from '@city-notes/core/feedback';
 import { privateNoStore } from '@/lib/cache-headers';
 import { clientIp } from '@/lib/client-ip';
 import { feedbackDeps } from '@/lib/feedback';

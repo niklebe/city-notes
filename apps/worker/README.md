@@ -1,8 +1,8 @@
-# @ra/worker
+# @city-notes/worker
 
 The Analysis worker of Rediculous Athens. It takes stage jobs from the BullMQ `analysis` queue in Redis and runs each City Note through `ingest → triage → judge → settle`, writing every result to Postgres. From a second queue, `geocode`, it looks up each City Note's street address. It has no public port; a small HTTP server answers health checks only.
 
-The worker itself is thin: [`src/main.ts`](src/main.ts) validates the environment, builds the database pool, storage, model adapters, geocoder and revalidation client from [`@ra/core`](../../packages/core/README.md), starts the two BullMQ workers, schedules the sweep and starts the health server. The stages are in `packages/core`. How the stages fit the whole path of a City Note: [docs/architecture.md](../../docs/architecture.md#the-path-of-a-city-note).
+The worker itself is thin: [`src/main.ts`](src/main.ts) validates the environment, builds the database pool, storage, model adapters, geocoder and revalidation client from [`@city-notes/core`](../../packages/core/README.md), starts the two BullMQ workers, schedules the sweep and starts the health server. The stages are in `packages/core`. How the stages fit the whole path of a City Note: [docs/architecture.md](../../docs/architecture.md#the-path-of-a-city-note).
 
 ## Analysis stages
 
@@ -45,7 +45,7 @@ Validated at startup against `workerEnvSchema` in [`packages/core/src/env.ts`](.
 | `L2_DAILY_CAP` | no: Sonnet calls per UTC day | `200` |
 | `WORKER_CONCURRENCY` | no: jobs processed in parallel | `2` |
 | `GEOCODER_URL` | no: the Nominatim server for street addresses | `https://nominatim.openstreetmap.org` |
-| `GEOCODER_USER_AGENT` | no: how the worker identifies itself there | `rediculous-athens/1.0` |
+| `GEOCODER_USER_AGENT` | no: how the worker identifies itself there | `city-notes/1.0` |
 | `HEALTH_PORT` | no | `8081` |
 | `NODE_ENV` | no | `development` |
 
@@ -57,10 +57,10 @@ Run from the repo root. To run the worker, start the whole stack: `docker compos
 
 | Command | What it does |
 |---|---|
-| `pnpm --filter @ra/worker dev` | `tsx watch src/main.ts` (what the compose service runs; it needs the variables in its environment) |
-| `pnpm --filter @ra/worker build` | `tsup`: bundles `src/` and the workspace `@ra/core` into `dist/main.js`; npm dependencies stay external |
-| `pnpm --filter @ra/worker start` | `node dist/main.js` |
-| `pnpm --filter @ra/worker typecheck` / `lint` | `tsc` / ESLint |
+| `pnpm --filter @city-notes/worker dev` | `tsx watch src/main.ts` (what the compose service runs; it needs the variables in its environment) |
+| `pnpm --filter @city-notes/worker build` | `tsup`: bundles `src/` and the workspace `@city-notes/core` into `dist/main.js`; npm dependencies stay external |
+| `pnpm --filter @city-notes/worker start` | `node dist/main.js` |
+| `pnpm --filter @city-notes/worker typecheck` / `lint` | `tsc` / ESLint |
 
 On SIGTERM or SIGINT it stops the health server, lets active jobs finish, then closes the queues, the pool and Redis.
 

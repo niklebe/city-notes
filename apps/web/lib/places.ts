@@ -3,8 +3,8 @@
 // @feature Owner Interface Language (owner-interface-language)
 // How a City Note's places and street address read in one language. The City of Athens' names
 // arrive in the source's capitals ("ΕΞΑΡΧΕΙΑ"); CSS shows them as small caps.
-import type { PublicCityNote, WallTile } from '@ra/core/browse/queries';
-import type { PlaceLevel } from '@ra/core/browse/filters';
+import type { PublicCityNote, WallTile } from '@city-notes/core/browse/queries';
+import type { PlaceLevel } from '@city-notes/core/browse/filters';
 import { pick, type Locale } from './i18n';
 
 type LocalNames = Pick<

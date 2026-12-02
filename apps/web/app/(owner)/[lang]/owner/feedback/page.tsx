@@ -5,7 +5,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { listModeration, RESPONSE_MAX, ROADMAP_STATUSES } from '@ra/core/feedback';
+import { listModeration, RESPONSE_MAX, ROADMAP_STATUSES } from '@city-notes/core/feedback';
 import s from '@/components/feedback/feedback.module.css';
 import { database } from '@/lib/db';
 import { messages } from '@/lib/i18n';

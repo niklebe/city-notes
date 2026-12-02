@@ -2,8 +2,8 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // One native multi-select per place level, each option listed under its parent place. Selections
 // across the lists add up; a plain form GET submits them as they are.
-import { PARAM, PLACE_LEVELS, type Filters } from '@ra/core/browse/filters';
-import type { PlaceOption, PlaceOptions } from '@ra/core/browse/queries';
+import { PARAM, PLACE_LEVELS, type Filters } from '@city-notes/core/browse/filters';
+import type { PlaceOption, PlaceOptions } from '@city-notes/core/browse/queries';
 import { messages, pick, type Locale } from '@/lib/i18n';
 import s from './browse.module.css';
 

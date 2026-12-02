@@ -10,15 +10,15 @@ Not yet carried out: the live deploy belongs to a later go-live change. This is 
 
 1. **Server:** a Cloud server with 4 vCPU / 8 GB, Ubuntu LTS, in the same location as the buckets (Falkenstein, `fsn1`). Add your SSH key.
 2. **Cloud Firewall** on the server: inbound TCP 22 from your own IP only, nothing else. Ports 80, 443 and 8000 stay closed, because Cloudflare reaches the app through the outbound tunnel. This is what makes direct origin access fail.
-3. **Object Storage** in `fsn1`: create two private buckets, `ra-photos` and `ra-backups`, and one S3 key pair with access to both. Endpoint: `https://fsn1.your-objectstorage.com`, virtual-host addressing (`S3_FORCE_PATH_STYLE=false`).
+3. **Object Storage** in `fsn1`: create two private buckets, `city-notes-photos` and `city-notes-backups`, and one S3 key pair with access to both. Endpoint: `https://fsn1.your-objectstorage.com`, virtual-host addressing (`S3_FORCE_PATH_STYLE=false`).
 
 ### 2. Coolify
 
 1. Install Coolify on the server (`curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash`). Reach its dashboard through an SSH tunnel (`ssh -L 8000:localhost:8000 server`), since port 8000 is firewalled.
 2. **Postgres:** a new PostgreSQL resource with the custom image `postgis/postgis:17-3.5`. Do not expose a public port. The app's migrator creates the `postgis`, `pg_trgm` and `unaccent` extensions on first start.
 3. **Redis:** a Redis resource with custom config `appendonly yes` and `maxmemory-policy noeviction`. No public port.
-4. **S3 storage:** under Storages, add the Hetzner endpoint, region `fsn1`, bucket `ra-backups` and the key pair; validate it.
-5. **Backups:** on the Postgres resource, add a backup schedule: daily at 03:00 (`0 3 * * *`), database `ra` only (gives a `pg_dump --format=custom` file), S3 enabled with the storage above, **Local copy: delete after S3 upload**, S3 retention **Days to keep: 14**. Run it once by hand and check that the dump appears in `ra-backups`.
+4. **S3 storage:** under Storages, add the Hetzner endpoint, region `fsn1`, bucket `city-notes-backups` and the key pair; validate it.
+5. **Backups:** on the Postgres resource, add a backup schedule: daily at 03:00 (`0 3 * * *`), database `city_notes` only (gives a `pg_dump --format=custom` file), S3 enabled with the storage above, **Local copy: delete after S3 upload**, S3 retention **Days to keep: 14**. Run it once by hand and check that the dump appears in `city-notes-backups`.
 6. **GitHub source:** connect the repository through the Coolify GitHub App so pushes to `main` deploy automatically.
 7. **`web` app:** Dockerfile build pack, branch `main`, base directory `/`, Dockerfile `Dockerfile`, build stage target `web`, port 3000, domain `https://<domain>`, health check path `/api/health`. On the Domains page set **Redirect HTTP to HTTPS: Disabled** (the tunnel speaks HTTP to Coolify's proxy). Environment variables: see Secrets below. _Check on go-live:_ the image is the `web` target, not the default last stage (`worker`).
 8. **`worker` app:** same repository and branch, build stage target `worker`, no domain and no exposed port. The image's own `HEALTHCHECK` (port 8081) tells Coolify whether it is healthy. Set `WEB_INTERNAL_URL` to the `web` app's internal URL on the Coolify network (for example `http://<web-container-name>:3000`).
@@ -30,17 +30,17 @@ Not yet carried out: the live deploy belongs to a later go-live change. This is 
 1. Add the domain to Cloudflare (nameservers at the registrar).
 2. **Tunnel:** Zero Trust → Networks → Tunnels → create a tunnel, copy its token. In Coolify, add the **Cloudflared** service with that token and deploy it.
 3. **Route:** in the tunnel, add a public hostname `<domain>` → service `http://localhost:80` (Coolify's proxy, which routes by domain to `web`). DNS gets a proxied CNAME automatically. Add a second public hostname `queues.<domain>` → the same service.
-4. **SSL/TLS:** mode Full. **Cache rules:** respect origin `Cache-Control` (the app sends `private, no-store` on Owner and write routes, `public, s-maxage=60` on public pages, `immutable` on `/img/*`), and bypass cache when the cookie header contains `ra.session_token` (over HTTPS the cookie is `__Secure-ra.session_token`). Add a second rule: hostname equals `queues.<domain>` → bypass cache.
+4. **SSL/TLS:** mode Full. **Cache rules:** respect origin `Cache-Control` (the app sends `private, no-store` on Owner and write routes, `public, s-maxage=60` on public pages, `immutable` on `/img/*`), and bypass cache when the cookie header contains `cn.session_token` (over HTTPS the cookie is `__Secure-cn.session_token`). Add a second rule: hostname equals `queues.<domain>` → bypass cache.
 5. **Turnstile:** create a widget for `<domain>`; put its keys in the `web` environment.
 
 ### 4. Verify (_check on go-live_)
 
 - `https://<domain>/api/health` answers 200 through Cloudflare.
-- Signing in at `https://<domain>/owner/sign-in` lands on the capture screen, and the cookie is `__Secure-ra.session_token`. If every sign-in is refused, check that `SITE_URL` is exactly this origin.
+- Signing in at `https://<domain>/owner/sign-in` lands on the capture screen, and the cookie is `__Secure-cn.session_token`. If every sign-in is refused, check that `SITE_URL` is exactly this origin.
 - `curl -s -o /dev/null -w '%{http_code}' -X POST https://<domain>/api/auth/sign-up/email` answers 404.
 - `curl -si https://queues.<domain>/api/queues` answers 401 with no queue data. With `-u <user>:<password>` added it lists the `analysis` and `geocode` queues, and on a repeated request `cf-cache-status` is never `HIT`.
 - `curl -m 5 http://<server-ip>/` and `https://<server-ip>/` time out (firewall), so the origin is reachable only through the tunnel.
-- After 03:00 the first scheduled dump is in `ra-backups`.
+- After 03:00 the first scheduled dump is in `city-notes-backups`.
 
 ## Owner account
 
@@ -58,7 +58,7 @@ unset OWNER_EMAIL OWNER_PASSWORD
 
 - **Change the password, or sign out every device:** run it again (the same password also ends every session).
 - **Forgotten password or locked out:** run it with a new password. There is no recovery through the web.
-- **"Too many attempts":** each address gets 5 sign-in attempts in 15 minutes, successful ones included. Wait, or clear the counters in the Postgres resource's terminal: `psql -U <user> -d ra -c 'delete from rate_limit;'`.
+- **"Too many attempts":** each address gets 5 sign-in attempts in 15 minutes, successful ones included. Wait, or clear the counters in the Postgres resource's terminal: `psql -U <user> -d city_notes -c 'delete from rate_limit;'`.
 
 ## Secrets
 
@@ -68,7 +68,7 @@ Every variable in `.env.example`. Production values live only in Coolify's envir
 |---|---|---|---|
 | `DATABASE_URL` | web, worker | Internal Postgres URL from the Coolify resource | Change the DB password in Coolify, update both apps, redeploy |
 | `REDIS_URL` | web, worker, queues | Internal Redis URL | Change the Redis password in Coolify, update all three apps, redeploy |
-| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_PHOTOS`, `S3_FORCE_PATH_STYLE` | web, worker | `https://fsn1.your-objectstorage.com`, `fsn1`, `ra-photos`, `false` | Not secret |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_PHOTOS`, `S3_FORCE_PATH_STYLE` | web, worker | `https://fsn1.your-objectstorage.com`, `fsn1`, `city-notes-photos`, `false` | Not secret |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | web, worker | Hetzner S3 key pair | Create a new key in the Hetzner console, update both apps and the Coolify S3 storage, redeploy, then delete the old key |
 | `REVALIDATE_SECRET` | web, worker | Bearer secret of `/api/internal/revalidate` (≥ 32 chars of letters, digits and `. _ ~ + / -`) | Set the same new value on both apps and redeploy both |
 | `BETTER_AUTH_SECRET` | web | Signs the Owner's session cookie (≥ 32 chars) | Change it and redeploy: every Owner session ends |
@@ -103,16 +103,16 @@ The worker reverse-geocodes each City Note through the public `nominatim.openstr
 
 ## Disaster recovery
 
-What is lost when the server dies: nothing that is not in the buckets. Photos and variants live in `ra-photos`; Postgres is dumped daily to `ra-backups` (at most one day of City Notes and feedback can be lost; their photos survive in the bucket). Redis holds only queue state: City Notes stuck mid-Analysis are requeued by the sweep after a restore.
+What is lost when the server dies: nothing that is not in the buckets. Photos and variants live in `city-notes-photos`; Postgres is dumped daily to `city-notes-backups` (at most one day of City Notes and feedback can be lost; their photos survive in the bucket). Redis holds only queue state: City Notes stuck mid-Analysis are requeued by the sweep after a restore.
 
 ### Restore procedure
 
 1. Build a new server and Coolify as in Deploy (steps 1–2.4), but do not start `web` or `worker` yet.
-2. Find the newest dump: `aws --endpoint-url https://fsn1.your-objectstorage.com s3 ls s3://ra-backups/ --recursive | sort | tail -1`.
+2. Find the newest dump: `aws --endpoint-url https://fsn1.your-objectstorage.com s3 ls s3://city-notes-backups/ --recursive | sort | tail -1`.
 3. Restore it, either with Coolify's **Import backup** on the Postgres resource (it detects the custom format and uses `pg_restore`), or from any machine with Docker that can reach the database:
    ```sh
    TARGET_URL=postgres://... S3_ENDPOINT=https://fsn1.your-objectstorage.com \
-   S3_ACCESS_KEY_ID=... S3_SECRET_ACCESS_KEY=... BACKUP_BUCKET=ra-backups \
+   S3_ACCESS_KEY_ID=... S3_SECRET_ACCESS_KEY=... BACKUP_BUCKET=city-notes-backups \
    scripts/db/restore.sh <object-key>
    ```
 4. Deploy `web` and `worker`. The migrator applies any migrations newer than the dump. The sweep requeues City Notes left in `uploaded` or `analysing`.
@@ -154,7 +154,7 @@ This gallery/files path is also the way to capture from a desktop browser: the c
 
 ## Pipeline cost and disagreement
 
-Re-run with real captures once they exist: `pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> --json out.json` (needs the compose stack and real keys in `.env`; each photo becomes a City Note in the local database, visible in the review queue).
+Re-run with real captures once they exist: `pnpm --filter @city-notes/core exec tsx scripts/run-sample.ts <photo-dir> --json out.json` (needs the compose stack and real keys in `.env`; each photo becomes a City Note in the local database, visible in the review queue).
 
 ### Run 1: 2026-12-02, 20 stock photos
 

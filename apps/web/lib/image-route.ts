@@ -4,7 +4,7 @@
 // keys can be reached; originals and the analysis JPEG have no route. A given URL's content
 // never changes, so it is cached immutably (Cloudflare serves every later request).
 import { Readable } from 'node:stream';
-import { isVariantWidth, variantKey, type Storage } from '@ra/core/storage';
+import { isVariantWidth, variantKey, type Storage } from '@city-notes/core/storage';
 import { CACHE_IMMUTABLE } from './cache-headers';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

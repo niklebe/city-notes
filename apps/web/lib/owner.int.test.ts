@@ -2,8 +2,8 @@
 // @feature Owner Interface Language (owner-interface-language)
 // Every Owner page, Server Action and route handler refuses a request without a session. The files
 // are discovered, so a new one is covered (or fails here until it is classified).
-import { setOwnerAccount } from '@ra/core/auth/owner-account';
-import { startMigratedDb } from '@ra/core/testing/postgres';
+import { setOwnerAccount } from '@city-notes/core/auth/owner-account';
+import { startMigratedDb } from '@city-notes/core/testing/postgres';
 import { isValidElement, type ReactElement, type ReactNode, Suspense } from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -86,7 +86,7 @@ describe('without an Owner session', () => {
     const handlers = Object.entries(await routes[file]!()).filter(([k]) => /^[A-Z]+$/.test(k));
     expect(handlers.length).toBeGreaterThan(0);
     for (const [method, handler] of handlers) {
-      for (const cookie of ['', 'ra.session_token=forged.forged']) {
+      for (const cookie of ['', 'cn.session_token=forged.forged']) {
         const res = (await handler(
           new Request(`${ORIGIN}/api/x`, { method, headers: { cookie } }),
           { params: Promise.resolve({ id: 'x' }) },

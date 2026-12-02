@@ -99,7 +99,7 @@ services:
       - |
         s3() { aws --endpoint-url http://s3:9000 s3 "$$@"; }
         for i in 1 2 3 4 5 6 7 8 9 10; do s3 ls >/dev/null 2>&1 && break; sleep 1; done
-        for b in "$$S3_BUCKET_PHOTOS" ra-backups; do
+        for b in "$$S3_BUCKET_PHOTOS" city-notes-backups; do
           s3 ls "s3://$$b" >/dev/null 2>&1 || s3 mb "s3://$$b"
         done
         s3 ls
@@ -128,7 +128,7 @@ services:
 
   web:
     <<: *dev
-    command: ['pnpm', '--filter', '@ra/web', 'dev']
+    command: ['pnpm', '--filter', '@city-notes/web', 'dev']
     develop:
       watch:
         - action: sync
@@ -173,7 +173,7 @@ services:
       - sh
       - -ec
       - |
-        pnpm exec tsx -e "import('@ra/core/env').then((m) => m.parseEnv(m.workerEnvSchema))"
+        pnpm exec tsx -e "import('@city-notes/core/env').then((m) => m.parseEnv(m.workerEnvSchema))"
         exec /repo/node_modules/.bin/tsx watch src/main.ts
     develop:
       watch:

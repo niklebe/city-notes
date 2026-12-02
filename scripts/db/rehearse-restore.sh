@@ -7,9 +7,9 @@
 # names (postgres, s3) do not resolve here.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-: "${DATABASE_URL:=postgres://ra:ra@localhost:5432/ra}"
-: "${S3_ENDPOINT:=http://localhost:9000}" "${S3_ACCESS_KEY_ID:=ra-s3}" "${S3_SECRET_ACCESS_KEY:=ra-s3-secret}"
-: "${SCRATCH_DB:=ra_restore_check}"
+: "${DATABASE_URL:=postgres://city_notes:city_notes@localhost:5432/city_notes}"
+: "${S3_ENDPOINT:=http://localhost:9000}" "${S3_ACCESS_KEY_ID:=city-notes-s3}" "${S3_SECRET_ACCESS_KEY:=city-notes-s3-secret}"
+: "${SCRATCH_DB:=city_notes_restore_check}"
 export DATABASE_URL S3_ENDPOINT S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
 PG_IMAGE=postgis/postgis:17-3.5
 psql() { docker run --rm -i --network host "$PG_IMAGE" psql -X -v ON_ERROR_STOP=1 -q "$@"; }

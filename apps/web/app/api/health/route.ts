@@ -1,7 +1,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 import { connection } from 'next/server';
 import { privateNoStore } from '@/lib/cache-headers';
-import { checkHealth } from '@ra/core/health';
+import { checkHealth } from '@city-notes/core/health';
 import { database } from '@/lib/db';
 import { redis } from '@/lib/redis';
 

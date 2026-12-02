@@ -9,7 +9,7 @@ import {
   listReviewQueue,
   REVIEW_FILTERS,
   type ReviewFilter,
-} from '@ra/core/owner-review';
+} from '@city-notes/core/owner-review';
 import { database } from '@/lib/db';
 import { pick } from '@/lib/i18n';
 import { toLocale } from '@/lib/i18n/locales';

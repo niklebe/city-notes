@@ -4,7 +4,7 @@
 // @feature Owner Interface Language (owner-interface-language)
 // Location of a photo chosen from the gallery or files: latitude and longitude fields kept in step
 // with a pin map, with a warning (not a block) for points outside Attica.
-import { isInAtticaArea } from '@ra/core/geo';
+import { isInAtticaArea } from '@city-notes/core/geo';
 import type { ReactNode } from 'react';
 import { formatCoordinate, parseCoordinate, splitPair, type Axis } from '@/lib/capture/coordinates';
 import type { Locale } from '@/lib/i18n/locales';

@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { commonEnvSchema, EnvError, parseEnv, webEnvSchema, workerEnvSchema } from './env';
 
 const common = {
-  DATABASE_URL: 'postgres://ra:ra@localhost:5432/ra',
+  DATABASE_URL: 'postgres://city_notes:city_notes@localhost:5432/city_notes',
   REDIS_URL: 'redis://localhost:6379',
   S3_ENDPOINT: 'http://localhost:9000',
   S3_REGION: 'fsn1',
   S3_ACCESS_KEY_ID: 'k',
   S3_SECRET_ACCESS_KEY: 's',
-  S3_BUCKET_PHOTOS: 'ra-photos',
+  S3_BUCKET_PHOTOS: 'city-notes-photos',
   REVALIDATE_SECRET: 'x'.repeat(32),
 };
 

@@ -33,8 +33,8 @@ describe('switchLocalePath', () => {
 
 describe('offlineLocale', () => {
   it('follows the address, then the remembered choice, then the browser', () => {
-    expect(offlineLocale('/en/owner/capture', 'ra_locale=el', ['el-GR'])).toBe('en');
-    expect(offlineLocale('/owner/capture', 'a=1; ra_locale=el', ['en-US'])).toBe('el');
+    expect(offlineLocale('/en/owner/capture', 'cn_locale=el', ['el-GR'])).toBe('en');
+    expect(offlineLocale('/owner/capture', 'a=1; cn_locale=el', ['en-US'])).toBe('el');
     expect(offlineLocale('/owner/capture', '', ['el-GR', 'en'])).toBe('el');
     expect(offlineLocale('/~offline', '', ['fr'])).toBe('en');
   });
@@ -53,7 +53,7 @@ describe('proxy', () => {
 
   it('uses the remembered cookie and keeps the path and query', () => {
     const res = proxy(
-      req('/feedback?status=planned', { 'accept-language': 'el-GR', cookie: 'ra_locale=en' }),
+      req('/feedback?status=planned', { 'accept-language': 'el-GR', cookie: 'cn_locale=en' }),
     );
     const loc = new URL(res.headers.get('location')!);
     expect(loc.pathname + loc.search).toBe('/en/feedback?status=planned');

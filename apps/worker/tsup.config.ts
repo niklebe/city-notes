@@ -16,6 +16,6 @@ export default defineConfig({
   target: 'node22',
   platform: 'node',
   clean: true,
-  noExternal: [/^@ra\//],
+  noExternal: [/^@city-notes\//],
   external: Object.keys(core.dependencies),
 });

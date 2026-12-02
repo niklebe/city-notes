@@ -6,12 +6,12 @@
 #
 # Runs on the host network, so use host addresses, not the compose network names of the root .env.
 #
-#   TARGET_URL=postgres://ra:ra@localhost:5432/ra_restore S3_ENDPOINT=... S3_ACCESS_KEY_ID=... \
-#   S3_SECRET_ACCESS_KEY=... BACKUP_BUCKET=ra-backups scripts/db/restore.sh <object-key>
+#   TARGET_URL=postgres://city_notes:city_notes@localhost:5432/city_notes_restore S3_ENDPOINT=... S3_ACCESS_KEY_ID=... \
+#   S3_SECRET_ACCESS_KEY=... BACKUP_BUCKET=city-notes-backups scripts/db/restore.sh <object-key>
 set -euo pipefail
 key="${1:?usage: restore.sh <object-key in the backups bucket>}"
 : "${TARGET_URL:?}" "${S3_ENDPOINT:?}" "${S3_ACCESS_KEY_ID:?}" "${S3_SECRET_ACCESS_KEY:?}"
-: "${S3_REGION:=fsn1}" "${BACKUP_BUCKET:=ra-backups}"
+: "${S3_REGION:=fsn1}" "${BACKUP_BUCKET:=city-notes-backups}"
 PG_IMAGE=postgis/postgis:17-3.5
 AWS_IMAGE=amazon/aws-cli:2.38.0
 

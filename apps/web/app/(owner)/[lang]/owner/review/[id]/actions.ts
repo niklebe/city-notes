@@ -6,9 +6,9 @@
 // bound to the page's locale, and ends back on the page in that locale.
 import { revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { applyOverrides, publishNote, setHidden } from '@ra/core/owner-review';
-import { retryAnalysis } from '@ra/core/pipeline/retry';
-import { ATTRIBUTE_IDS } from '@ra/core/taxonomy';
+import { applyOverrides, publishNote, setHidden } from '@city-notes/core/owner-review';
+import { retryAnalysis } from '@city-notes/core/pipeline/retry';
+import { ATTRIBUTE_IDS } from '@city-notes/core/taxonomy';
 import { database } from '@/lib/db';
 import { toLocale } from '@/lib/i18n/locales';
 import { requireOwner } from '@/lib/owner';

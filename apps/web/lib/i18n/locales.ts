@@ -8,7 +8,7 @@ export type Locale = (typeof LOCALES)[number];
 
 /** For a browser that asks for neither Greek nor English, English is the better guess. */
 export const DEFAULT_LOCALE: Locale = 'en';
-export const LOCALE_COOKIE = 'ra_locale';
+export const LOCALE_COOKIE = 'cn_locale';
 export const LOCALE_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
 
 export function isLocale(s: unknown): s is Locale {

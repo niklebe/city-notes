@@ -4,7 +4,7 @@ import { CreateBucketCommand } from '@aws-sdk/client-s3';
 import { GenericContainer, Wait } from 'testcontainers';
 import { createStorage, type StorageConfig } from '../storage';
 
-export async function startS3(bucket = 'ra-test') {
+export async function startS3(bucket = 'city-notes-test') {
   const container = await new GenericContainer('versity/versitygw:v1.11.0')
     .withEnvironment({
       ROOT_ACCESS_KEY_ID: 'test',

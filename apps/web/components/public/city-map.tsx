@@ -15,8 +15,8 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import type { BBox } from '@ra/core/browse/filters';
-import type { MapFeed, PublicCityNote } from '@ra/core/browse/queries';
+import type { BBox } from '@city-notes/core/browse/filters';
+import type { MapFeed, PublicCityNote } from '@city-notes/core/browse/queries';
 import { messages, pick, type Locale } from '@/lib/i18n';
 import {
   ATHENS_CENTRE,

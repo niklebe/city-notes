@@ -11,7 +11,7 @@ import {
   rejectSuggestion,
   setRoadmap,
   type ModerationResult,
-} from '@ra/core/feedback';
+} from '@city-notes/core/feedback';
 import { database } from '@/lib/db';
 import { SUGGESTIONS_TAG } from '@/lib/feedback';
 import { toLocale } from '@/lib/i18n/locales';

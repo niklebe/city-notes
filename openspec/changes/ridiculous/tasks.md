@@ -2,9 +2,9 @@
 
 ## 1. Project name and identifiers
 
-- [ ] 1.1 Rename the root package to `city-notes` and the `@ra/*` scope to `@city-notes/*` in package files, imports, `next.config.ts`, build configs, `Dockerfile` and `compose.yaml`; verify `pnpm install`, `pnpm typecheck`, `pnpm lint` and `pnpm test` pass
-- [ ] 1.2 Rename cookies, the outbox database, buckets, local database, user and S3 key per design D8 in code, tests, `.env.example`, `compose.yaml` and `scripts/db/`; verify `pnpm test:integration` passes and `docker compose up --watch` from a fresh `.env` turns healthy in a second stack
-- [ ] 1.3 Update every command, bucket, cookie and database name in `README.md`, the three package READMEs and `docs/{development,architecture,operations}.md`, including how to start fresh and to upload waiting captures first; verify `git grep -nE '@ra/|\bra[-_.](photos|backups|outbox|locale|voter|session)'` finds nothing outside history and vendored docs
+- [x] 1.1 Rename the root package to `city-notes` and the `@ra/*` scope to `@city-notes/*` in package files, imports, `next.config.ts`, build configs, `Dockerfile` and `compose.yaml`; verify `pnpm install`, `pnpm typecheck`, `pnpm lint` and `pnpm test` pass
+- [x] 1.2 Rename cookies, the outbox database, buckets, local database, user and S3 key per design D8 in code, tests, `.env.example`, `compose.yaml` and `scripts/db/`; verify `pnpm test:integration` passes and `docker compose up --watch` from a fresh `.env` turns healthy in a second stack
+- [x] 1.3 Update every command, bucket, cookie and database name in `README.md`, the three package READMEs and `docs/{development,architecture,operations}.md`, including how to start fresh and to upload waiting captures first; verify `git grep -nE '@ra/|\bra[-_.](photos|backups|outbox|locale|voter|session)'` finds nothing outside history and vendored docs
 
 ## 2. City configuration
 

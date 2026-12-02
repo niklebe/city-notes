@@ -1,6 +1,6 @@
 // @feature City Note Analysis (city-note-analysis)
 // Records real model responses for the adapter contract tests.
-//   pnpm --filter @ra/core exec tsx scripts/record-fixtures.ts <photo-dir>
+//   pnpm --filter @city-notes/core exec tsx scripts/record-fixtures.ts <photo-dir>
 // Costs real money (Jev credits, Anthropic tokens). Reads keys from the repo-root .env.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

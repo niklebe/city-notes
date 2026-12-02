@@ -4,8 +4,8 @@
 // (the Turnstile submission path is covered by core integration tests).
 import { expect, test } from '@playwright/test';
 import { inArray } from 'drizzle-orm';
-import { createDb } from '@ra/core/db';
-import { suggestion, suggestionVote } from '@ra/core/db/schema';
+import { createDb } from '@city-notes/core/db';
+import { suggestion, suggestionVote } from '@city-notes/core/db/schema';
 import { envExample } from '../playwright.config';
 import { signInAsOwner } from './helpers';
 

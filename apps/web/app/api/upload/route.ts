@@ -1,8 +1,8 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
 // POST /api/upload: one multipart request per City Note from the Owner's outbox.
-import { enqueueGeocode, enqueueStage } from '@ra/core/queues';
-import { acceptUpload } from '@ra/core/upload';
+import { enqueueGeocode, enqueueStage } from '@city-notes/core/queues';
+import { acceptUpload } from '@city-notes/core/upload';
 import { privateNoStore } from '@/lib/cache-headers';
 import { database } from '@/lib/db';
 import { ownerGuard } from '@/lib/owner';

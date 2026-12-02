@@ -4,7 +4,7 @@
 // token with siteverify; the widget is reset after each attempt because tokens are single-use.
 import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BODY_MAX, DISPLAY_NAME_MAX, TITLE_MAX, TITLE_MIN } from '@ra/core/feedback';
+import { BODY_MAX, DISPLAY_NAME_MAX, TITLE_MAX, TITLE_MIN } from '@city-notes/core/feedback';
 import { messages, type Locale } from '@/lib/i18n';
 import s from './feedback.module.css';
 

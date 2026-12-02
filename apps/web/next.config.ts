@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   // Trace from the monorepo root so packages/core is included in the standalone output.
   outputFileTracingRoot: path.join(import.meta.dirname, '../../'),
-  transpilePackages: ['@ra/core'],
+  transpilePackages: ['@city-notes/core'],
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {

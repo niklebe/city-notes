@@ -1,5 +1,5 @@
 // @feature City Note Capture (city-note-capture)
-// Generates the PWA icons in public/icons from one SVG. Run: pnpm --filter @ra/web gen:icons
+// Generates the PWA icons in public/icons from one SVG. Run: pnpm --filter @city-notes/web gen:icons
 import sharp from 'sharp';
 
 // A cracked-pavement tile with a pothole: accent ground, a dark hole, a white crack.

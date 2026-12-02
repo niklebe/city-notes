@@ -36,7 +36,7 @@ Check that everything answers:
 | `postgres` | `postgis/postgis:17-3.5` | 127.0.0.1:5432 | The Coolify Postgres + PostGIS resource |
 | `redis` | `redis:7.4-alpine` with AOF and `noeviction` | 127.0.0.1:6379 | The Coolify Redis resource |
 | `s3` | `versity/versitygw` serving a local directory | 127.0.0.1:9000 | Hetzner Object Storage |
-| `s3-buckets` | `amazon/aws-cli`, runs once: creates `ra-photos` and `ra-backups` | | Created by hand |
+| `s3-buckets` | `amazon/aws-cli`, runs once: creates `city-notes-photos` and `city-notes-backups` | | Created by hand |
 | `migrate` | Runs once on every start: migrations, then the place polygons | | The image entrypoints |
 | `web` | `next dev` from the `dev` target of the [`Dockerfile`](../Dockerfile) | port 3000 | The `web` image |
 | `worker` | `tsx watch` from the same target | 127.0.0.1:8081 (health) | The `worker` image |
@@ -91,8 +91,8 @@ Another session or branch can run its own stack with its own data: give it a pro
 ```sh
 export DEV_WEB_PORT=3100 DEV_POSTGRES_PORT=5532 DEV_REDIS_PORT=6479 \
   DEV_S3_PORT=9100 DEV_WORKER_PORT=8181 DEV_QUEUES_PORT=3110
-docker compose -p ra-second up --watch
-# later: docker compose -p ra-second down -v
+docker compose -p city-notes-second up --watch
+# later: docker compose -p city-notes-second down -v
 ```
 
 The same exports point the end-to-end tests and `run-sample.ts` at it. A worktree has its own `.env` to create, and its directory name already gives it a separate project name.
@@ -141,7 +141,7 @@ Run these on your machine before committing, after `pnpm install`. They are the 
 | `pnpm test` | Vitest unit tests (`*.test.ts[x]`) | nothing |
 | `pnpm test:integration` | Vitest integration tests (`*.int.test.ts`) against throwaway Postgres, Redis and S3 containers started by Testcontainers | Docker running (not the compose stack) |
 | `pnpm test:all` | Both projects | Docker |
-| `pnpm test:e2e` | `next build`, then Playwright (Pixel 7 profile) against `next start` on port 3400 with the values from `.env.example` | The compose stack running; Playwright's Chromium (`pnpm --filter @ra/web exec playwright install chromium`) |
+| `pnpm test:e2e` | `next build`, then Playwright (Pixel 7 profile) against `next start` on port 3400 with the values from `.env.example` | The compose stack running; Playwright's Chromium (`pnpm --filter @city-notes/web exec playwright install chromium`) |
 
 The e2e server runs on your machine and uses the stack's Postgres, S3 and Redis. It uses Redis database 1, so the stack's `worker` does not take the jobs the tests drive. The tests write City Notes and Suggestions into the local database, where the worker's sweep may later pick up City Notes they leave unfinished.
 
@@ -151,12 +151,12 @@ Committed files produced by a script. Change the input, then regenerate; don't e
 
 | Output | Regenerate with | Input |
 |---|---|---|
-| `apps/web/app/styles/utopia.css` (fluid type and space tokens, ADR 0010) | `pnpm --filter @ra/web gen:tokens` | `CONFIG` in `apps/web/scripts/gen-utopia.mjs` |
-| `apps/web/public/icons/*.png` (PWA icons) | `pnpm --filter @ra/web gen:icons` | The SVG in `apps/web/scripts/gen-icons.mjs` |
-| `packages/core/drizzle/*.sql` and `meta/` (migrations) | `pnpm --filter @ra/core db:generate` | `packages/core/src/db/schema.ts` |
+| `apps/web/app/styles/utopia.css` (fluid type and space tokens, ADR 0010) | `pnpm --filter @city-notes/web gen:tokens` | `CONFIG` in `apps/web/scripts/gen-utopia.mjs` |
+| `apps/web/public/icons/*.png` (PWA icons) | `pnpm --filter @city-notes/web gen:icons` | The SVG in `apps/web/scripts/gen-icons.mjs` |
+| `packages/core/drizzle/*.sql` and `meta/` (migrations) | `pnpm --filter @city-notes/core db:generate` | `packages/core/src/db/schema.ts` |
 | `packages/core/seed/athens/{synoikies,elstat_dimoi,elstat_koinotites}.geojson` (place boundaries) | `packages/core/scripts/fetch-places.sh` (needs `curl`, `unzip`, `ogr2ogr`, `python3`) | The City of Athens GeoServer and ELSTAT's 2021 boundary files |
 
-For migrations: edit `schema.ts`, run `db:generate`, review the new SQL, then [apply it](#database-migrations). Changes drizzle-kit cannot express (views, triggers, extensions) go into a custom migration (`pnpm --filter @ra/core exec drizzle-kit generate --custom --name <name>`); see `docs/vendor/drizzle/`.
+For migrations: edit `schema.ts`, run `db:generate`, review the new SQL, then [apply it](#database-migrations). Changes drizzle-kit cannot express (views, triggers, extensions) go into a custom migration (`pnpm --filter @city-notes/core exec drizzle-kit generate --custom --name <name>`); see `docs/vendor/drizzle/`.
 
 ## Scripts that cost money
 
@@ -164,8 +164,8 @@ These run on your machine and call the real models with the keys in the repo-roo
 
 | Script | What it does |
 |---|---|
-| `pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]` | Runs every photo in the folder through `ingest → triage → judge → settle` against the compose stack (needs it running). Each photo becomes a City Note in the local database, visible in the review queue. Migrates the database first. |
-| `pnpm --filter @ra/core exec tsx scripts/record-fixtures.ts <photo-dir>` | Records real Jev, Haiku and Sonnet responses into `packages/core/src/analysis/__fixtures__/` for the adapter contract tests. Needs no database. |
+| `pnpm --filter @city-notes/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]` | Runs every photo in the folder through `ingest → triage → judge → settle` against the compose stack (needs it running). Each photo becomes a City Note in the local database, visible in the review queue. Migrates the database first. |
+| `pnpm --filter @city-notes/core exec tsx scripts/record-fixtures.ts <photo-dir>` | Records real Jev, Haiku and Sonnet responses into `packages/core/src/analysis/__fixtures__/` for the adapter contract tests. Needs no database. |
 
 ## Database scripts
 
@@ -179,7 +179,7 @@ In [`scripts/db/`](../scripts/db/); they need only Docker (they run `pg_dump`, `
 
 Each script's header lists the variables it needs. The production backup and restore procedure is in [operations.md](operations.md#disaster-recovery).
 
-To open a SQL shell on the local database: `docker compose exec postgres psql -U ra ra`.
+To open a SQL shell on the local database: `docker compose exec postgres psql -U city_notes city_notes`.
 
 ## Troubleshooting
 
@@ -198,14 +198,22 @@ To open a SQL shell on the local database: `docker compose exec postgres psql -U
 | The map is grey | The basemap style URL is unreachable (offline, or blocked). The City Note layers still draw. |
 | Uploads stay in `uploaded` and never reach `analysing` | The worker is not running: `docker compose logs worker`. The sweep requeues stuck City Notes every 5 minutes once it runs. |
 | City Notes end as `failed` (review reason `retries_exhausted:auth` or similar) | Expected with placeholder model keys. With real keys, the worker log shows the failing stage and error. Retry from the review screen. |
-| Sign-in says "too many attempts" | Five attempts in 15 minutes. Wait, or clear the counters: `docker compose exec postgres psql -U ra -d ra -c 'delete from rate_limit;'`. |
+| Sign-in says "too many attempts" | Five attempts in 15 minutes. Wait, or clear the counters: `docker compose exec postgres psql -U city_notes -d city_notes -c 'delete from rate_limit;'`. |
 | Sign-in says "Sign-in failed" with the right password | The page's origin is not `SITE_URL`. Open the site at that address, or change `SITE_URL` and restart. |
-| One or two e2e tests time out in a full run, and pass when run again | Known flaky under load (seen 2026-12-02 in `outbox`, `capture`, `feedback` and `public` specs). Re-run, or run the spec alone: `pnpm --filter @ra/web exec playwright test e2e/outbox.spec.ts`. |
+| One or two e2e tests time out in a full run, and pass when run again | Known flaky under load (seen 2026-12-02 in `outbox`, `capture`, `feedback` and `public` specs). Re-run, or run the spec alone: `pnpm --filter @city-notes/web exec playwright test e2e/outbox.spec.ts`. |
 | `pnpm test:integration` hangs at start | Docker is not running, or Testcontainers cannot reach the Docker socket. |
 
 ## Coming from an older checkout
 
-Volumes keep their names, so local data survives both steps.
+Volumes keep their names, so local data survives each step except a fresh start.
+
+**From before the project was renamed to city-notes** (cookies, buckets, the local database and the phone outbox started with `ra`):
+
+1. First upload every capture still waiting in an installed app or browser: the outbox has a new name, so captures left in the old one are not sent.
+2. Start fresh (recommended): copy your real keys and any own secrets out of `.env`, run `docker compose down -v` (this wipes the local database, queue and photos), recreate the file with `cp .env.example .env`, put the keys back, run `pnpm install`, then `docker compose up --watch`.
+3. Or keep the local data: leave the old database, user, S3 key and bucket values in `.env`, add `CITY=athens`, run `pnpm install`, then `docker compose up --watch`. The migrator adopts the database as the `athens` city's.
+
+Either way every browser has to sign in again, and remembered language choices and voter cookies are forgotten.
 
 **From before `compose.yaml`** (the stack was `compose.dev.yml` and the apps ran on the host with `apps/web/.env.local`):
 

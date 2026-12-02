@@ -2,8 +2,8 @@
 // @feature City Note Places (city-note-places)
 // PATCH /api/owner/notes/{id}/location  { lon, lat }: the Owner moves a City Note's pin.
 import { z } from 'zod';
-import { moveLocation } from '@ra/core/location';
-import { enqueueGeocode } from '@ra/core/queues';
+import { moveLocation } from '@city-notes/core/location';
+import { enqueueGeocode } from '@city-notes/core/queues';
 import { privateNoStore } from '@/lib/cache-headers';
 import { database } from '@/lib/db';
 import { ownerGuard } from '@/lib/owner';

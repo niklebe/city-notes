@@ -2,7 +2,7 @@
 // Upvote or remove an upvote (POST `{suggestionId, on}`), and list this browser's upvotes (GET).
 // Tied to the anonymous voter id cookie; 60 votes per client IP per hour. Never cached.
 import { revalidateTag } from 'next/cache';
-import { setVote, votedBy } from '@ra/core/feedback';
+import { setVote, votedBy } from '@city-notes/core/feedback';
 import { privateNoStore } from '@/lib/cache-headers';
 import { clientIp } from '@/lib/client-ip';
 import { database } from '@/lib/db';

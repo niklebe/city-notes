@@ -7,7 +7,7 @@ import {
   createGeocodeQueue,
   type AnalysisQueue,
   type GeocodeQueue,
-} from '@ra/core/queues';
+} from '@city-notes/core/queues';
 import { serverEnv } from './env';
 
 const g = globalThis as unknown as { __raQueue?: AnalysisQueue; __raGeocodeQueue?: GeocodeQueue };

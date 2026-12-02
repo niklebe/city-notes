@@ -1,6 +1,6 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
-import { isInAtticaArea } from '@ra/core/geo';
+import { isInAtticaArea } from '@city-notes/core/geo';
 import { describe, expect, it } from 'vitest';
 import { formatCoordinate, parseCoordinate, splitPair } from './coordinates';
 

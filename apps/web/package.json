@@ -1,5 +1,5 @@
 {
-  "name": "@ra/web",
+  "name": "@city-notes/web",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
     "gen:icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
-    "@ra/core": "workspace:*",
+    "@city-notes/core": "workspace:*",
     "better-auth": "1.7.29",
     "bullmq": "6.7.10",
     "exifr": "^7.1.3",

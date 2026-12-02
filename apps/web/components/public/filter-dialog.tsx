@@ -12,8 +12,8 @@ import {
   toQueryString,
   type Filters,
   type WallOrder,
-} from '@ra/core/browse/filters';
-import type { PlaceOptions } from '@ra/core/browse/queries';
+} from '@city-notes/core/browse/filters';
+import type { PlaceOptions } from '@city-notes/core/browse/queries';
 import {
   ATTRIBUTES,
   CATEGORIES,
@@ -22,7 +22,7 @@ import {
   ORIGINS,
   RIDICULOUSNESS,
   SEVERITIES,
-} from '@ra/core/taxonomy';
+} from '@city-notes/core/taxonomy';
 import { messages, type Locale } from '@/lib/i18n';
 import { PlaceFilter } from './place-filter';
 import s from './browse.module.css';

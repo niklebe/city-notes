@@ -61,7 +61,7 @@ export const workerEnvSchema = commonEnvSchema.extend({
    *  policy applies (docs/operations.md). */
   GEOCODER_URL: url.default('https://nominatim.openstreetmap.org'),
   /** Identifies the application to that server. No personal contact details. */
-  GEOCODER_USER_AGENT: z.string().min(1).default('rediculous-athens/1.0'),
+  GEOCODER_USER_AGENT: z.string().min(1).default('city-notes/1.0'),
   /** Base URL the worker uses to reach web's internal revalidation route. */
   WEB_INTERNAL_URL: url,
   HEALTH_PORT: int(8081),

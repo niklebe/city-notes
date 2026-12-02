@@ -2,10 +2,10 @@
 // Before the e2e run: bring the compose stack's database up to the current schema, make the
 // example file's Owner the account, forget earlier sign-in attempts, and sign in once.
 import path from 'node:path';
-import { setOwnerAccount } from '@ra/core/auth/owner-account';
-import { createDb } from '@ra/core/db';
-import { rateLimit } from '@ra/core/db/auth-schema';
-import { runMigrations } from '@ra/core/db/migrate';
+import { setOwnerAccount } from '@city-notes/core/auth/owner-account';
+import { createDb } from '@city-notes/core/db';
+import { rateLimit } from '@city-notes/core/db/auth-schema';
+import { runMigrations } from '@city-notes/core/db/migrate';
 import { type FullConfig, request } from '@playwright/test';
 import { envExample } from '../playwright.config';
 import { OWNER, OWNER_STATE } from './owner-session';

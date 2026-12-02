@@ -2,7 +2,7 @@
 // The web app's Better Auth instance. Built on first use: `next build` has no environment.
 import 'server-only';
 import { connection } from 'next/server';
-import { createOwnerAuth, type OwnerAuth } from '@ra/core/auth/owner-auth';
+import { createOwnerAuth, type OwnerAuth } from '@city-notes/core/auth/owner-auth';
 import { privateNoStore } from './cache-headers';
 import { database } from './db';
 import { serverEnv } from './env';

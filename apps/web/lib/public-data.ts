@@ -5,14 +5,14 @@
 // a backstop. All reads go through the public_city_note view (packages/core/src/browse).
 import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
-import type { Filters, WallOrder } from '@ra/core/browse/filters';
+import type { Filters, WallOrder } from '@city-notes/core/browse/filters';
 import {
   countWall,
   getPublicCityNote,
   listPlaceOptions,
   listWall,
   mapFeed,
-} from '@ra/core/browse/queries';
+} from '@city-notes/core/browse/queries';
 import { database } from './db';
 
 export const LIST_TAG = 'city-notes';

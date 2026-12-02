@@ -1,7 +1,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // The sign-in form on a phone viewport, against the real endpoint.
-import { createDb } from '@ra/core/db';
-import { rateLimit } from '@ra/core/db/auth-schema';
+import { createDb } from '@city-notes/core/db';
+import { rateLimit } from '@city-notes/core/db/auth-schema';
 import { expect, type Page, test } from '@playwright/test';
 import { envExample } from '../playwright.config';
 import { OWNER } from './owner-session';
@@ -26,7 +26,7 @@ test('the Owner signs in and lands on capture', async ({ page, context }) => {
   await expect(page.getByLabel('Password')).toHaveAttribute('autocomplete', 'current-password');
   await submit(page, OWNER.password);
   await expect(page).toHaveURL(/\/owner\/capture$/);
-  const cookie = (await context.cookies()).find((c) => c.name === 'ra.session_token');
+  const cookie = (await context.cookies()).find((c) => c.name === 'cn.session_token');
   expect(cookie?.httpOnly).toBe(true);
 });
 

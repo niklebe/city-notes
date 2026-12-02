@@ -3,7 +3,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { BoardItem } from '@ra/core/feedback';
+import type { BoardItem } from '@city-notes/core/feedback';
 import { SuggestionCard } from './suggestion-card';
 
 afterEach(cleanup);

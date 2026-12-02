@@ -4,7 +4,7 @@
 // come from /api/notes as the sentinel nears the viewport (no full page reload). The parent keys
 // this component by the query string, so new filters start a fresh wall.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { WallPage, WallTile } from '@ra/core/browse/queries';
+import type { WallPage, WallTile } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
 import { Tile } from './tile';
 import s from './wall.module.css';

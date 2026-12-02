@@ -3,8 +3,8 @@
 // One photo-wall tile: the photo with the Joke over it, the Category and the most local
 // place known.
 // Responsive WebP variants through the immutable /img route (ADR 0007).
-import type { WallTile } from '@ra/core/browse/queries';
-import { CATEGORY_LABELS, type Category } from '@ra/core/taxonomy';
+import type { WallTile } from '@city-notes/core/browse/queries';
+import { CATEGORY_LABELS, type Category } from '@city-notes/core/taxonomy';
 import { pick, type Locale } from '@/lib/i18n';
 import { placeName } from '@/lib/places';
 import s from './wall.module.css';

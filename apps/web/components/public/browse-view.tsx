@@ -16,8 +16,8 @@ import {
   type BBox,
   type Filters,
   type WallOrder,
-} from '@ra/core/browse/filters';
-import type { PlaceOptions, WallPage } from '@ra/core/browse/queries';
+} from '@city-notes/core/browse/filters';
+import type { PlaceOptions, WallPage } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
 import { FilterDialog } from './filter-dialog';
 import { useMediaQuery } from './use-prefers-dark';

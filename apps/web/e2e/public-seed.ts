@@ -4,9 +4,9 @@
 // them afterwards. Photos are not uploaded: the wall only needs rows (images may 404).
 import { randomUUID } from 'node:crypto';
 import { eq, inArray } from 'drizzle-orm';
-import { createDb } from '@ra/core/db';
-import { cityNote, judgement, triage } from '@ra/core/db/schema';
-import { recomputePlace } from '@ra/core/location';
+import { createDb } from '@city-notes/core/db';
+import { cityNote, judgement, triage } from '@city-notes/core/db/schema';
+import { recomputePlace } from '@city-notes/core/location';
 import { envExample } from '../playwright.config';
 
 const env = envExample as Record<string, string>;

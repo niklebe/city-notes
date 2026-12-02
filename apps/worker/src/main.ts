@@ -1,21 +1,21 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
-import { PRODUCT_NAME } from '@ra/core';
+import { PRODUCT_NAME } from '@city-notes/core';
 import {
   createAnthropicClient,
   createHaikuTriage,
   createSonnetJudge,
-} from '@ra/core/analysis/anthropic';
-import { createJevTriage } from '@ra/core/analysis/jev';
-import { createDb } from '@ra/core/db';
-import { createGeocoder } from '@ra/core/geocoder';
-import { createGeocodeWorker } from '@ra/core/geocoding';
-import { parseEnv, workerEnvSchema } from '@ra/core/env';
-import { createAnalysisWorker } from '@ra/core/pipeline/flow';
-import { createAnalysisQueue, createGeocodeQueue, scheduleSweep } from '@ra/core/queues';
-import { createRevalidateClient } from '@ra/core/revalidate';
-import { createStorage } from '@ra/core/storage';
+} from '@city-notes/core/analysis/anthropic';
+import { createJevTriage } from '@city-notes/core/analysis/jev';
+import { createDb } from '@city-notes/core/db';
+import { createGeocoder } from '@city-notes/core/geocoder';
+import { createGeocodeWorker } from '@city-notes/core/geocoding';
+import { parseEnv, workerEnvSchema } from '@city-notes/core/env';
+import { createAnalysisWorker } from '@city-notes/core/pipeline/flow';
+import { createAnalysisQueue, createGeocodeQueue, scheduleSweep } from '@city-notes/core/queues';
+import { createRevalidateClient } from '@city-notes/core/revalidate';
+import { createStorage } from '@city-notes/core/storage';
 import { Redis } from 'ioredis';
 import { startHealthServer } from './health';
 

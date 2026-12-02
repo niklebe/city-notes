@@ -4,7 +4,7 @@
 // time (the URL carries the filters) from tagged caches; the page shell is static.
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { parseFilters, parseOrder } from '@ra/core/browse/filters';
+import { parseFilters, parseOrder } from '@city-notes/core/browse/filters';
 import { BrowseView } from '@/components/public/browse-view';
 import { serverEnv } from '@/lib/env';
 import { isLocale, messages } from '@/lib/i18n';

@@ -75,7 +75,7 @@ describe('the served Owner authentication', () => {
     await createOwner();
     const res = await call('/sign-in/email', {
       body: { email: EMAIL, password: PASSWORD },
-      cookie: 'ra.other=1',
+      cookie: 'cn.other=1',
       origin: 'https://evil.example',
     });
     expect(res.status).toBe(403);
@@ -136,14 +136,14 @@ describe('the served Owner authentication', () => {
   it('sets an HTTP-only cookie for a year, Secure on an https origin', async () => {
     await createOwner();
     const plain = (await signIn()).headers.get('set-cookie')!;
-    expect(plain).toMatch(/^ra\.session_token=/);
+    expect(plain).toMatch(/^cn\.session_token=/);
     expect(plain).toContain('HttpOnly');
     expect(plain).toContain(`Max-Age=${OWNER_SESSION_MAX_AGE_S}`);
     expect(plain).toContain('SameSite=Lax');
     const secure = (await signIn(PASSWORD, { baseUrl: 'https://athens.example' })).headers.get(
       'set-cookie',
     )!;
-    expect(secure).toMatch(/^__Secure-ra\.session_token=/);
+    expect(secure).toMatch(/^__Secure-cn\.session_token=/);
     expect(secure).toContain('Secure');
   });
 });

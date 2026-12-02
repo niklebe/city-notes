@@ -8,22 +8,27 @@ import { expect, test } from '@playwright/test';
 import { DelayedError } from 'bullmq';
 import { eq, inArray } from 'drizzle-orm';
 import { Redis } from 'ioredis';
-import type { JudgeModel, TriageModel } from '@ra/core/analysis/types';
-import { createDb } from '@ra/core/db';
-import { cityNote, judgement, triage } from '@ra/core/db/schema';
-import { recomputePlace } from '@ra/core/location';
-import { runStage } from '@ra/core/pipeline/flow';
-import { processPhoto } from '@ra/core/pipeline/image';
-import { createAnalysisQueue, createGeocodeQueue, stageJobId, type Stage } from '@ra/core/queues';
+import type { JudgeModel, TriageModel } from '@city-notes/core/analysis/types';
+import { createDb } from '@city-notes/core/db';
+import { cityNote, judgement, triage } from '@city-notes/core/db/schema';
+import { recomputePlace } from '@city-notes/core/location';
+import { runStage } from '@city-notes/core/pipeline/flow';
+import { processPhoto } from '@city-notes/core/pipeline/image';
+import {
+  createAnalysisQueue,
+  createGeocodeQueue,
+  stageJobId,
+  type Stage,
+} from '@city-notes/core/queues';
 import {
   analysisJpegKey,
   createStorage,
   originalKey,
   VARIANT_WIDTHS,
   variantKey,
-} from '@ra/core/storage';
-import { ATTRIBUTE_IDS } from '@ra/core/taxonomy';
-import { testPhoto } from '@ra/core/testing/photos';
+} from '@city-notes/core/storage';
+import { ATTRIBUTE_IDS } from '@city-notes/core/taxonomy';
+import { testPhoto } from '@city-notes/core/testing/photos';
 import { envExample } from '../playwright.config';
 import { signInAsOwner } from './helpers';
 

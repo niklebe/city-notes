@@ -1,8 +1,8 @@
 // @feature Owner Interface Language (owner-interface-language)
 // The Owner's addresses and language against the dev stack: the redirect, sign-in, caching, the
 // installed app's start URL, the language switch and the offline page.
-import { createDb } from '@ra/core/db';
-import { rateLimit } from '@ra/core/db/auth-schema';
+import { createDb } from '@city-notes/core/db';
+import { rateLimit } from '@city-notes/core/db/auth-schema';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { envExample } from '../playwright.config';
 import { signInAsOwner, TINY_JPEG } from './helpers';
@@ -15,7 +15,7 @@ async function forgetAttempts() {
 }
 
 const remember = (context: BrowserContext, locale: 'el' | 'en', baseURL: string) =>
-  context.addCookies([{ name: 'ra_locale', value: locale, url: baseURL }]);
+  context.addCookies([{ name: 'cn_locale', value: locale, url: baseURL }]);
 
 const serviceWorkerReady = (page: Page) =>
   expect

@@ -4,7 +4,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@/lib/maplibre-worker';
 import Map, { Marker } from 'react-map-gl/maplibre';
-import type { Origin } from '@ra/core/taxonomy';
+import type { Origin } from '@city-notes/core/taxonomy';
 import { ORIGIN_COLORS } from '@/lib/map-style';
 import { MapLogo } from './map-logo';
 import { usePrefersDark } from './use-prefers-dark';

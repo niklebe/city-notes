@@ -3,9 +3,9 @@
 # `web` (Next.js standalone), `queues` (read-only queue dashboard) and `worker` (BullMQ, no public
 # port; the default, so it stays last). `dev` is the source and all dependencies, which compose.yaml
 # runs locally for the migrator, web and worker.
-#   docker build --target web -t ra-web .
-#   docker build --target queues -t ra-queues .
-#   docker build --target worker -t ra-worker .
+#   docker build --target web -t city-notes-web .
+#   docker build --target queues -t city-notes-queues .
+#   docker build --target worker -t city-notes-worker .
 #   docker compose up --watch       # local stack: builds `dev` and `queues`
 
 FROM node:22-bookworm-slim AS base
@@ -29,10 +29,10 @@ FROM deps AS build
 ARG BUILD_REVISION
 ENV BUILD_REVISION=$BUILD_REVISION
 COPY . .
-RUN pnpm --filter @ra/core build \
- && pnpm --filter @ra/web build \
- && pnpm --filter @ra/worker build \
- && pnpm --filter @ra/worker deploy --prod /out/worker
+RUN pnpm --filter @city-notes/core build \
+ && pnpm --filter @city-notes/web build \
+ && pnpm --filter @city-notes/worker build \
+ && pnpm --filter @city-notes/worker deploy --prod /out/worker
 
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1

@@ -75,7 +75,7 @@ export function createOwnerAuth({ db, secret, baseUrl, provisioning }: OwnerAuth
       customRules: { '/sign-in/email': SIGN_IN_LIMIT },
     },
     advanced: {
-      cookiePrefix: 'ra',
+      cookiePrefix: 'cn',
       // Said outright: the library would otherwise skip the origin check under a test runner.
       disableOriginCheck: false,
       disableCSRFCheck: false,

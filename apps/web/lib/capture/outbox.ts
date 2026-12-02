@@ -29,7 +29,7 @@ interface OutboxDB extends DBSchema {
   entries: { key: string; value: OutboxEntry; indexes: { byCreated: number } };
 }
 
-const DB_NAME = 'ra-outbox';
+const DB_NAME = 'cn-outbox';
 
 export async function openOutbox(): Promise<IDBPDatabase<OutboxDB>> {
   return openDB<OutboxDB>(DB_NAME, 1, {

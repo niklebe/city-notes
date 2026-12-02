@@ -1,5 +1,5 @@
 // @feature Owner Interface Language (owner-interface-language)
-import { FAMILIES } from '@ra/core/taxonomy';
+import { FAMILIES } from '@city-notes/core/taxonomy';
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from './locales';
 import { ownerMessages } from './owner';

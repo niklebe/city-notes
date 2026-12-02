@@ -3,7 +3,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Owner Interface Language (owner-interface-language)
 import path from 'node:path';
-import { readHostEnv } from '@ra/core/testing/env-file';
+import { readHostEnv } from '@city-notes/core/testing/env-file';
 import { defineConfig, devices } from '@playwright/test';
 
 // The e2e server runs on the host with the documented dev defaults from .env.example, against
