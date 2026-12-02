@@ -21,11 +21,15 @@ A City Note's Status SHALL be one of `uploaded`, `analysing`, `published`, `need
 - **THEN** within 15 minutes plus one sweep interval the City Note is requeued and analysed
 
 ### Requirement: L0 deterministic checks
-L0 SHALL compute, without any model call: the Neighbourhood and District containing the Location, whether the Location is outside Athens, image quality flags (too dark, too blurry), and a near-duplicate flag. A City Note is a near-duplicate when an earlier City Note has a similar perceptual hash and lies within 30 m.
+L0 SHALL compute, without any model call: the places containing the Location that official boundaries give (Municipality, District and, in the City of Athens, Quarter and Neighbourhood), whether the Location is outside Attica, image quality flags (too dark, too blurry), and a near-duplicate flag. A City Note is a near-duplicate when an earlier City Note has a similar perceptual hash and lies within 30 m.
 
 #### Scenario: Near-duplicate is flagged, not merged
 - **WHEN** the Owner uploads a second photo of the same pothole 5 m from an existing City Note
 - **THEN** the new City Note is marked as a possible duplicate of the earlier one and both remain separate
+
+#### Scenario: Elsewhere in Attica is not flagged
+- **WHEN** L0 runs for a City Note located in Marathon
+- **THEN** it has a Municipality and is not marked out-of-area
 
 ### Requirement: L1 triage
 L1 SHALL answer typed questions about the photo: whether an infrastructure problem is visible, and which broad problem family it belongs to. Each answer SHALL be one of a fixed set of options and SHALL carry a confidence. L1 SHALL also answer whether faces or vehicle number plates are visible, so the Owner can act on them.

@@ -28,6 +28,6 @@
 
 ## 4. Wrap-up
 
-- [ ] 4.1 With the Owner's real stack, look up one City Note each in central Athens, Piraeus and Kifisia against public Nominatim; verify the stored street, Latin form and places by eye
+- [x] 4.1 With the Owner's real stack, look up one City Note each in central Athens, Piraeus and Kifisia against public Nominatim; verify the stored street, Latin form and places by eye
 - [x] 4.2 Update `GLOSSARY.md` (Municipality, Quarter, Address; District, Neighbourhood, Location, Filters; the opening line's "Athens city centre") and the same coverage sentence in `CLAUDE.md`; add ADRs in `docs/adr/` for the place levels and their sources and for the geocoder outside Analysis; verify terms match the code
 - [x] 4.3 Run `pnpm lint`, type checks, unit, integration and end-to-end tests, check `@feature` tags (`City Note Places (city-note-places)`) on every touched file, and run `graphify update .`; verify all pass

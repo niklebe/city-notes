@@ -14,7 +14,7 @@ Public views SHALL show only City Notes whose Status is `published` and that are
 - **THEN** no City Note in `needs-review`, `failed` or Hidden appears, and no confidence value is present in the response
 
 ### Requirement: Photo wall
-The home page SHALL show published City Notes as a photo mosaic. Each tile shows the photo, the Joke over the photo, the Category and the Neighbourhood. By default the wall is ordered by Ridiculousness, then by most recent Captured at. It SHALL load more tiles as the Viewer scrolls.
+The home page SHALL show published City Notes as a photo mosaic. Each tile shows the photo, the Joke over the photo, the Category and the most local place known: the Neighbourhood, else the Quarter, else the Municipality. By default the wall is ordered by Ridiculousness, then by most recent Captured at. It SHALL load more tiles as the Viewer scrolls.
 
 #### Scenario: Legendary first
 - **WHEN** a Viewer opens the home page
@@ -24,6 +24,10 @@ The home page SHALL show published City Notes as a photo mosaic. Each tile shows
 - **WHEN** a Viewer scrolls to the end of the loaded tiles
 - **THEN** the next page of City Notes loads without a full page reload
 
+#### Scenario: No Neighbourhood
+- **WHEN** a City Note has a Municipality but no Quarter or Neighbourhood
+- **THEN** its tile shows the Municipality
+
 ### Requirement: Alternative orderings
 The Viewer SHALL be able to order the wall by most recent or by Severity, in addition to the default.
 
@@ -32,14 +36,18 @@ The Viewer SHALL be able to order the wall by most recent or by Severity, in add
 - **THEN** the wall is ordered by Captured at, latest first
 
 ### Requirement: City Note detail page
-Each published City Note SHALL have a shareable page at a stable URL. It shows the large photo, Caption, Joke, Category and Origin, Severity, Ridiculousness, Attributes, Remark, Captured at, Neighbourhood, and a small map. It SHALL carry social preview metadata including the photo.
+Each published City Note SHALL have a shareable page at a stable URL. It shows the large photo, Caption, Joke, Category and Origin, Severity, Ridiculousness, Attributes, Remark, Captured at, its street address, its Neighbourhood, Quarter, District and Municipality (those that are known), and a small map. Each place SHALL link to the wall filtered by it. It SHALL carry social preview metadata including the photo.
 
 #### Scenario: Shared link preview
 - **WHEN** a City Note's URL is pasted into a messaging app
 - **THEN** the preview shows the photo and the Caption
 
+#### Scenario: Browse from a place
+- **WHEN** a Viewer selects the Quarter on a City Note's page
+- **THEN** the wall shows the published City Notes of that Quarter
+
 ### Requirement: Interactive map
-The site SHALL show published City Notes on a MapLibre map of Athens using maptoolkit.org vector tiles, with the required attribution. Markers SHALL be styled by Category Origin. Nearby markers SHALL cluster at low zoom and separate as the Viewer zooms in.
+The site SHALL show published City Notes on a MapLibre map of Attica, opening on central Athens, using maptoolkit.org vector tiles, with the required attribution. Markers SHALL be styled by Category Origin. Nearby markers SHALL cluster at low zoom and separate as the Viewer zooms in.
 
 #### Scenario: Clusters split on zoom
 - **WHEN** a Viewer zooms into a cluster of 12 City Notes
@@ -68,7 +76,7 @@ The map SHALL follow the Viewer's light or dark theme, using the matching maptoo
 - **THEN** the map uses the dark basemap style
 
 ### Requirement: Filters
-Viewers SHALL be able to filter by Category, Origin, Severity, Ridiculousness, Attributes, Captured-at date range and Neighbourhood. The same active filters SHALL apply to both the wall and the map. The active filters SHALL be encoded in the URL, so a filtered view can be shared.
+Viewers SHALL be able to filter by Category, Origin, Severity, Ridiculousness, Attributes, Captured-at date range and place. The same active filters SHALL apply to both the wall and the map. The active filters SHALL be encoded in the URL, so a filtered view can be shared.
 
 #### Scenario: Shared filtered view
 - **WHEN** a Viewer filters to `dangerous` City Notes in Exarchia and copies the URL
@@ -79,7 +87,7 @@ Viewers SHALL be able to filter by Category, Origin, Severity, Ridiculousness, A
 - **THEN** both the wall and the map show only Municipal-made City Notes
 
 ### Requirement: Text search
-Viewers SHALL be able to search City Notes by free text across Captions, Jokes, Remarks, Category names and Neighbourhood names, in Greek and in English. Search SHALL tolerate missing Greek accents and small typos, and it combines with the active filters.
+Viewers SHALL be able to search City Notes by free text across Captions, Jokes, Remarks, Category names, the names of all four place levels, and street addresses (street, house number, postcode), in Greek and in English. Search SHALL tolerate missing Greek accents and small typos, and it combines with the active filters.
 
 #### Scenario: Accent-insensitive Greek search
 - **WHEN** a Viewer searches "λακουβα" (without the accent)
@@ -88,6 +96,14 @@ Viewers SHALL be able to search City Notes by free text across Captions, Jokes, 
 #### Scenario: English search with filters
 - **WHEN** a Viewer searches "scooter" with the Severity filter set to `hazard`
 - **THEN** only hazard-level City Notes mentioning scooters are returned
+
+#### Scenario: Street in Latin letters
+- **WHEN** a Viewer searches "trikoupi"
+- **THEN** City Notes on Σπύρου Τρικούπη are returned
+
+#### Scenario: Street in Greek without accents
+- **WHEN** a Viewer searches "τρικουπη"
+- **THEN** City Notes on Σπύρου Τρικούπη are returned
 
 ### Requirement: Bilingual interface
 The interface SHALL be available in Greek and English, defaulting from the browser language, with a visible switch. The Caption and Joke SHALL be shown in the active language.
@@ -102,3 +118,11 @@ The photo wall's first screen SHALL load with responsive image variants. Map dat
 #### Scenario: Many City Notes
 - **WHEN** 2,000 published City Notes exist
 - **THEN** the map renders them with clustering and pans smoothly on a mid-range phone
+
+### Requirement: Place filters
+Viewers SHALL be able to select places at any of the four levels (Municipality, District, Quarter, Neighbourhood), with each option grouped under its parent where it has one and only places with published City Notes offered. Several selected places, at the same or different levels, SHALL match City Notes in any of them, and combine with the other filters.
+
+
+#### Scenario: Places add up
+- **WHEN** a Viewer selects the Quarter Κολωνάκι and the Municipality Piraeus
+- **THEN** City Notes from either place are shown
