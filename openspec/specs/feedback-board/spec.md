@@ -1,0 +1,75 @@
+# feedback-board Specification
+
+## Purpose
+
+Gives Viewers a public, anonymous place to suggest features for the site roadmap and upvote each other's Suggestions, with the Owner moderating everything that becomes visible.
+
+## Requirements
+
+### Requirement: Submit a Suggestion
+A Viewer SHALL be able to submit a Suggestion without an account. A Suggestion has a title of 5–100 characters, an optional body of up to 1,000 characters, and an optional display name of up to 40 characters. Every submission SHALL pass a Cloudflare Turnstile check.
+
+#### Scenario: Valid submission
+- **WHEN** a Viewer submits a Suggestion with a valid title and passes Turnstile
+- **THEN** the Suggestion is stored with status `pending` and the Viewer is told it awaits approval
+
+#### Scenario: Bot submission
+- **WHEN** a submission fails the Turnstile check
+- **THEN** it is rejected and nothing is stored
+
+### Requirement: Moderation before publication
+Only Suggestions the Owner has approved SHALL be visible publicly. The Owner SHALL see pending Suggestions in a moderation list and approve, reject or merge each one. A merged Suggestion points to another Suggestion and adds its votes to it.
+
+#### Scenario: Pending is invisible
+- **WHEN** a Viewer loads the feedback board
+- **THEN** no `pending` or `rejected` Suggestion appears
+
+#### Scenario: Merge duplicates
+- **WHEN** the Owner merges Suggestion B into Suggestion A
+- **THEN** B is no longer listed and A's vote count includes B's votes, counting each voter once
+
+### Requirement: Upvoting
+A Viewer SHALL be able to upvote an approved Suggestion once, and to remove their own upvote. Vote counts are shown on each Suggestion.
+
+#### Scenario: Upvote once
+- **WHEN** a Viewer upvotes a Suggestion twice from the same browser
+- **THEN** the vote count increases by one only
+
+#### Scenario: Remove upvote
+- **WHEN** a Viewer removes their upvote
+- **THEN** the vote count decreases by one
+
+### Requirement: One vote per browser
+Votes SHALL be tied to an anonymous voter id stored in a long-lived first-party cookie. No personal data SHALL be collected.
+
+#### Scenario: Cookie cleared
+- **WHEN** a Viewer clears cookies and votes again
+- **THEN** the vote is accepted as a new voter, subject to rate limits
+
+### Requirement: Rate limits
+Submissions SHALL be limited to 3 per client IP per hour. Votes SHALL be limited to 60 per client IP per hour.
+
+#### Scenario: Submission flood
+- **WHEN** one client submits a fourth Suggestion within an hour
+- **THEN** it is refused with a rate-limit message
+
+### Requirement: Roadmap status
+The Owner SHALL be able to set an approved Suggestion's roadmap status to `open`, `planned`, `in-progress`, `done` or `declined`. The board SHALL let Viewers filter by roadmap status and sort by votes or newest.
+
+#### Scenario: Planned items
+- **WHEN** a Viewer filters the board by `planned`
+- **THEN** only approved Suggestions with roadmap status `planned` are listed, sorted by votes by default
+
+### Requirement: Owner responses
+The Owner SHALL be able to attach a short public response to an approved Suggestion.
+
+#### Scenario: Owner explains a decline
+- **WHEN** the Owner declines a Suggestion with a response
+- **THEN** the response is shown under that Suggestion on the board
+
+### Requirement: Safe rendering
+Suggestion text SHALL be rendered as plain text, never as HTML or Markdown, and links in it SHALL not be clickable.
+
+#### Scenario: Script injection
+- **WHEN** a Suggestion body contains `<script>` tags
+- **THEN** they are displayed as literal text and never executed
