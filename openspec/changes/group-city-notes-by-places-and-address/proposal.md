@@ -7,7 +7,7 @@ City Notes are placed in two levels (District and Neighbourhood) and only inside
 ## What Changes
 
 - A City Note is placed in four levels: **Municipality** (Δήμος, new), **District** (Δημοτική Κοινότητα), **Quarter** (Συνοικία, new) and **Neighbourhood** (Γειτονιά), anywhere in the Attica region.
-- Municipality and District come from official polygons for all of Attica (ELSTAT 2021; City of Athens geodata inside the city). 35 municipalities have no subdivision into communities, so their City Notes have no District.
+- Municipality and District come from official polygons for all of Attica (ELSTAT 2021; City of Athens geodata inside the city). 34 municipalities have no subdivision into communities, so their City Notes have no District.
 - Inside the City of Athens, Quarter (38 official plus 15 parks and other areas) and Neighbourhood come from the City's official polygons. Outside it no official polygons exist, so both names come from the reverse-geocoding answer when it has them, and stay empty otherwise.
 - Every City Note's Location is reverse-geocoded through the public Nominatim service (free, no token). The street, house number and postcode are stored in Greek and Latin script, shown publicly and searchable. A lookup that fails is retried until it succeeds; it never holds back or changes a City Note's Status. Moving the pin looks the address up again.
 - Viewers can filter by any of the four levels, and search finds street addresses and place names in Greek or Latin letters.
