@@ -22,7 +22,7 @@ Not yet carried out: the live deploy belongs to a later go-live change. This is 
 6. **GitHub source:** connect the repository through the Coolify GitHub App so pushes to `main` deploy automatically.
 7. **`web` app:** Dockerfile build pack, branch `main`, base directory `/`, Dockerfile `Dockerfile`, build stage target `web`, port 3000, domain `https://<domain>`, health check path `/api/health`. On the Domains page set **Redirect HTTP to HTTPS: Disabled** (the tunnel speaks HTTP to Coolify's proxy). Environment variables: see Secrets below. _Check on go-live:_ the image is the `web` target, not the default last stage (`worker`).
 8. **`worker` app:** same repository and branch, build stage target `worker`, no domain and no exposed port. The image's own `HEALTHCHECK` (port 8081) tells Coolify whether it is healthy. Set `WEB_INTERNAL_URL` to the `web` app's internal URL on the Coolify network (for example `http://<web-container-name>:3000`).
-9. `web` and `worker` run `migrate.js` before starting (advisory-locked, so whichever starts first migrates and seeds the places). Once `web` is healthy, create the [Owner account](#owner-account).
+9. `web` and `worker` run `migrate.js` before starting (advisory-locked, so whichever starts first migrates; both seed the places). Once `web` is healthy, create the [Owner account](#owner-account).
 10. **`queues` app** (the read-only queue dashboard, [ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)): same repository and branch, Dockerfile build pack, build stage target `queues`, port 3000, domain `https://queues.<domain>`, **Redirect HTTP to HTTPS: Disabled**. Leave Coolify's own health check off: the image's `HEALTHCHECK` applies, and it counts a 401 as healthy. Set only `REDIS_URL`, `BULL_BOARD_USER` and `BULL_BOARD_PASSWORD` (generate it with `openssl rand -base64 48`). The container exits, naming the setting, if one is missing or the password is shorter than 32 characters.
 
 ### 3. Cloudflare
@@ -38,7 +38,7 @@ Not yet carried out: the live deploy belongs to a later go-live change. This is 
 - `https://<domain>/api/health` answers 200 through Cloudflare.
 - Signing in at `https://<domain>/owner/sign-in` lands on the capture screen, and the cookie is `__Secure-ra.session_token`. If every sign-in is refused, check that `SITE_URL` is exactly this origin.
 - `curl -s -o /dev/null -w '%{http_code}' -X POST https://<domain>/api/auth/sign-up/email` answers 404.
-- `curl -si https://queues.<domain>/api/queues` answers 401 with no queue data. With `-u <user>:<password>` added it lists the `analysis` queue, and on a repeated request `cf-cache-status` is never `HIT`.
+- `curl -si https://queues.<domain>/api/queues` answers 401 with no queue data. With `-u <user>:<password>` added it lists the `analysis` and `geocode` queues, and on a repeated request `cf-cache-status` is never `HIT`.
 - `curl -m 5 http://<server-ip>/` and `https://<server-ip>/` time out (firewall), so the origin is reachable only through the tunnel.
 - After 03:00 the first scheduled dump is in `ra-backups`.
 
@@ -81,6 +81,7 @@ Every variable in `.env.example`. Production values live only in Coolify's envir
 | `ANTHROPIC_API_KEY` | worker | Claude API key (L2, L1 fallback) | Create a new key in the Claude Console, update, redeploy, revoke the old one |
 | `JEV_API_KEY`, `JEV_BASE_URL`, `L1_MODEL` | worker | thejevai.com gateway key now (`typesafe/jev-1.14`); TypeSafe direct later (`https://api.typesafe.ai/v1/systemone`, `jev-1.14.0`) | New key at the provider, update, redeploy |
 | `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY` | worker | Model ids and tuning | Not secret |
+| `GEOCODER_URL`, `GEOCODER_USER_AGENT` | worker | The Nominatim server for street addresses and the name the worker gives it; both have defaults ([Street addresses](#street-addresses)) | Not secret; no personal contact details |
 | `WEB_INTERNAL_URL`, `HEALTH_PORT` | worker | Internal web URL, health port (8081) | Not secret |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | _local only_ | What the local Postgres container is created with; must agree with the local `DATABASE_URL` | Throwaway; applied only to an empty volume |
 | `DEV_WEB_PORT`, `DEV_POSTGRES_PORT`, `DEV_REDIS_PORT`, `DEV_S3_PORT`, `DEV_WORKER_PORT`, `DEV_QUEUES_PORT` | _local only_ | Ports the local stack publishes | Not secret |
@@ -90,6 +91,15 @@ Generate long random values with `openssl rand -base64 48`.
 ### Authentication dependencies
 
 Sign-in rests on `better-auth` and the internal route on `hono`, both pinned exactly. Both have had security advisories: check them (`pnpm audit`, and each project's GitHub security page) at least monthly and upgrade promptly. After a `better-auth` upgrade run `pnpm test:integration`: it fails if a new account endpoint appeared or the generated tables need regenerating.
+
+## Street addresses
+
+The worker reverse-geocodes each City Note through the public `nominatim.openstreetmap.org` ([ADR 0016](adr/0016-street-addresses-from-public-nominatim.md)). Its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) binds us: at most 1 request per second, an identifying User-Agent, OpenStreetMap attribution on the pages, no autocomplete or systematic queries, and access can be withdrawn at any time. The queue's limiter and the adapter keep the rate; run only one environment against the public server. After a place seed or restore, City Notes without a lookup are worked off 20 per 5 minute sweep.
+
+- **Outage or block.** Nothing else is affected: City Notes publish without an address. Failed lookups leave the `geocode` queue and are queued again by the sweep after 6 hours. The worker log shows `geocode <id> attempt n: …`; a 429 rests the queue for 15 minutes. How many wait: `select count(*) from city_note where geocoded_at is null;`.
+- **Switching provider.** Set `GEOCODER_URL` on the `worker` app to any server speaking the Nominatim `/reverse` API (self-hosted or commercial, if its terms allow storing results) and redeploy. A provider with another API needs a new adapter (`packages/core/src/geocoder.ts`).
+- **Looking a City Note up again.** `update city_note set geocoded_at = null, geocode_attempted_at = null where id = '…';` and the next sweep queues it.
+- **Dashboard.** The queue dashboard shows the `geocode` queue next to `analysis`.
 
 ## Disaster recovery
 

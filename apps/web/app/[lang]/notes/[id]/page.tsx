@@ -1,16 +1,20 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // A City Note's shareable page: large photo, Caption, Joke, Category and Origin, Severity,
-// Ridiculousness, Attributes, Remark, Captured at, Neighbourhood and a small map, plus social
-// preview metadata (the photo and the Caption) for messaging apps.
+// Ridiculousness, Attributes, Remark, Captured at, street address, places (each linking to the
+// wall filtered by it) and a small map, plus social preview metadata (the photo and the Caption)
+// for messaging apps.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { EMPTY_FILTERS, toQueryString } from '@ra/core/browse/filters';
 import { ATTRIBUTES, ORIGIN_LABELS } from '@ra/core/taxonomy';
 import { MiniMapLazy } from '@/components/public/mini-map-lazy';
-import { categoryLabel, imgSrcSet, placeName } from '@/components/public/tile';
+import { categoryLabel, imgSrcSet } from '@/components/public/tile';
 import { serverEnv } from '@/lib/env';
 import { formatDate, isLocale, messages, pick } from '@/lib/i18n';
+import { addressLine, notePlaces, placeName } from '@/lib/places';
 import { cachedPublicNote } from '@/lib/public-data';
 import s from './note.module.css';
 
@@ -61,7 +65,8 @@ async function Detail({ params }: Props) {
   const env = serverEnv();
   const caption = pick(lang, { el: note.captionEl, en: note.captionEn });
   const joke = pick(lang, { el: note.jokeEl, en: note.jokeEn });
-  const place = placeName(lang, note) || t.note.unknownPlace;
+  const place = placeName(lang, note);
+  const address = addressLine(lang, note);
   const attributes = ATTRIBUTES.filter((a) => note.attributes[a.id] === 'yes');
 
   return (
@@ -109,10 +114,22 @@ async function Detail({ params }: Props) {
               <dd>{t.ridiculousness[note.ridiculousness]}</dd>
             </div>
           )}
-          <div>
-            <dt>{t.note.neighbourhood}</dt>
-            <dd className={s.place}>{place}</dd>
-          </div>
+          {address && (
+            <div>
+              <dt>{t.note.address}</dt>
+              <dd>{address}</dd>
+            </div>
+          )}
+          {notePlaces(lang, note).map((p) => (
+            <div key={p.level}>
+              <dt>{t.places[p.level]}</dt>
+              <dd className={s.place}>
+                <Link href={`/${lang}${toQueryString({ ...EMPTY_FILTERS, [p.level]: [p.slug] })}`}>
+                  {p.name}
+                </Link>
+              </dd>
+            </div>
+          ))}
           <div>
             <dt>{t.note.captured}</dt>
             <dd>
@@ -140,7 +157,7 @@ async function Detail({ params }: Props) {
             lon={note.lon}
             lat={note.lat}
             origin={note.origin}
-            label={`${t.note.location}: ${place}`}
+            label={[t.note.location, address || place].filter(Boolean).join(': ')}
             styles={{
               light: env.NEXT_PUBLIC_MAP_STYLE_LIGHT,
               dark: env.NEXT_PUBLIC_MAP_STYLE_DARK,

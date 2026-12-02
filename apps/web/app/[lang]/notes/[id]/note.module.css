@@ -1,4 +1,5 @@
 /* @feature Map And List Browsing (browse-map-and-list) */
+/* @feature City Note Places (city-note-places) */
 /* City Note detail. Utopia scales only (ADR 0010). */
 .page {
   padding: var(--space-s) var(--grid-gutter) var(--space-xl);
@@ -86,6 +87,10 @@
 .place {
   font-variant-caps: all-small-caps;
   letter-spacing: 0.04em;
+}
+.place a {
+  color: inherit;
+  text-underline-offset: 0.2em;
 }
 
 .attributes {

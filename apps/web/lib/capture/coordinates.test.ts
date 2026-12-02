@@ -1,5 +1,6 @@
 // @feature City Note Capture (city-note-capture)
-import { isInAthensArea } from '@ra/core/geo';
+// @feature City Note Places (city-note-places)
+import { isInAtticaArea } from '@ra/core/geo';
 import { describe, expect, it } from 'vitest';
 import { formatCoordinate, parseCoordinate, splitPair } from './coordinates';
 
@@ -48,11 +49,18 @@ describe('splitPair', () => {
   });
 });
 
-it('swapped values stay valid coordinates but fall outside Athens', () => {
+it('swapped values stay valid coordinates but fall outside Attica', () => {
   expect(parseCoordinate('23.7275', 'lat').kind).toBe('ok');
   expect(parseCoordinate('37.9838', 'lon').kind).toBe('ok');
-  expect(isInAthensArea(37.9838, 23.7275)).toBe(false);
-  expect(isInAthensArea(23.7275, 37.9838)).toBe(true);
+  expect(isInAtticaArea(37.9838, 23.7275)).toBe(false);
+  expect(isInAtticaArea(23.7275, 37.9838)).toBe(true);
+});
+
+it('keeps all of Attica inside the area', () => {
+  // Lavrio, Marathon, Megara
+  expect(isInAtticaArea(24.0564, 37.7141)).toBe(true);
+  expect(isInAtticaArea(23.9636, 38.1532)).toBe(true);
+  expect(isInAtticaArea(23.344, 37.9964)).toBe(true);
 });
 
 it('formats a map point to six decimals without trailing zeros', () => {

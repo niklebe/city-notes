@@ -23,6 +23,7 @@ flowchart LR
   jev[Jev L1<br/>thejevai.com gateway]
   claude[Claude API<br/>Sonnet L2, Haiku L1 fallback]
   tiles[maptoolkit.org<br/>basemap]
+  geo[Nominatim<br/>street addresses]
 
   owner --> edge
   viewer --> edge
@@ -37,6 +38,7 @@ flowchart LR
   worker --> s3
   worker --> jev
   worker --> claude
+  worker --> geo
   worker -- revalidate tags --> web
   viewer -. map tiles .-> tiles
   owner -. map tiles .-> tiles
@@ -47,10 +49,10 @@ Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open i
 | Service | Code | Role |
 |---|---|---|
 | `web` | [`apps/web`](../apps/web/README.md) | The Next.js PWA: Owner capture and review, public wall, map and detail pages, feedback board, image route, health check, internal revalidation route |
-| `worker` | [`apps/worker`](../apps/worker/README.md) | Runs the Analysis stages from the BullMQ queue; a small health server on port 8081; no public port |
-| `queues` | [`Dockerfile`](../Dockerfile) target `queues`, [`docker/queues-entrypoint.sh`](../docker/queues-entrypoint.sh) | The official Bull Board image showing the `analysis` queue's jobs, read-only; refuses to start without credentials |
+| `worker` | [`apps/worker`](../apps/worker/README.md) | Runs the Analysis stages and the address lookups from the BullMQ queues; a small health server on port 8081; no public port |
+| `queues` | [`Dockerfile`](../Dockerfile) target `queues`, [`docker/queues-entrypoint.sh`](../docker/queues-entrypoint.sh) | The official Bull Board image showing the jobs of the `analysis` and `geocode` queues, read-only; refuses to start without credentials |
 | Postgres | `postgis/postgis:17-3.5` | City Notes, Triage and Judgement rows, places, Suggestions and Votes, search index |
-| Redis | `redis:7.4` | The `analysis` queue, the daily L2 call counter, rate-limit windows |
+| Redis | `redis:7.4` | The `analysis` and `geocode` queues, the daily L2 call counter, rate-limit windows |
 | Object Storage | Hetzner, `fsn1` | Originals, WebP variants and analysis JPEGs in `ra-photos`; database dumps in `ra-backups` |
 
 **Locally**, [`compose.yaml`](../compose.yaml) runs the same shape on one machine: Postgres, Redis, an S3 stand-in, a one-shot `migrate` service, `web` and `worker` from source (the `dev` target of the [`Dockerfile`](../Dockerfile)) and the queue dashboard, all configured by the root `.env` ([ADR 0013](adr/0013-compose-dev-stack-with-one-env-file.md), [development.md](development.md#2-the-local-stack)). Production does not use it: Coolify builds the `web`, `queues` and `worker` targets and holds each app's variables.
@@ -80,26 +82,30 @@ sequenceDiagram
   P->>W: POST /api/upload (multipart, id from the phone)
   W->>S: original
   W->>DB: insert City Note (status uploaded)
-  W->>Q: ingest job
+  W->>Q: ingest job, geocode job
   W-->>P: 2xx, outbox entry cleared
   K->>Q: take ingest
   K->>S: WebP variants 320/800/1600, analysis JPEG
-  K->>DB: phash, quality flags, Neighbourhood, near-duplicate (status analysing)
+  K->>DB: phash, quality flags, places, near-duplicate (status analysing)
   K->>M: triage (L1): Jev, Haiku if Jev fails
   K->>DB: Triage row
   K->>M: judge (L2): Sonnet structured output
   K->>DB: Judgement row (Category, Caption, Joke, el + en)
   K->>DB: settle (L3): published or needs-review
   K->>W: POST /api/internal/revalidate {tags}
+  Note over K: geocode queue, independent of Status
+  K->>M: reverse geocode (Nominatim, el + en)
+  K->>DB: Address, places again
+  K->>W: POST /api/internal/revalidate {tags}
 ```
 
-**Capture** ([city-note-capture spec](../openspec/specs/city-note-capture/spec.md)). The capture screen (`/owner/capture`) downscales the photo on the phone to at most 2048 px, takes the device location (or a pin the Owner places), and writes the City Note to an IndexedDB outbox before any network attempt. The outbox uploads on save, when the app becomes visible and when the network returns; it does not rely on Background Sync. The City Note id is generated on the phone, so a repeated upload is idempotent. `POST /api/upload` checks the Owner cookie, validates the fields, stores the original in the bucket, inserts the City Note and queues `ingest`, then returns; Analysis happens later in the worker.
+**Capture** ([city-note-capture spec](../openspec/specs/city-note-capture/spec.md)). The capture screen (`/owner/capture`) downscales the photo on the phone to at most 2048 px, takes the device location (or a pin the Owner places), and writes the City Note to an IndexedDB outbox before any network attempt. The outbox uploads on save, when the app becomes visible and when the network returns; it does not rely on Background Sync. The City Note id is generated on the phone, so a repeated upload is idempotent. `POST /api/upload` checks the Owner cookie, validates the fields, stores the original in the bucket, inserts the City Note and queues `ingest` and the address lookup, then returns; Analysis happens later in the worker.
 
 **Analysis** ([city-note-analysis spec](../openspec/specs/city-note-analysis/spec.md)). One BullMQ queue, `analysis`, carries four staged jobs ([ADR 0003](adr/0003-postgres-status-is-truth-staged-disposable-jobs.md)). Each stage stores its result in Postgres before queueing the next, so a retried or requeued stage skips work already done. Job ids are deterministic (`{noteId}_{stage}_{promptVersion}_{taxonomyVersion}`), so queueing twice is harmless.
 
 | Stage | Layer | What it does | Code |
 |---|---|---|---|
-| `ingest` | L0 | No model call. WebP variants with EXIF stripped, the analysis JPEG, a perceptual hash, darkness and blur flags, Neighbourhood and District from the PostGIS polygons, and a link to a near-duplicate within 30 m | `pipeline/ingest.ts`, `pipeline/image.ts` |
+| `ingest` | L0 | No model call. WebP variants with EXIF stripped, the analysis JPEG, a perceptual hash, darkness and blur flags, the places from the PostGIS polygons, and a link to a near-duplicate within 30 m | `pipeline/ingest.ts`, `pipeline/image.ts` |
 | `triage` | L1 | Typed questions to Jev (problem visible, family, faces, plates, Attributes) with calibrated probabilities; Haiku answers the same questions if Jev fails. A confident "no problem" skips L2. If both fail, L1 is "not checked" and L2 still runs | `pipeline/triage.ts`, `analysis/jev.ts`, `analysis/fallback.ts` |
 | `judge` | L2 | One Sonnet structured-output call under a daily cap (`L2_DAILY_CAP`), giving the Category, Severity, Ridiculousness, a confidence and the bilingual Caption and Joke. Invalid output or a refusal is retried once, then stored as an errored Judgement | `pipeline/judge.ts`, `analysis/anthropic.ts` |
 | `settle` | L3 | Publishes when L1's family fits L2's Category and L2 is not low-confidence; otherwise sets `needs-review` with a reason. Then drops the cached public data | `pipeline/settle.ts` |
@@ -120,7 +126,9 @@ stateDiagram-v2
   needs_review --> analysing: Owner retries
 ```
 
-**Review and publish.** `/owner/review` lists City Notes that need review, failed, or have low confidence (`owner-review.ts`). The Owner can override generated fields (the generated values stay in their Judgement rows), publish, hide or unhide, move the pin (`PATCH /api/owner/notes/{id}/location`, which recomputes Neighbourhood and District), or retry Analysis as a new run with fresh job ids (earlier Triage and Judgement rows stay; Overrides are kept).
+**Places and Address** ([ADR 0015](adr/0015-four-place-levels-from-official-boundaries.md), [ADR 0016](adr/0016-street-addresses-from-public-nominatim.md)). `recomputePlace` (`location.ts`) writes a City Note's Municipality, District, Quarter and Neighbourhood from its public Location: official polygons first, and outside the City of Athens the Quarter and Neighbourhood names of the stored lookup. `ingest`, the lookup job, pin moves and the place seed all call it. The `geocode` queue (`geocoding.ts`, `geocoder.ts`) reverse-geocodes the Location, in Greek and English, and stores the Address; a lookup that fails is queued again by the sweep, and none of it changes the Status or delays publishing. Moving the pin clears the old Address at once.
+
+**Review and publish.** `/owner/review` lists City Notes that need review, failed, or have low confidence (`owner-review.ts`). The Owner can override generated fields (the generated values stay in their Judgement rows), publish, hide or unhide, move the pin (`PATCH /api/owner/notes/{id}/location`, which recomputes the places, clears the Address and queues a new lookup), or retry Analysis as a new run with fresh job ids (earlier Triage and Judgement rows stay; Overrides are kept).
 
 **Revalidation.** The public pages read through Next.js `'use cache'` functions tagged `city-notes` and `city-note-{id}` (`apps/web/lib/public-data.ts`). When `settle` finishes, the worker POSTs the tags to `/api/internal/revalidate` with `REVALIDATE_SECRET` as a bearer token, and the route calls `revalidateTag` for each, so the next request renders fresh data. Owner review actions drop the same tags directly. The cache lifetime of a few minutes is the backstop if a call is lost.
 
@@ -164,4 +172,4 @@ There is one Owner and one account. Passwords, sessions, cookies, origin checks 
 
 ## Configuration and startup
 
-Each process validates its environment at startup against `webEnvSchema` or `workerEnvSchema` (`packages/core/src/env.ts`) and exits on the first problem, so a misconfigured deploy never turns healthy. In the `web` and `worker` images, the entrypoints first run the bundled migrator (`packages/core/dist/migrate.js`), which applies migrations under a Postgres advisory lock and seeds the City of Athens place polygons; a failed migration stops the container before it serves. Both expose a health check that pings Redis and Postgres: `GET /api/health` on web, `GET /health` on port 8081 on the worker. The `queues` image has no migrations; its entrypoint checks `REDIS_URL` and the dashboard credentials instead.
+Each process validates its environment at startup against `webEnvSchema` or `workerEnvSchema` (`packages/core/src/env.ts`) and exits on the first problem, so a misconfigured deploy never turns healthy. In the `web` and `worker` images, the entrypoints first run the bundled migrator (`packages/core/dist/migrate.js`), which applies migrations under a Postgres advisory lock and seeds the place polygons of Attica (then places every City Note again); a failed migration stops the container before it serves. Both expose a health check that pings Redis and Postgres: `GET /api/health` on web, `GET /health` on port 8081 on the worker. The `queues` image has no migrations; its entrypoint checks `REDIS_URL` and the dashboard credentials instead.

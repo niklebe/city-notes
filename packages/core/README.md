@@ -1,6 +1,6 @@
 # @ra/core
 
-The shared domain package of Rediculous Athens. Everything the web app and the worker have in common lives here: the database schema and migrations, the environment schemas, photo storage, the queue, the Analysis stages and model adapters, the Taxonomy, public read queries, Owner review, the feedback board rules, Owner authentication, rate limiting and health checks. It has no HTTP layer and no process of its own.
+The shared domain package of Rediculous Athens. Everything the web app and the worker have in common lives here: the database schema and migrations, the environment schemas, photo storage, the queues, the Analysis stages and model adapters, place assignment and address lookup, the Taxonomy, public read queries, Owner review, the feedback board rules, Owner authentication, rate limiting and health checks. It has no HTTP layer and no process of its own.
 
 How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). Local setup: [docs/development.md](../../docs/development.md).
 
@@ -21,11 +21,15 @@ src/
   pipeline/           the Analysis stages ingest, triage, judge, settle; flow.ts (worker, sweep),
                       retry.ts (Owner retry), image.ts (variants, phash, quality flags)
   browse/             filters and public read queries (wall, map feed, detail, search)
-  queues.ts           queue name, stages, deterministic job ids, retry schedule
+  queues.ts           queue names (analysis, geocode), stages, deterministic job ids, retry schedule
   storage.ts          S3 client and object keys (originals, WebP variants, analysis JPEG)
   upload.ts           accepting an Owner upload
   owner-review.ts     review queue, Overrides, publish, hide
-  location.ts         Owner pin correction, Neighbourhood lookup
+  location.ts         place assignment (recomputePlace), Owner pin correction
+  places.ts           names shared by the seed and place assignment
+  geocoder.ts         the Nominatim reverse-geocoding adapter
+  geocoding.ts        the geocode job, its worker and the address sweep
+  transliterate.ts    Greek to Latin script (ELOT 743) and slugs
   feedback.ts         Suggestions, Votes, moderation, Turnstile verifier, IP hashing
   auth/               owner-auth.ts (Better Auth configuration), owner-account.ts and owner-cli.ts
                       (the operator command, bundled to dist/owner.js)
@@ -33,14 +37,14 @@ src/
   revalidate.ts       worker → web cache invalidation client and tag parser
   taxonomy.ts         Taxonomy v1, problem families, Attributes v1
   versions.ts         prompt and Taxonomy versions (in every Triage/Judgement and job id)
-  geo.ts              the Athens bounding area
-  places-seed.ts      upsert District and Neighbourhood polygons
+  geo.ts              the Attica bounding area
+  places-seed.ts      upsert the four place levels, then place every City Note again
   health.ts           Redis PING + Postgres SELECT 1
   testing/            Testcontainers helpers for the integration tests; env-file.ts (the root env file
                       for tools on the host); compose.test.ts (compose, .env.example and schemas agree)
 drizzle/              generated SQL migrations and drizzle-kit metadata
-seed/athens/          City of Athens District and Neighbourhood GeoJSON (CC BY 3.0 GR, "Δήμος Αθηναίων")
-scripts/              run-sample.ts, record-fixtures.ts (call real models, cost money)
+seed/athens/          boundary GeoJSON of the four place levels (see Place data and licences)
+scripts/              run-sample.ts, record-fixtures.ts (call real models, cost money); fetch-places.sh
 ```
 
 ## Exports
@@ -69,6 +73,20 @@ The schema is in `src/db/schema.ts` and the generated `src/db/auth-schema.ts` (P
 | Build the bundled migrator for the production images | `pnpm --filter @ra/core build` |
 
 Review each generated SQL file before committing it, then apply it locally. The local `migrate` service runs `src/db/migrate-cli.ts` from source with `tsx`.
+
+## Place data and licences
+
+The files in `seed/athens/` are committed (EPSG:4326). `scripts/fetch-places.sh` reproduces the last three with `curl`, `unzip`, `ogr2ogr` and `python3`.
+
+| File | Contents | Source | Licence and required credit |
+|---|---|---|---|
+| `dimotikes_koinotites.geojson` | the 7 Districts of the City of Athens | gis.cityofathens.gr | CC BY 3.0 GR, "Δήμος Αθηναίων" |
+| `geitonies.geojson` | 144 Neighbourhood polygons of the City | gis.cityofathens.gr | CC BY 3.0 GR, "Δήμος Αθηναίων" |
+| `synoikies.geojson` | 53 Quarter polygons of the City | gis.cityofathens.gr | CC BY 3.0 GR, "Δήμος Αθηναίων" |
+| `elstat_dimoi.geojson` | the 66 Municipalities of Attica | ELSTAT, `DHMOI_2021.zip` | ELSTAT reuse policy, "Πηγή: ΕΛΣΤΑΤ" |
+| `elstat_koinotites.geojson` | the 152 community polygons of Attica | ELSTAT, `DHM_KOIN_2021.zip` | ELSTAT reuse policy, "Πηγή: ΕΛΣΤΑΤ" |
+
+ELSTAT's [reuse policy](https://www.statistics.gr/pneumatika-diakaiomata-kai-epanachresimopoiese-stoicheion) (read on 2026-12-02) encourages free reuse of what it publishes, commercial or not, without payment or written permission ("μπορούν να επαναχρησιμοποιηθούν χωρίς καμία πληρωμή ή γραπτή άδεια"), on two conditions: the source is cited ("Αναφέρεται η πηγή τους"), and any modification is clearly stated to the user together with the fact that ELSTAT bears no responsibility for the result. It excludes material marked as third-party copyright and ELSTAT's logo. Our files are modified (Attica only, reprojected, 5 decimals, columns dropped); each says so in its header, and public pages credit ELSTAT and state the modification. ELSTAT also notes that these are census boundaries, not proof of administrative borders.
 
 ## Build output
 

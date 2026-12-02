@@ -1,5 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Note Places (city-note-places)
 import { PRODUCT_NAME } from '@ra/core';
 import {
   createAnthropicClient,
@@ -8,9 +9,11 @@ import {
 } from '@ra/core/analysis/anthropic';
 import { createJevTriage } from '@ra/core/analysis/jev';
 import { createDb } from '@ra/core/db';
+import { createGeocoder } from '@ra/core/geocoder';
+import { createGeocodeWorker } from '@ra/core/geocoding';
 import { parseEnv, workerEnvSchema } from '@ra/core/env';
 import { createAnalysisWorker } from '@ra/core/pipeline/flow';
-import { createAnalysisQueue, scheduleSweep } from '@ra/core/queues';
+import { createAnalysisQueue, createGeocodeQueue, scheduleSweep } from '@ra/core/queues';
 import { createRevalidateClient } from '@ra/core/revalidate';
 import { createStorage } from '@ra/core/storage';
 import { Redis } from 'ioredis';
@@ -18,8 +21,10 @@ import { startHealthServer } from './health';
 
 const env = parseEnv(workerEnvSchema);
 const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
-const { db, pool } = createDb(env.DATABASE_URL, { max: env.WORKER_CONCURRENCY + 2 });
+const { db, pool } = createDb(env.DATABASE_URL, { max: env.WORKER_CONCURRENCY + 3 });
 const queue = createAnalysisQueue(redis);
+const geocodeQueue = createGeocodeQueue(redis);
+const revalidate = createRevalidateClient(env.WEB_INTERNAL_URL, env.REVALIDATE_SECRET);
 const anthropic = createAnthropicClient(env.ANTHROPIC_API_KEY);
 
 const worker = createAnalysisWorker(
@@ -28,6 +33,7 @@ const worker = createAnalysisWorker(
     storage: createStorage(env),
     redis,
     queue,
+    geocodeQueue,
     l1: createJevTriage({
       endpoint: env.JEV_BASE_URL,
       apiKey: env.JEV_API_KEY,
@@ -40,7 +46,7 @@ const worker = createAnalysisWorker(
       l1Low: env.L1_LOW_CONFIDENCE,
       l2DailyCap: env.L2_DAILY_CAP,
     },
-    revalidate: createRevalidateClient(env.WEB_INTERNAL_URL, env.REVALIDATE_SECRET),
+    revalidate,
   },
   redis,
   env.WORKER_CONCURRENCY,
@@ -49,6 +55,17 @@ worker.on('failed', (job, err) => {
   console.error(
     `worker: ${job?.name} ${job?.data.noteId} attempt ${job?.attemptsMade}: ${err.message}`,
   );
+});
+const geocodeWorker = createGeocodeWorker(
+  {
+    db,
+    geocoder: createGeocoder({ baseUrl: env.GEOCODER_URL, userAgent: env.GEOCODER_USER_AGENT }),
+    revalidate,
+  },
+  redis,
+);
+geocodeWorker.on('failed', (job, err) => {
+  console.error(`worker: geocode ${job?.data.noteId} attempt ${job?.attemptsMade}: ${err.message}`);
 });
 await scheduleSweep(queue);
 const health = startHealthServer(env.HEALTH_PORT, { redis, pool });
@@ -60,8 +77,8 @@ console.log(
 async function shutdown(signal: string) {
   console.log(`worker: ${signal}, shutting down`);
   health.close();
-  await worker.close(); // lets active jobs finish
-  await queue.close();
+  await Promise.all([worker.close(), geocodeWorker.close()]); // lets active jobs finish
+  await Promise.all([queue.close(), geocodeQueue.close()]);
   await pool.end();
   redis.disconnect();
   process.exit(0);

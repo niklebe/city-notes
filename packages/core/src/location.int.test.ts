@@ -1,4 +1,5 @@
 // @feature City Note Capture (city-note-capture)
+// @feature City Note Places (city-note-places)
 import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -9,6 +10,10 @@ import { startMigratedDb } from './testing/postgres';
 let t: Awaited<ReturnType<typeof startMigratedDb>>;
 let west: number;
 let east: number;
+const lookups: Array<{ id: string; lon: number; lat: number }> = [];
+const enqueue = async (id: string, at: { lon: number; lat: number }) => {
+  lookups.push({ id, ...at });
+};
 
 // Two adjacent test squares split at lon 23.73 (synthetic, not real boundaries).
 const square = (x0: number, x1: number) =>
@@ -16,10 +21,15 @@ const square = (x0: number, x1: number) =>
 
 beforeAll(async () => {
   t = await startMigratedDb();
-  const d = await t.pool.query(
-    `insert into district (slug, name_el, name_en, geom, source, source_version)
-     values ('d1', 'Δ1', 'D1', ST_GeomFromText($1, 4326), 'test', '1') returning id`,
+  const m = await t.pool.query(
+    `insert into municipality (slug, name_el, name_en, geom, source, source_version)
+     values ('athens', 'Α', 'Athens', ST_GeomFromText($1, 4326), 'test', '1') returning id`,
     [square(23.7, 23.76)],
+  );
+  const d = await t.pool.query(
+    `insert into district (slug, name_el, name_en, municipality_id, geom, source, source_version)
+     values ('d1', 'Δ1', 'D1', $2, ST_GeomFromText($1, 4326), 'test', '1') returning id`,
+    [square(23.7, 23.76), m.rows[0].id],
   );
   const ins = (slug: string, wkt: string) =>
     t.pool.query(
@@ -33,6 +43,41 @@ beforeAll(async () => {
 afterAll(async () => t?.stop());
 
 describe('Owner Location correction', () => {
+  it('drops the old address at once and recomputes the places', async () => {
+    const id = randomUUID();
+    await t.db.insert(cityNote).values({
+      id,
+      capturedAt: new Date(),
+      location: { x: 23.72, y: 37.98 },
+      locationSource: 'device',
+      originalExt: 'jpg',
+      addressRoadEl: 'Σπύρου Τρικούπη',
+      addressRoadEn: 'Spyrou Trikoupi',
+      addressHouseNumber: '12',
+      addressPostcode: '106 83',
+      geocodedAt: new Date(),
+      geocodedLocation: { x: 23.72, y: 37.98 },
+      geocodeAttemptedAt: new Date(),
+      geocodeResult: { quarter: null, neighbourhood: null, raw: { el: null, en: null } },
+    });
+    await recomputePlace(t.db, id);
+    await moveLocation(t.db, id, { lon: 23.74, lat: 37.98 }, enqueue);
+    const [row] = await t.db.select().from(cityNote).where(eq(cityNote.id, id));
+    expect(row).toMatchObject({
+      addressRoadEl: null,
+      addressRoadEn: null,
+      addressHouseNumber: null,
+      addressPostcode: null,
+      geocodedAt: null,
+      geocodedLocation: null,
+      geocodeAttemptedAt: null,
+      geocodeResult: null,
+      neighbourhoodId: east,
+      outOfArea: false,
+    });
+    expect(lookups).toContainEqual({ id, lon: 23.74, lat: 37.98 });
+  });
+
   it('moves the pin across a Neighbourhood boundary, keeps the device Location, recomputes the Neighbourhood', async () => {
     const id = randomUUID();
     await t.db.insert(cityNote).values({
@@ -48,7 +93,9 @@ describe('Owner Location correction', () => {
     let [row] = await t.db.select().from(cityNote).where(eq(cityNote.id, id));
     expect(row!.neighbourhoodId).toBe(west);
 
-    expect(await moveLocation(t.db, id, { lon: 23.74, lat: 37.98 })).toEqual({ found: true });
+    expect(await moveLocation(t.db, id, { lon: 23.74, lat: 37.98 }, enqueue)).toEqual({
+      found: true,
+    });
     [row] = await t.db.select().from(cityNote).where(eq(cityNote.id, id));
     expect(row!.neighbourhoodId).toBe(east);
     expect(row!.location).toEqual({ x: 23.74, y: 37.98 });
@@ -66,16 +113,18 @@ describe('Owner Location correction', () => {
       locationSource: 'device',
       originalExt: 'jpg',
     });
-    await moveLocation(t.db, id, { lon: 23.6465, lat: 37.942 });
+    await moveLocation(t.db, id, { lon: 23.6465, lat: 37.942 }, enqueue);
     const res = await t.db.execute(
       sql`select neighbourhood_id, out_of_area from city_note where id = ${id}`,
     );
     expect(res.rows[0]).toEqual({ neighbourhood_id: null, out_of_area: true });
   });
 
-  it('reports a missing City Note', async () => {
-    expect(await moveLocation(t.db, randomUUID(), { lon: 23.7, lat: 37.9 })).toEqual({
+  it('reports a missing City Note and queues no lookup', async () => {
+    const before = lookups.length;
+    expect(await moveLocation(t.db, randomUUID(), { lon: 23.7, lat: 37.9 }, enqueue)).toEqual({
       found: false,
     });
+    expect(lookups).toHaveLength(before);
   });
 });

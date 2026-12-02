@@ -1,4 +1,5 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // Wall, map and search queries against a migrated PostGIS container.
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
@@ -7,13 +8,7 @@ import { cityNote, judgement, triage } from '../db/schema';
 import { CATEGORY_LABELS } from '../taxonomy';
 import { startMigratedDb } from '../testing/postgres';
 import { EMPTY_FILTERS, parseFilters, type Filters } from './filters';
-import {
-  countWall,
-  getPublicCityNote,
-  listNeighbourhoodOptions,
-  listWall,
-  mapFeed,
-} from './queries';
+import { countWall, getPublicCityNote, listPlaceOptions, listWall, mapFeed } from './queries';
 
 let pg: Awaited<ReturnType<typeof startMigratedDb>>;
 let exarcheia: number;
@@ -56,6 +51,10 @@ type Seed = {
   remark?: string;
   at?: [number, number];
   nbhd?: number | null;
+  muni?: number;
+  district?: number;
+  quarter?: number;
+  address?: Partial<typeof cityNote.$inferInsert>;
   capturedAt?: Date;
   attributes?: Record<string, 'yes' | 'no' | 'unsure'>;
 };
@@ -73,6 +72,10 @@ async function seed(s: Seed = {}) {
     originalExt: 'jpg',
     remark: s.remark ?? null,
     neighbourhoodId: s.nbhd ?? null,
+    municipalityId: s.muni ?? null,
+    districtId: s.district ?? null,
+    quarterId: s.quarter ?? null,
+    ...s.address,
   });
   const [t] = await pg.db
     .insert(triage)
@@ -281,7 +284,136 @@ describe('search', () => {
   });
 });
 
-describe('map feed and neighbourhood options', () => {
+/** A District or Quarter row, or a Municipality, with the parents given. */
+async function area(
+  table: 'municipality' | 'district' | 'quarter',
+  slug: string,
+  el: string,
+  en: string,
+  parents: Record<string, number> = {},
+) {
+  const row: Record<string, string | number> = {
+    slug,
+    name_el: el,
+    name_en: en,
+    source: 'test',
+    source_version: '1',
+    geom: `SRID=4326;MULTIPOLYGON(((23.69 37.89,23.71 37.89,23.71 37.91,23.69 37.89)))`,
+    ...parents,
+  };
+  const columns = Object.keys(row);
+  const res = await pg.pool.query<{ id: number }>(
+    `insert into ${table} (${columns.join(', ')})
+     values (${columns.map((_, i) => `$${i + 1}`).join(', ')}) returning id`,
+    Object.values(row),
+  );
+  return res.rows[0]!.id;
+}
+
+describe('places and addresses', () => {
+  let inKolonaki: string;
+  let inPiraeus: string;
+  let inDistrict: string;
+
+  beforeAll(async () => {
+    const athens = await area('municipality', 'athens', 'ΑΘΗΝΑΙΩΝ', 'Athens');
+    const piraeus = await area('municipality', 'pireas', 'ΠΕΙΡΑΙΩΣ', 'Pireas');
+    const first = await area(
+      'district',
+      'dk-1',
+      '1η Δημοτική Κοινότητα',
+      '1st Municipal Community',
+      {
+        municipality_id: athens,
+      },
+    );
+    const kolonaki = await area('quarter', 'kolonaki', 'ΚΟΛΩΝΑΚΙ', 'Kolonaki', {
+      district_id: first,
+      municipality_id: athens,
+    });
+    inKolonaki = await seed({
+      muni: athens,
+      district: first,
+      quarter: kolonaki,
+      severity: 'dangerous',
+      address: {
+        addressRoadEl: 'Σπύρου Τρικούπη',
+        addressRoadEn: 'Spyrou Trikoupi',
+        addressHouseNumber: '12',
+        addressPostcode: '106 83',
+        geocodeResult: { quarter: null, neighbourhood: null, raw: { el: 'rawsecret', en: null } },
+      },
+    });
+    inDistrict = await seed({ muni: athens, district: first, severity: 'nuisance' });
+    inPiraeus = await seed({ muni: piraeus, severity: 'dangerous' });
+  });
+
+  it.each(['trikoupi', 'τρικουπη', 'Σπύρου Τρικούπη', '106 83', '10683', 'kolonaki', 'κολωνακι'])(
+    'finds a City Note by %j',
+    async (q) => {
+      const got = await ids({ q });
+      expect(got).toContain(inKolonaki);
+      expect(got).not.toContain(inPiraeus);
+    },
+  );
+
+  it('finds by Municipality and District names, with filters', async () => {
+    expect(await ids({ q: 'pireas' })).toContain(inPiraeus);
+    const got = await ids({ q: 'municipal community', severity: ['nuisance'] });
+    expect(got).toContain(inDistrict);
+    expect(got).not.toContain(inKolonaki);
+  });
+
+  it('shows the address and every level publicly, but no raw lookup answer', async () => {
+    expect(await getPublicCityNote(pg.db, inKolonaki)).toMatchObject({
+      addressRoadEl: 'Σπύρου Τρικούπη',
+      addressRoadEn: 'Spyrou Trikoupi',
+      addressHouseNumber: '12',
+      addressPostcode: '106 83',
+      municipalitySlug: 'athens',
+      districtSlug: 'dk-1',
+      quarterSlug: 'kolonaki',
+      neighbourhoodSlug: null,
+    });
+    const view = await pg.pool.query('select * from public_city_note where id = $1', [inKolonaki]);
+    expect(JSON.stringify(view.rows[0])).not.toContain('rawsecret');
+  });
+
+  it('keeps the address of a City Note that is not public out of search', async () => {
+    const address = { addressRoadEl: 'Μυστική', addressRoadEn: 'Mystiki' };
+    const hidden = await seed({ hidden: true, address });
+    const review = await seed({ status: 'needs-review', address });
+    const got = await ids({ q: 'mystiki' });
+    expect(got).not.toContain(hidden);
+    expect(got).not.toContain(review);
+  });
+
+  it('adds up places across levels, combined with the other filters', async () => {
+    const places = parseFilters(new URLSearchParams('quarter=kolonaki&muni=pireas'));
+    expect((await ids(places)).sort()).toEqual([inKolonaki, inPiraeus].sort());
+    expect(await ids({ ...places, severity: ['dangerous'], q: 'trikoupi' })).toEqual([inKolonaki]);
+    expect(await ids({ district: ['dk-1'], severity: ['nuisance'] })).toEqual([inDistrict]);
+    const feed = await mapFeed(pg.db, places);
+    expect(feed.features.map((f) => f.id).sort()).toEqual([inKolonaki, inPiraeus].sort());
+  });
+
+  it('offers only places with published City Notes, each under its parent', async () => {
+    await area('municipality', 'empty', 'ΑΔΕΙΟΣ', 'Empty');
+    const options = await listPlaceOptions(pg.db);
+    expect(options.municipality.map((o) => o.slug)).toEqual(['athens', 'pireas']);
+    expect(options.municipality[0]).toMatchObject({ count: 2, parent: null });
+    expect(options.district).toMatchObject([
+      { slug: 'dk-1', parent: { slug: 'athens', nameEl: 'ΑΘΗΝΑΙΩΝ', nameEn: 'Athens' } },
+    ]);
+    expect(options.quarter).toMatchObject([{ slug: 'kolonaki', parent: { slug: 'dk-1' } }]);
+    expect(options.neighbourhood.map((o) => o.slug)).toEqual(
+      expect.arrayContaining(['exarcheia', 'plaka']),
+    );
+    expect(options.neighbourhood.every((o) => o.count > 0 && o.parent === null)).toBe(true);
+  });
+});
+
+describe('map feed', () => {
   it('returns compact points with Origin and ignores the bbox', async () => {
     const id = await seed({ category: 'illegal-dumping', at: [23.6, 37.9] });
     const feed = await mapFeed(pg.db, { ...EMPTY_FILTERS, bbox: [23.7, 37.95, 23.8, 38.0] });
@@ -294,11 +426,5 @@ describe('map feed and neighbourhood options', () => {
       ridiculousness: 'mild',
     });
     expect(Object.keys(f.properties)).toHaveLength(4);
-  });
-
-  it('lists neighbourhoods that have published City Notes', async () => {
-    const opts = await listNeighbourhoodOptions(pg.db);
-    expect(opts.map((o) => o.slug)).toEqual(expect.arrayContaining(['exarcheia', 'plaka']));
-    expect(opts.every((o) => o.count > 0)).toBe(true);
   });
 });

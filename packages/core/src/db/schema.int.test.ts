@@ -1,5 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -78,6 +79,7 @@ describe('first migration', () => {
       `select srid, type from geometry_columns where f_table_name = 'city_note' order by f_geometry_column`,
     );
     expect(res.rows).toEqual([
+      { srid: 4326, type: 'POINT' },
       { srid: 4326, type: 'POINT' },
       { srid: 4326, type: 'POINT' },
     ]);

@@ -1,4 +1,5 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 import { describe, expect, it } from 'vitest';
 import {
   activeFilterCount,
@@ -17,6 +18,9 @@ describe('filters in the URL', () => {
     severity: ['dangerous'],
     ridiculousness: ['legendary'],
     attributes: ['on-sidewalk', 'vehicle-involved'],
+    municipality: ['pireas'],
+    district: ['dk-1'],
+    quarter: ['kolonaki'],
     neighbourhood: ['exarcheia', 'plaka'],
     from: '2026-01-01',
     to: '2026-06-30',
@@ -51,6 +55,26 @@ describe('filters in the URL', () => {
     });
   });
 
+  it('encodes the four place levels under short names', () => {
+    const f = parseFilters(
+      new URLSearchParams('nbhd=plaka&quarter=kolonaki,kolonaki&muni=pireas&district=dk-46050101'),
+    );
+    expect(f).toMatchObject({
+      municipality: ['pireas'],
+      district: ['dk-46050101'],
+      quarter: ['kolonaki'],
+      neighbourhood: ['plaka'],
+    });
+    expect(serializeFilters(f).toString()).toBe(
+      'muni=pireas&district=dk-46050101&quarter=kolonaki&nbhd=plaka',
+    );
+    expect(activeFilterCount(f)).toBe(4);
+    expect(parseFilters({ muni: ['pireas', '../x'], quarter: 'A B' })).toMatchObject({
+      municipality: ['pireas'],
+      quarter: [],
+    });
+  });
+
   it('drops unknown or malformed values', () => {
     const f = parseFilters(
       new URLSearchParams(
@@ -73,7 +97,7 @@ describe('filters in the URL', () => {
   });
 
   it('counts active content filters', () => {
-    expect(activeFilterCount(full)).toBe(11);
+    expect(activeFilterCount(full)).toBe(14);
     expect(activeFilterCount(EMPTY_FILTERS)).toBe(0);
   });
 });

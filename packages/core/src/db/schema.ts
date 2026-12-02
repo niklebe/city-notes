@@ -1,4 +1,5 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature City Note Places (city-note-places)
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
 // @feature Map And List Browsing (browse-map-and-list)
@@ -38,6 +39,15 @@ const multiPolygon = customType<{ data: string }>({
   dataType: () => 'geometry(MultiPolygon,4326)',
 });
 
+/** A name as the address lookup gives it, in both scripts. */
+export type AreaName = { el: string; en: string };
+/** What a completed lookup leaves besides the address columns. Private: never in a public view. */
+export type GeocodeResult = {
+  quarter: AreaName | null;
+  neighbourhood: AreaName | null;
+  raw: { el: unknown; en: unknown };
+};
+
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
 export const cityNoteStatus = pgEnum('city_note_status', [
@@ -65,8 +75,9 @@ export const roadmapStatus = pgEnum('roadmap_status', [
   'declined',
 ]);
 
-export const district = pgTable(
-  'district',
+/** A Municipality (Δήμος) of Attica, from official boundaries. */
+export const municipality = pgTable(
+  'municipality',
   {
     id: serial('id').primaryKey(),
     slug: text('slug').notNull().unique(),
@@ -76,7 +87,44 @@ export const district = pgTable(
     source: text('source').notNull(),
     sourceVersion: text('source_version').notNull(),
   },
+  (t) => [index('municipality_geom_idx').using('gist', t.geom)],
+);
+
+/** A District: a Municipal Community (Δημοτική Κοινότητα). */
+export const district = pgTable(
+  'district',
+  {
+    id: serial('id').primaryKey(),
+    slug: text('slug').notNull().unique(),
+    nameEl: text('name_el').notNull(),
+    nameEn: text('name_en').notNull(),
+    municipalityId: integer('municipality_id').references(() => municipality.id),
+    geom: multiPolygon('geom').notNull(),
+    source: text('source').notNull(),
+    sourceVersion: text('source_version').notNull(),
+  },
   (t) => [index('district_geom_idx').using('gist', t.geom)],
+);
+
+/** A Quarter (Συνοικία): an official polygon in the City of Athens, a geocoder name elsewhere. */
+export const quarter = pgTable(
+  'quarter',
+  {
+    id: serial('id').primaryKey(),
+    slug: text('slug').notNull().unique(),
+    nameEl: text('name_el').notNull(),
+    nameEn: text('name_en').notNull(),
+    districtId: integer('district_id').references(() => district.id),
+    municipalityId: integer('municipality_id').references(() => municipality.id),
+    /** True for the City of Athens' official Quarters; false for parks, other areas and
+     *  geocoder-named ones. */
+    official: boolean('official').notNull().default(false),
+    /** Null for geocoder-named Quarters. */
+    geom: multiPolygon('geom'),
+    source: text('source').notNull(),
+    sourceVersion: text('source_version').notNull(),
+  },
+  (t) => [index('quarter_geom_idx').using('gist', t.geom)],
 );
 
 export const neighbourhood = pgTable(
@@ -87,7 +135,10 @@ export const neighbourhood = pgTable(
     nameEl: text('name_el').notNull(),
     nameEn: text('name_en').notNull(),
     districtId: integer('district_id').references(() => district.id),
-    geom: multiPolygon('geom').notNull(),
+    quarterId: integer('quarter_id').references(() => quarter.id),
+    municipalityId: integer('municipality_id').references(() => municipality.id),
+    /** Null for geocoder-named Neighbourhoods. */
+    geom: multiPolygon('geom'),
     source: text('source').notNull(),
     sourceVersion: text('source_version').notNull(),
   },
@@ -113,8 +164,21 @@ export const cityNote = pgTable(
     accuracyM: real('accuracy_m'),
     locationSource: locationSource('location_source').notNull(),
     outOfArea: boolean('out_of_area').notNull().default(false),
-    neighbourhoodId: integer('neighbourhood_id').references(() => neighbourhood.id),
+    /** The four place levels of the public Location, written only by `recomputePlace`. */
+    municipalityId: integer('municipality_id').references(() => municipality.id),
     districtId: integer('district_id').references(() => district.id),
+    quarterId: integer('quarter_id').references(() => quarter.id),
+    neighbourhoodId: integer('neighbourhood_id').references(() => neighbourhood.id),
+    /** Street address of the public Location, from the address lookup. Cleared when it moves. */
+    addressRoadEl: text('address_road_el'),
+    addressRoadEn: text('address_road_en'),
+    addressHouseNumber: text('address_house_number'),
+    addressPostcode: text('address_postcode'),
+    /** When a lookup completed (with or without a street), and for which point. */
+    geocodedAt: timestamp('geocoded_at', { withTimezone: true }),
+    geocodedLocation: geometry('geocoded_location', { type: 'point', mode: 'xy', srid: 4326 }),
+    geocodeAttemptedAt: timestamp('geocode_attempted_at', { withTimezone: true }),
+    geocodeResult: jsonb('geocode_result').$type<GeocodeResult>(),
     /** Reserved for the reports change (road-network snapping); no table yet. */
     roadSegmentId: bigint('road_segment_id', { mode: 'number' }),
     /** File extension of the stored original (jpg, png, heic, webp). */
@@ -291,4 +355,19 @@ export const publicCityNote = pgView('public_city_note', {
   attributes: jsonb('attributes').$type<Record<string, 'yes' | 'no' | 'unsure'>>().notNull(),
   searchDoc: tsvector('search_doc'),
   searchText: text('search_text'),
+  districtSlug: text('district_slug'),
+  districtNameEl: text('district_name_el'),
+  districtNameEn: text('district_name_en'),
+  quarterId: integer('quarter_id'),
+  quarterSlug: text('quarter_slug'),
+  quarterNameEl: text('quarter_name_el'),
+  quarterNameEn: text('quarter_name_en'),
+  municipalityId: integer('municipality_id'),
+  municipalitySlug: text('municipality_slug'),
+  municipalityNameEl: text('municipality_name_el'),
+  municipalityNameEn: text('municipality_name_en'),
+  addressRoadEl: text('address_road_el'),
+  addressRoadEn: text('address_road_en'),
+  addressHouseNumber: text('address_house_number'),
+  addressPostcode: text('address_postcode'),
 }).existing();

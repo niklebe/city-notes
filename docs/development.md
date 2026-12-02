@@ -37,7 +37,7 @@ Check that everything answers:
 | `redis` | `redis:7.4-alpine` with AOF and `noeviction` | 127.0.0.1:6379 | The Coolify Redis resource |
 | `s3` | `versity/versitygw` serving a local directory | 127.0.0.1:9000 | Hetzner Object Storage |
 | `s3-buckets` | `amazon/aws-cli`, runs once: creates `ra-photos` and `ra-backups` | | Created by hand |
-| `migrate` | Runs once on every start: migrations, then the District and Neighbourhood polygons | | The image entrypoints |
+| `migrate` | Runs once on every start: migrations, then the place polygons | | The image entrypoints |
 | `web` | `next dev` from the `dev` target of the [`Dockerfile`](../Dockerfile) | port 3000 | The `web` image |
 | `worker` | `tsx watch` from the same target | 127.0.0.1:8081 (health) | The `worker` image |
 | `queues` | The read-only queue dashboard, the same image production runs | 127.0.0.1:3010 | The `queues` image |
@@ -69,7 +69,7 @@ The containers do not write into your checkout, and they do not use your `node_m
 
 ```
 migrate: applied 5 migration(s)
-migrate: places seeded (7 districts, 142 neighbourhoods)
+migrate: places seeded (66 municipalities, 124 districts, 53 quarters, 143 neighbourhoods)
 ```
 
 Watching does not run it again. After adding a migration (see [Generated files](#generated-files)), start the stack again, or apply it to the running stack with:
@@ -82,7 +82,7 @@ If a migration fails, `web` and `worker` do not start; the error is in the outpu
 
 ### Queue dashboard
 
-http://127.0.0.1:3010 is a read-only [Bull Board](vendor/bull-board/) on the local Redis ([ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)). The `analysis` queue lists its jobs by state, each with its stage (the job name), City Note id (`noteId` in the job data), attempts and failure reason. Nothing can be changed from here; retry a City Note from `/owner/review`.
+http://127.0.0.1:3010 is a read-only [Bull Board](vendor/bull-board/) on the local Redis ([ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)). The `analysis` queue lists its jobs by state, each with its stage (the job name), City Note id (`noteId` in the job data), attempts and failure reason. The `geocode` queue holds the address lookups still to run; finished and failed ones are removed, and Postgres says which City Notes still lack one. Nothing can be changed from here; retry a City Note from `/owner/review`.
 
 ### A second stack
 
@@ -104,6 +104,8 @@ The repo-root `.env` is the only env file. Every variable is listed, with a comm
 Adding a variable means three places: the schema, the service in `compose.yaml`, and `.env.example`. [`compose.test.ts`](../packages/core/src/testing/compose.test.ts) fails when they disagree. Add it to the [secrets table](operations.md#secrets) too.
 
 Service addresses in `.env` are compose network names (`postgres`, `redis`, `s3`, `web`). The end-to-end tests and `run-sample.ts` run on your machine and translate them to `127.0.0.1` and the `DEV_*_PORT` ports ([`env-file.ts`](../packages/core/src/testing/env-file.ts)).
+
+**Address lookups.** With the example file the worker asks the public Nominatim server for the address of every City Note you upload, under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/): your test coordinates are sent there. To keep your machine from calling it, set `GEOCODER_URL` in `.env` to a Nominatim of your own, or to a closed port such as `http://127.0.0.1:9`; lookups then fail and are retried later, and nothing else changes. No automated test calls the service: unit tests use recorded answers (`packages/core/src/__fixtures__/nominatim/`), integration tests a fake, and the end-to-end seeds mark their City Notes as looked up.
 
 **Which values can stay as they are.** Everything works locally as written. Replace these when you need what they unlock:
 
@@ -152,6 +154,7 @@ Committed files produced by a script. Change the input, then regenerate; don't e
 | `apps/web/app/styles/utopia.css` (fluid type and space tokens, ADR 0010) | `pnpm --filter @ra/web gen:tokens` | `CONFIG` in `apps/web/scripts/gen-utopia.mjs` |
 | `apps/web/public/icons/*.png` (PWA icons) | `pnpm --filter @ra/web gen:icons` | The SVG in `apps/web/scripts/gen-icons.mjs` |
 | `packages/core/drizzle/*.sql` and `meta/` (migrations) | `pnpm --filter @ra/core db:generate` | `packages/core/src/db/schema.ts` |
+| `packages/core/seed/athens/{synoikies,elstat_dimoi,elstat_koinotites}.geojson` (place boundaries) | `packages/core/scripts/fetch-places.sh` (needs `curl`, `unzip`, `ogr2ogr`, `python3`) | The City of Athens GeoServer and ELSTAT's 2021 boundary files |
 
 For migrations: edit `schema.ts`, run `db:generate`, review the new SQL, then [apply it](#database-migrations). Changes drizzle-kit cannot express (views, triggers, extensions) go into a custom migration (`pnpm --filter @ra/core exec drizzle-kit generate --custom --name <name>`); see `docs/vendor/drizzle/`.
 

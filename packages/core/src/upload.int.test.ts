@@ -1,4 +1,5 @@
 // @feature City Note Capture (city-note-capture)
+// @feature City Note Places (city-note-places)
 import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -11,6 +12,7 @@ import { acceptUpload, MAX_UPLOAD_BYTES, type UploadPhoto } from './upload';
 let pg: Awaited<ReturnType<typeof startMigratedDb>>;
 let s3: Awaited<ReturnType<typeof startS3>>;
 const queued: string[] = [];
+const lookups: Array<{ id: string; lon: number; lat: number }> = [];
 beforeAll(async () => {
   [pg, s3] = await Promise.all([startMigratedDb(), startS3()]);
 });
@@ -21,6 +23,9 @@ const deps = () => ({
   storage: s3.storage,
   enqueueIngest: async (id: string) => {
     queued.push(id);
+  },
+  enqueueGeocode: async (id: string, at: { lon: number; lat: number }) => {
+    lookups.push({ id, ...at });
   },
 });
 
@@ -63,6 +68,7 @@ describe('acceptUpload', () => {
     expect(row!.uploadedAt).toBeInstanceOf(Date);
     expect(row!.locationDevice).toEqual({ x: 23.7275, y: 37.9838 });
     expect(queued).toContain(f.id);
+    expect(lookups).toContainEqual({ id: f.id, lon: 23.7275, lat: 37.9838 });
   });
 
   it('rejects a missing Location and stores nothing', async () => {
@@ -72,6 +78,7 @@ describe('acceptUpload', () => {
     expect(await s3.storage.exists(originalKey(f.id, 'jpg'))).toBe(false);
     const rows = await pg.db.select().from(cityNote).where(eq(cityNote.id, f.id));
     expect(rows).toHaveLength(0);
+    expect(lookups.filter((l) => l.id === f.id)).toEqual([]);
   });
 
   it('returns the existing City Note for a duplicate id and creates nothing new', async () => {
@@ -85,10 +92,29 @@ describe('acceptUpload', () => {
     expect(n).toBe(1);
   });
 
+  it('asks again for a retried upload only while its lookup is missing', async () => {
+    const f = fields();
+    await acceptUpload({ fields: f, photo: photo() }, deps());
+    lookups.length = 0;
+    // The retry may carry another point; the stored one is what gets looked up.
+    await acceptUpload({ fields: { ...f, lat: '38.0' }, photo: photo() }, deps());
+    expect(lookups).toEqual([{ id: f.id, lon: 23.7275, lat: 37.9838 }]);
+    await pg.db.update(cityNote).set({ geocodedAt: new Date() }).where(eq(cityNote.id, f.id));
+    lookups.length = 0;
+    await acceptUpload({ fields: f, photo: photo() }, deps());
+    expect(lookups).toEqual([]);
+  });
+
   it('accepts but flags an out-of-area Location', async () => {
-    const f = fields({ lat: '37.9420', lon: '23.6465' }); // Piraeus
+    const f = fields({ lat: '40.6401', lon: '22.9444' }); // Thessaloniki
     const res = await acceptUpload({ fields: f, photo: photo() }, deps());
     expect(res).toMatchObject({ ok: true, created: true, outOfArea: true });
+  });
+
+  it('does not flag a Location elsewhere in Attica', async () => {
+    const f = fields({ lat: '37.7141', lon: '24.0564' }); // Lavrio
+    const res = await acceptUpload({ fields: f, photo: photo() }, deps());
+    expect(res).toMatchObject({ ok: true, created: true, outOfArea: false });
   });
 
   it('rejects a missing photo, an oversized photo and an unsupported type', async () => {

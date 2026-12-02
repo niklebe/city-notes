@@ -1,8 +1,9 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
+// @feature City Note Places (city-note-places)
 // Location of a photo chosen from the gallery or files: latitude and longitude fields kept in step
-// with a pin map, with a warning (not a block) for points outside Athens.
-import { isInAthensArea } from '@ra/core/geo';
+// with a pin map, with a warning (not a block) for points outside Attica.
+import { isInAtticaArea } from '@ra/core/geo';
 import type { ReactNode } from 'react';
 import { formatCoordinate, parseCoordinate, splitPair, type Axis } from '@/lib/capture/coordinates';
 import styles from './capture.module.css';
@@ -72,9 +73,9 @@ export function ManualLocation({
           );
         })}
       </div>
-      {point && !isInAthensArea(point.lon, point.lat) && (
+      {point && !isInAtticaArea(point.lon, point.lat) && (
         <p role="status" className={styles.warning}>
-          This point is outside Athens. Are latitude and longitude swapped? You can still save.
+          This point is outside Attica. Are latitude and longitude swapped? You can still save.
         </p>
       )}
       {children(point ?? undefined, (p) =>

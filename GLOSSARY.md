@@ -1,6 +1,6 @@
 # Rediculous Athens
 
-A public, comedic gallery of everyday infrastructure problems in Athens city centre. One person records them as City Notes; Viewers browse them as a photo wall and a map, and suggest what the site should do next.
+A public, comedic gallery of everyday infrastructure problems in Athens and the rest of Attica. One person records them as City Notes; Viewers browse them as a photo wall and a map, and suggest what the site should do next.
 
 The name is spelled "Rediculous" on purpose.
 
@@ -88,13 +88,25 @@ _Avoid_: Funniness, absurdity score, rating
 The point where the problem is, with an accuracy in metres and a source (`device` or `manual-pin`). The Owner may move it; the original device Location is kept.
 _Avoid_: Position, coordinates, address, GPS
 
-**Neighbourhood**:
-The City of Athens neighbourhood (Γειτονιά) containing a City Note's Location, from the City's open geodata (gis.cityofathens.gr, CC BY 3.0 GR): the 129 official neighbourhoods plus unofficial areas such as parks and Syntagma. Empty for City Notes outside the city.
-_Avoid_: Area, zone, suburb, quarter
+**Municipality**:
+The Municipality (Δήμος) of Attica containing a City Note's Location, from ELSTAT's official boundaries (the City of Athens' own Districts decide for Athens). Empty only for City Notes outside Attica.
+_Avoid_: City, town, borough, region
 
 **District**:
-The City of Athens Municipal Community (Δημοτική Κοινότητα, 1st to 7th) that contains the Neighbourhood.
-_Avoid_: Region, ward, municipality
+The Municipal Community (Δημοτική Κοινότητα) containing a City Note's Location: the 1st to 7th of the City of Athens, from the City's geodata, and ELSTAT's elsewhere in Attica. Empty where a Municipality is not divided into communities.
+_Avoid_: Region, ward
+
+**Quarter**:
+The Συνοικία containing a City Note's Location. In the City of Athens, from the City's polygons (38 official Quarters plus 15 parks and other areas); elsewhere in Attica, the name the address lookup gives, when it gives one.
+_Avoid_: Synoikia, suburb, area, zone
+
+**Neighbourhood**:
+The Γειτονιά containing a City Note's Location, the most local place. In the City of Athens, from the City's polygons (the 129 official ones plus unofficial areas such as parks and Syntagma); elsewhere in Attica, the name the address lookup gives, when it gives one.
+_Avoid_: Area, zone, suburb
+
+**Address**:
+The street, house number and postcode of a City Note's public Location, in Greek and Latin script, from reverse geocoding (© OpenStreetMap contributors). Looked up again when the Location moves; empty until looked up, or where there is no street.
+_Avoid_: Location (the point itself), street name, geocode
 
 **Captured at**:
 When the photo was taken: the device time for a camera photo; for a photo chosen from the gallery or files, the capture time recorded in the photo, or else the file's date, which the Owner can correct before saving (in Athens time). The City Note's public date.
@@ -113,11 +125,11 @@ _Avoid_: State, stage, phase
 ### Browsing
 
 **Wall**:
-The public photo mosaic of published City Notes on the home page. Each tile shows the photo with the Joke over it, the Category and the Neighbourhood. By default it is ordered by Ridiculousness, then most recent Captured at, and it loads more tiles as the Viewer scrolls.
+The public photo mosaic of published City Notes on the home page. Each tile shows the photo with the Joke over it, the Category and the most local place known (Neighbourhood, else Quarter, else Municipality). By default it is ordered by Ridiculousness, then most recent Captured at, and it loads more tiles as the Viewer scrolls.
 _Avoid_: Feed, gallery, grid, list, timeline
 
 **Filters**:
-The shared set of narrowing choices (Category, Origin, Severity, Ridiculousness, Attributes, Captured-at range, Neighbourhood, search text, and the map area when "only this area" is on). They are encoded in the URL and apply to the Wall and the map alike.
+The shared set of narrowing choices (Category, Origin, Severity, Ridiculousness, Attributes, Captured-at range, place (any Municipality, District, Quarter or Neighbourhood), search text, and the map area when "only this area" is on). They are encoded in the URL and apply to the Wall and the map alike.
 _Avoid_: Facets, query, search (search is one of the Filters)
 
 ### Feedback board

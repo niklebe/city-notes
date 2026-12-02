@@ -1,5 +1,6 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Note Places (city-note-places)
 // BullMQ queue names and deterministic job ids (ADR 0003). Adding a job whose id already exists
 // does nothing, so re-queueing is always safe. BullMQ forbids ':' in custom ids, hence '_'.
 import { Queue, type ConnectionOptions } from 'bullmq';
@@ -34,6 +35,41 @@ const STAGE_PROMPT: Record<Stage, string> = {
 export function stageJobId(noteId: string, stage: Stage, run?: string | null): string {
   const base = `${noteId}_${stage}_${STAGE_PROMPT[stage]}_${TAXONOMY_VERSION}`;
   return run ? `${base}_${run}` : base;
+}
+
+/** Address lookups run on their own queue, outside the Analysis Status (design.md D6). */
+export const GEOCODE_QUEUE = 'geocode';
+export const GEOCODE_ATTEMPTS = 3;
+export const GEOCODE_BACKOFF_MS = 60_000;
+
+export type GeocodeJobData = { noteId: string };
+
+/** One job per City Note and point, so enqueueing again is safe and a moved pin is a new job. */
+export function geocodeJobId(noteId: string, lon: number, lat: number): string {
+  return `${noteId}_geocode_${lon.toFixed(5)}_${lat.toFixed(5)}`;
+}
+
+export function createGeocodeQueue(connection: ConnectionOptions) {
+  return new Queue<GeocodeJobData, unknown, 'geocode'>(GEOCODE_QUEUE, {
+    connection,
+    defaultJobOptions: {
+      attempts: GEOCODE_ATTEMPTS,
+      backoff: { type: 'exponential', delay: GEOCODE_BACKOFF_MS },
+      // Postgres is the truth: a kept job would block asking again for the same point.
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+  });
+}
+
+export type GeocodeQueue = ReturnType<typeof createGeocodeQueue>;
+
+export async function enqueueGeocode(
+  queue: GeocodeQueue,
+  noteId: string,
+  at: { lon: number; lat: number },
+) {
+  await queue.add('geocode', { noteId }, { jobId: geocodeJobId(noteId, at.lon, at.lat) });
 }
 
 export function createAnalysisQueue(connection: ConnectionOptions) {

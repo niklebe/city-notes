@@ -1,4 +1,5 @@
 // @feature City Note Capture (city-note-capture)
+// @feature City Note Places (city-note-places)
 // Accepting an Owner upload (design.md D5): validate, store the original, insert the City Note
 // idempotently by the id generated on the phone, and queue `ingest`. Returns as soon as the City
 // Note is stored; Analysis happens in the worker.
@@ -7,7 +8,7 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from './db';
 import { cityNote } from './db/schema';
-import { isInAthensArea } from './geo';
+import { isInAtticaArea } from './geo';
 import { originalKey, type OriginalExt, type Storage } from './storage';
 
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
@@ -45,7 +46,13 @@ export type UploadResult =
 
 export async function acceptUpload(
   raw: { fields: Record<string, string | undefined>; photo: UploadPhoto | null },
-  deps: { db: Db; storage: Storage; enqueueIngest: (id: string) => Promise<void> },
+  deps: {
+    db: Db;
+    storage: Storage;
+    enqueueIngest: (id: string) => Promise<void>;
+    /** Queues the street address lookup of the stored Location. */
+    enqueueGeocode: (id: string, at: { lon: number; lat: number }) => Promise<void>;
+  },
 ): Promise<UploadResult> {
   if (!raw.photo || raw.photo.size === 0) return { ok: false, status: 400, error: 'photo-missing' };
   if (raw.photo.size > MAX_UPLOAD_BYTES)
@@ -74,12 +81,20 @@ export async function acceptUpload(
 
   // Idempotency: a retried upload whose first response was lost returns the existing City Note.
   const existing = await deps.db
-    .select({ id: cityNote.id, status: cityNote.status, outOfArea: cityNote.outOfArea })
+    .select({
+      id: cityNote.id,
+      status: cityNote.status,
+      outOfArea: cityNote.outOfArea,
+      location: cityNote.location,
+      geocodedAt: cityNote.geocodedAt,
+    })
     .from(cityNote)
     .where(eq(cityNote.id, f.id));
   if (existing[0]) {
+    const { location, geocodedAt, ...found } = existing[0];
     await deps.enqueueIngest(f.id); // harmless if already queued (deterministic job id)
-    return { ok: true, created: false, ...existing[0] };
+    if (!geocodedAt) await deps.enqueueGeocode(f.id, { lon: location.x, lat: location.y });
+    return { ok: true, created: false, ...found };
   }
 
   await deps.storage.put(
@@ -89,7 +104,7 @@ export async function acceptUpload(
     raw.photo.size,
   );
 
-  const outOfArea = !isInAthensArea(f.lon, f.lat);
+  const outOfArea = !isInAtticaArea(f.lon, f.lat);
   const inserted = await deps.db
     .insert(cityNote)
     .values({
@@ -108,7 +123,10 @@ export async function acceptUpload(
     .returning({ id: cityNote.id, status: cityNote.status, outOfArea: cityNote.outOfArea });
 
   await deps.enqueueIngest(f.id);
-  if (inserted[0]) return { ok: true, created: true, ...inserted[0] };
+  if (inserted[0]) {
+    await deps.enqueueGeocode(f.id, { lon: f.lon, lat: f.lat });
+    return { ok: true, created: true, ...inserted[0] };
+  }
   // Lost a race with a concurrent identical upload: report the winner's row.
   const [row] = await deps.db
     .select({ id: cityNote.id, status: cityNote.status, outOfArea: cityNote.outOfArea })

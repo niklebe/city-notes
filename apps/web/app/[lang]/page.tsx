@@ -1,4 +1,5 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // Home: the photo wall and the map with shared filters from the URL. The data is read at request
 // time (the URL carries the filters) from tagged caches; the page shell is static.
 import { notFound } from 'next/navigation';
@@ -7,7 +8,7 @@ import { parseFilters, parseOrder } from '@ra/core/browse/filters';
 import { BrowseView } from '@/components/public/browse-view';
 import { serverEnv } from '@/lib/env';
 import { isLocale, messages } from '@/lib/i18n';
-import { cachedNeighbourhoods, cachedWallCount, cachedWallPage } from '@/lib/public-data';
+import { cachedPlaceOptions, cachedWallCount, cachedWallPage } from '@/lib/public-data';
 
 async function Browse({ params, searchParams }: PageProps<'/[lang]'>) {
   const { lang } = await params;
@@ -15,10 +16,10 @@ async function Browse({ params, searchParams }: PageProps<'/[lang]'>) {
   const sp = await searchParams;
   const filters = parseFilters(sp);
   const order = parseOrder(sp, filters);
-  const [initial, count, neighbourhoods] = await Promise.all([
+  const [initial, count, places] = await Promise.all([
     cachedWallPage(filters, order, 0),
     cachedWallCount(filters),
-    cachedNeighbourhoods(),
+    cachedPlaceOptions(),
   ]);
   const env = serverEnv();
   return (
@@ -28,7 +29,7 @@ async function Browse({ params, searchParams }: PageProps<'/[lang]'>) {
       order={order}
       initial={initial}
       count={count}
-      neighbourhoods={neighbourhoods}
+      places={places}
       mapStyles={{ light: env.NEXT_PUBLIC_MAP_STYLE_LIGHT, dark: env.NEXT_PUBLIC_MAP_STYLE_DARK }}
     />
   );

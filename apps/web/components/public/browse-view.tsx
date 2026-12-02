@@ -1,5 +1,6 @@
 'use client';
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature City Note Places (city-note-places)
 // The home page's interactive part: search, filters, order, the photo wall and the map.
 // Wide screens show wall and map side by side; phones switch between them. The URL holds every
 // filter, so the view can be shared; the map reports its area when "only this area" is on.
@@ -16,7 +17,7 @@ import {
   type Filters,
   type WallOrder,
 } from '@ra/core/browse/filters';
-import type { NeighbourhoodOption, WallPage } from '@ra/core/browse/queries';
+import type { PlaceOptions, WallPage } from '@ra/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
 import { FilterDialog } from './filter-dialog';
 import { useMediaQuery } from './use-prefers-dark';
@@ -34,7 +35,7 @@ export type BrowseViewProps = {
   order: WallOrder;
   initial: WallPage;
   count: number;
-  neighbourhoods: NeighbourhoodOption[];
+  places: PlaceOptions;
   mapStyles: { light: string; dark: string };
 };
 
@@ -42,7 +43,7 @@ export type BrowseViewProps = {
 const WIDE = '(min-width: 60rem)';
 
 export function BrowseView(props: BrowseViewProps) {
-  const { locale, filters, order, initial, count, neighbourhoods, mapStyles } = props;
+  const { locale, filters, order, initial, count, places, mapStyles } = props;
   const t = messages(locale);
   const router = useRouter();
   const pathname = usePathname();
@@ -104,12 +105,7 @@ export function BrowseView(props: BrowseViewProps) {
             enterKeyHint="search"
           />
         </form>
-        <FilterDialog
-          locale={locale}
-          filters={filters}
-          order={order}
-          neighbourhoods={neighbourhoods}
-        />
+        <FilterDialog locale={locale} filters={filters} order={order} places={places} />
         <label className={s.sort}>
           <span className="visually-hidden">{t.wall.sort.label}</span>
           <select

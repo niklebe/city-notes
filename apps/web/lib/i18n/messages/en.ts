@@ -1,5 +1,6 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature City Note Places (city-note-places)
 // English message catalogue. The Greek catalogue (el.ts) must have exactly the same shape.
 export const en = {
   site: {
@@ -32,14 +33,13 @@ export const en = {
     clear: 'Clear all',
     close: 'Close',
     search: 'Search',
-    searchPlaceholder: 'Search captions, jokes, places…',
+    searchPlaceholder: 'Search captions, jokes, streets, places…',
     category: 'Category',
     origin: 'Origin',
     severity: 'Severity',
     ridiculousness: 'Ridiculousness',
     attributes: 'Attributes',
-    neighbourhood: 'Neighbourhood',
-    anyNeighbourhood: 'Any neighbourhood',
+    place: 'Place',
     dateFrom: 'Captured from',
     dateTo: 'Captured until',
     active: (n: number) => (n === 1 ? '1 filter' : `${n} filters`),
@@ -57,10 +57,15 @@ export const en = {
     severity: 'Severity',
     ridiculousness: 'Ridiculousness',
     attributes: 'Attributes',
-    neighbourhood: 'Neighbourhood',
+    address: 'Address',
     location: 'Location',
     open: 'Open City Note',
-    unknownPlace: 'Athens',
+  },
+  places: {
+    municipality: 'Municipality',
+    district: 'District',
+    quarter: 'Quarter',
+    neighbourhood: 'Neighbourhood',
   },
   map: {
     label: 'Map of City Notes',
@@ -116,7 +121,8 @@ export const en = {
   },
   footer: {
     mapData: 'Map data © Maptoolkit, © OpenStreetMap contributors',
-    places: 'Neighbourhoods: Δήμος Αθηναίων (CC BY 3.0 GR)',
+    places:
+      'Addresses: © OpenStreetMap contributors. Boundaries: Δήμος Αθηναίων (CC BY 3.0 GR) and ELSTAT (adapted; ELSTAT is not responsible for the result).',
   },
 };
 

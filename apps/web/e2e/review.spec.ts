@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Note Places (city-note-places)
 // Owner review queue against the dev stack. Each test seeds its own City Note (photo variants
 // in the bucket, Triage and Judgement rows) and deletes it afterwards.
 import { randomUUID } from 'node:crypto';
@@ -9,9 +10,10 @@ import { Redis } from 'ioredis';
 import type { JudgeModel, TriageModel } from '@ra/core/analysis/types';
 import { createDb } from '@ra/core/db';
 import { cityNote, judgement, triage } from '@ra/core/db/schema';
+import { recomputePlace } from '@ra/core/location';
 import { runStage } from '@ra/core/pipeline/flow';
 import { processPhoto } from '@ra/core/pipeline/image';
-import { createAnalysisQueue, stageJobId, type Stage } from '@ra/core/queues';
+import { createAnalysisQueue, createGeocodeQueue, stageJobId, type Stage } from '@ra/core/queues';
 import {
   analysisJpegKey,
   createStorage,
@@ -29,6 +31,7 @@ const { db, pool } = createDb(env.DATABASE_URL!);
 const storage = createStorage({ ...env, S3_FORCE_PATH_STYLE: true } as never);
 const redis = new Redis(env.REDIS_URL!, { maxRetriesPerRequest: null });
 const queue = createAnalysisQueue(redis);
+const geocodeQueue = createGeocodeQueue(redis);
 const seeded: string[] = [];
 
 test.beforeEach(async ({ context }) => {
@@ -45,7 +48,7 @@ test.afterAll(async () => {
     await db.delete(triage).where(inArray(triage.noteId, seeded));
     await db.delete(cityNote).where(inArray(cityNote.id, seeded));
   }
-  await queue.close();
+  await Promise.all([queue.close(), geocodeQueue.close()]);
   redis.disconnect();
   await pool.end();
 });
@@ -67,6 +70,8 @@ async function seedNote(status: 'needs-review' | 'published', seed: number) {
     locationSource: 'device',
     originalExt: 'jpg',
     ingestedAt: new Date(),
+    // So a running stack's worker never looks up test rows.
+    geocodedAt: new Date(),
     phash: images.phash,
     reviewReason: status === 'needs-review' ? 'layer_disagreement' : null,
     agreement: status === 'needs-review' ? 'disagree' : 'agree',
@@ -219,6 +224,7 @@ test('Retry re-runs the Analysis and creates a new Judgement', async ({ page }) 
     storage,
     redis,
     queue,
+    geocodeQueue,
     l1,
     l1Fallback: null,
     l2,
@@ -252,6 +258,34 @@ test('Retry re-runs the Analysis and creates a new Judgement', async ({ page }) 
 
   await page.reload();
   await expect(page.getByText('Pothole · confidence high · stub-sonnet')).toBeVisible();
+});
+
+test('the review page shows the places, the address and where its lookup stands', async ({
+  page,
+}) => {
+  const id = await seedNote('needs-review', 61);
+  const fact = (name: string) => page.locator(`dt:text-is("${name}") + dd`);
+  const open = () => page.goto(`/owner/review/${id}`);
+
+  await db.update(cityNote).set({ geocodedAt: null }).where(eq(cityNote.id, id));
+  await recomputePlace(db, id);
+  await open();
+  await expect(fact('Address')).toHaveText('pending');
+  await expect(fact('Municipality')).toHaveText('Athens');
+  await expect(fact('District')).toHaveText('1st Municipal Community');
+  await expect(fact('Quarter')).not.toHaveText('—');
+  await expect(fact('Neighbourhood')).not.toHaveText('—');
+
+  await db.update(cityNote).set({ geocodedAt: new Date() }).where(eq(cityNote.id, id));
+  await open();
+  await expect(fact('Address')).toHaveText('no address');
+
+  await db
+    .update(cityNote)
+    .set({ addressRoadEl: 'Ερμού', addressHouseNumber: '3', addressPostcode: '105 63' })
+    .where(eq(cityNote.id, id));
+  await open();
+  await expect(fact('Address')).toHaveText('Ερμού 3, 105 63');
 });
 
 test('the review queue is never cached', async ({ request }) => {

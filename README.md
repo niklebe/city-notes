@@ -1,8 +1,8 @@
 # Rediculous Athens
 
-A public, comedic gallery of everyday infrastructure problems in Athens city centre. (The name is spelled this way on purpose.)
+A public, comedic gallery of everyday infrastructure problems in Athens and the rest of Attica. (The name is spelled this way on purpose.)
 
-The Owner photographs each problem from a phone PWA, recording it as a City Note. A worker runs a layered Analysis on it: deterministic checks, a Triage by the Jev model, a Judgement by Claude Sonnet, and an agreement check. The Analysis sets the Category and writes a Caption and a Joke in Greek and English. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board.
+The Owner photographs each problem from a phone PWA, recording it as a City Note. A worker runs a layered Analysis on it: deterministic checks, a Triage by the Jev model, a Judgement by Claude Sonnet, and an agreement check. The Analysis sets the Category and writes a Caption and a Joke in Greek and English. Each City Note is also placed in its Municipality, District, Quarter and Neighbourhood and gets a searchable street address. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board.
 
 **Status:** the foundation is built and runs locally. The site is **not deployed yet**: the deployment steps below have not been carried out and are untested until the go-live change.
 
@@ -25,13 +25,14 @@ flowchart LR
   web --> s3[(Object Storage)]
   worker --> s3
   worker --> models[Jev, Claude API]
+  worker --> geo[Nominatim]
 ```
 
 | Service | What it does | Code |
 |---|---|---|
 | `web` | Next.js PWA: Owner capture and review, public wall, map and detail pages, feedback board, photo variants at `/img/{id}/{w}.webp`, health check | [`apps/web`](apps/web/README.md) |
-| `worker` | BullMQ worker running the Analysis stages `ingest → triage → judge → settle`; health check on port 8081, no public port | [`apps/worker`](apps/worker/README.md) |
-| `queues` | Read-only Bull Board dashboard of the Analysis queue, on its own hostname behind basic auth | [`Dockerfile`](Dockerfile) target `queues`, [`docker/queues-entrypoint.sh`](docker/queues-entrypoint.sh) |
+| `worker` | BullMQ worker running the Analysis stages `ingest → triage → judge → settle` and the address lookups; health check on port 8081, no public port | [`apps/worker`](apps/worker/README.md) |
+| `queues` | Read-only Bull Board dashboard of the queues, on its own hostname behind basic auth | [`Dockerfile`](Dockerfile) target `queues`, [`docker/queues-entrypoint.sh`](docker/queues-entrypoint.sh) |
 | Postgres + PostGIS | The single system of record | schema in [`packages/core`](packages/core/README.md) |
 | Redis | Queue state and feedback rate limits only (AOF, `noeviction`) | |
 
@@ -45,6 +46,8 @@ External services:
 | Jev via the thejevai.com gateway | L1 Triage |
 | Claude API | L2 Judgement (Sonnet) and the L1 fallback (Haiku) |
 | maptoolkit.org | The basemap, loaded by the browser |
+| nominatim.openstreetmap.org | Street addresses (© OpenStreetMap contributors), under its usage policy; configurable |
+| City of Athens geodata, ELSTAT | The committed place boundaries ([sources and licences](packages/core/README.md#place-data-and-licences)) |
 
 How a City Note travels through all this: [docs/architecture.md](docs/architecture.md).
 
@@ -112,7 +115,7 @@ Lint, type checks and tests run on your machine and also need Node.js 22 and pnp
    |---|---|---|
    | both | `DATABASE_URL`, `REDIS_URL`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS`, `REVALIDATE_SECRET` (same on both) | `S3_FORCE_PATH_STYLE` (`false`, right for Hetzner) |
    | `web` | `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `IP_HASH_SALT`, `SITE_URL` (the public `https://` origin) | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` |
-   | `worker` | `ANTHROPIC_API_KEY`, `JEV_API_KEY`, `WEB_INTERNAL_URL` (the `web` container's internal URL) | `JEV_BASE_URL`, `L1_MODEL`, `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY`, `HEALTH_PORT` |
+   | `worker` | `ANTHROPIC_API_KEY`, `JEV_API_KEY`, `WEB_INTERNAL_URL` (the `web` container's internal URL) | `JEV_BASE_URL`, `L1_MODEL`, `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY`, `GEOCODER_URL`, `GEOCODER_USER_AGENT`, `HEALTH_PORT` |
    | `queues` (needs only these) | `REDIS_URL`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` (at least 32 characters) | |
 
    `SITE_URL` has a default (`http://localhost:3000`) but production needs the real origin: sign-in is accepted only from it. Each app validates its variables at startup and refuses to become healthy if one is missing or malformed.

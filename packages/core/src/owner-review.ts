@@ -1,11 +1,20 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature City Note Places (city-note-places)
 // The Owner's review queue and actions: list City Notes needing attention, override generated
 // fields (the generated values stay in their Judgement/Triage rows), publish, hide and unhide.
 import { and, desc, eq, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { CAPTION_MAX_CHARS, JOKE_MAX_CHARS } from './analysis/types';
 import type { Db } from './db';
-import { cityNote, judgement, neighbourhood, triage } from './db/schema';
+import {
+  cityNote,
+  district,
+  judgement,
+  municipality,
+  neighbourhood,
+  quarter,
+  triage,
+} from './db/schema';
 import {
   ATTRIBUTE_IDS,
   ATTRIBUTE_VALUES,
@@ -49,8 +58,16 @@ const reviewColumns = {
   duplicateOf: cityNote.duplicateOf,
   outOfArea: cityNote.outOfArea,
   ingestedAt: cityNote.ingestedAt,
-  neighbourhoodEl: neighbourhood.nameEl,
   neighbourhoodEn: neighbourhood.nameEn,
+  quarterEn: quarter.nameEn,
+  districtEn: district.nameEn,
+  municipalityEn: municipality.nameEn,
+  address: {
+    road: cityNote.addressRoadEl,
+    houseNumber: cityNote.addressHouseNumber,
+    postcode: cityNote.addressPostcode,
+    lookedUpAt: cityNote.geocodedAt,
+  },
   override: {
     category: cityNote.overrideCategory,
     severity: cityNote.overrideSeverity,
@@ -106,7 +123,10 @@ function baseQuery(db: Db) {
     .from(cityNote)
     .leftJoin(judgement, eq(judgement.id, cityNote.currentJudgementId))
     .leftJoin(triage, eq(triage.id, cityNote.currentTriageId))
-    .leftJoin(neighbourhood, eq(neighbourhood.id, cityNote.neighbourhoodId));
+    .leftJoin(neighbourhood, eq(neighbourhood.id, cityNote.neighbourhoodId))
+    .leftJoin(quarter, eq(quarter.id, cityNote.quarterId))
+    .leftJoin(district, eq(district.id, cityNote.districtId))
+    .leftJoin(municipality, eq(municipality.id, cityNote.municipalityId));
 }
 
 export async function listReviewQueue(db: Db, filter: ReviewFilter, limit = 50) {
