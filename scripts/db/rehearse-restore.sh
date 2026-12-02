@@ -2,7 +2,9 @@
 # @feature Platform Infrastructure (platform-infrastructure)
 # Disaster-recovery rehearsal: back up the source database to the backups bucket, restore that
 # object into a fresh scratch database on the same server, and compare exact row counts of every
-# table. Exits non-zero on any difference. Defaults target the local compose stack.
+# table. Exits non-zero on any difference. Defaults target the local compose stack on its default
+# published ports. Runs on the host network: do not feed it the root .env, whose compose network
+# names (postgres, s3) do not resolve here.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 : "${DATABASE_URL:=postgres://ra:ra@localhost:5432/ra}"

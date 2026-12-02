@@ -4,114 +4,18 @@ How to run Rediculous Athens on your machine, check your work and follow the pro
 
 ## Prerequisites
 
-- **Node.js 22** or newer (`node -v`).
-- **pnpm 9.15** (the version pinned in `package.json`). `corepack enable` installs it for you.
-- **Docker** with the Compose plugin, for the local Postgres, Redis and S3 stand-ins and for the integration tests.
+- **Docker** with the Compose plugin (developed with Compose 5.1). This is all that running the app needs.
+- **Node.js 22** or newer (`node -v`) and **pnpm 9.15** (the version pinned in `package.json`; `corepack enable` installs it), for lint, type checks, tests and generators on your machine.
 
-## 1. Install
+## 1. Start
 
 ```sh
 git clone <repo-url> city-notes && cd city-notes
-corepack enable
-pnpm install
-```
-
-## 2. Start the local services
-
-[`compose.dev.yml`](../compose.dev.yml) runs local stand-ins for the production services:
-
-| Service | Image | Port | What it replaces |
-|---|---|---|---|
-| `postgres` | `postgis/postgis:17-3.5` (user, password and database all `ra`) | 5432 | The Coolify Postgres + PostGIS resource |
-| `redis` | `redis:7.4-alpine` with AOF and `noeviction` | 6379 | The Coolify Redis resource |
-| `s3` | `versity/versitygw` serving a local directory (key `ra-s3` / `ra-s3-secret`) | 9000 | Hetzner Object Storage |
-| `s3-buckets` | `amazon/aws-cli`, runs once | | Creates the `ra-photos` and `ra-backups` buckets |
-
-```sh
-docker compose -f compose.dev.yml up -d
-```
-
-Data lives in the named volumes `pgdata`, `redisdata` and `s3data`, so it survives `docker compose down` (add `-v` to wipe it).
-
-### Queue dashboard (optional)
-
-The `queues` service is a read-only [Bull Board](vendor/bull-board/) on the dev Redis, built from the `queues` target of the [`Dockerfile`](../Dockerfile), the same one production runs. It is behind the compose profile `queues`, so the command above does not start it:
-
-```sh
-docker compose -f compose.dev.yml --profile queues up -d --build queues
-```
-
-Open http://127.0.0.1:3010 and sign in with user `dev`, password `dev-only-queue-dashboard-password` (throwaway values from `compose.dev.yml`). The `analysis` queue lists its jobs by state, each with its stage (the job name), City Note id (`noteId` in the job data), attempts and failure reason. Nothing can be changed from here; retry a City Note from `/owner/review`.
-
-Stop it with `docker compose -f compose.dev.yml --profile queues rm -sf queues`.
-
-## 3. Environment
-
-Every variable is listed, with a comment, in [`.env.example`](../.env.example); its values already match `compose.dev.yml`. Each process validates its own set at startup (`webEnvSchema` and `workerEnvSchema` in [`packages/core/src/env.ts`](../packages/core/src/env.ts)) and exits listing every missing or malformed variable.
-
-The two apps load their environment differently, and neither reads the repo-root `.env` by itself:
-
-- **web** (Next.js) reads env files from its own directory, `apps/web/`.
-- **worker** (`tsx watch`) loads no env file at all: its variables must be exported into the shell that starts it.
-
-Set it up like this:
-
-```sh
 cp .env.example .env
-# edit .env: give ANTHROPIC_API_KEY and JEV_API_KEY a value (see below)
-cp .env apps/web/.env.local
+docker compose up --watch
 ```
 
-The root `.env` is what you export for the worker, and what the paid scripts read. Both `.env` and `apps/web/.env.local` are git-ignored. If you change `.env` later, copy it again.
-
-**Which values can stay as they are.** Everything in `.env.example` works locally as written, with two exceptions:
-
-| Variable | Locally | Needs a real account when |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | Empty in `.env.example`, which the worker rejects. Any placeholder (e.g. `dev-placeholder`) lets it start. | You want Analysis to run: L2 Judgement and the L1 fallback call the Claude API. |
-| `JEV_API_KEY` | Same: any placeholder lets the worker start. | You want L1 Triage from Jev (the thejevai.com gateway). |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare's always-pass test keys; keep them. | Production only. |
-| `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | The public maptoolkit.org styles; keep them. | Never (they are public). |
-| `OWNER_SECRET`, `SESSION_KEY`, `REVALIDATE_SECRET`, `IP_HASH_SALT` | The `change-me-…` values are long enough to pass validation. | Production: generate real ones. |
-
-With placeholder model keys the worker runs and takes jobs, but every model call is refused: L1 Triage is recorded as "not checked", and the `judge` stage (L2) retries on its normal schedule for about 30 minutes, then the City Note ends as `failed` in the Owner review queue. Everything else (capture, upload, the wall, the map, the feedback board, the review screens) works without them.
-
-## 4. Migrate and seed the database
-
-Neither app migrates the database in development (the Docker images do it in their entrypoints). Build the bundled migrator in `packages/core` and run it:
-
-```sh
-pnpm --filter @ra/core build
-DATABASE_URL=postgres://ra:ra@localhost:5432/ra pnpm --filter @ra/core exec node dist/migrate.js
-```
-
-It applies every migration in `packages/core/drizzle/` under a Postgres advisory lock, then upserts the District and Neighbourhood polygons from `packages/core/seed/athens/`. Expect:
-
-```
-migrate: applied 5 migration(s)
-migrate: places seeded (7 districts, 142 neighbourhoods)
-```
-
-It is safe to run again (`migrate: up to date`, then the same upsert). Run it again whenever a change adds a migration.
-
-## 5. Run web and worker
-
-In one terminal, the web app on http://localhost:3000:
-
-```sh
-pnpm --filter @ra/web dev
-```
-
-In a second terminal, the worker, with `.env` exported:
-
-```sh
-set -a; . ./.env; set +a
-pnpm --filter @ra/worker dev
-```
-
-It logs `Rediculous Athens worker started (concurrency 2, health :8081)`.
-
-`pnpm dev` at the root starts both in one terminal; export `.env` first (the line above) so the worker gets its variables.
+That is the whole system. `pnpm dev` runs the same command. The first start builds the images and takes a few minutes; later starts reuse the cached dependencies. `.env.example` works unchanged; see [Environment](#3-environment) for when to edit it.
 
 Check that everything answers:
 
@@ -121,8 +25,99 @@ Check that everything answers:
 | `curl -s localhost:8081/health` | the same report from the worker |
 | http://localhost:3000/ | redirects to `/el` or `/en`: the public wall and map (empty until City Notes are published) |
 | http://localhost:3000/feedback | the feedback board |
+| http://127.0.0.1:3010 | the queue dashboard, user `dev`, password `dev-only-queue-dashboard-password` |
 
-## 6. Sign in as the Owner
+## 2. The local stack
+
+[`compose.yaml`](../compose.yaml) defines it ([ADR 0013](adr/0013-compose-dev-stack-with-one-env-file.md)):
+
+| Service | What it is | Published on | In production |
+|---|---|---|---|
+| `postgres` | `postgis/postgis:17-3.5` | 127.0.0.1:5432 | The Coolify Postgres + PostGIS resource |
+| `redis` | `redis:7.4-alpine` with AOF and `noeviction` | 127.0.0.1:6379 | The Coolify Redis resource |
+| `s3` | `versity/versitygw` serving a local directory | 127.0.0.1:9000 | Hetzner Object Storage |
+| `s3-buckets` | `amazon/aws-cli`, runs once: creates `ra-photos` and `ra-backups` | | Created by hand |
+| `migrate` | Runs once on every start: migrations, then the District and Neighbourhood polygons | | The image entrypoints |
+| `web` | `next dev` from the `dev` target of the [`Dockerfile`](../Dockerfile) | port 3000 | The `web` image |
+| `worker` | `tsx watch` from the same target | 127.0.0.1:8081 (health) | The `worker` image |
+| `queues` | The read-only queue dashboard, the same image production runs | 127.0.0.1:3010 | The `queues` image |
+
+`web` and `worker` start only after `migrate` and `s3-buckets` have succeeded. Data lives in the named volumes `pgdata`, `redisdata` and `s3data`.
+
+### Everyday commands
+
+| Command | What it does |
+|---|---|
+| `docker compose up --watch` | Start (or bring up to date) everything and follow the logs; edits reach the containers |
+| `docker compose up -d` | Start in the background, running the code as it is now |
+| `docker compose watch --no-up` | Add watching to a stack started with `up -d` |
+| `docker compose logs -f web worker` | Follow the logs of some services |
+| `docker compose restart worker` | Restart one service (this does not re-read `.env`) |
+| `docker compose ps -a` | State and health of every service |
+| `docker compose down` | Stop and remove the containers; data is kept |
+| `docker compose down -v` | The same, and wipe the database, queue and photos |
+
+### How edits reach the containers
+
+With `--watch`, files under `apps/web`, `apps/worker` and `packages/core` are copied into the running containers: `next dev` hot-reloads and `tsx watch` restarts the worker. A change to `pnpm-lock.yaml` or one of the `package.json` files rebuilds the affected images. Every `up` rebuilds from the working tree, so edits made while the stack was down are included. Changes to `.env`, `compose.yaml` or the `Dockerfile` need the start command again.
+
+The containers do not write into your checkout, and they do not use your `node_modules`.
+
+### Database migrations
+
+`migrate` runs on every start and applies what is pending:
+
+```
+migrate: applied 5 migration(s)
+migrate: places seeded (7 districts, 142 neighbourhoods)
+```
+
+Watching does not run it again. After adding a migration (see [Generated files](#generated-files)), start the stack again, or apply it to the running stack with:
+
+```sh
+docker compose up migrate
+```
+
+If a migration fails, `web` and `worker` do not start; the error is in the output and in `docker compose logs migrate`.
+
+### Queue dashboard
+
+http://127.0.0.1:3010 is a read-only [Bull Board](vendor/bull-board/) on the local Redis ([ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)). The `analysis` queue lists its jobs by state, each with its stage (the job name), City Note id (`noteId` in the job data), attempts and failure reason. Nothing can be changed from here; retry a City Note from `/owner/review`.
+
+### A second stack
+
+Another session or branch can run its own stack with its own data: give it a project name and free ports.
+
+```sh
+export DEV_WEB_PORT=3100 DEV_POSTGRES_PORT=5532 DEV_REDIS_PORT=6479 \
+  DEV_S3_PORT=9100 DEV_WORKER_PORT=8181 DEV_QUEUES_PORT=3110
+docker compose -p ra-second up --watch
+# later: docker compose -p ra-second down -v
+```
+
+The same exports point the end-to-end tests and `run-sample.ts` at it. A worktree has its own `.env` to create, and its directory name already gives it a separate project name.
+
+## 3. Environment
+
+The repo-root `.env` is the only env file. Every variable is listed, with a comment, in [`.env.example`](../.env.example). `compose.yaml` passes each service only the variables it uses, as Coolify does per app in production. Each process validates its own set at startup (`webEnvSchema` and `workerEnvSchema` in [`packages/core/src/env.ts`](../packages/core/src/env.ts)) and exits listing every missing or malformed variable. After editing `.env`, run the start command again.
+
+Adding a variable means three places: the schema, the service in `compose.yaml`, and `.env.example`. [`compose.test.ts`](../packages/core/src/testing/compose.test.ts) fails when they disagree. Add it to the [secrets table](operations.md#secrets) too.
+
+Service addresses in `.env` are compose network names (`postgres`, `redis`, `s3`, `web`). The end-to-end tests and `run-sample.ts` run on your machine and translate them to `127.0.0.1` and the `DEV_*_PORT` ports ([`env-file.ts`](../packages/core/src/testing/env-file.ts)).
+
+**Which values can stay as they are.** Everything works locally as written. Replace these when you need what they unlock:
+
+| Variable | Locally | Needs a real account when |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | `dev-placeholder`: the worker starts, every call is refused. | You want Analysis to run: L2 Judgement and the L1 fallback call the Claude API. |
+| `JEV_API_KEY` | `dev-placeholder`, the same. | You want L1 Triage from Jev (the thejevai.com gateway). |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare's always-pass test keys; keep them. | Production only. |
+| `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | The public maptoolkit.org styles; keep them. | Never (they are public). |
+| `OWNER_SECRET`, `SESSION_KEY`, `REVALIDATE_SECRET`, `IP_HASH_SALT`, `BULL_BOARD_PASSWORD` | Throwaway values long enough to pass validation. | Production: generate real ones. |
+
+With placeholder model keys the worker runs and takes jobs, but every model call is refused: L1 Triage is recorded as "not checked", and the `judge` stage (L2) retries on its normal schedule for about 30 minutes, then the City Note ends as `failed` in the Owner review queue. Everything else (capture, upload, the wall, the map, the feedback board, the review screens) works without them.
+
+## 4. Sign in as the Owner
 
 Open http://localhost:3000/owner/sign-in and enter the value of `OWNER_SECRET` (`change-me-owner-secret` with the example file). You land on the capture screen. From there:
 
@@ -130,11 +125,11 @@ Open http://localhost:3000/owner/sign-in and enter the value of `OWNER_SECRET` (
 - `/owner/review`: City Notes that need review, failed, or have low confidence.
 - `/owner/feedback`: moderate Suggestions.
 
-Five wrong secrets in 15 minutes lock sign-in for that IP until the window passes (stored in Redis; `docker compose -f compose.dev.yml restart redis` does not clear it because of AOF, but waiting does).
+Five wrong secrets in 15 minutes lock sign-in for that IP until the window passes (stored in Redis, so restarting the stack does not clear it).
 
 ## Checks
 
-Run these before committing. They are the same commands CI would run.
+Run these on your machine before committing, after `pnpm install`. They are the same commands CI would run.
 
 | Command | What it does | Needs |
 |---|---|---|
@@ -146,7 +141,7 @@ Run these before committing. They are the same commands CI would run.
 | `pnpm test:all` | Both projects | Docker |
 | `pnpm test:e2e` | `next build`, then Playwright (Pixel 7 profile) against `next start` on port 3400 with the values from `.env.example` | The compose stack running; Playwright's Chromium (`pnpm --filter @ra/web exec playwright install chromium`) |
 
-The e2e global setup migrates the compose database itself; it does not seed the place polygons, so run step 4 once first. The e2e tests write City Notes and Suggestions into the dev database.
+The e2e server runs on your machine and uses the stack's Postgres, S3 and Redis. It uses Redis database 1, so the stack's `worker` does not take the jobs the tests drive. The tests write City Notes and Suggestions into the local database, where the worker's sweep may later pick up City Notes they leave unfinished.
 
 ## Generated files
 
@@ -158,46 +153,60 @@ Committed files produced by a script. Change the input, then regenerate; don't e
 | `apps/web/public/icons/*.png` (PWA icons) | `pnpm --filter @ra/web gen:icons` | The SVG in `apps/web/scripts/gen-icons.mjs` |
 | `packages/core/drizzle/*.sql` and `meta/` (migrations) | `pnpm --filter @ra/core db:generate` | `packages/core/src/db/schema.ts` |
 
-For migrations: edit `schema.ts`, run `db:generate`, review the new SQL, then migrate (step 4). Changes drizzle-kit cannot express (views, triggers, extensions) go into a custom migration (`pnpm --filter @ra/core exec drizzle-kit generate --custom --name <name>`); see `docs/vendor/drizzle/`.
+For migrations: edit `schema.ts`, run `db:generate`, review the new SQL, then [apply it](#database-migrations). Changes drizzle-kit cannot express (views, triggers, extensions) go into a custom migration (`pnpm --filter @ra/core exec drizzle-kit generate --custom --name <name>`); see `docs/vendor/drizzle/`.
 
 ## Scripts that cost money
 
-These call the real models with the keys in the repo-root `.env`. Each run spends Jev credits and Anthropic tokens; see the cost figures in [operations.md](operations.md#pipeline-cost-and-disagreement).
+These run on your machine and call the real models with the keys in the repo-root `.env`. Each run spends Jev credits and Anthropic tokens; see the cost figures in [operations.md](operations.md#pipeline-cost-and-disagreement).
 
 | Script | What it does |
 |---|---|
-| `pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]` | Runs every photo in the folder through `ingest → triage → judge → settle` against the dev stack (needs it running). Each photo becomes a City Note in the dev database, visible in the review queue. Migrates the database first. |
+| `pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]` | Runs every photo in the folder through `ingest → triage → judge → settle` against the compose stack (needs it running). Each photo becomes a City Note in the local database, visible in the review queue. Migrates the database first. |
 | `pnpm --filter @ra/core exec tsx scripts/record-fixtures.ts <photo-dir>` | Records real Jev, Haiku and Sonnet responses into `packages/core/src/analysis/__fixtures__/` for the adapter contract tests. Needs no database. |
 
 ## Database scripts
 
-In [`scripts/db/`](../scripts/db/); they need only Docker (they run `pg_dump`, `psql` and the AWS CLI in containers on the host network).
+In [`scripts/db/`](../scripts/db/); they need only Docker (they run `pg_dump`, `psql` and the AWS CLI in containers on the host network). They take host addresses such as `localhost:5432`: do not feed them the root `.env`, whose compose network names do not resolve there.
 
 | Script | Use |
 |---|---|
 | `scripts/db/backup.sh` | Dump Postgres in Coolify's backup format (`pg_dump --format=custom`) and upload it to the backups bucket. Prints the object key. |
 | `scripts/db/restore.sh <object-key>` | Restore such a dump into `TARGET_URL` (an empty or disposable database). |
-| `scripts/db/rehearse-restore.sh` | Back up, restore into a scratch database and compare row counts. Defaults target the compose stack, so it runs with no arguments. |
+| `scripts/db/rehearse-restore.sh` | Back up, restore into a scratch database and compare row counts. Defaults target the compose stack on its default ports, so it runs with no arguments. |
 
 Each script's header lists the variables it needs. The production backup and restore procedure is in [operations.md](operations.md#disaster-recovery).
 
-To open a SQL shell on the dev database: `docker compose -f compose.dev.yml exec postgres psql -U ra ra`.
+To open a SQL shell on the local database: `docker compose exec postgres psql -U ra ra`.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
-| `Invalid environment:` and a list of variables, at startup | The process did not get its variables. Web: check `apps/web/.env.local` exists. Worker: export `.env` in the same shell (`set -a; . ./.env; set +a`). An empty value (`FOO=`) counts as missing. |
-| Worker: `ANTHROPIC_API_KEY: ... ` / `JEV_API_KEY: ...` | They are empty in `.env.example`; set a placeholder or a real key. |
-| `/api/health` returns 503 | Postgres or Redis is not reachable. `docker compose -f compose.dev.yml ps`; start the stack. |
-| `relation "city_note" does not exist` (or any missing table) | The database is not migrated: run step 4. |
-| `port is already allocated` from compose | Something else uses 5432, 6379 or 9000 (often another Postgres). Stop it, or change the host port in a local compose override. |
+| `required variable DATABASE_URL is missing a value: copy .env.example to .env` | There is no `.env`: create it. |
+| `Invalid environment:` and a list of variables, and `web` or `worker` exits | Those variables are missing or malformed in `.env`. An empty value (`FOO=`) counts as missing. Fix them and start again. |
+| A change in `.env` seems ignored | A variable exported in your shell overrides the file (`env \| grep <NAME>`), or the service was only restarted: run the start command again. |
+| `ENOTFOUND` or `ECONNREFUSED` for the database, Redis or S3 in a container | An `.env` from before `compose.yaml`, with `localhost` addresses: see [Coming from an older checkout](#coming-from-an-older-checkout). |
+| Edits do not show | The stack was started without `--watch`. |
+| `web` and `worker` never start | `migrate` or `s3-buckets` failed: `docker compose logs migrate s3-buckets`. |
+| `/api/health` returns 503 | Postgres or Redis is not reachable: `docker compose ps -a`. |
+| `relation "city_note" does not exist` (or any missing table or column) | A migration is not applied yet: `docker compose up migrate`. |
+| `port is already allocated` | Something else uses the port (another Postgres, or a second stack). Change the `DEV_*_PORT` in `.env`; with `DEV_WEB_PORT`, change `SITE_URL` too. |
+| Postgres rejects the password after changing `POSTGRES_*` | Postgres applies them only to an empty volume: `docker compose down -v` (wipes local data). |
 | The map is grey | The basemap style URL is unreachable (offline, or blocked). The City Note layers still draw. |
-| Uploads stay in `uploaded` and never reach `analysing` | The worker is not running, or not connected to the same Redis. The sweep requeues stuck City Notes every 5 minutes once it runs. |
+| Uploads stay in `uploaded` and never reach `analysing` | The worker is not running: `docker compose logs worker`. The sweep requeues stuck City Notes every 5 minutes once it runs. |
 | City Notes end as `failed` (review reason `retries_exhausted:auth` or similar) | Expected with placeholder model keys. With real keys, the worker log shows the failing stage and error. Retry from the review screen. |
-| Sign-in says "too many attempts" | Five wrong secrets in 15 minutes. Wait, or delete the `rl:signin:*` keys in Redis. |
-| `e2e/outbox.spec.ts` fails waiting for `location-fix` in a full e2e run | Known flaky (seen 2026-12-02: failed once in the full run, then passed 3 of 3 on its own). Re-run it alone: `pnpm --filter @ra/web exec playwright test e2e/outbox.spec.ts`. |
+| Sign-in says "too many attempts" | Five wrong secrets in 15 minutes. Wait, or delete the `rl:signin:*` keys: `docker compose exec redis redis-cli --scan --pattern 'rl:signin:*'`, then `redis-cli del` them. |
+| One or two e2e tests time out in a full run, and pass when run again | Known flaky under load (seen 2026-12-02 in `outbox`, `capture`, `feedback` and `public` specs). Re-run, or run the spec alone: `pnpm --filter @ra/web exec playwright test e2e/outbox.spec.ts`. |
 | `pnpm test:integration` hangs at start | Docker is not running, or Testcontainers cannot reach the Docker socket. |
+
+## Coming from an older checkout
+
+Before `compose.yaml`, the stack was `compose.dev.yml` and the apps ran on the host with `apps/web/.env.local`. Volumes keep their names, so local data survives.
+
+1. Stop any host dev servers and the old containers: `docker compose down` in the checkout.
+2. Copy your real keys and any own secrets out of the old `.env`, recreate it with `cp .env.example .env`, and put them back (`OWNER_SECRET` must be at least 16 characters).
+3. Delete `apps/web/.env.local`.
+4. `docker compose up --watch`.
 
 ## Workflow
 
@@ -206,6 +215,6 @@ The full rules are in [`CLAUDE.md`](../CLAUDE.md); this is the short version.
 - **OpenSpec.** Every new or changed behaviour starts as a change under `openspec/changes/`: shape it (`openspec-explore`, `openspec-propose`), build it (`openspec-apply-change`), check it (`openspec-verify-change`), then archive it (`openspec-archive-change`), which folds its delta specs into `openspec/specs/`. A decision that outlives one change gets an ADR in `docs/adr/`; a new domain term goes in [`GLOSSARY.md`](../GLOSSARY.md).
 - **graphify.** `graphify-out/` holds a knowledge graph of the repo. Start a codebase question with `graphify query "<question>"`, then read files only where it points. After changing code, run `graphify update .` and commit the updated graph.
 - **`@feature` tags.** Every code file carries one comment line per feature it serves, for example `// @feature City Note Capture (city-note-capture)`: a Title Case feature name and the OpenSpec capability folder. Find all code for a feature with `grep -rn "@feature City Note Capture" .`. Reuse existing names (grep first). JSON and generated files are exempt.
-- **Git.** Commit directly to `main`, no pull requests unless asked. Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> main`), merged back locally and removed afterwards. Other sessions may share the dev compose stack: verify with a separate compose project (`docker compose -p <name>`) instead of stopping theirs.
+- **Git.** Commit directly to `main`, no pull requests unless asked. Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> main`), merged back locally and removed afterwards. Other sessions may be using the local stack: verify with [a second stack](#a-second-stack) instead of stopping theirs.
 - **Vendored docs.** Library and service docs written for LLMs live in `docs/vendor/<tool>/` (index in `CLAUDE.md`); read them before relying on memory.
 - **Terms.** Use the [glossary](../GLOSSARY.md) terms (City Note, Remark, Triage, Judgement, Override, ...). The product name is spelled "Rediculous Athens" on purpose.

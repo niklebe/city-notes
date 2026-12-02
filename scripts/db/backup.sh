@@ -4,6 +4,9 @@
 # and upload it to the backups bucket. Production backups are Coolify's schedule; this script is
 # for the restore rehearsal and for a manual backup before risky work. Needs only Docker.
 #
+# Runs on the host network, so use host addresses: the root .env holds compose network names
+# (postgres, s3) that do not resolve here.
+#
 #   DATABASE_URL=postgres://ra:ra@localhost:5432/ra S3_ENDPOINT=http://localhost:9000 \
 #   S3_ACCESS_KEY_ID=... S3_SECRET_ACCESS_KEY=... S3_REGION=fsn1 BACKUP_BUCKET=ra-backups \
 #   scripts/db/backup.sh            # prints the uploaded object key

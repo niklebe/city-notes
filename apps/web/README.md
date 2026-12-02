@@ -102,7 +102,7 @@ Validated against `webEnvSchema` in [`packages/core/src/env.ts`](../../packages/
 | `SITE_URL` | no: public origin for absolute `og:image` links | `http://localhost:3000` |
 | `BUILD_REVISION` | no, build time only: versions the precached offline page | a random id |
 
-The code reads the `NEXT_PUBLIC_*` values only on the server, through `serverEnv()`, and passes them to client components as props. So they should take effect at runtime like the others, without a rebuild. This is **not yet verified** against a built image. [docs/operations.md](../../docs/operations.md#secrets) still calls them build-time values; check which is true before relying on either.
+The code reads the `NEXT_PUBLIC_*` values only on the server, through `serverEnv()`, and passes them to client components as props. So they take effect at runtime like the others, without a rebuild (checked against the built image on 2026-12-02). `next build` needs no variable at all: a page that reads one must render it per request (`await connection()`), as the feedback board's Suggestion form does.
 
 ## Commands
 

@@ -1,12 +1,13 @@
 // @feature City Note Analysis (city-note-analysis)
-// End-to-end Analysis run on a folder of photos against the real models and the dev stack
-// (compose.dev.yml). Each photo becomes a City Note in central Athens and goes through
+// @feature Platform Infrastructure (platform-infrastructure)
+// End-to-end Analysis run on a folder of photos against the real models and the compose stack.
+// Each photo becomes a City Note in central Athens and goes through
 // ingest -> triage -> judge -> settle in-process (other jobs in the dev queue are untouched).
 // The City Notes are kept so they show up in the Owner review queue.
 //   pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]
-// Costs real money (Jev credits, Anthropic tokens). Reads keys from the repo-root .env.
+// Costs real money (Jev credits, Anthropic tokens). Reads the repo-root .env.
 import { randomUUID } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DelayedError } from 'bullmq';
 import { eq } from 'drizzle-orm';
@@ -26,20 +27,9 @@ import type { PipelineDeps } from '../src/pipeline/context';
 import { runStage } from '../src/pipeline/flow';
 import { createAnalysisQueue, stageJobId, STAGES, type Stage } from '../src/queues';
 import { createStorage, originalKey } from '../src/storage';
+import { readHostEnv } from '../src/testing/env-file';
 
-const root = path.resolve(import.meta.dirname, '../../..');
-const dotenv = Object.fromEntries(
-  readFileSync(path.join(root, '.env'), 'utf8')
-    .split('\n')
-    .filter((l) => /^[A-Z0-9_]+=/.test(l))
-    .map((l) => [
-      l.slice(0, l.indexOf('=')),
-      l
-        .slice(l.indexOf('=') + 1)
-        .replace(/\s+#.*$/, '')
-        .trim(),
-    ]),
-);
+const dotenv = readHostEnv(path.resolve(import.meta.dirname, '../../../.env'));
 const env = parseEnv(workerEnvSchema, { ...dotenv, ...process.env });
 const photoDir = process.argv[2];
 if (!photoDir) throw new Error('usage: run-sample.ts <photo-dir> [--json out.json]');

@@ -1,4 +1,5 @@
 // @feature Feedback Board (feedback-board)
+// @feature Platform Infrastructure (platform-infrastructure)
 // The public feedback board: approved Suggestions only, filter by roadmap status, sort by votes
 // (default) or newest, Owner responses, plus the submission form. The list is cached and tagged;
 // votes and moderation refresh it.
@@ -6,6 +7,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cacheLife, cacheTag } from 'next/cache';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import { Suspense } from 'react';
 import {
   BOARD_SORTS,
@@ -113,6 +115,8 @@ async function Board({ params, searchParams }: Props) {
 async function Form({ params }: Pick<Props, 'params'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  // Rendered per request: the site key is a runtime variable, absent while the image builds.
+  await connection();
   return <SuggestionForm locale={lang} siteKey={serverEnv().NEXT_PUBLIC_TURNSTILE_SITE_KEY} />;
 }
 

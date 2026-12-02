@@ -4,6 +4,8 @@
 # scheduled backups and for scripts/db/backup.sh dumps. The target must be empty or disposable:
 # objects in the dump are dropped and recreated (--clean --if-exists).
 #
+# Runs on the host network, so use host addresses, not the compose network names of the root .env.
+#
 #   TARGET_URL=postgres://ra:ra@localhost:5432/ra_restore S3_ENDPOINT=... S3_ACCESS_KEY_ID=... \
 #   S3_SECRET_ACCESS_KEY=... BACKUP_BUCKET=ra-backups scripts/db/restore.sh <object-key>
 set -euo pipefail

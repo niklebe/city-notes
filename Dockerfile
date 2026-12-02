@@ -1,9 +1,12 @@
 # @feature Platform Infrastructure (platform-infrastructure)
-# One Dockerfile, three targets: `web` (Next.js standalone), `queues` (read-only queue dashboard)
-# and `worker` (BullMQ, no public port; the default, so it stays last).
+# One Dockerfile for production and local development. Production targets, built by Coolify:
+# `web` (Next.js standalone), `queues` (read-only queue dashboard) and `worker` (BullMQ, no public
+# port; the default, so it stays last). `dev` is the source and all dependencies, which compose.yaml
+# runs locally for the migrator, web and worker.
 #   docker build --target web -t ra-web .
 #   docker build --target queues -t ra-queues .
 #   docker build --target worker -t ra-worker .
+#   docker compose up --watch       # local stack: builds `dev` and `queues`
 
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
@@ -16,6 +19,10 @@ COPY apps/web/package.json apps/web/
 COPY apps/worker/package.json apps/worker/
 COPY packages/core/package.json packages/core/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+# Local development only. The commands live in compose.yaml; `--watch` syncs source into it.
+FROM deps AS dev
+COPY . .
 
 FROM deps AS build
 # Versions the service worker's precached offline page; pass --build-arg BUILD_REVISION=$(git rev-parse HEAD).

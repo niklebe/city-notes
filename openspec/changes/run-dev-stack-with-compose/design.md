@@ -20,7 +20,7 @@ Replaces `compose.dev.yml`, so no `-f` is needed. Services: `postgres`, `redis`,
 Volume names stay, and the project name still comes from the directory, so existing dev data is kept.
 
 ### D2. A `dev` target in the root Dockerfile; Compose watch for source
-`FROM deps AS dev`, then `COPY . .`, placed before `web` so the default target stays `worker`. `migrate`, `web` and `worker` build it with `pull_policy: build`, so every start picks up edits made while the stack was down (cached layers make this quick). `develop.watch` syncs `apps/<app>` and `packages/core` into the containers, and rebuilds on `pnpm-lock.yaml` and the `package.json` files. Commands are the existing `dev` scripts (`next dev`, `tsx watch`), with `init: true` for clean shutdown.
+`FROM deps AS dev`, then `COPY . .`, placed before `web` so the default target stays `worker`. `migrate`, `web` and `worker` build it with `pull_policy: build`, so every start picks up edits made while the stack was down (cached layers make this quick). `develop.watch` syncs `apps/<app>` and `packages/core` into the containers, and rebuilds on `pnpm-lock.yaml` and the `package.json` files. Commands are the existing `dev` scripts (`next dev`, `tsx watch`), with `init: true` for clean shutdown. Because `tsx watch` outlives a worker that crashes at startup, the `worker` command validates `workerEnvSchema` first, so an invalid setting makes the service exit (`next dev` already does). It then execs the `tsx` binary directly: under `pnpm run`, a stop killed the worker before its graceful shutdown.
 
 Alternatives:
 - Bind-mount the repository: needs volumes over every `node_modules` and `.next`, Docker creates root-owned mount points in a fresh clone that break host `pnpm install`, and containers write into the working tree.
@@ -41,7 +41,7 @@ Alternatives:
 The cost is that a new variable must be added in three places. A unit test in `packages/core` parses `compose.yaml` and `.env.example` and fails when `web` or `worker` lacks a key of its schema (`NODE_ENV` excepted), receives a key of only the other's, or the example lacks a variable compose references.
 
 ### D4. Host tools translate addresses
-e2e tests (`.env.example`) and `run-sample.ts` (`.env`) run on the host. A helper in `packages/core/src/testing/` reads a root env file with Node's `util.parseEnv` and rewrites the four service hosts to `127.0.0.1` and the matching `DEV_*_PORT`. Any other host is left alone. The `scripts/db/` scripts keep their own `localhost` defaults and need no change; their header and the guide say not to feed them the root `.env` values.
+e2e tests (`.env.example`) and `run-sample.ts` (`.env`) run on the host. A helper in `packages/core/src/testing/` reads a root env file with Node's `util.parseEnv` and rewrites the four service hosts to `127.0.0.1` and the matching `DEV_*_PORT`. As in compose, a `DEV_*_PORT` in the shell wins, so the tools can reach a second stack. The e2e tests use Redis database 1, because the stack now includes a `worker` that would otherwise take the jobs they drive. Any other host is left alone. The `scripts/db/` scripts keep their own `localhost` defaults and need no change; their header and the guide say not to feed them the root `.env` values.
 
 ### D5. Published ports
 Web on `DEV_WEB_PORT` (3000). Postgres, Redis, S3, worker health and the dashboard bind to `127.0.0.1` only (today the first three listen on all interfaces). Because ports are variables, a second stack for another session is `DEV_WEB_PORT=… docker compose -p <name> up`.
@@ -51,6 +51,11 @@ Alternatives rejected: deploying `compose.yaml` through Coolify's Compose build 
 
 ### D7. `.dockerignore` excludes `**/.env` and `**/.env.*`
 The current patterns match only the root. A test build on 2026-12-02 found `apps/web/.env.local` in the `build` stage; it was not in the final `web` image. With a `dev` target that copies the whole context, it would be.
+
+### D8. The `web` build needs no runtime variables
+`next build` prerendered the feedback page's Suggestion form, which calls `serverEnv()`. The form now awaits `connection()`, so it renders per request inside its existing `Suspense` boundary and the rest of the page is still prerendered. Added during apply: D7 removes the env file that had been hiding the failure.
+
+Alternative rejected: placeholder variables in the `build` stage, which would bake a wrong site key into the prerendered page and let new build-time reads go unnoticed.
 
 ## Risks / Trade-offs
 

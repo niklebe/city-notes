@@ -56,8 +56,9 @@ apps/worker/       Analysis worker                           → apps/worker/REA
 packages/core/     shared domain code, schema, migrations    → packages/core/README.md
 docker/            image entrypoints (migrate or check credentials, then start)
 scripts/db/        backup, restore and restore rehearsal
-Dockerfile         one file, three targets: web, queues and worker
-compose.dev.yml    local Postgres, Redis and S3 stand-ins
+Dockerfile         production images (web, queues, worker) and the local dev target
+compose.yaml       the whole local system, one command
+.env.example       every variable, commented; copy to .env
 docs/              guides, ADRs, runbook, vendored library docs
 openspec/          behaviour specs and changes
 GLOSSARY.md        domain terms
@@ -67,32 +68,30 @@ It is one pnpm workspace: `@ra/web`, `@ra/worker` and `@ra/core`.
 
 ## Quickstart
 
-Needs Node.js 22, pnpm 9.15 (`corepack enable`) and Docker. The full guide, with what each step does and how to check it: [docs/development.md](docs/development.md).
+Needs Docker. The full guide, with what each service does and how to check it: [docs/development.md](docs/development.md).
 
 ```sh
-pnpm install
-docker compose -f compose.dev.yml up -d
-
-cp .env.example .env
-# set ANTHROPIC_API_KEY and JEV_API_KEY in .env (placeholders are fine to start)
-cp .env apps/web/.env.local
-
-pnpm --filter @ra/core build
-DATABASE_URL=postgres://ra:ra@localhost:5432/ra pnpm --filter @ra/core exec node dist/migrate.js
-
-pnpm --filter @ra/web dev                                   # terminal 1: http://localhost:3000
-set -a; . ./.env; set +a; pnpm --filter @ra/worker dev      # terminal 2: health on :8081
+cp .env.example .env     # works unchanged; put real model keys in to run Analysis
+docker compose up --watch
 ```
 
-Sign in as the Owner at http://localhost:3000/owner/sign-in with the `OWNER_SECRET` from `.env`. To watch the Analysis queue, start the optional [queue dashboard](docs/development.md#queue-dashboard-optional).
+That starts Postgres, Redis, an S3 stand-in, the migrator, `web`, `worker` and the queue dashboard, and copies your source edits into the running containers.
+
+| Address | What |
+|---|---|
+| http://localhost:3000 | The site |
+| http://localhost:3000/owner/sign-in | Owner sign-in, with the `OWNER_SECRET` from `.env` |
+| http://127.0.0.1:3010 | The [queue dashboard](docs/development.md#queue-dashboard) |
+
+Lint, type checks and tests run on your machine and also need Node.js 22 and pnpm 9.15 (`corepack enable && pnpm install`).
 
 ## Deployment
 
-> **Not yet carried out.** This is the plan for the go-live change. The `web` and `worker` images currently **fail to build** (Next.js prerenders `/el/feedback` without runtime variables), so that has to be fixed first; the `queues` image builds. The exact settings, the secrets table, backups and restore are in the runbook, [docs/operations.md](docs/operations.md); each step below links to its section there.
+> **Not yet carried out.** This is the plan for the go-live change, and the deployment is untested until then. The images build from a clean checkout, and `web` and `worker` have turned healthy locally with production-like variables (2026-12-02). The exact settings, the secrets table, backups and restore are in the runbook, [docs/operations.md](docs/operations.md); each step below links to its section there.
 
 **Prerequisites:** a Hetzner Cloud account (server and Object Storage), a domain you can point at Cloudflare, a Cloudflare account, push access to the GitHub repository, a Claude API key, and a Jev key for the thejevai.com gateway.
 
-**Topology:** one Hetzner server runs Coolify, which builds three images from the root `Dockerfile` (targets `web`, `queues` and `worker`) on every push to `main` and runs them next to a Postgres + PostGIS resource and a Redis resource. The server's firewall allows only SSH from your IP; all web traffic arrives through a Cloudflare Tunnel run by a `cloudflared` container. Photos and database dumps go to Hetzner Object Storage in the same location (`fsn1`). See [ADR 0001](docs/adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md).
+**Topology:** one Hetzner server runs Coolify, which builds three images from the root `Dockerfile` (targets `web`, `queues` and `worker`; `compose.yaml` is for local development only) on every push to `main` and runs them next to a Postgres + PostGIS resource and a Redis resource. The server's firewall allows only SSH from your IP; all web traffic arrives through a Cloudflare Tunnel run by a `cloudflared` container. Photos and database dumps go to Hetzner Object Storage in the same location (`fsn1`). See [ADR 0001](docs/adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md).
 
 **Steps, in order:**
 

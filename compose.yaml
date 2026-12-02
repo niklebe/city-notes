@@ -1,0 +1,219 @@
+# @feature Platform Infrastructure (platform-infrastructure)
+# The whole local system with one command (ADR 0013):
+#
+#   cp .env.example .env        # once
+#   docker compose up --watch
+#
+# All configuration comes from the root .env. Each service lists the variables it gets, so a new
+# variable goes into .env.example, into its service here and into packages/core/src/env.ts
+# (packages/core/src/testing/compose.test.ts holds the three together). Production does not use
+# this file: Coolify builds the Dockerfile's targets and holds its own variables.
+
+# Variables of commonEnvSchema, shared by web and worker.
+x-common-env: &common-env
+  DATABASE_URL: ${DATABASE_URL:?copy .env.example to .env}
+  REDIS_URL: ${REDIS_URL}
+  S3_ENDPOINT: ${S3_ENDPOINT}
+  S3_REGION: ${S3_REGION}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+  S3_BUCKET_PHOTOS: ${S3_BUCKET_PHOTOS}
+  S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE}
+  REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+
+# The source and every dependency, built on each start so edits made while stopped are included.
+x-dev: &dev
+  build: { context: ., target: dev }
+  pull_policy: build
+  init: true
+
+# With `--watch`: copy source edits into the running container, where next dev and tsx watch pick
+# them up. New dependencies need a new image.
+x-watch-core: &watch-core
+  action: sync
+  path: ./packages/core
+  target: /repo/packages/core
+  ignore: [node_modules/, dist/]
+
+# web and worker start only on a migrated database, with the buckets in place.
+x-app-depends-on: &app-depends-on
+  migrate:
+    condition: service_completed_successfully
+  s3-buckets:
+    condition: service_completed_successfully
+  redis:
+    condition: service_healthy
+
+services:
+  # Stand-in for the Coolify Postgres + PostGIS resource.
+  postgres:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports: ['127.0.0.1:${DEV_POSTGRES_PORT:-5432}:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      # Over TCP: the temporary server of a first initialisation listens on the socket only.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      retries: 20
+
+  # Stand-in for the Coolify Redis resource.
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports: ['127.0.0.1:${DEV_REDIS_PORT:-6379}:6379']
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 20
+
+  # Stand-in for Hetzner Object Storage. MinIO's images are no longer published, so the dev bucket
+  # is the Versity S3 Gateway serving a local directory, with real access-key auth.
+  s3:
+    image: versity/versitygw:v1.11.0
+    command: ['--port', ':9000', 'posix', '/data']
+    environment:
+      ROOT_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      ROOT_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      VGW_REGION: ${S3_REGION}
+    ports: ['127.0.0.1:${DEV_S3_PORT:-9000}:9000']
+    volumes: [s3data:/data]
+
+  # Runs once: waits for the gateway and creates the missing buckets.
+  s3-buckets:
+    image: amazon/aws-cli:2.38.0
+    depends_on: [s3]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: ${S3_REGION}
+      S3_BUCKET_PHOTOS: ${S3_BUCKET_PHOTOS}
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        s3() { aws --endpoint-url http://s3:9000 s3 "$$@"; }
+        for i in 1 2 3 4 5 6 7 8 9 10; do s3 ls >/dev/null 2>&1 && break; sleep 1; done
+        for b in "$$S3_BUCKET_PHOTOS" ra-backups; do
+          s3 ls "s3://$$b" >/dev/null 2>&1 || s3 mb "s3://$$b"
+        done
+        s3 ls
+    restart: 'no'
+
+  # Runs once on every start: applies pending migrations and seeds the place polygons.
+  migrate:
+    <<: *dev
+    init: false
+    working_dir: /repo/packages/core
+    command: ['pnpm', 'exec', 'tsx', 'src/db/migrate-cli.ts']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?copy .env.example to .env}
+    restart: 'no'
+
+  web:
+    <<: *dev
+    command: ['pnpm', '--filter', '@ra/web', 'dev']
+    develop:
+      watch:
+        - { action: sync, path: ./apps/web, target: /repo/apps/web, ignore: [node_modules/, .next/, test-results/, playwright-report/] }
+        - *watch-core
+        - { action: rebuild, path: ./apps/web/package.json }
+        - { action: rebuild, path: ./pnpm-lock.yaml }
+        - { action: rebuild, path: ./package.json }
+        - { action: rebuild, path: ./packages/core/package.json }
+    depends_on: *app-depends-on
+    environment:
+      <<: *common-env
+      OWNER_SECRET: ${OWNER_SECRET}
+      OWNER_SECRET_VERSION: ${OWNER_SECRET_VERSION}
+      SESSION_KEY: ${SESSION_KEY}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+      IP_HASH_SALT: ${IP_HASH_SALT}
+      NEXT_PUBLIC_MAP_STYLE_LIGHT: ${NEXT_PUBLIC_MAP_STYLE_LIGHT}
+      NEXT_PUBLIC_MAP_STYLE_DARK: ${NEXT_PUBLIC_MAP_STYLE_DARK}
+      SITE_URL: ${SITE_URL}
+    ports: ['${DEV_WEB_PORT:-3000}:3000']
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 10s
+      # The first request compiles the route.
+      timeout: 60s
+      start_period: 120s
+      start_interval: 2s
+      retries: 3
+
+  worker:
+    <<: *dev
+    working_dir: /repo/apps/worker
+    # tsx watch outlives a crashed worker, so check the variables first: a missing or malformed
+    # one makes the service exit.
+    command:
+      - sh
+      - -ec
+      - |
+        pnpm exec tsx -e "import('@ra/core/env').then((m) => m.parseEnv(m.workerEnvSchema))"
+        exec /repo/node_modules/.bin/tsx watch src/main.ts
+    develop:
+      watch:
+        - { action: sync, path: ./apps/worker, target: /repo/apps/worker, ignore: [node_modules/, dist/] }
+        - *watch-core
+        - { action: rebuild, path: ./apps/worker/package.json }
+        - { action: rebuild, path: ./pnpm-lock.yaml }
+        - { action: rebuild, path: ./package.json }
+        - { action: rebuild, path: ./packages/core/package.json }
+    depends_on: *app-depends-on
+    environment:
+      <<: *common-env
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      JEV_API_KEY: ${JEV_API_KEY}
+      JEV_BASE_URL: ${JEV_BASE_URL}
+      L1_MODEL: ${L1_MODEL}
+      L1_FALLBACK_MODEL: ${L1_FALLBACK_MODEL}
+      L2_MODEL: ${L2_MODEL}
+      L1_HIGH_CONFIDENCE: ${L1_HIGH_CONFIDENCE}
+      L1_LOW_CONFIDENCE: ${L1_LOW_CONFIDENCE}
+      L2_DAILY_CAP: ${L2_DAILY_CAP}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY}
+      WEB_INTERNAL_URL: ${WEB_INTERNAL_URL}
+      HEALTH_PORT: ${HEALTH_PORT}
+    ports: ['127.0.0.1:${DEV_WORKER_PORT:-8081}:${HEALTH_PORT:-8081}']
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:'+(process.env.HEALTH_PORT||8081)+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+      retries: 3
+
+  # The read-only queue dashboard (ADR 0012), the same image target production runs.
+  queues:
+    build: { context: ., target: queues }
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: ${REDIS_URL}
+      BULL_BOARD_USER: ${BULL_BOARD_USER}
+      BULL_BOARD_PASSWORD: ${BULL_BOARD_PASSWORD}
+    ports: ['127.0.0.1:${DEV_QUEUES_PORT:-3010}:3000']
+
+volumes:
+  pgdata:
+  redisdata:
+  s3data:

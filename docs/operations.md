@@ -4,7 +4,7 @@ Runbook for Rediculous Athens: deploy, secrets, backups and restore, and the che
 
 ## Deploy
 
-Not yet carried out: the live deploy belongs to a later go-live change. This is the procedure to follow then; steps marked _check on go-live_ name what to confirm. Known blocker: the `web` and `worker` images currently fail to build (Next.js prerenders `/el/feedback` without runtime variables); fix that first. Reference docs: `docs/vendor/coolify/`, `docs/vendor/cloudflare/`, `docs/vendor/hetzner-object-storage/`.
+Not yet carried out: the live deploy belongs to a later go-live change. This is the procedure to follow then; steps marked _check on go-live_ name what to confirm. The three images build from a clean checkout, and `web` and `worker` have been started locally with production-like variables and turned healthy (2026-12-02). Reference docs: `docs/vendor/coolify/`, `docs/vendor/cloudflare/`, `docs/vendor/hetzner-object-storage/`.
 
 ### 1. Hetzner
 
@@ -54,9 +54,9 @@ Every variable in `.env.example`, plus the queue dashboard's two credentials. Pr
 | `OWNER_SECRET` | web | The Owner's sign-in secret | Change it and redeploy; existing sessions stay valid until you also bump the version |
 | `OWNER_SECRET_VERSION` | web | Session generation number | Increment to sign out every Owner device |
 | `SESSION_KEY` | web | HMAC key for the Owner cookie (≥ 32 chars) | Change it: every Owner session ends |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile widget keys | Rotate the secret in the Cloudflare dashboard, update, redeploy (the site key is public and built into the client, so changing it needs a rebuild) |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile widget keys | Rotate the secret in the Cloudflare dashboard, update, redeploy (the site key is public; it is read at runtime, so updating the variable and redeploying is enough) |
 | `IP_HASH_SALT` | web | Salt for hashed IPs on the feedback board | Changing it only makes old and new hashes incomparable |
-| `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | web | maptoolkit style URLs | Not secret; build-time values |
+| `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | web | maptoolkit style URLs | Not secret; read at runtime, no rebuild needed |
 | `SITE_URL` | web | Public origin, e.g. `https://rediculous.athens.example` (absolute `og:image` links in shared previews) | Not secret; change and redeploy |
 | `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` | queues | Basic auth for the queue dashboard (password ≥ 32 chars); not the Owner secret. Basic auth has no rate limit, so keep the password generated | Generate a new password, update the `queues` app, redeploy; browsers ask again |
 | `ANTHROPIC_API_KEY` | worker | Claude API key (L2, L1 fallback) | Create a new key in the Claude Console, update, redeploy, revoke the old one |

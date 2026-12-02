@@ -1,17 +1,15 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
-import { readFileSync } from 'node:fs';
+// @feature Platform Infrastructure (platform-infrastructure)
 import path from 'node:path';
+import { readHostEnv } from '@ra/core/testing/env-file';
 import { defineConfig, devices } from '@playwright/test';
 
-// The e2e server runs with the documented dev defaults from .env.example.
-const envExample = Object.fromEntries(
-  readFileSync(path.resolve(import.meta.dirname, '../../.env.example'), 'utf8')
-    .split('\n')
-    .map((l) => l.replace(/\s+#.*$/, '').trim())
-    .filter((l) => l && !l.startsWith('#') && l.includes('='))
-    .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]),
-);
+// The e2e server runs on the host with the documented dev defaults from .env.example, against
+// the compose stack's published ports.
+const envExample = readHostEnv(path.resolve(import.meta.dirname, '../../.env.example'));
+// A Redis database of their own: the stack's worker must not take the jobs the tests drive.
+envExample.REDIS_URL = `${envExample.REDIS_URL}/1`;
 
 const PORT = 3400;
 
