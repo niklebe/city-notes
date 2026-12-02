@@ -32,8 +32,8 @@ Start only once `run-dev-stack-with-compose` is archived.
 ## 6. Integration checks
 
 - [x] 6.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test`, `pnpm test:integration` and `pnpm test:e2e` and verify they pass
-- [ ] 6.2 Search the built client JavaScript for the configured secret values and verify none is found; run the `security-review` skill on the diff and resolve its findings
-- [ ] 6.3 Check the `@feature` tags on every code file touched, run `graphify update .`, and verify `openspec validate replace-handmade-auth-with-better-auth --strict` passes
+- [x] 6.2 Search the built client JavaScript for the configured secret values and verify none is found; run the `security-review` skill on the diff and resolve its findings
+- [x] 6.3 Check the `@feature` tags on every code file touched, run `graphify update .`, and verify `openspec validate replace-handmade-auth-with-better-auth --strict` passes
 
 ## Workflow follow-up
 
