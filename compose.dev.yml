@@ -50,6 +50,21 @@ services:
              aws --endpoint-url http://s3:9000 s3 ls"
     restart: 'no'
 
+  # The read-only queue dashboard, only with the `queues` profile:
+  #   docker compose -f compose.dev.yml --profile queues up -d --build
+  # then http://127.0.0.1:3010 (throwaway dev credentials below).
+  queues:
+    profiles: [queues]
+    build: { context: ., target: queues }
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379
+      BULL_BOARD_USER: dev
+      BULL_BOARD_PASSWORD: dev-only-queue-dashboard-password
+    ports: ['127.0.0.1:3010:3000']
+
 volumes:
   pgdata:
   redisdata:

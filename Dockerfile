@@ -1,6 +1,8 @@
 # @feature Platform Infrastructure (platform-infrastructure)
-# One Dockerfile, two targets: `web` (Next.js standalone) and `worker` (BullMQ, no HTTP port).
+# One Dockerfile, three targets: `web` (Next.js standalone), `queues` (read-only queue dashboard)
+# and `worker` (BullMQ, no public port; the default, so it stays last).
 #   docker build --target web -t ra-web .
+#   docker build --target queues -t ra-queues .
 #   docker build --target worker -t ra-worker .
 
 FROM node:22-bookworm-slim AS base
@@ -45,6 +47,12 @@ EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 ENTRYPOINT ["entrypoint"]
+
+# The official Bull Board image behind an entrypoint that requires credentials (ADR 0012).
+# On every upgrade of this image or of the worker's BullMQ, check the dashboard still reads the queue.
+FROM ghcr.io/felixmosh/bull-board:9.14.0@sha256:f96c1ba1df2f46370b9332924faaa079df5e3406fd211a1697f629975037dd38 AS queues
+COPY --chmod=755 docker/queues-entrypoint.sh /usr/local/bin/queues-entrypoint
+ENTRYPOINT ["queues-entrypoint"]
 
 FROM runtime AS worker
 ENV MIGRATIONS_DIR=/app/migrate/drizzle SEED_DIR=/app/migrate/seed/athens
