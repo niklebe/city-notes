@@ -1,5 +1,7 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Feedback Board (feedback-board)
+// @feature City Note Capture (city-note-capture)
+// @feature City Note Analysis (city-note-analysis)
 // Owner guards. Every Owner page, Server Action and route handler asks Better Auth for the
 // session. Any session is the Owner's: only the operator command can create an account.
 import 'server-only';

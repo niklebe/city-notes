@@ -65,7 +65,7 @@ Redis as secondary storage was rejected: Postgres is the system of record, and o
 `packages/core/src/auth/owner-cli.ts`, bundled by tsup next to the migrator and copied into the `web` image. It reads `OWNER_EMAIL` and `OWNER_PASSWORD`, builds a second instance of the factory that is never mounted over HTTP, with sign-up allowed and a reset sender that only captures the token, and uses public server calls:
 - no account: sign up;
 - same email: request and complete a password reset (sessions revoked);
-- other email: delete the account (sessions cascade), sign up.
+- other email: sign up, then delete the old account (sessions cascade), so a failed sign-up leaves the old one in place.
 
 It validates the password length before deleting anything. With `--if-changed` (local stack) it first tries the credentials, removes the session that creates, and does nothing when they work.
 
