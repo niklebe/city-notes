@@ -1,6 +1,8 @@
 /* @feature Platform Infrastructure (platform-infrastructure) */
+/* @feature Owner Interface Language (owner-interface-language) */
 .page {
-  min-height: 100dvh;
+  /* Short of the full height: the language switch sits above. */
+  min-height: 85dvh;
   display: grid;
   place-items: center;
   padding-block: var(--space-xl-2xl, var(--space-xl));

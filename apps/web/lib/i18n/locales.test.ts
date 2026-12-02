@@ -1,8 +1,9 @@
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature Owner Interface Language (owner-interface-language)
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 import { proxy } from '../../proxy';
-import { negotiateLocale, preferredLanguages, switchLocalePath } from './locales';
+import { negotiateLocale, offlineLocale, preferredLanguages, switchLocalePath } from './locales';
 
 describe('negotiateLocale', () => {
   it('sends a Greek browser to el', () => {
@@ -30,6 +31,15 @@ describe('switchLocalePath', () => {
   });
 });
 
+describe('offlineLocale', () => {
+  it('follows the address, then the remembered choice, then the browser', () => {
+    expect(offlineLocale('/en/owner/capture', 'ra_locale=el', ['el-GR'])).toBe('en');
+    expect(offlineLocale('/owner/capture', 'a=1; ra_locale=el', ['en-US'])).toBe('el');
+    expect(offlineLocale('/owner/capture', '', ['el-GR', 'en'])).toBe('el');
+    expect(offlineLocale('/~offline', '', ['fr'])).toBe('en');
+  });
+});
+
 describe('proxy', () => {
   const req = (path: string, headers: Record<string, string> = {}) =>
     new NextRequest(new URL(path, 'http://localhost:3000'), { headers });
@@ -48,4 +58,14 @@ describe('proxy', () => {
     const loc = new URL(res.headers.get('location')!);
     expect(loc.pathname + loc.search).toBe('/en/feedback?status=planned');
   });
+
+  it.each(['/owner', '/owner/capture', '/owner/review?filter=failed'])(
+    'redirects the Owner address %s to the locale, keeping path and query',
+    (path) => {
+      const res = proxy(req(path, { 'accept-language': 'el-GR' }));
+      const loc = new URL(res.headers.get('location')!);
+      expect(loc.pathname + loc.search).toBe(`/el${path}`);
+      expect(res.headers.get('cache-control')).toBe('private, no-store');
+    },
+  );
 });

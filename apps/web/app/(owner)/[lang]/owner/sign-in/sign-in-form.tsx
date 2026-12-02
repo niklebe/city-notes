@@ -1,24 +1,27 @@
 'use client';
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature Owner Interface Language (owner-interface-language)
 // Signs in through Better Auth's HTTP endpoint, so its throttle and origin check apply.
 import { createAuthClient } from 'better-auth/client';
 import { type SubmitEvent, useState, useSyncExternalStore } from 'react';
+import type { Locale } from '@/lib/i18n/locales';
+import { ownerMessages, type OwnerMessages } from '@/lib/i18n/owner';
 import styles from './sign-in.module.css';
 
 const authClient = createAuthClient();
 
 type Failure = { kind: 'wrong-credentials' | 'unknown' } | { kind: 'throttled'; minutes: number };
 
-function message(failure: Failure): string {
-  if (failure.kind === 'throttled')
-    return `Too many attempts. Try again in ${failure.minutes} min.`;
-  if (failure.kind === 'wrong-credentials') return 'That email or password is not right.';
-  return 'Sign-in failed. Please try again.';
+function message(t: OwnerMessages['signIn'], failure: Failure): string {
+  if (failure.kind === 'throttled') return t.throttled(failure.minutes);
+  if (failure.kind === 'wrong-credentials') return t.wrongCredentials;
+  return t.failed;
 }
 
 const subscribe = () => () => {};
 
-export function SignInForm() {
+export function SignInForm({ locale }: { locale: Locale }) {
+  const t = ownerMessages(locale).signIn;
   const [failure, setFailure] = useState<Failure>();
   const [pending, setPending] = useState(false);
   // False in the server-rendered HTML: the button waits until the script can handle the form.
@@ -45,7 +48,7 @@ export function SignInForm() {
     if (!error) {
       // A full load, so nothing rendered for a Viewer is reused.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- see above
-      window.location.assign('/owner/capture');
+      window.location.assign(`/${locale}/owner/capture`);
       return;
     }
     setPending(false);
@@ -61,7 +64,7 @@ export function SignInForm() {
     // method="post": a submit before the script has loaded never puts the password in the URL.
     <form method="post" onSubmit={submit} className={`${styles.form} flow`}>
       <label htmlFor="email" className={styles.label}>
-        Email
+        {t.email}
       </label>
       <input
         id="email"
@@ -73,7 +76,7 @@ export function SignInForm() {
         aria-describedby={describedBy}
       />
       <label htmlFor="password" className={styles.label}>
-        Password
+        {t.password}
       </label>
       <input
         id="password"
@@ -86,11 +89,11 @@ export function SignInForm() {
       />
       {failure && (
         <p id="sign-in-error" role="alert" className={styles.error}>
-          {message(failure)}
+          {message(t, failure)}
         </p>
       )}
       <button type="submit" disabled={!ready || pending} className={styles.button}>
-        {pending ? 'Signing in…' : 'Sign in'}
+        {pending ? t.pending : t.submit}
       </button>
     </form>
   );

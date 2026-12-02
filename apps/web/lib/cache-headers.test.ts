@@ -1,22 +1,32 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature Owner Interface Language (owner-interface-language)
+import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { describe, expect, it } from 'vitest';
-import { CACHE_PRIVATE, CACHE_RULES, nextHeaders, privateNoStore } from './cache-headers';
+import {
+  CACHE_PRIVATE,
+  CACHE_PUBLIC,
+  CACHE_RULES,
+  nextHeaders,
+  OWNER_PAGE_PATH,
+  privateNoStore,
+} from './cache-headers';
 
-/** Minimal matcher for the path-to-regexp patterns used in CACHE_RULES. */
-function matches(source: string, path: string): boolean {
-  const re = source
-    .replace(/:locale\(([^)]+)\)/g, '($1)')
-    .replace(/\/:path\*/g, '(?:/.*)?')
-    .replace(/:[a-z]+/g, '[^/]+');
-  return new RegExp(`^${re}$`).test(path);
-}
+/** Next's own matcher for `headers()` sources. */
+const matches = (source: string, path: string) =>
+  getPathMatch(source, { strict: true, removeUnnamedParams: true })(path) !== false;
+
+const OWNER_PAGES = [
+  '',
+  '/sign-in',
+  '/capture',
+  '/review',
+  '/review/0b6f2a3e-4c1d-4e8f-9a7b-2c3d4e5f6a7b',
+  '/feedback',
+].flatMap((page) => ['', '/el', '/en'].map((prefix) => `${prefix}/owner${page}`));
 
 const OWNER_AND_WRITE_PATHS = [
   '/',
-  '/owner',
-  '/owner/sign-in',
-  '/owner/review',
-  '/owner/review/0b6f2a3e-4c1d-4e8f-9a7b-2c3d4e5f6a7b',
+  ...OWNER_PAGES,
   '/api/owner/notes/x/override',
   '/api/upload',
   '/api/auth/sign-in/email',
@@ -36,9 +46,21 @@ describe('cache rules', () => {
     }
   });
 
-  it('marks public pages short-lived and image variants immutable', () => {
-    const pub = CACHE_RULES.filter((r) => matches(r.source, '/el/note/abc'));
-    expect(pub.map((r) => r.value)).toEqual(['public, s-maxage=60, stale-while-revalidate=300']);
+  it.each(['/el', '/en', '/el/feedback', '/en/notes/abc', '/el/ownership', '/en/notes/owner'])(
+    'marks the public page %s short-lived',
+    (path) => {
+      const pub = CACHE_RULES.filter((r) => matches(r.source, path));
+      expect(pub.map((r) => r.value)).toEqual([CACHE_PUBLIC]);
+    },
+  );
+
+  it('tells the service worker which paths are Owner pages', () => {
+    for (const path of OWNER_PAGES) expect(path).toMatch(OWNER_PAGE_PATH);
+    for (const path of ['/el', '/en/feedback', '/el/ownership', '/en/notes/owner'])
+      expect(path).not.toMatch(OWNER_PAGE_PATH);
+  });
+
+  it('marks image variants immutable', () => {
     const img = CACHE_RULES.filter((r) => matches(r.source, '/img/abc/800.webp'));
     expect(img.map((r) => r.value)).toEqual(['public, max-age=31536000, immutable']);
   });

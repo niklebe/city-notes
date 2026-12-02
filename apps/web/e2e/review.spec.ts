@@ -1,5 +1,6 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
+// @feature Owner Interface Language (owner-interface-language)
 // Owner review queue against the dev stack. Each test seeds its own City Note (photo variants
 // in the bucket, Triage and Judgement rows) and deletes it afterwards.
 import { randomUUID } from 'node:crypto';
@@ -286,6 +287,71 @@ test('the review page shows the places, the address and where its lookup stands'
     .where(eq(cityNote.id, id));
   await open();
   await expect(fact('Address')).toHaveText('Ερμού 3, 105 63');
+});
+
+test('the review page shows the places, address and labels of its locale', async ({ page }) => {
+  const id = await seedNote('needs-review', 62);
+  // Tositsa street, Exarchia.
+  await db
+    .update(cityNote)
+    .set({
+      location: { x: 23.7325, y: 37.9885 },
+      addressRoadEl: 'Τοσίτσα',
+      addressRoadEn: 'Tositsa',
+      addressHouseNumber: '19',
+      addressPostcode: '106 83',
+    })
+    .where(eq(cityNote.id, id));
+  await recomputePlace(db, id);
+  // Moving the point clears the address, as a new lookup would be due: put it back.
+  await db
+    .update(cityNote)
+    .set({
+      addressRoadEl: 'Τοσίτσα',
+      addressRoadEn: 'Tositsa',
+      addressHouseNumber: '19',
+      addressPostcode: '106 83',
+      geocodedAt: new Date(),
+    })
+    .where(eq(cityNote.id, id));
+  const fact = (name: string) => page.locator(`dt:text-is("${name}") + dd`);
+  const overrideFields = async () => {
+    for (const field of ['captionEl', 'captionEn', 'jokeEl', 'jokeEn'])
+      await expect(page.locator(`textarea#${field}`)).toBeEditable();
+  };
+
+  await page.goto(`/en/owner/review/${id}`);
+  await expect(page).toHaveTitle('Review City Note · Rediculous Athens');
+  await expect(fact('Address')).toHaveText('Tositsa 19, 106 83');
+  await expect(fact('Municipality')).toHaveText('Athens');
+  await expect(fact('District')).toHaveText('1st Municipal Community');
+  await overrideFields();
+
+  await page.goto(`/el/owner/review/${id}`);
+  await expect(page).toHaveTitle('Έλεγχος καταγραφής · Rediculous Athens');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'el');
+  await expect(fact('Διεύθυνση')).toHaveText('Τοσίτσα 19, 106 83');
+  await expect(fact('Δήμος')).toHaveText(/\p{Script=Greek}/u);
+  await expect(fact('Λόγος')).toHaveText('Τα στάδια διαφωνούν');
+  await expect(
+    page.getByRole('option', { name: 'Αυτόματη τιμή: Σπασμένο πεζοδρόμιο' }),
+  ).toBeAttached();
+  await expect(page.getByRole('radiogroup', { name: 'Εμπλέκεται όχημα' })).toBeVisible();
+  await overrideFields();
+
+  await page.goto('/el/owner/review');
+  const card = page.locator(`[data-note-id="${id}"]`);
+  await expect(card).toContainText('Σπασμένο πεζοδρόμιο.');
+});
+
+test('a refused publish says why in Greek, and stays in Greek', async ({ page }) => {
+  const id = await seedNote('needs-review', 63);
+  await db.update(judgement).set({ captionEn: null }).where(eq(judgement.noteId, id));
+  await page.goto(`/el/owner/review/${id}`);
+  await page.getByRole('button', { name: 'Δημοσίευση' }).click();
+  // Next's route announcer is an empty alert of its own.
+  await expect(page.getByRole('alert').filter({ hasText: 'Δεν μπορεί' })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/el/owner/review/${id}\\?error=not-publishable$`));
 });
 
 test('the review queue is never cached', async ({ request }) => {

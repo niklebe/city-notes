@@ -21,19 +21,19 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | `GET /img/{id}/{w}.webp` | A photo variant (w = 320, 800, 1600) streamed from the private bucket |
 | `POST /api/feedback/suggestions`, `GET`/`POST /api/feedback/votes` | Submit a Suggestion; list and toggle this browser's votes (never cached) |
 
-**Owner** (private, behind the Owner's session; route group `app/(owner)/`; [city-note-capture](../../openspec/specs/city-note-capture/spec.md), [city-note-analysis](../../openspec/specs/city-note-analysis/spec.md)):
+**Owner** (private, behind the Owner's session; route group `app/(owner)/`; Greek or English by locale, [ADR 0017](../../docs/adr/0017-every-page-carries-the-locale-in-its-path.md); [city-note-capture](../../openspec/specs/city-note-capture/spec.md), [city-note-analysis](../../openspec/specs/city-note-analysis/spec.md)). An address without a locale (`/owner/…`) redirects like a public one:
 
 | Route | What |
 |---|---|
-| `/owner/sign-in` | Email and password; sets the session cookie |
+| `/[lang]/owner/sign-in` | Email and password; sets the session cookie |
 | `POST /api/auth/sign-in/email`, `GET /api/auth/get-session`, `POST /api/auth/sign-out` | Better Auth; no other auth endpoint is mounted |
-| `/owner` | Links to the three screens below |
-| `/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox. The PWA's start URL |
-| `/owner/review`, `/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry, move the pin |
-| `/owner/feedback` | Moderate Suggestions |
+| `/[lang]/owner` | Links to the three screens below |
+| `/[lang]/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox. The PWA's start URL is `/owner/capture` |
+| `/[lang]/owner/review`, `/[lang]/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry |
+| `/[lang]/owner/feedback` | Moderate Suggestions |
 | `POST /api/upload` | One multipart upload per City Note from the outbox; queues `ingest` and the address lookup |
 | `PATCH /api/owner/notes/[id]/location` | Move a City Note's pin; clears the address and queues a new lookup |
-| `/~offline` | Offline fallback page, precached by the service worker |
+| `/~offline` | Offline fallback page, precached by the service worker; shows the language of the address asked for, else the remembered choice, else the browser's |
 
 **Internal:**
 
@@ -47,8 +47,9 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 
 ```
 app/
-  [lang]/            public pages (el, en)
-  (owner)/           Owner pages, sign-in, offline page, Server Actions (actions.ts)
+  (public)/[lang]/   public pages (el, en) and their root layout
+  (owner)/[lang]/    Owner pages, sign-in, Server Actions (actions.ts) and their root layout
+  (offline)/         the offline page and its root layout
   api/               route handlers
   img/[id]/[file]/   the image route
   serwist/[path]/    service worker build and route
@@ -59,8 +60,9 @@ app/
 components/
   capture/           capture screen, pin map
   public/            wall, map, filters, tiles, mini map, locale switch
+  owner/             the language switch above the Owner screens
   feedback/          Suggestion card and form, vote button
-  pwa/               service worker registration
+  pwa/               service worker registration, the offline notice
 lib/
   env.ts             serverEnv(): the validated environment
   db.ts, redis.ts, storage.ts, queue.ts   lazily created clients
@@ -74,7 +76,7 @@ lib/
   map-style.ts       MapLibre layers for City Notes (clusters, colours)
   maplibre-worker.ts MapLibre worker URL for the bundler
   capture/           photo downscaling, location, the IndexedDB outbox
-  i18n/              locales and the Greek and English messages
+  i18n/              locales and the Greek and English messages (owner.ts: the Owner screens')
 e2e/                 Playwright tests
 scripts/             gen-utopia.mjs, gen-icons.mjs
 public/icons/        generated PWA icons

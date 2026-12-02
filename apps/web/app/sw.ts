@@ -1,11 +1,13 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
 // @feature City Note Capture (city-note-capture)
+// @feature Owner Interface Language (owner-interface-language)
 // Service worker. Deliberately conservative: it precaches the build and the offline page, caches
 // static assets, and never caches Owner pages, APIs or image variants (those must stay fresh and
 // private). The capture outbox lives in IndexedDB and does not depend on this worker.
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist, StaleWhileRevalidate } from 'serwist';
+import { OWNER_PAGE_PATH } from '../lib/cache-headers';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -24,7 +26,7 @@ const serwist = new Serwist({
       matcher: ({ url, sameOrigin }) =>
         sameOrigin &&
         (url.pathname.startsWith('/api/') ||
-          url.pathname.startsWith('/owner') ||
+          OWNER_PAGE_PATH.test(url.pathname) ||
           url.pathname.startsWith('/img/')),
       handler: new NetworkOnly(),
     },

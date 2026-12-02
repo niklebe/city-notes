@@ -1,5 +1,6 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
+// @feature Owner Interface Language (owner-interface-language)
 // The Owner's review queue and actions: list City Notes needing attention, override generated
 // fields (the generated values stay in their Judgement/Triage rows), publish, hide and unhide.
 import { and, desc, eq, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
@@ -58,12 +59,17 @@ const reviewColumns = {
   duplicateOf: cityNote.duplicateOf,
   outOfArea: cityNote.outOfArea,
   ingestedAt: cityNote.ingestedAt,
+  neighbourhoodEl: neighbourhood.nameEl,
   neighbourhoodEn: neighbourhood.nameEn,
+  quarterEl: quarter.nameEl,
   quarterEn: quarter.nameEn,
+  districtEl: district.nameEl,
   districtEn: district.nameEn,
+  municipalityEl: municipality.nameEl,
   municipalityEn: municipality.nameEn,
   address: {
-    road: cityNote.addressRoadEl,
+    roadEl: cityNote.addressRoadEl,
+    roadEn: cityNote.addressRoadEn,
     houseNumber: cityNote.addressHouseNumber,
     postcode: cityNote.addressPostcode,
     lookedUpAt: cityNote.geocodedAt,

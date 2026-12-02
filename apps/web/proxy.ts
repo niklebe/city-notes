@@ -1,8 +1,9 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Platform Infrastructure (platform-infrastructure)
-// Locale routing (design.md D16): a public path without /el or /en is redirected to the locale
-// from the remembered cookie or Accept-Language. The redirect varies per Viewer, so it is never
-// cached (the `/` rule in lib/cache-headers.ts). Owner, API, image and asset paths are excluded.
+// @feature Owner Interface Language (owner-interface-language)
+// Locale routing (ADR 0017): a page path without /el or /en, public or Owner, is redirected to the
+// locale from the remembered cookie or Accept-Language. The redirect varies per browser, so it is
+// never cached. API, image, asset and offline paths are excluded.
 import { NextResponse, type NextRequest } from 'next/server';
 import { CACHE_PRIVATE } from './lib/cache-headers';
 import { LOCALE_COOKIE, negotiateLocale } from './lib/i18n/locales';
@@ -23,6 +24,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except paths that already carry a locale and non-page routes.
-    '/((?!el(?:/|$)|en(?:/|$)|owner|api|img|_next|serwist|icons|~offline|manifest|favicon|sw|robots|sitemap|.*\\.).*)',
+    '/((?!el(?:/|$)|en(?:/|$)|api|img|_next|serwist|icons|~offline|manifest|favicon|sw|robots|sitemap|.*\\.).*)',
   ],
 };

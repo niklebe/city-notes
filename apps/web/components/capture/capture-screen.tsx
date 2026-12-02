@@ -1,14 +1,19 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
+// @feature Owner Interface Language (owner-interface-language)
 // The Owner's capture screen (installed PWA start URL): photo, Location, optional Remark, then
 // straight into the on-device outbox. A camera photo gets the device Location; a photo chosen from
 // the gallery or files gets typed or pinned coordinates and an editable Captured at.
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { LocaleSwitch } from '@/components/public/locale-switch';
 import { checkCapturedAt, readCapturedAt } from '@/lib/capture/captured-at';
 import { ATHENS_CENTRE } from '@/lib/capture/coordinates';
 import { downscaleImage, isAcceptedImage } from '@/lib/capture/downscale';
 import { requestDeviceFix, type LocationOutcome } from '@/lib/capture/location';
+import { formatTime, messages } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n/locales';
+import { ownerMessages } from '@/lib/i18n/owner';
 import { CapturedAtField, type CapturedAtDraft } from './captured-at-field';
 import { ManualLocation, readPoint, type CoordinateText } from './manual-location';
 import {
@@ -28,12 +33,6 @@ const PinMap = dynamic(() => import('./pin-map'), {
 });
 
 const MAX_REMARK = 500;
-const PIN_REASON: Record<string, string> = {
-  denied: 'Location permission is off. Place the pin on the map.',
-  timeout: 'No location fix in time. Place the pin on the map.',
-  unavailable: 'Location is unavailable. Place the pin on the map.',
-  'poor-accuracy': 'The location fix is rough. Drag the pin to the right spot and confirm.',
-};
 
 type LocState =
   { phase: 'idle' } | { phase: 'locating' } | { phase: 'done'; outcome: LocationOutcome };
@@ -43,13 +42,15 @@ type Photo = { file: File; origin: 'camera' | 'chosen' };
 
 const NO_COORDINATES: CoordinateText = { lat: '', lon: '' };
 
-export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
+export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyleUrl: string }) {
+  const t = ownerMessages(locale).capture;
+  const language = ownerMessages(locale).language;
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
   const [coordinates, setCoordinates] = useState(NO_COORDINATES);
   const [capturedAt, setCapturedAt] = useState<CapturedAtDraft | null>(null);
-  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [rejectedFile, setRejectedFile] = useState(false);
   const [loc, setLoc] = useState<LocState>({ phase: 'idle' });
   const [pin, setPin] = useState<{ lat: number; lon: number } | null>(null);
   const [pinConfirmed, setPinConfirmed] = useState(false);
@@ -95,10 +96,10 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
     e.target.value = '';
     if (!file) return;
     if (!isAcceptedImage(file)) {
-      setPhotoError('That file is not a JPEG, PNG, HEIC or WebP photo.');
+      setRejectedFile(true);
       return;
     }
-    setPhotoError(null);
+    setRejectedFile(false);
     setPhoto({ file, origin });
     setPreview(URL.createObjectURL(file));
     setPreviewFailed(false);
@@ -183,31 +184,38 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
   return (
     <div className={`${styles.screen} flow`}>
       <header className={styles.header}>
-        <h1 className={styles.title}>New City Note</h1>
+        <h1 className={styles.title}>{t.heading}</h1>
         {entries.length > 0 && (
           <p className={styles.badge} aria-live="polite" data-testid="outbox-count">
-            {pending} waiting{failed.length ? ` · ${failed.length} failed` : ''}
+            {t.waiting(pending)}
+            {failed.length ? ` · ${t.failedCount(failed.length)}` : ''}
           </p>
+        )}
+        {/* Switching language remounts the screen, which would lose an unsaved photo. */}
+        {photo ? (
+          <p className={styles.languageHint}>{language.unavailable}</p>
+        ) : (
+          <LocaleSwitch locale={locale} label={messages(locale).site.switchTo} />
         )}
       </header>
 
-      <section className={styles.photo} aria-label="Photo">
+      <section className={styles.photo} aria-label={t.photo}>
         {preview && !previewFailed ? (
           // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
           <img
             src={preview}
-            alt="Captured photo preview"
+            alt={t.previewAlt}
             className={styles.preview}
             onError={() => setPreviewFailed(true)}
           />
         ) : (
           <div className={styles.placeholder}>
-            {photo ? `${photo.file.name} (no preview in this browser)` : 'No photo yet'}
+            {photo ? t.noPreview(photo.file.name) : t.noPhoto}
           </div>
         )}
         <div className={styles.photoActions}>
           <label className={styles.primary} onClick={startLocating}>
-            {photo?.origin === 'camera' ? 'Retake' : 'Take photo'}
+            {photo?.origin === 'camera' ? t.retake : t.take}
             <input
               type="file"
               accept="image/jpeg,image/png,image/heic,image/heif,image/webp"
@@ -218,7 +226,7 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
             />
           </label>
           <label className={styles.secondary}>
-            Choose from gallery or files
+            {t.choose}
             <input
               type="file"
               accept="image/jpeg,image/png,image/heic,image/heif,image/webp"
@@ -228,32 +236,33 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
             />
           </label>
         </div>
-        {photoError && (
+        {photo && (
+          <button type="button" className={styles.secondary} disabled={saving} onClick={reset}>
+            {t.discardPhoto}
+          </button>
+        )}
+        {rejectedFile && (
           <p role="alert" className={styles.error}>
-            {photoError}
+            {t.notAnImage}
           </p>
         )}
       </section>
 
-      <section className={`${styles.location} flow`} aria-label="Location">
-        <h2 className={styles.sectionTitle}>Location</h2>
+      <section className={`${styles.location} flow`} aria-label={t.location}>
+        <h2 className={styles.sectionTitle}>{t.location}</h2>
         {chosen && (
-          <ManualLocation value={coordinates} onChange={setCoordinates}>
+          <ManualLocation locale={locale} value={coordinates} onChange={setCoordinates}>
             {(value, onPin) => <PinMap value={value} styleUrl={mapStyleUrl} onChange={onPin} />}
           </ManualLocation>
         )}
-        {!chosen && loc.phase === 'idle' && (
-          <p className={styles.muted}>Located when you take the photo.</p>
-        )}
-        {!chosen && loc.phase === 'locating' && (
-          <p className={styles.muted}>Finding your location…</p>
-        )}
+        {!chosen && loc.phase === 'idle' && <p className={styles.muted}>{t.locatedLater}</p>}
+        {!chosen && loc.phase === 'locating' && <p className={styles.muted}>{t.locating}</p>}
         {outcome?.kind === 'fix' && (
-          <p data-testid="location-fix">Device location, ±{Math.round(outcome.fix.accuracyM)} m</p>
+          <p data-testid="location-fix">{t.deviceFix(Math.round(outcome.fix.accuracyM))}</p>
         )}
         {needsPin && pin && (
           <>
-            <p data-testid="pin-reason">{PIN_REASON[outcome.reason]}</p>
+            <p data-testid="pin-reason">{t.pinReason[outcome.reason]}</p>
             <PinMap
               value={pin}
               styleUrl={mapStyleUrl}
@@ -268,7 +277,7 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
               onClick={() => setPinConfirmed(true)}
               aria-pressed={pinConfirmed}
             >
-              {pinConfirmed ? 'Pin confirmed' : 'Confirm pin'}
+              {pinConfirmed ? t.pinConfirmed : t.confirmPin}
             </button>
           </>
         )}
@@ -276,15 +285,16 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
 
       {chosen && (
         <CapturedAtField
+          locale={locale}
           draft={capturedAt}
           check={capturedCheck}
           onChange={(local) => setCapturedAt({ local, source: 'owner' })}
         />
       )}
 
-      <section className="flow" aria-label="Remark">
+      <section className="flow" aria-label={t.remark}>
         <label htmlFor="remark" className={styles.sectionTitle}>
-          Remark <span className={styles.muted}>(optional)</span>
+          {t.remark} <span className={styles.muted}>{t.optional}</span>
         </label>
         <textarea
           id="remark"
@@ -293,7 +303,7 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
           maxLength={MAX_REMARK}
           rows={3}
           onChange={(e) => setRemark(e.target.value)}
-          placeholder="Anything the photo doesn't show"
+          placeholder={t.remarkPlaceholder}
         />
         <p className={styles.counter}>
           {remark.length}/{MAX_REMARK}
@@ -301,18 +311,20 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
       </section>
 
       <button type="button" className={styles.save} disabled={!canSave} onClick={save}>
-        {saving ? 'Saving…' : 'Save City Note'}
+        {saving ? t.saving : t.save}
       </button>
 
       {entries.length > 0 && (
-        <section className={`${styles.outbox} flow`} aria-label="Outbox">
-          <h2 className={styles.sectionTitle}>Outbox</h2>
+        <section className={`${styles.outbox} flow`} aria-label={t.outbox}>
+          <h2 className={styles.sectionTitle}>{t.outbox}</h2>
           <ul className={styles.outboxList}>
             {entries.map((e) => (
               <li key={e.id} className={styles.outboxItem} data-status={e.status}>
                 <span>
-                  {new Date(e.createdAt).toLocaleTimeString()} ·{' '}
-                  {e.status === 'pending' ? 'waiting to upload' : `failed: ${e.lastError}`}
+                  {formatTime(locale, e.createdAt)} ·{' '}
+                  {e.status === 'pending'
+                    ? t.waitingToUpload
+                    : t.failedWith(t.uploadErrors[e.lastError ?? ''] ?? e.lastError ?? '')}
                 </span>
                 <span className={styles.outboxActions}>
                   <button
@@ -323,10 +335,10 @@ export function CaptureScreen({ mapStyleUrl }: { mapStyleUrl: string }) {
                         .then(refresh)
                     }
                   >
-                    Retry
+                    {t.retry}
                   </button>
                   <button type="button" onClick={() => void discardEntry(e.id).then(refresh)}>
-                    Discard
+                    {t.discard}
                   </button>
                 </span>
               </li>

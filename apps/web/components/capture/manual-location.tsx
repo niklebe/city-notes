@@ -1,19 +1,22 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
+// @feature Owner Interface Language (owner-interface-language)
 // Location of a photo chosen from the gallery or files: latitude and longitude fields kept in step
 // with a pin map, with a warning (not a block) for points outside Attica.
 import { isInAtticaArea } from '@ra/core/geo';
 import type { ReactNode } from 'react';
 import { formatCoordinate, parseCoordinate, splitPair, type Axis } from '@/lib/capture/coordinates';
+import type { Locale } from '@/lib/i18n/locales';
+import { ownerMessages } from '@/lib/i18n/owner';
 import styles from './capture.module.css';
 
 export type CoordinateText = Record<Axis, string>;
 type Point = { lat: number; lon: number };
 
 const FIELDS = [
-  { axis: 'lat', label: 'Latitude', limit: 90 },
-  { axis: 'lon', label: 'Longitude', limit: 180 },
+  { axis: 'lat', limit: 90 },
+  { axis: 'lon', limit: 180 },
 ] as const;
 
 /** The point both fields describe, or null while either is empty or invalid. */
@@ -24,15 +27,18 @@ export function readPoint(text: CoordinateText): Point | null {
 }
 
 export function ManualLocation({
+  locale,
   value,
   onChange,
   children,
 }: {
+  locale: Locale;
   value: CoordinateText;
   onChange: (next: CoordinateText) => void;
   /** Renders the pin map. */
   children: (point: Point | undefined, onPin: (p: Point) => void) => ReactNode;
 }) {
+  const t = ownerMessages(locale).coordinates;
   const point = readPoint(value);
 
   const onPaste = (e: React.ClipboardEvent) => {
@@ -44,11 +50,10 @@ export function ManualLocation({
 
   return (
     <>
-      <p className={styles.muted}>
-        Type the coordinates, paste “lat, lon” into either field, or tap the map.
-      </p>
+      <p className={styles.muted}>{t.help}</p>
       <div className={styles.coordinates}>
-        {FIELDS.map(({ axis, label, limit }) => {
+        {FIELDS.map(({ axis, limit }) => {
+          const label = t[axis];
           const invalid = parseCoordinate(value[axis], axis).kind === 'invalid';
           return (
             <div key={axis} className={styles.field}>
@@ -66,7 +71,7 @@ export function ManualLocation({
               />
               {invalid && (
                 <p id={`${axis}-error`} role="alert" className={styles.error}>
-                  {label} must be a number from -{limit} to {limit}.
+                  {t.invalid(label, limit)}
                 </p>
               )}
             </div>
@@ -75,7 +80,7 @@ export function ManualLocation({
       </div>
       {point && !isInAtticaArea(point.lon, point.lat) && (
         <p role="status" className={styles.warning}>
-          This point is outside Attica. Are latitude and longitude swapped? You can still save.
+          {t.outsideAttica}
         </p>
       )}
       {children(point ?? undefined, (p) =>

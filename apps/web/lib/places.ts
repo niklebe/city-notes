@@ -1,5 +1,6 @@
 // @feature City Note Places (city-note-places)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature Owner Interface Language (owner-interface-language)
 // How a City Note's places and street address read in one language. The City of Athens' names
 // arrive in the source's capitals ("ΕΞΑΡΧΕΙΑ"); CSS shows them as small caps.
 import type { PublicCityNote, WallTile } from '@ra/core/browse/queries';

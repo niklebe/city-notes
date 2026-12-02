@@ -1,38 +1,33 @@
 'use client';
 // @feature City Note Capture (city-note-capture)
+// @feature Owner Interface Language (owner-interface-language)
 // Editable Captured at (Athens time) for a photo chosen from the gallery or files, saying where the
 // prefilled value came from.
 import type { CapturedAtCheck, CapturedAtPrefill } from '@/lib/capture/captured-at';
+import type { Locale } from '@/lib/i18n/locales';
+import { ownerMessages } from '@/lib/i18n/owner';
 import styles from './capture.module.css';
 
 export type CapturedAtDraft = { local: string; source: CapturedAtPrefill['source'] | 'owner' };
 
-const HINT = {
-  photo: 'From the capture time recorded in the photo.',
-  file: 'The photo records no capture time, so this is the file’s date. Please check it.',
-  owner: 'Entered by you.',
-};
-
-const PROBLEM = {
-  empty: 'Enter when the photo was taken.',
-  future: 'Captured at cannot be in the future.',
-};
-
 export function CapturedAtField({
+  locale,
   draft,
   check,
   onChange,
 }: {
+  locale: Locale;
   /** Null while the photo is still being read. */
   draft: CapturedAtDraft | null;
   check: CapturedAtCheck | null;
   onChange: (local: string) => void;
 }) {
+  const t = ownerMessages(locale).capturedAt;
   const problem = draft && check && 'problem' in check ? check.problem : null;
   return (
-    <section className={`${styles.location} flow`} aria-label="Captured at">
+    <section className={`${styles.location} flow`} aria-label={t.label}>
       <label htmlFor="captured-at" className={styles.sectionTitle}>
-        Captured at <span className={styles.muted}>(Athens time)</span>
+        {t.label} <span className={styles.muted}>{t.zone}</span>
       </label>
       <input
         id="captured-at"
@@ -45,11 +40,11 @@ export function CapturedAtField({
         onChange={(e) => onChange(e.target.value)}
       />
       <p id="captured-at-hint" className={styles.hint}>
-        {draft ? HINT[draft.source] : 'Reading the photo…'}
+        {draft ? t.hint[draft.source] : t.reading}
       </p>
       {problem && (
         <p role="alert" className={styles.error}>
-          {PROBLEM[problem]}
+          {t.problem[problem]}
         </p>
       )}
     </section>
