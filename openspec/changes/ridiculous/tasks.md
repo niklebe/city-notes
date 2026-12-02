@@ -8,13 +8,13 @@
 
 ## 2. City configuration
 
-- [ ] 2.1 Add `cities.config.ts` with the `en` and `el` languages and the `athens` entry (site name "Ridiculous Athens"), with taglines and the Analysis area naming "Athens and Attica", plus the Zod schema and `resolveCity` in `packages/core/src/city.ts`; verify unit tests cover an unknown id, a missing translation, a default language outside the list and a valid fixture city with other languages
-- [ ] 2.2 Add `CITY` to the env schema, `compose.yaml` (migrate, web, worker, watch sync of the config file and `cities/`), `.env.example` and `Dockerfile` (`ARG CITY`, `CITIES_DIR`); verify `compose.test.ts` and `env.test.ts` pass and a start without `CITY` fails naming it
-- [ ] 2.3 Inline `BUILT_CITY` in the web build, add `apps/web/lib/city.ts` and the start-up check in `instrumentation.ts`; verify a test shows a mismatching `CITY` stops start-up with both ids
+- [x] 2.1 Add `cities.config.ts` with the `en` and `el` languages and the `athens` entry (site name "Ridiculous Athens"), with taglines and the Analysis area naming "Athens and Attica", plus the Zod schema and `resolveCity` in `packages/core/src/city.ts`; verify unit tests cover an unknown id, a missing translation, a default language outside the list and a valid fixture city with other languages
+- [x] 2.2 Add `CITY` to the env schema, `compose.yaml` (migrate, web, worker, watch sync of the config file and `cities/`), `.env.example` and `Dockerfile` (`ARG CITY`, `CITIES_DIR`); verify `compose.test.ts` and `env.test.ts` pass and a start without `CITY` fails naming it
+- [x] 2.3 Inline `BUILT_CITY` in the web build, add `apps/web/lib/city.ts` and the start-up check in `instrumentation.ts`; verify a test shows a mismatching `CITY` stops start-up with both ids
 
 ## 3. Languages and data model
 
-- [ ] 3.1 Turn Taxonomy and Origin labels (and Attribute labels wherever they are defined) into per-code maps and add the test that every shipped city's languages have a complete pack, Owner catalogue included; verify unit tests pass
+- [x] 3.1 Turn Taxonomy and Origin labels (and Attribute labels wherever they are defined) into per-code maps and add the test that every shipped city's languages have a complete pack, Owner catalogue included; verify unit tests pass
 - [ ] 3.2 Add the migration of design D4 and D5 (JSONB values with backfill including the four place tables, renamed address columns and rekeyed lookup names, `deployment`, `site_language`, new trigger and view) and update `schema.ts`; verify an integration test migrates a database holding Greek and English rows with places and addresses and reads the same text from the new columns
 - [ ] 3.3 Make the migrator check the city, seed `site_language` and `category_name` and reindex; verify integration tests for adopting an existing database, refusing a changed city and refusing an unknown search config
 - [ ] 3.4 Update search, filters, public queries, Owner review, `publishNote` and Overrides to per-language values and the city time zone; verify the browse and owner-review integration tests pass, including accent-less Greek search and an English-only fixture city

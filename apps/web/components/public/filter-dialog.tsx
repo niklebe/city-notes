@@ -175,7 +175,7 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
                     name="attr"
                     value={a.id}
                     checked={filters.attributes.includes(a.id)}
-                    label={a[locale]}
+                    label={a.labels[locale]}
                   />
                 ))}
               </div>

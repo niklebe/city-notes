@@ -12,6 +12,9 @@ export type { Messages };
 
 const CATALOGUES: Record<Locale, Messages> = { el, en };
 
+/** The languages with a public interface catalogue. */
+export const CATALOGUE_LANGUAGES = Object.keys(CATALOGUES);
+
 export function messages(locale: Locale): Messages {
   return CATALOGUES[locale];
 }

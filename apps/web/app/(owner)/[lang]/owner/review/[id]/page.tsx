@@ -320,8 +320,8 @@ async function Detail({ params, searchParams }: Props) {
             const generated = label.attributeValue(n.triage.attributes?.[a.id]);
             const current = o.attributes?.[a.id] ?? 'generated';
             return (
-              <div key={a.id} className={s.attrRow} role="radiogroup" aria-label={a[locale]}>
-                <span>{a[locale]}</span>
+              <div key={a.id} className={s.attrRow} role="radiogroup" aria-label={a.labels[locale]}>
+                <span>{a.labels[locale]}</span>
                 <span className={s.segmented}>
                   {(['generated', 'yes', 'no', 'unsure'] as const).map((v) => (
                     <label key={v}>

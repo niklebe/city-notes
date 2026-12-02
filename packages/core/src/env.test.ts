@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { commonEnvSchema, EnvError, parseEnv, webEnvSchema, workerEnvSchema } from './env';
 
 const common = {
+  CITY: 'athens',
   DATABASE_URL: 'postgres://city_notes:city_notes@localhost:5432/city_notes',
   REDIS_URL: 'redis://localhost:6379',
   S3_ENDPOINT: 'http://localhost:9000',
@@ -18,6 +19,14 @@ describe('parseEnv', () => {
     const { DATABASE_URL: _omit, ...rest } = common;
     expect(() => parseEnv(commonEnvSchema, rest)).toThrow(EnvError);
     expect(() => parseEnv(commonEnvSchema, rest)).toThrow(/DATABASE_URL/);
+  });
+
+  it('requires a known CITY, naming it and the known ones', () => {
+    const { CITY: _omit, ...rest } = common;
+    expect(() => parseEnv(commonEnvSchema, rest)).toThrow(/CITY: .*known cities: athens/);
+    expect(() => parseEnv(commonEnvSchema, { ...common, CITY: 'atlantis' })).toThrow(
+      /CITY: unknown city; known cities: athens/,
+    );
   });
 
   it('treats an empty value as missing', () => {

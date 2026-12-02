@@ -1,0 +1,138 @@
+// @feature City Configuration (city-configuration)
+// The City Entry a deployment serves: the schema of cities.config.ts and the one way to read it.
+// Only entry points (web, worker, migrator, scripts) pick a city from `CITY`; everything else
+// takes the City, or the values it needs, as a parameter.
+import { z } from 'zod';
+import rootConfig from '../../../cities.config';
+import { ATTRIBUTES, CATEGORY_IDS, CATEGORY_LABELS, ORIGIN_LABELS, ORIGINS } from './taxonomy';
+
+const code = z.string().regex(/^[a-z]{2}$/, 'must be a two-letter ISO 639-1 code');
+const text = z.string().trim().min(1);
+const perLanguage = z.record(code, text);
+const lon = z.number().min(-180).max(180);
+const lat = z.number().min(-90).max(90);
+const lonLat = z.tuple([lon, lat]);
+
+export const languageSchema = z.strictObject({
+  /** The language's own name, as the language switch shows it. */
+  nativeName: text,
+  /** Its English name, as the Analysis prompts call it. */
+  englishName: text,
+  /** BCP 47 tag for date and number formatting. */
+  intlLocale: text,
+  /** Postgres text search configuration; `simple` for a language without a stemmer. */
+  searchConfig: z.string().regex(/^[a-z_]+$/),
+  /** What the Analysis must observe when writing in it. */
+  writingRules: z.string().default(''),
+});
+
+export const cityEntrySchema = z.strictObject({
+  siteName: text,
+  shortName: text,
+  /** The Site Languages, in the order the switch lists them. */
+  languages: z
+    .array(code)
+    .min(1)
+    .refine((l) => new Set(l).size === l.length, 'lists a language twice'),
+  defaultLanguage: code,
+  /** The language of street signs: addresses are looked up and stored in it. */
+  localLanguage: code,
+  timeZone: z.string().refine((zone) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: zone });
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'is not a time zone'),
+  area: z.strictObject({
+    bbox: z
+      .strictObject({ minLon: lon, minLat: lat, maxLon: lon, maxLat: lat })
+      .refine((b) => b.minLon < b.maxLon && b.minLat < b.maxLat, 'is empty'),
+  }),
+  map: z.strictObject({ center: lonLat, zoom: z.number().min(0).max(22), pinStart: lonLat }),
+  /** Copy that names the site's city, written whole in every Site Language. */
+  text: z.strictObject({
+    tagline: perLanguage,
+    cityName: perLanguage,
+    /** Marks a City Note outside the area. */
+    outOfArea: perLanguage,
+    /** Shown when manually given coordinates fall outside the area. */
+    outOfAreaWarning: perLanguage,
+    /** Says which time zone a Captured at field is in. */
+    timeZoneNote: perLanguage,
+    /** Credit of the boundary sources; required with `places`. */
+    placesCredit: perLanguage.optional(),
+  }),
+  analysis: z.strictObject({ areaName: text, jokeVoice: text }),
+  /** Boundary files (docs/development.md); a city may have none. */
+  places: z
+    .strictObject({ dir: z.string().regex(/^cities\//, 'must be under cities/') })
+    .optional(),
+});
+
+export type CityConfig = {
+  languages: Record<string, z.input<typeof languageSchema>>;
+  cities: Record<string, z.input<typeof cityEntrySchema>>;
+};
+
+export type Language = z.output<typeof languageSchema>;
+export type BoundingBox = z.output<typeof cityEntrySchema>['area']['bbox'];
+/** A validated City Entry. Plain data, so it can cross to client components. */
+export type City = z.output<typeof cityEntrySchema> & {
+  id: string;
+  /** The definitions of the Site Languages and the local language. */
+  languageDefs: Record<string, Language>;
+};
+
+export class CityError extends Error {
+  override name = 'CityError';
+}
+
+export const cityIds = (config: CityConfig = rootConfig) => Object.keys(config.cities);
+
+const known = (config: CityConfig) => `known cities: ${cityIds(config).join(', ')}`;
+
+/** Every Category, Origin and Attribute name that `language` lacks. */
+export function missingLabels(language: string): string[] {
+  const missing = (what: string, labels: Record<string, string>) =>
+    labels[language]?.trim() ? [] : [what];
+  return [
+    ...CATEGORY_IDS.flatMap((id) => missing(`Category name of "${id}"`, CATEGORY_LABELS[id])),
+    ...ORIGINS.flatMap((o) => missing(`Origin name of "${o}"`, ORIGIN_LABELS[o])),
+    ...ATTRIBUTES.flatMap((a) => missing(`Attribute name of "${a.id}"`, a.labels)),
+  ];
+}
+
+/** The validated City Entry `id`; throws CityError naming everything that is wrong. */
+export function resolveCity(id: string | undefined, config: CityConfig = rootConfig): City {
+  if (!id) throw new CityError(`CITY is not set; ${known(config)}`);
+  if (!Object.hasOwn(config.cities, id))
+    throw new CityError(`CITY: unknown city "${id}"; ${known(config)}`);
+  const parsed = cityEntrySchema.safeParse(config.cities[id]);
+  const fail = (problems: string[]) =>
+    new CityError(`Invalid City Entry "${id}":\n${problems.map((p) => `  ${p}`).join('\n')}`);
+  if (!parsed.success)
+    throw fail(parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
+  const entry = parsed.data;
+
+  const problems: string[] = [];
+  if (!entry.languages.includes(entry.defaultLanguage))
+    problems.push(`defaultLanguage: "${entry.defaultLanguage}" is not one of its languages`);
+  if (entry.places && !entry.text.placesCredit)
+    problems.push('text.placesCredit: required with places');
+  const languageDefs: Record<string, Language> = {};
+  for (const language of new Set([...entry.languages, entry.localLanguage])) {
+    const def = languageSchema.safeParse(config.languages[language]);
+    if (def.success) languageDefs[language] = def.data;
+    else problems.push(`language "${language}": not defined correctly under languages`);
+  }
+  for (const language of entry.languages) {
+    for (const [key, values] of Object.entries(entry.text)) {
+      if (values && !values[language]) problems.push(`text.${key}: missing in "${language}"`);
+    }
+    problems.push(...missingLabels(language).map((m) => `${m}: missing in "${language}"`));
+  }
+  if (problems.length) throw fail(problems);
+  return { ...entry, id, languageDefs };
+}

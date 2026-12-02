@@ -1,6 +1,7 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Configuration (city-configuration)
 // Taxonomy v1, problem families and Attributes v1 (design.md D8, ADR 0006). Closed and versioned:
 // changing anything here means bumping TAXONOMY_VERSION in versions.ts.
 export { TAXONOMY_VERSION } from './versions';
@@ -8,7 +9,10 @@ export { TAXONOMY_VERSION } from './versions';
 export const ORIGINS = ['neglect', 'misuse', 'municipal-made'] as const;
 export type Origin = (typeof ORIGINS)[number];
 
-export const ORIGIN_LABELS: Record<Origin, { en: string; el: string }> = {
+/** Display names by language code; every shipped Site Language needs one (city.ts checks). */
+export type Labels = Record<string, string>;
+
+export const ORIGIN_LABELS: Record<Origin, Labels> = {
   neglect: { en: 'Neglect', el: 'Εγκατάλειψη' },
   misuse: { en: 'Misuse', el: 'Κακή χρήση' },
   'municipal-made': { en: 'Municipal-made', el: 'Έργο του Δήμου' },
@@ -200,7 +204,7 @@ export const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [Category, ...Categor
  * does not bump TAXONOMY_VERSION. Search indexes them too: the `category_name` table (migration
  * 0004) must hold exactly these values; an integration test checks it.
  */
-export const CATEGORY_LABELS: Record<Category, { en: string; el: string }> = {
+export const CATEGORY_LABELS: Record<Category, Labels> = {
   pothole: { en: 'Pothole', el: 'Λακούβα' },
   'broken-pavement': { en: 'Broken pavement', el: 'Σπασμένο πεζοδρόμιο' },
   'broken-street-furniture': { en: 'Broken street furniture', el: 'Χαλασμένος αστικός εξοπλισμός' },
@@ -259,57 +263,48 @@ export const ATTRIBUTES = [
   {
     id: 'on-sidewalk',
     question: 'Is the problem on a sidewalk or footpath?',
-    en: 'On the sidewalk',
-    el: 'Στο πεζοδρόμιο',
+    labels: { en: 'On the sidewalk', el: 'Στο πεζοδρόμιο' },
   },
   {
     id: 'on-roadway',
     question: 'Is the problem on the roadway where vehicles drive?',
-    en: 'On the road',
-    el: 'Στον δρόμο',
+    labels: { en: 'On the road', el: 'Στον δρόμο' },
   },
   {
     id: 'at-crossing',
     question: 'Is the problem at or next to a pedestrian crossing?',
-    en: 'At a crossing',
-    el: 'Σε διάβαση',
+    labels: { en: 'At a crossing', el: 'Σε διάβαση' },
   },
   {
     id: 'blocks-wheelchair-or-pram',
     question: 'Would it block or endanger a wheelchair or pram?',
-    en: 'Blocks a wheelchair or pram',
-    el: 'Εμποδίζει αμαξίδιο ή καρότσι',
+    labels: { en: 'Blocks a wheelchair or pram', el: 'Εμποδίζει αμαξίδιο ή καρότσι' },
   },
   {
     id: 'forces-walking-on-road',
     question: 'Does it force pedestrians to walk on the road?',
-    en: 'Forces walking on the road',
-    el: 'Αναγκάζει περπάτημα στον δρόμο',
+    labels: { en: 'Forces walking on the road', el: 'Αναγκάζει περπάτημα στον δρόμο' },
   },
   {
     id: 'vehicle-involved',
     question: 'Is a car, motorbike or scooter part of the problem?',
-    en: 'Vehicle involved',
-    el: 'Εμπλέκεται όχημα',
+    labels: { en: 'Vehicle involved', el: 'Εμπλέκεται όχημα' },
   },
   {
     id: 'standing-water',
     question: 'Is there standing water or flooding?',
-    en: 'Standing water',
-    el: 'Λιμνάζοντα νερά',
+    labels: { en: 'Standing water', el: 'Λιμνάζοντα νερά' },
   },
   {
     id: 'active-worksite',
     question: 'Is this an active or abandoned construction or works site?',
-    en: 'Works site',
-    el: 'Εργοτάξιο',
+    labels: { en: 'Works site', el: 'Εργοτάξιο' },
   },
   {
     id: 'night-photo',
     question: 'Was the photo taken at night or in darkness?',
-    en: 'Night photo',
-    el: 'Νυχτερινή φωτογραφία',
+    labels: { en: 'Night photo', el: 'Νυχτερινή φωτογραφία' },
   },
-] as const;
+] as const satisfies readonly { id: string; question: string; labels: Labels }[];
 export type AttributeId = (typeof ATTRIBUTES)[number]['id'];
 export const ATTRIBUTE_IDS = ATTRIBUTES.map((a) => a.id) as [AttributeId, ...AttributeId[]];

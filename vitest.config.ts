@@ -1,4 +1,5 @@
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature City Configuration (city-configuration)
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
@@ -7,6 +8,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'apps/web') } },
   test: {
+    // The shipped city; unit tests of other cities pass a fixture City in.
+    env: { CITY: 'athens', BUILT_CITY: 'athens' },
     projects: [
       {
         extends: true,

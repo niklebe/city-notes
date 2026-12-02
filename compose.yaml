@@ -1,5 +1,6 @@
 # @feature Platform Infrastructure (platform-infrastructure)
 # @feature City Note Places (city-note-places)
+# @feature City Configuration (city-configuration)
 # The whole local system with one command (ADR 0013):
 #
 #   cp .env.example .env        # once
@@ -12,6 +13,7 @@
 
 # Variables of commonEnvSchema, shared by web and worker.
 x-common-env: &common-env
+  CITY: ${CITY}
   DATABASE_URL: ${DATABASE_URL:?copy .env.example to .env}
   REDIS_URL: ${REDIS_URL}
   S3_ENDPOINT: ${S3_ENDPOINT}
@@ -35,6 +37,17 @@ x-watch-core: &watch-core
   path: ./packages/core
   target: /repo/packages/core
   ignore: [node_modules/, dist/]
+
+# The City Entries and their data files, which packages/core reads.
+x-watch-city-config: &watch-city-config
+  action: sync
+  path: ./cities.config.ts
+  target: /repo/cities.config.ts
+
+x-watch-cities: &watch-cities
+  action: sync
+  path: ./cities
+  target: /repo/cities
 
 # web and worker start only on a migrated database, with the buckets in place.
 x-app-depends-on: &app-depends-on
@@ -121,6 +134,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      CITY: ${CITY}
       DATABASE_URL: ${DATABASE_URL:?copy .env.example to .env}
       OWNER_EMAIL: ${OWNER_EMAIL}
       OWNER_PASSWORD: ${OWNER_PASSWORD}
@@ -136,6 +150,8 @@ services:
           target: /repo/apps/web
           ignore: [node_modules/, .next/, test-results/, playwright-report/]
         - *watch-core
+        - *watch-city-config
+        - *watch-cities
         - { action: rebuild, path: ./apps/web/package.json }
         - { action: rebuild, path: ./pnpm-lock.yaml }
         - { action: rebuild, path: ./package.json }
@@ -182,6 +198,8 @@ services:
           target: /repo/apps/worker
           ignore: [node_modules/, dist/]
         - *watch-core
+        - *watch-city-config
+        - *watch-cities
         - { action: rebuild, path: ./apps/worker/package.json }
         - { action: rebuild, path: ./pnpm-lock.yaml }
         - { action: rebuild, path: ./package.json }

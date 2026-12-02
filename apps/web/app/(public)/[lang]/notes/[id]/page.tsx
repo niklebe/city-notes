@@ -141,7 +141,7 @@ async function Detail({ params }: Props) {
           <section className={s.attributes} aria-label={t.note.attributes}>
             {attributes.map((a) => (
               <span key={a.id} className={s.tag}>
-                {a[lang]}
+                {a.labels[lang]}
               </span>
             ))}
           </section>

@@ -1,12 +1,13 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
-import { PRODUCT_NAME } from '@city-notes/core';
+// @feature City Configuration (city-configuration)
 import {
   createAnthropicClient,
   createHaikuTriage,
   createSonnetJudge,
 } from '@city-notes/core/analysis/anthropic';
+import { resolveCity } from '@city-notes/core/city';
 import { createJevTriage } from '@city-notes/core/analysis/jev';
 import { createDb } from '@city-notes/core/db';
 import { createGeocoder } from '@city-notes/core/geocoder';
@@ -20,6 +21,7 @@ import { Redis } from 'ioredis';
 import { startHealthServer } from './health';
 
 const env = parseEnv(workerEnvSchema);
+const city = resolveCity(env.CITY);
 const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 const { db, pool } = createDb(env.DATABASE_URL, { max: env.WORKER_CONCURRENCY + 3 });
 const queue = createAnalysisQueue(redis);
@@ -71,7 +73,7 @@ await scheduleSweep(queue);
 const health = startHealthServer(env.HEALTH_PORT, { redis, pool });
 
 console.log(
-  `${PRODUCT_NAME} worker started (concurrency ${env.WORKER_CONCURRENCY}, health :${env.HEALTH_PORT})`,
+  `${city.siteName} worker started (concurrency ${env.WORKER_CONCURRENCY}, health :${env.HEALTH_PORT})`,
 );
 
 async function shutdown(signal: string) {

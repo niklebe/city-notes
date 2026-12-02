@@ -3,9 +3,11 @@
 // @feature Feedback Board (feedback-board)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
+// @feature City Configuration (city-configuration)
 // Environment schemas. Each process validates its own set at startup and exits on the first
 // missing or malformed variable, so a misconfigured deploy never becomes healthy.
 import { z } from 'zod';
+import { cityIds } from './city';
 
 const url = z.url();
 const secret = (min = 32) => z.string().min(min, `must be at least ${min} characters`);
@@ -15,6 +17,12 @@ const prob = (def: number) => z.coerce.number().min(0).max(1).default(def);
 /** Shared by web and worker. */
 export const commonEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  /** The City Entry of cities.config.ts this deployment serves. Never assumed. */
+  CITY: z
+    .string({ error: `is required; known cities: ${cityIds().join(', ')}` })
+    .refine((id) => cityIds().includes(id), {
+      error: `unknown city; known cities: ${cityIds().join(', ')}`,
+    }),
   DATABASE_URL: url,
   REDIS_URL: url,
   S3_ENDPOINT: url,
