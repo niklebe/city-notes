@@ -7,6 +7,7 @@ A public, comedic gallery of everyday infrastructure problems in Athens city cen
 ## Stack
 Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.md`.
 - **Repo**: one pnpm workspace: `apps/web`, `apps/worker`, `packages/core` (ADR 0001)
+- **Local**: `docker compose up --watch` runs the whole system from `compose.yaml`, configured only by the root `.env` (copy `.env.example`); a new variable goes into the env schema, its compose service and `.env.example` (ADR 0013)
 - **Web**: Next.js PWA (Owner capture and review, public wall/map, feedback board), self-hosted on one Coolify server behind a Cloudflare Tunnel (ADR 0001)
 - **Worker**: BullMQ on Redis (AOF, `noeviction`); staged jobs `ingest → triage → judge → settle`; Postgres status is the truth (ADR 0003)
 - **Database**: Postgres + PostGIS via Drizzle ORM, single system of record (ADR 0002); append-only Triage/Judgement plus Override columns (ADR 0004)
@@ -48,6 +49,7 @@ A decision that outlives one change also gets an ADR in `docs/adr/` (short, numb
 ## Git workflow
 - Commit directly to `main`: OpenSpec planning, implementation and archives alike. Don't open pull requests unless asked.
 - Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> main`), never in the main checkout, because other sessions may be working there at the same time. Merge it back into `main` locally and remove the worktree afterwards.
+- To run the app from a worktree, or beside another session, start [a second stack](docs/development.md#a-second-stack) (own `.env`, project name and ports) and remove it with `down -v` afterwards. Never stop a stack you did not start.
 
 ## Finishing a task
 Always, without waiting to be asked:

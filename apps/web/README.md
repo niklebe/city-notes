@@ -85,7 +85,7 @@ instrumentation.ts   validates the environment when the server starts
 
 ## Configuration
 
-Validated against `webEnvSchema` in [`packages/core/src/env.ts`](../../packages/core/src/env.ts) when the server starts ([`instrumentation.ts`](instrumentation.ts)), and read only on the server through `serverEnv()` in [`lib/env.ts`](lib/env.ts). In development Next.js reads them from `apps/web/.env.local` (copy the root `.env`, see [docs/development.md](../../docs/development.md#3-environment)). Production values and rotation: [docs/operations.md](../../docs/operations.md#secrets).
+Validated against `webEnvSchema` in [`packages/core/src/env.ts`](../../packages/core/src/env.ts) when the server starts ([`instrumentation.ts`](instrumentation.ts)), and read only on the server through `serverEnv()` in [`lib/env.ts`](lib/env.ts). In development compose passes them to the `web` service from the root `.env`; there is no env file in this directory (see [docs/development.md](../../docs/development.md#3-environment)). Production values and rotation: [docs/operations.md](../../docs/operations.md#secrets).
 
 | Variable | Required | Default |
 |---|---|---|
@@ -106,11 +106,10 @@ The code reads the `NEXT_PUBLIC_*` values only on the server, through `serverEnv
 
 ## Commands
 
-Run from the repo root.
+Run from the repo root. To run the app, start the whole stack: `docker compose up --watch` ([docs/development.md](../../docs/development.md#1-start)); its `web` service runs `pnpm --filter @ra/web dev` (`next dev`) on http://localhost:3000. The rest run on your machine.
 
 | Command | What it does |
 |---|---|
-| `pnpm --filter @ra/web dev` | `next dev` on http://localhost:3000 |
 | `pnpm --filter @ra/web build` | `next build`, standalone output in `.next/standalone` (what the Docker image runs) |
 | `pnpm --filter @ra/web start` | `next start` on a build |
 | `pnpm --filter @ra/web typecheck` | `next typegen`, then `tsc --noEmit` |
@@ -128,4 +127,4 @@ Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm tes
 - **maptoolkit.org**, loaded by the browser, not the server.
 - The **worker** does the Analysis and calls back to `/api/internal/revalidate`.
 
-The Docker image is the `web` target of the root [`Dockerfile`](../../Dockerfile).
+The production image is the `web` target of the root [`Dockerfile`](../../Dockerfile), which Coolify builds; the same file's `dev` target is what the local stack runs. `next build` needs no runtime variables.

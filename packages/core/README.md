@@ -35,7 +35,8 @@ src/
   geo.ts              the Athens bounding area
   places-seed.ts      upsert District and Neighbourhood polygons
   health.ts           Redis PING + Postgres SELECT 1
-  testing/            Testcontainers helpers for the integration tests
+  testing/            Testcontainers helpers for the integration tests; env-file.ts (the root env file
+                      for tools on the host); compose.test.ts (compose, .env.example and schemas agree)
 drizzle/              generated SQL migrations and drizzle-kit metadata
 seed/athens/          City of Athens District and Neighbourhood GeoJSON (CC BY 3.0 GR, "Δήμος Αθηναίων")
 scripts/              run-sample.ts, record-fixtures.ts (call real models, cost money)
@@ -63,14 +64,14 @@ The schema is in `src/db/schema.ts` (Postgres + PostGIS, ADR 0002). Migrations a
 |---|---|
 | Generate a migration after editing `schema.ts` | `pnpm --filter @ra/core db:generate` |
 | Write a custom migration (views, triggers, extensions) | `pnpm --filter @ra/core exec drizzle-kit generate --custom --name <name>` |
-| Build the migrator | `pnpm --filter @ra/core build` |
-| Apply migrations and seed places | `DATABASE_URL=postgres://ra:ra@localhost:5432/ra pnpm --filter @ra/core exec node dist/migrate.js` |
+| Apply migrations and seed places (local stack) | `docker compose up migrate` (every start does this too) |
+| Build the bundled migrator for the production images | `pnpm --filter @ra/core build` |
 
-Review each generated SQL file before committing it. Then apply it locally with the migrator.
+Review each generated SQL file before committing it, then apply it locally. The local `migrate` service runs `src/db/migrate-cli.ts` from source with `tsx`.
 
 ## Build output
 
-`pnpm --filter @ra/core build` runs `tsup` and writes one file, `dist/migrate.js`: the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. Both Docker images copy it, together with `drizzle/` and `seed/`, and run it in their entrypoints before the app starts. It reads:
+`pnpm --filter @ra/core build` runs `tsup` and writes one file, `dist/migrate.js`: the migrator with every dependency inlined, so it runs with plain `node` and no `node_modules`. The `web` and `worker` production images (targets of the root [`Dockerfile`](../../Dockerfile)) copy it, together with `drizzle/` and `seed/`, and run it in their entrypoints before the app starts. It reads:
 
 | Variable | Default | |
 |---|---|---|

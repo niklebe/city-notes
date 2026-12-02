@@ -43,22 +43,22 @@ Validated at startup against `workerEnvSchema` in [`packages/core/src/env.ts`](.
 | `HEALTH_PORT` | no | `8081` |
 | `NODE_ENV` | no | `development` |
 
-The worker loads no env file. Export the variables into its shell, for example `set -a; . ./.env; set +a` from the repo root.
+The worker loads no env file. Locally, compose passes the variables to the `worker` service from the root `.env` ([docs/development.md](../../docs/development.md#3-environment)).
 
 ## Commands
 
-Run from the repo root.
+Run from the repo root. To run the worker, start the whole stack: `docker compose up --watch`. Its `worker` service validates the environment, then runs `tsx watch src/main.ts`, which restarts on changes; its log is `docker compose logs -f worker`.
 
 | Command | What it does |
 |---|---|
-| `pnpm --filter @ra/worker dev` | `tsx watch src/main.ts`: runs from source and restarts on changes |
+| `pnpm --filter @ra/worker dev` | `tsx watch src/main.ts` (what the compose service runs; it needs the variables in its environment) |
 | `pnpm --filter @ra/worker build` | `tsup`: bundles `src/` and the workspace `@ra/core` into `dist/main.js`; npm dependencies stay external |
 | `pnpm --filter @ra/worker start` | `node dist/main.js` |
 | `pnpm --filter @ra/worker typecheck` / `lint` | `tsc` / ESLint |
 
 On SIGTERM or SIGINT it stops the health server, lets active jobs finish, then closes the queue, the pool and Redis.
 
-The worker does not migrate the database; in development run the migrator first ([docs/development.md](../../docs/development.md#4-migrate-and-seed-the-database)). In production the image's entrypoint runs it before starting `dist/main.js`.
+The worker does not migrate the database; locally the stack's `migrate` service does it before the worker starts ([docs/development.md](../../docs/development.md#database-migrations)). In production the image's entrypoint runs the migrator before starting `dist/main.js`.
 
 ## Dependencies
 
@@ -66,4 +66,4 @@ The worker does not migrate the database; in development run the migrator first 
 - **Jev** through the thejevai.com gateway, and the **Claude API** for Haiku and Sonnet.
 - **web**, for cache revalidation after `settle`. If web cannot be reached, the City Note's new status is already saved; the job logs a failure, its retry finds the City Note settled and stops, and the cached pages catch up when they expire a few minutes later.
 
-The Docker image is the `worker` target of the root [`Dockerfile`](../../Dockerfile), built with `pnpm deploy --prod` so it carries only production dependencies.
+The production image is the `worker` target of the root [`Dockerfile`](../../Dockerfile), which Coolify builds, with `pnpm deploy --prod` so it carries only production dependencies; the same file's `dev` target is what the local stack runs.

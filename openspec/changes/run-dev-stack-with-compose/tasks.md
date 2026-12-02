@@ -26,14 +26,14 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 Rewrite the setup parts of `docs/development.md` (one command, the single env file, migrations after `db:generate`, logs and per-service restart, a second stack, host-only checks, migrating an old checkout, troubleshooting) and the README quickstart, layout and deployment notes; verify every command as written from a fresh clone
-- [ ] 5.2 Update `docs/architecture.md`, `docs/operations.md` (secrets table covers the new `.env.example`, local-only variables marked), the three directory READMEs including what the root `Dockerfile` is for, and the workflow note in `CLAUDE.md`; verify `grep -rn "compose.dev\|env.local\|set -a" --exclude-dir={node_modules,.next,graphify-out,archive,vendor} .` finds only intended migration notes and relative links resolve
-- [ ] 5.3 Write `docs/adr/0013-compose-dev-stack-with-one-env-file.md` (design D2, D3, D6); verify links resolve. No new `GLOSSARY.md` term is expected
+- [x] 5.1 Rewrite the setup parts of `docs/development.md` (one command, the single env file, migrations after `db:generate`, logs and per-service restart, a second stack, host-only checks, migrating an old checkout, troubleshooting) and the README quickstart, layout and deployment notes; verify every command as written from a fresh clone
+- [x] 5.2 Update `docs/architecture.md`, `docs/operations.md` (secrets table covers the new `.env.example`, local-only variables marked), the three directory READMEs including what the root `Dockerfile` is for, and the workflow note in `CLAUDE.md`; verify `grep -rn "compose.dev\|env.local\|set -a" --exclude-dir={node_modules,.next,graphify-out,archive,vendor} .` finds only intended migration notes and relative links resolve
+- [x] 5.3 Write `docs/adr/0013-compose-dev-stack-with-one-env-file.md` (design D2, D3, D6); verify links resolve. No new `GLOSSARY.md` term is expected
 
 ## 6. Integration checks
 
-- [ ] 6.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test` and `pnpm test:integration` and verify they pass
-- [ ] 6.2 Check the `@feature Platform Infrastructure (platform-infrastructure)` tag on every code file touched, run `graphify update .`, and verify `openspec validate run-dev-stack-with-compose --strict` passes
+- [x] 6.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test` and `pnpm test:integration` and verify they pass
+- [x] 6.2 Check the `@feature Platform Infrastructure (platform-infrastructure)` tag on every code file touched, run `graphify update .`, and verify `openspec validate run-dev-stack-with-compose --strict` passes
 
 ## Workflow follow-up
 

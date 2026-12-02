@@ -53,6 +53,8 @@ Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open i
 | Redis | `redis:7.4` | The `analysis` queue, the daily L2 call counter, rate-limit windows |
 | Object Storage | Hetzner, `fsn1` | Originals, WebP variants and analysis JPEGs in `ra-photos`; database dumps in `ra-backups` |
 
+**Locally**, [`compose.yaml`](../compose.yaml) runs the same shape on one machine: Postgres, Redis, an S3 stand-in, a one-shot `migrate` service, `web` and `worker` from source (the `dev` target of the [`Dockerfile`](../Dockerfile)) and the queue dashboard, all configured by the root `.env` ([ADR 0013](adr/0013-compose-dev-stack-with-one-env-file.md), [development.md](development.md#2-the-local-stack)). Production does not use it: Coolify builds the `web`, `queues` and `worker` targets and holds each app's variables.
+
 ## Packages
 
 The repo is one pnpm workspace ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)).

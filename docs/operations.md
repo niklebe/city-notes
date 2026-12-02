@@ -42,7 +42,7 @@ Not yet carried out: the live deploy belongs to a later go-live change. This is 
 
 ## Secrets
 
-Every variable in `.env.example`, plus the queue dashboard's two credentials. Production values live only in Coolify's environment settings for each app (mark secret ones as **Secret** so they are hidden in logs and the UI); never in git.
+Every variable in `.env.example`. Production values live only in Coolify's environment settings for each app (mark secret ones as **Secret** so they are hidden in logs and the UI); never in git. The root `.env` and `compose.yaml` are for local development only. Rows marked _local only_ are never set in Coolify.
 
 | Variable | App | What it is | How to rotate |
 |---|---|---|---|
@@ -63,6 +63,8 @@ Every variable in `.env.example`, plus the queue dashboard's two credentials. Pr
 | `JEV_API_KEY`, `JEV_BASE_URL`, `L1_MODEL` | worker | thejevai.com gateway key now (`typesafe/jev-1.14`); TypeSafe direct later (`https://api.typesafe.ai/v1/systemone`, `jev-1.14.0`) | New key at the provider, update, redeploy |
 | `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY` | worker | Model ids and tuning | Not secret |
 | `WEB_INTERNAL_URL`, `HEALTH_PORT` | worker | Internal web URL, health port (8081) | Not secret |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | _local only_ | What the local Postgres container is created with; must agree with the local `DATABASE_URL` | Throwaway; applied only to an empty volume |
+| `DEV_WEB_PORT`, `DEV_POSTGRES_PORT`, `DEV_REDIS_PORT`, `DEV_S3_PORT`, `DEV_WORKER_PORT`, `DEV_QUEUES_PORT` | _local only_ | Ports the local stack publishes | Not secret |
 
 Generate long random values with `openssl rand -base64 48`.
 
@@ -92,6 +94,7 @@ What is lost when the server dies: nothing that is not in the buckets. Photos an
 | Date | Where | Source → target | Result |
 |---|---|---|---|
 | 2026-12-02 | Local compose stack (Versity S3 gateway as the bucket) | `ra` → `ra_restore_check` | OK: all 8 tables match (city_note 1, district 7, neighbourhood 142, `__drizzle_migrations` 3, others 0) |
+| 2026-12-02 | `compose.yaml` stack as a second project (own ports) | `ra` → `ra_restore_check` | OK: all 9 tables match (category_name 22, district 7, neighbourhood 142, `__drizzle_migrations` 5, others 0) |
 
 ## Owner device tests
 
@@ -118,7 +121,7 @@ This gallery/files path is also the way to capture from a desktop browser: the c
 
 ## Pipeline cost and disagreement
 
-Re-run with real captures once they exist: `pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> --json out.json` (needs the dev stack and the keys in `.env`; each photo becomes a City Note in the dev database, visible in the review queue).
+Re-run with real captures once they exist: `pnpm --filter @ra/core exec tsx scripts/run-sample.ts <photo-dir> --json out.json` (needs the compose stack and real keys in `.env`; each photo becomes a City Note in the local database, visible in the review queue).
 
 ### Run 1: 2026-12-02, 20 stock photos
 
