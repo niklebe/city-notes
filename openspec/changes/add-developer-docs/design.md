@@ -26,7 +26,9 @@ See proposal.md for motivation. Facts that shape the documents:
 
 ## Decisions
 
-**Plain Markdown in the repo, three documents plus the existing runbook.** `README.md` is the entry point, `docs/development.md` the day-to-day guide, `docs/architecture.md` the explanation, `docs/operations.md` the runbook. Alternatives: one long README (hard to scan, mixes audiences); a docs site (a build and a dependency for a one-person project).
+**Plain Markdown in the repo: three project-wide documents, three directory READMEs and the existing runbook.** `README.md` is the entry point, `docs/development.md` the day-to-day guide, `docs/architecture.md` the explanation, `docs/operations.md` the runbook. `apps/web`, `apps/worker` and `packages/core` each get a README; `docker/` and `scripts/` are neither services nor packages and get none, and Postgres, Redis and S3 have no directory, so the root README covers them. Alternatives: one long README (hard to scan, mixes audiences); a docs site (a build and a dependency for a one-person project).
+
+**A directory README holds only what is specific to that directory:** its role, layout, scripts, the configuration it reads and what it depends on. Cross-repo setup stays in `docs/development.md`, system-wide flow in `docs/architecture.md`, deployment in the root README and the runbook; the directory READMEs link to them. Alternative: self-contained READMEs that repeat setup and flow, rejected because three more copies would drift.
 
 **Deployment is split by depth.** The README gives the deployment instructions a developer needs to understand and plan a deploy: prerequisites, what runs where, the ordered steps across Hetzner, Coolify and Cloudflare, and how to verify. Exact settings, the secrets table, backups and restore stay only in `docs/operations.md`, which the README links per step. Alternative: move the whole runbook into the README, rejected because it would bury the summary and break existing references to `docs/operations.md`. Copying it in full was rejected because the copies would drift.
 
