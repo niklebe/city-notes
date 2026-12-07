@@ -1,5 +1,5 @@
 /* @feature Map And List Browsing (browse-map-and-list) */
-/* Map frame, logo, status and the marker preview card. Utopia scales only (ADR 0010). */
+/* Map frame, logo, status, Pinned Photos and the marker preview card. Utopia scales only (ADR 0010). */
 .map {
   position: relative;
   width: 100%;
@@ -8,6 +8,106 @@
   overflow: hidden;
   border-radius: var(--radius-m);
   background: var(--color-border);
+  /* Pinned Photos size themselves from the map's width (cqi), so a phone gets smaller ones. */
+  container-type: inline-size;
+}
+/* The preview card opens above the Pinned Photos. */
+.map :global(.maplibregl-popup) {
+  z-index: 3;
+}
+
+/* Pinned Photo: an instant-print card hung by a pushpin. The pin is the marker's origin. */
+.photoSize {
+  width: clamp(var(--space-2xl), 18cqi, var(--space-3xl));
+}
+.photo {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: rotate(var(--tilt, 0deg));
+  /* The pushpin, in the Origin colour. */
+  --pin-size: var(--space-xs);
+}
+.photo[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.photo::after {
+  content: '';
+  position: absolute;
+  left: var(--pin-x);
+  top: var(--pin-y);
+  width: var(--pin-size);
+  height: var(--pin-size);
+  margin: calc(var(--pin-size) / -2) 0 0 calc(var(--pin-size) / -2);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.75), transparent 45%), var(--pin-color);
+  box-shadow: 0 var(--space-3xs) var(--space-3xs) rgb(0 0 0 / 0.4);
+}
+.photo:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--space-3xs);
+}
+/* The frame stays off-white in both themes, like real paper. */
+.photoFrame {
+  display: block;
+  padding: var(--space-3xs) var(--space-3xs) var(--space-xs);
+  background: #fbfaf6;
+  border-radius: calc(var(--space-3xs) / 2);
+  box-shadow:
+    0 var(--space-3xs) var(--space-2xs) rgb(0 0 0 / 0.35),
+    0 0 var(--space-3xs) rgb(0 0 0 / 0.2);
+}
+.photoImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #dcdad3;
+}
+/* Measured once to learn the card's real size, so CSS stays the only source of sizes. */
+.photoProbe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo {
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+  .photo[data-shown='true'] {
+    animation: pin-drop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  }
+  .photo[data-shown='true']:hover,
+  .photo[data-shown='true']:focus-visible {
+    transform: rotate(var(--tilt, 0deg)) translateY(calc(var(--space-3xs) * -1)) scale(1.06);
+  }
+}
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--space-s) * -1)) rotate(var(--tilt, 0deg)) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--tilt, 0deg));
+  }
 }
 
 /* The logo must stay visible at 24px minimum height (maptoolkit attribution rules). */

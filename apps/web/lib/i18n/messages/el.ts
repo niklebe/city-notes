@@ -77,6 +77,10 @@ export const el = (copy: SiteCopy): Messages => ({
     close: 'Κλείσιμο',
     legend: 'Προέλευση',
     otherOrigin: 'Άλλο',
+    pinnedPhoto: (category: string) =>
+      category
+        ? `Φωτογραφία καταγραφής: ${category}. Άνοιγμα της κάρτας της`
+        : 'Φωτογραφία καταγραφής. Άνοιγμα της κάρτας της',
   },
   feedback: {
     heading: 'Πρότεινε κάτι',

@@ -6,7 +6,14 @@ import s from './map.module.css';
 
 export function MapLogo() {
   return (
-    <a className={s.logo} href="https://www.maptoolkit.org/" target="_blank" rel="noopener">
+    // data-keepout: Pinned Photos never cover the logo.
+    <a
+      className={s.logo}
+      href="https://www.maptoolkit.org/"
+      target="_blank"
+      rel="noopener"
+      data-keepout
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- third-party logo, served by Maptoolkit */}
       <img src="https://www.maptoolkit.org/assets/maptoolkit-attribution.png" alt="Maptoolkit" />
     </a>

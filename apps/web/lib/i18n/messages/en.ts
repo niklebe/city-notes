@@ -76,6 +76,11 @@ export const en = (copy: SiteCopy) => ({
     close: 'Close',
     legend: 'Origin',
     otherOrigin: 'Other',
+    /** Accessible name of a Pinned Photo; `category` is empty while the City Note has none. */
+    pinnedPhoto: (category: string) =>
+      category
+        ? `Photo of a City Note: ${category}. Open its card`
+        : 'Photo of a City Note. Open its card',
   },
   feedback: {
     heading: 'Suggest a feature',
