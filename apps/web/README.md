@@ -75,6 +75,7 @@ lib/
   image-route.ts     /img variant lookup and streaming
   places.ts          place names and the street address as shown
   map-style.ts       MapLibre layers for City Notes (clusters, colours)
+  pinned-photos.ts   which City Notes get a Pinned Photo and where (pure, tested)
   maplibre-worker.ts MapLibre worker URL for the bundler
   capture/           photo downscaling, location, the IndexedDB outbox
   i18n/              locales, the message catalogues per language (owner.ts: the Owner screens'),
@@ -88,7 +89,7 @@ instrumentation.ts   validates the environment when the server starts
 
 **Design.** All layout and type use the Utopia fluid scales in `app/styles/utopia.css` (custom properties such as `--step-1`, `--space-m`), and interactive components use Radix Primitives ([ADR 0010](../../docs/adr/0010-utopia-fluid-design-with-radix-primitives.md)). Styles are CSS Modules next to their component.
 
-**Map.** MapLibre GL through react-map-gl, basemap from maptoolkit.org behind a configurable style URL ([ADR 0008](../../docs/adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)). City Notes are drawn as layers, not DOM markers. maptoolkit's attribution must stay visible.
+**Map.** MapLibre GL through react-map-gl, basemap from maptoolkit.org behind a configurable style URL ([ADR 0008](../../docs/adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)). City Notes are drawn as layers, not DOM markers, except for at most 12 Pinned Photos chosen when the map comes to rest ([ADR 0019](../../docs/adr/0019-a-few-html-markers-for-pinned-photos.md)). maptoolkit's attribution must stay visible, and no Pinned Photo covers it.
 
 ## Configuration
 

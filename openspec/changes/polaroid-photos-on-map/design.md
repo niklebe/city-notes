@@ -51,3 +51,15 @@ The marker click stops propagation so the map does not also handle it, then call
 ## Migration Plan
 
 Web-only; ships with a normal deploy and rolls back by reverting the commit.
+
+## As built
+
+Where the build differs from, or settles, the decisions above (checked on a phone-width and a wide map, light and dark, with a test photo; no constants needed tuning):
+
+- **Cluster placement (D3).** The card's bottom edge ends `0.5 × radius + 0.08 × card width` above the cluster's centre, and only the circle's middle (`0.5 × radius`, where the count is) must stay clear. The pushpin is at the card's top, so it lies above the circle, not on it; the preview card opens there.
+- **Bare views are accepted (D2).** In a view with a few single markers among many clusters and dots (2,000 City Notes at the opening zoom), no card may cover more than one other dot, so often none is shown, and no cluster photo is added while a single marker is in view. The end-to-end test asserts the cap (at most 12 requests), not a minimum.
+- **Shared sizes.** `clusterDrawnRadius` in `lib/map-style.ts` builds both the cluster layer's radius expression and the photo placement's obstacles from one table. Dots are treated as 8 px circles.
+- **Keep-outs (D2).** Measured from `.maplibregl-ctrl` (zoom control, attribution) and any element marked `data-keepout` (the Maptoolkit logo, the status line), padded by the photo gap.
+- **Hiding while moving (D2).** Photos hide from `zoomstart` and come back at the next idle; a pan alone keeps them, moving with the map.
+- **Click (D6).** The marker's `onClick` (react-map-gl) stops the original event, so the map does not also zoom into a cluster under the photo.
+- **Tests.** MapLibre draws 512 px tiles, so at zoom 13.2 a degree of longitude is about 13,400 px. From 60rem wide the map sits beside the wall, so the wide-screen tests have no Map switch to press.

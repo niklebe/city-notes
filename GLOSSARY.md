@@ -140,6 +140,10 @@ _Avoid_: Feed, gallery, grid, list, timeline
 The shared set of narrowing choices (Category, Origin, Severity, Ridiculousness, Attributes, Captured-at range, place (any Municipality, District, Quarter or Neighbourhood), search text, and the map area when "only this area" is on). They are encoded in the URL and apply to the Wall and the map alike.
 _Avoid_: Facets, query, search (search is one of the Filters)
 
+**Pinned Photo**:
+A City Note's photo on the map in a tilted white instant-print frame, held by a pushpin in the City Note's Origin colour. A few City Notes get one in place of their dot, first in the Wall's default order, and when the view holds only clusters, the best City Note of up to three clusters gets one above its circle. It never overlaps another, a cluster's count or the map controls, and tapping it opens the same preview card as a marker.
+_Avoid_: Photo marker, thumbnail pin, polaroid (the look, not the term)
+
 ### Feedback board
 
 **Suggestion**:

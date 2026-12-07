@@ -231,11 +231,14 @@ const allBoxes = async (l: Locator) => {
   for (const one of await l.all()) out.push(await boxOf(one));
   return out;
 };
-/** Photo requests, to see how many a view asks for. */
-const trackPhotoRequests = (page: Page) => {
+/**
+ * Requests for the photos of the given City Notes, to see how many a view asks for. Others (the
+ * wall beside the map on a wide screen shows whatever the database holds) are not counted.
+ */
+const trackPhotoRequests = (page: Page, ids: string[]) => {
   const urls: string[] = [];
   page.on('request', (r) => {
-    if (r.url().includes('/img/')) urls.push(r.url());
+    if (ids.some((id) => r.url().includes(`/img/${id}/`))) urls.push(r.url());
   });
   return urls;
 };
@@ -387,7 +390,7 @@ test.describe('Pinned Photos', () => {
   });
 
   test('a photo that cannot load leaves the dot and no empty frame', async ({ page }) => {
-    const urls = trackPhotoRequests(page);
+    const urls = trackPhotoRequests(page, [uuid(900)]);
     await stubMap(page, [{ id: uuid(900), lon: CENTRE[0], lat: CENTRE[1] }], {
       images: 'missing',
     });
@@ -462,7 +465,6 @@ test.describe('Pinned Photos', () => {
     });
 
     test('2,000 City Notes ask for at most 12 photos and settle', async ({ page }) => {
-      const urls = trackPhotoRequests(page);
       let seed = 11;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const pts = Array.from({ length: 2000 }, (_, i) => ({
@@ -470,11 +472,15 @@ test.describe('Pinned Photos', () => {
         lon: 23.7 + rnd() * 0.07,
         lat: 37.95 + rnd() * 0.06,
       }));
+      const urls = trackPhotoRequests(
+        page,
+        pts.map((p) => p.id),
+      );
       const errors = await stubMap(page, pts);
       const map = await openMap(page);
       // Mostly clusters with a few markers among other dots: few or no photos, never more than 12.
       await page.waitForTimeout(1500);
-      expect(new Set(urls).size).toBeLessThanOrEqual(12);
+      expect(new Set(urls).size, urls.join('\n')).toBeLessThanOrEqual(12);
       // No repaint loop: nothing more is asked for once at rest.
       const settled = urls.length;
       await page.waitForTimeout(1000);
