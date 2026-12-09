@@ -1,5 +1,6 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
+// @feature Owner Dashboard (owner-dashboard)
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
@@ -8,7 +9,7 @@
 // private). The capture outbox lives in IndexedDB and does not depend on this worker.
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
 import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist, StaleWhileRevalidate } from 'serwist';
-import { ownerPagePath } from '../lib/cache-headers';
+import { ownerPagePath, startPath } from '../lib/cache-headers';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -20,6 +21,7 @@ declare const self: ServiceWorkerGlobalScope;
 declare const __SITE_LANGUAGES__: string[];
 
 const OWNER_PAGE_PATH = ownerPagePath(__SITE_LANGUAGES__);
+const START_PATH = startPath(__SITE_LANGUAGES__);
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
@@ -32,6 +34,7 @@ const serwist = new Serwist({
         sameOrigin &&
         (url.pathname.startsWith('/api/') ||
           OWNER_PAGE_PATH.test(url.pathname) ||
+          START_PATH.test(url.pathname) ||
           url.pathname.startsWith('/img/')),
       handler: new NetworkOnly(),
     },

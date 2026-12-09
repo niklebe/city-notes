@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature City Note Capture (city-note-capture)
 // @feature City Configuration (city-configuration)
 import type { MetadataRoute } from 'next';
@@ -8,7 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: city.siteName,
     short_name: city.shortName,
     description: city.text.tagline[city.defaultLanguage],
-    start_url: '/owner/capture',
+    // Sends the Owner to the dashboard and everyone else to the wall.
+    start_url: '/start',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',

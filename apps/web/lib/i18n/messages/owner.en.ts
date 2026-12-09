@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Capture (city-note-capture)
@@ -32,11 +33,27 @@ export const ownerEn = (copy: SiteCopy) => ({
     throttled: (minutes: number) => `Too many attempts. Try again in ${minutes} min.`,
     failed: 'Sign-in failed. Please try again.',
   },
-  home: {
+  dashboard: {
     heading: 'Owner',
-    capture: 'Capture',
+    newNote: 'New City Note',
     review: 'Review queue',
     feedback: 'Feedback',
+    wall: 'Public wall',
+    map: 'Public map',
+    waiting: (n: number) => `${n} waiting`,
+    notes: 'City Notes',
+    total: 'Total',
+    hidden: 'Hidden',
+    last7: 'Last 7 days',
+    last30: 'Last 30 days',
+    perDay: 'Captured per day, last 30 days',
+    perDaySummary: (total: number) => `${total} captured in the last 30 days.`,
+    peakDay: (day: string, n: number) => `Most on ${day}: ${n}.`,
+    topCategories: 'Top Categories (published)',
+    noCategories: 'No published City Notes yet.',
+    suggestions: 'Suggestions',
+    pending: 'Awaiting moderation',
+    approved: 'Approved, by roadmap status',
   },
   capture: {
     heading: 'New City Note',

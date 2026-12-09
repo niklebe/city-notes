@@ -28,6 +28,8 @@ The Owner home (`apps/web/app/(owner)/[lang]/owner/page.tsx`) renders a heading 
 8. **Start address by session**: the manifest's `start_url` becomes `/start`. `proxy.ts` adds the locale as for any page, and a route handler at `/{code}/start` redirects (307) to `/{code}/owner` with a session, else to `/{code}`. The handler is `private, no-store`; the public cache rule under a locale excludes `start` as it excludes `owner`, and the service worker takes it network-only, so offline it falls back to the offline page. Alternatives: a manifest that varies by cookie (browsers read it once, at install); a client-side redirect from the public home (flashes the wall and adds a session request for every Viewer). Sign-in still lands on capture.
 9. **Sign-in link**: the public footer links to `/{code}/owner`, which shows the dashboard to the Owner and sends anyone else to sign-in. No prefetch.
 
+10. **Map link**: the phone's wall/map choice was component state only, so the public page now reads `?view=map` as the initial view.
+
 No new ADR: ADR 0017's remark about the start address is updated. No glossary term is added; the text uses City Note, Status, Category, Suggestion, Owner.
 
 ## Risks / Trade-offs

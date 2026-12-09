@@ -27,12 +27,13 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 |---|---|
 | `/[lang]/owner/sign-in` | Email and password; sets the session cookie |
 | `POST /api/auth/sign-in/email`, `GET /api/auth/get-session`, `POST /api/auth/sign-out` | Better Auth; no other auth endpoint is mounted |
-| `/[lang]/owner` | Links to the three screens below |
-| `/[lang]/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox. The PWA's start URL is `/owner/capture` |
+| `/[lang]/owner` | The dashboard: a New City Note button, links to the screens below and the public wall and map, and live figures of the City Notes and Suggestions ([owner-dashboard](../../openspec/specs/owner-dashboard/spec.md)) |
+| `/[lang]/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox |
 | `/[lang]/owner/review`, `/[lang]/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry |
 | `/[lang]/owner/feedback` | Moderate Suggestions |
 | `POST /api/upload` | One multipart upload per City Note from the outbox; queues `ingest` and the address lookup |
 | `PATCH /api/owner/notes/[id]/location` | Move a City Note's pin; clears the address and queues a new lookup |
+| `/[lang]/start` | The installed app's start URL is `/start`: a redirect to the dashboard for the Owner, else to the wall (never cached). The public footer's Owner sign-in link is the way in from there |
 | `/~offline` | Offline fallback page, precached by the service worker; shows the language of the address asked for, else the remembered choice, else the browser's |
 
 **Internal:**

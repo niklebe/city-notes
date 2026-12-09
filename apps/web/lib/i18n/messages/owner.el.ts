@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Capture (city-note-capture)
@@ -32,11 +33,30 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     throttled: (minutes: number) => `Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε ${minutes} λεπτά.`,
     failed: 'Η σύνδεση απέτυχε. Δοκιμάστε ξανά.',
   },
-  home: {
+  dashboard: {
     heading: 'Διαχείριση',
-    capture: 'Νέα καταγραφή',
+    newNote: 'Νέα καταγραφή',
     review: 'Ουρά ελέγχου',
     feedback: 'Προτάσεις',
+    wall: 'Δημόσιος τοίχος',
+    map: 'Δημόσιος χάρτης',
+    waiting: (n: number) => `${n} σε αναμονή`,
+    notes: 'Καταγραφές',
+    total: 'Σύνολο',
+    hidden: 'Κρυμμένες',
+    last7: 'Τελευταίες 7 ημέρες',
+    last30: 'Τελευταίες 30 ημέρες',
+    perDay: 'Καταγραφές ανά ημέρα, τελευταίες 30 ημέρες',
+    perDaySummary: (total: number) =>
+      total === 1
+        ? '1 καταγραφή τις τελευταίες 30 ημέρες.'
+        : `${total} καταγραφές τις τελευταίες 30 ημέρες.`,
+    peakDay: (day: string, n: number) => `Μέγιστο στις ${day}: ${n}.`,
+    topCategories: 'Συχνότερες κατηγορίες (δημοσιευμένες)',
+    noCategories: 'Δεν υπάρχουν ακόμα δημοσιευμένες καταγραφές.',
+    suggestions: 'Προτάσεις',
+    pending: 'Προς έγκριση',
+    approved: 'Εγκεκριμένες, ανά στάδιο',
   },
   capture: {
     heading: 'Νέα καταγραφή',

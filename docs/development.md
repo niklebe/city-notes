@@ -124,6 +124,7 @@ With placeholder model keys the worker runs and takes jobs, but every model call
 
 Open http://localhost:3000/owner/sign-in and enter `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env` (`owner@example.com` and `dev-only-owner-password` with the example file). The `migrate` service creates the account on every start and updates it when either value changes, which signs out every browser. You land on the capture screen. Owner pages are in the Site Language of their address (`/el/owner/…`, `/en/owner/…` for `athens`); an address without one, like those here, redirects by the language switch's last choice or the browser. From there:
 
+- `/owner`: the dashboard.
 - `/owner/capture`: take or pick a photo; it goes to the on-device outbox, then `POST /api/upload`, then the worker.
 - `/owner/review`: City Notes that need review, failed, or have low confidence.
 - `/owner/feedback`: moderate Suggestions.

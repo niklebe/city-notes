@@ -1,3 +1,4 @@
+/* @feature Owner Dashboard (owner-dashboard) */
 /* @feature Map And List Browsing (browse-map-and-list) */
 /* Public site frame. Sizes from the Utopia scales only (ADR 0010). */
 .body {
@@ -55,4 +56,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3xs) var(--space-m);
+}
+.footer a {
+  color: inherit;
 }

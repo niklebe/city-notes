@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
 // Home: the photo wall and the map with shared filters from the URL. The data is read at request
@@ -25,6 +26,7 @@ async function Browse({ params, searchParams }: PageProps<'/[lang]'>) {
   return (
     <BrowseView
       locale={lang}
+      initialView={sp.view === 'map' ? 'map' : 'wall'}
       filters={filters}
       order={order}
       initial={initial}

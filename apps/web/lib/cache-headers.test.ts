@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
@@ -10,6 +11,7 @@ import {
   nextHeaders,
   ownerPagePath,
   privateNoStore,
+  startPath,
 } from './cache-headers';
 
 /** Next's own matcher for `headers()` sources. */
@@ -31,6 +33,9 @@ const OWNER_PAGES = [
 
 const OWNER_AND_WRITE_PATHS = [
   '/',
+  '/start',
+  '/el/start',
+  '/en/start',
   ...OWNER_PAGES,
   '/api/owner/notes/x/override',
   '/api/upload',
@@ -63,6 +68,13 @@ describe('cache rules', () => {
     for (const path of OWNER_PAGES) expect(path).toMatch(OWNER_PAGE_PATH);
     for (const path of ['/el', '/en/feedback', '/el/ownership', '/en/notes/owner'])
       expect(path).not.toMatch(OWNER_PAGE_PATH);
+  });
+
+  it('tells the service worker which paths are the start address', () => {
+    for (const path of ['/start', '/el/start', '/en/start'])
+      expect(path).toMatch(startPath(LANGUAGES));
+    for (const path of ['/el', '/el/notes/start', '/el/started'])
+      expect(path).not.toMatch(startPath(LANGUAGES));
   });
 
   it('marks image variants immutable', () => {
