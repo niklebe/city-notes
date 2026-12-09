@@ -13,7 +13,7 @@ import { Suspense } from 'react';
 import { ownerDashboard } from '@city-notes/core/owner-dashboard';
 import { city } from '@/lib/city';
 import { database } from '@/lib/db';
-import { messages } from '@/lib/i18n';
+import { intlLocale, messages } from '@/lib/i18n';
 import { toLocale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 import { requireOwnerPage } from '@/lib/owner';
@@ -40,9 +40,13 @@ async function Dashboard({ params }: Pick<PageProps<'/[lang]/owner'>, 'params'>)
   const t = owner.dashboard;
   const label = reviewLabels(locale);
   const roadmap = messages(locale).feedback.roadmap;
-  const number = new Intl.NumberFormat(locale);
+  const number = new Intl.NumberFormat(intlLocale(locale));
   // The days are already local to the city, so they are formatted as they are.
-  const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const date = new Intl.DateTimeFormat(intlLocale(locale), {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
   const day = (iso: string) => date.format(new Date(`${iso}T00:00:00Z`));
   const { perDay } = d.notes;
   const peak = perDay.reduce((a, b) => (b.count > a.count ? b : a));
