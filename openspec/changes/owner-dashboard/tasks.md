@@ -18,9 +18,16 @@ Run the apply in its own worktree (`git worktree add ../city-notes-owner-dashboa
 - [ ] 3.2 Add the link list (New City Note, Review with badge, Feedback with badge, public wall, public map) in the current locale, and a CSS module with Utopia tokens for a phone-width layout. Verify: at 375px wide nothing overflows, and tapping each link opens the right page in the same locale.
 - [ ] 3.3 Add an e2e or integration check that the signed-in Owner sees the dashboard and a signed-out visitor is redirected to sign-in; extend `apps/web/lib/owner.int.test.ts` if it covers Owner pages. Verify: that test passes, and the response still carries the private cache headers.
 
-## 4. Wrap-up
+- [ ] 3.4 Add the big New City Note button at the top of the dashboard. Verify: at 375px it is the first and largest control and opens capture in the same locale.
 
-- [ ] 4.1 Run lint, type-check and the touched test files (`--maxWorkers=2`, one heavy process at a time). Verify: all pass.
-- [ ] 4.2 Check the `@feature` tags on every touched file (Owner Dashboard (owner-dashboard) on the new and rewritten ones, Owner Interface Language on the message packs). Verify: `grep -rn "@feature Owner Dashboard" .` lists them.
-- [ ] 4.3 Update `docs/architecture.md`, `apps/web/README.md` and `docs/development.md` only where they describe the Owner home; add `owner-dashboard` to any spec index. Verify: no doc still says the Owner home is only links.
-- [ ] 4.4 Run `graphify update .`. Verify: command succeeds.
+## 4. Start address and sign-in link
+
+- [ ] 4.1 Add `app/(public)/[lang]/start/route.ts`, set the manifest `start_url` to `/start`, make the address private in `cache-headers.ts` and network-only in `sw.ts`, with tests for the redirect (Owner, Viewer), the cache rules and the updated e2e specs. Verify: those tests pass.
+- [ ] 4.2 Add the Owner sign-in link to the public footer in every Site Language. Verify: it opens the sign-in page without a session and the dashboard with one.
+
+## 5. Wrap-up
+
+- [ ] 5.1 Run lint, type-check and the touched test files (`--maxWorkers=2`, one heavy process at a time). Verify: all pass.
+- [ ] 5.2 Check the `@feature` tags on every touched file (Owner Dashboard (owner-dashboard) on the new and rewritten ones, Owner Interface Language on the message packs). Verify: `grep -rn "@feature Owner Dashboard" .` lists them.
+- [ ] 5.3 Update `docs/architecture.md`, `apps/web/README.md` and `docs/development.md` where they describe the Owner home or the installed app's start address, and ADR 0017; add `owner-dashboard` to any spec index. Verify: no doc still says the Owner home is only links.
+- [ ] 5.4 Run `graphify update .`. Verify: command succeeds.
