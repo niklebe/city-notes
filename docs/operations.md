@@ -6,6 +6,21 @@ Runbook for a city-notes deployment (one city, for example Ridiculous Athens): d
 
 The deploy guide is [DEPLOYMENT.md](../DEPLOYMENT.md) at the repository root: Hetzner, Coolify, Cloudflare and GitHub setup, deploying by promoting `staging` to `main`, rolling back, and the first-time checks. Not yet carried out: the live deploy belongs to a later go-live change. This runbook keeps what the guide links to: the Owner account, secrets, backups and restore, and the device tests. Reference docs: `docs/vendor/coolify/`, `docs/vendor/cloudflare/`, `docs/vendor/hetzner-object-storage/`.
 
+## Sizing
+
+Measured 2026-12-09 for [ADR 0020](adr/0020-one-app-server-shared-with-other-projects.md): the production images (`web` for `athens`, `worker`, `queues`) built from the Dockerfile targets, run with Postgres + PostGIS, Redis and an S3 stand-in on a throwaway second stack (removed with `down -v`), `docker stats --no-stream`. Three stock photos (Wikimedia Commons potholes) were uploaded through `/api/upload` and went through the real Analysis (2 published, 1 sent to review), with `WORKER_CONCURRENCY=2`.
+
+| Service | Idle (MiB) | Peak during the uploads (MiB) |
+|---|---|---|
+| `web` | 67 | 95 |
+| `worker` | 59 | 164 |
+| `queues` | 28 | 28 |
+| Postgres + PostGIS | 43 | 58 |
+| Redis | 4 | 6 |
+| **city-notes total** | **about 200** | **about 350** |
+
+The database was almost empty, so Postgres will grow with data and shared buffers, and the `cloudflared` service (about 30 MB, estimated) and Coolify's proxy are not included. Allow about 1 GB for city-notes in production. **Choice:** the app server stays at **CX33 (4 vCPU / 8 GB)**, because the sizing question is now mostly about the Owner's other projects, not city-notes: it leaves about 6 GB for them. CX23 would also hold city-notes alone, but not with unknown other projects; go to CX43 only if city-notes plus those projects need more than about 6 GB. The Coolify server is a **CX23**. Re-measure with a real-size database after launch.
+
 ## Owner account
 
 There is one account, and only this command creates or changes it; the web app offers no sign-up and no password reset. On the server, open a shell in the running `web` container (`docker exec -it <web-container> bash`, or Coolify's Terminal with `bash`) and run:
