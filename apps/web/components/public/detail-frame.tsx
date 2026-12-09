@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Dialog } from 'radix-ui';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { messages, type Locale } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n';
 import { FrameContext, noteIdIn, usePanelTarget, WIDE } from './detail-context';
 import { useMediaQuery } from './use-prefers-dark';
 import s from './note.module.css';
@@ -26,7 +26,7 @@ export function DetailFrame(props: Props) {
 const focusHeading = (el: HTMLElement | null) =>
   el?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
 
-function Panel({ locale, id, title, children }: Props) {
+function Panel({ id, title, children }: Props) {
   const router = useRouter();
   const ref = useRef<HTMLElement>(null);
 
@@ -43,16 +43,13 @@ function Panel({ locale, id, title, children }: Props) {
   return (
     <FrameContext value="panel">
       <section ref={ref} aria-label={title} data-testid="detail-panel">
-        <button type="button" className={s.back} onClick={() => router.back()}>
-          ← {messages(locale).note.back}
-        </button>
         {children}
       </section>
     </FrameContext>
   );
 }
 
-function Modal({ locale, title, children }: Props) {
+function Modal({ title, children }: Props) {
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   return (
@@ -70,9 +67,6 @@ function Modal({ locale, title, children }: Props) {
             }}
           >
             <Dialog.Title className="visually-hidden">{title}</Dialog.Title>
-            <Dialog.Close className={s.modalClose} aria-label={messages(locale).note.close}>
-              ×
-            </Dialog.Close>
             {children}
           </Dialog.Content>
         </Dialog.Portal>

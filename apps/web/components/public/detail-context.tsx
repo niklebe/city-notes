@@ -28,7 +28,7 @@ export function DetailSlot({ detail, children }: { detail: ReactNode; children: 
   );
 }
 
-/** Same breakpoint as `.layout` in browse.module.css. */
+/** Same breakpoint as `.browse` in browse.module.css. */
 export const WIDE = '(min-width: 60rem)';
 
 const NOTE_PATH = /^\/[^/]+\/notes\/([^/]+)\/?$/;

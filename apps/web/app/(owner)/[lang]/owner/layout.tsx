@@ -2,6 +2,7 @@
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature Map And List Browsing (browse-map-and-list)
 // Root layout of the Owner's pages, under /{code}/owner for each Site Language (ADR 0017). Separate from the
 // public layout, so the Owner screens keep their own chrome.
 import type { Metadata, Viewport } from 'next';
@@ -10,6 +11,7 @@ import { LanguageBar } from '@/components/owner/language-bar';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { isLocale, LOCALES, messages } from '@/lib/i18n';
 import '../../../globals.css';
+import { THEME_COLOR } from '@/lib/theme-colors';
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -32,10 +34,7 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#efeadf' },
-    { media: '(prefers-color-scheme: dark)', color: '#17140f' },
-  ],
+  themeColor: THEME_COLOR,
   viewportFit: 'cover',
 };
 

@@ -13,8 +13,8 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | Route | What |
 |---|---|
 | `/` and any path without a locale | Redirect to a Site Language (`[lang]`) by cookie or `Accept-Language` ([`proxy.ts`](proxy.ts)) |
-| `/[lang]` | The photo wall and the map of the city, with filters (including the four place levels) and search (including streets). A selected City Note opens over it, in a panel or a phone dialog, at its own address ([ADR 0023](../../docs/adr/0023-city-note-details-open-through-intercepting-routes.md)) |
-| `/[lang]/notes/[id]` | One City Note: photo, Caption, Joke, street address and places linking to the wall, mini map, social preview metadata |
+| `/[lang]` | The photo wall and the map of the city, half the width each on wide screens, with filters (including the four place levels) and search (including streets). A selected City Note opens over it, in a panel or a phone dialog, at its own address ([ADR 0023](../../docs/adr/0023-city-note-details-open-through-intercepting-routes.md)) |
+| `/[lang]/notes/[id]` | One City Note, laid out like a post: photo, Joke, Caption, street address and places linking to the wall, mini map, social preview metadata |
 | `/[lang]/feedback` | The feedback board: approved Suggestions, votes, the Suggestion form with Turnstile |
 | `GET /api/notes` | Further wall pages for endless scroll (`?{filters}&page=N`) |
 | `GET /api/map` | The GeoJSON feed for the map |
@@ -56,7 +56,7 @@ app/
   serwist/[path]/    service worker build and route
   manifest.ts        PWA manifest
   sw.ts              service worker source
-  globals.css        base styles, colour tokens
+  globals.css        base styles, the pale colour tokens ([ADR 0024](../../docs/adr/0024-public-pages-use-the-instant-print-look.md))
   styles/utopia.css  generated fluid type and space tokens (do not edit)
 components/
   capture/           capture screen, pin map
@@ -76,6 +76,7 @@ lib/
   image-route.ts     /img variant lookup and streaming
   places.ts          place names and the street address as shown
   map-style.ts       MapLibre layers for City Notes (clusters, colours)
+  theme-colors.ts    page background for the manifest and the browser's theme colour
   pinned-photos.ts   which City Notes get a Pinned Photo and where (pure, tested)
   maplibre-worker.ts MapLibre worker URL for the bundler
   capture/           photo downscaling, location, the IndexedDB outbox

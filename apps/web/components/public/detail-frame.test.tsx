@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DetailSlot, useDetailFrame, usePanelTarget } from './detail-context';
+import { DetailControl } from './detail-control';
 import { DetailFrame } from './detail-frame';
 
 const nav = { pathname: '/en/notes/a', back: vi.fn() };
@@ -27,6 +28,7 @@ afterEach(cleanup);
 
 const Body = () => (
   <div data-frame={useDetailFrame()}>
+    <DetailControl locale="en" />
     <h1 tabIndex={-1}>Caption</h1>
   </div>
 );

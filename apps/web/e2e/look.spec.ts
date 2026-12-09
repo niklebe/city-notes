@@ -1,7 +1,8 @@
 // @feature Map And List Browsing (browse-map-and-list)
-// The instant-print look where it can be measured: steady tilt, touch targets, narrow screens and
-// how high the photos start on a phone.
-import { expect, test, type Page } from '@playwright/test';
+// The public look where it can be measured: steady tilt, touch targets, narrow screens, how high
+// the photos start on a phone, the half-and-half home page and the photo in City Note details.
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { showMap, stubMap } from './map-stub';
 import { publicSeeder } from './public-seed';
 
 const seeder = publicSeeder();
@@ -97,4 +98,96 @@ test('an unknown address and a missing City Note get the print-look not-found pa
     await page.getByRole('link', { name: 'Back to the wall' }).click();
     await expect(page).toHaveURL(/\/en$/);
   }
+});
+
+/** Every photo is a blank picture of this size. */
+const photos = (page: Page, width: number, height: number) =>
+  page.route('**/img/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"/>`,
+    }),
+  );
+
+test.describe('on a wide screen', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
+
+  test('wall and map take half each, and the map reaches the edges and stays', async ({ page }) => {
+    await stubMap(page, []);
+    await page.goto('/en');
+    const map = page.getByTestId('city-map');
+    await expect(map).toBeVisible();
+    const half = (await page.evaluate(() => document.documentElement.clientWidth)) / 2;
+    const header = (await page.getByRole('banner').boundingBox())!.height;
+    const check = async () => {
+      const box = (await map.boundingBox())!;
+      expect(box.x).toBeCloseTo(half, 0);
+      expect(box.width).toBeCloseTo(half, 0);
+      expect(box.y).toBeCloseTo(header, 0);
+      expect(box.height).toBeCloseTo(800 - header, 0);
+    };
+    await check();
+    await expect(map).toHaveCSS('border-radius', '0px');
+    for (const control of [page.getByRole('searchbox'), page.getByTestId('wall')]) {
+      const box = (await control.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(half);
+    }
+    await page.evaluate(() => window.scrollBy(0, 100));
+    await check();
+  });
+
+  test('the photo reaches both sides of the details panel', async ({ page }) => {
+    await stubMap(page, []);
+    await photos(page, 300, 400);
+    await page.goto('/en');
+    await page.locator(`[data-note-id="${id}"] a`).click();
+    const panel = page.getByTestId('detail-panel');
+    const frame = (await panel.boundingBox())!;
+    const half = (await page.evaluate(() => document.documentElement.clientWidth)) / 2;
+    expect(frame.width).toBeCloseTo(half, 0);
+    const photo = (await panel.locator('img').first().boundingBox())!;
+    expect(photo.x).toBeCloseTo(frame.x, 0);
+    expect(photo.width).toBeCloseTo(frame.width, 0);
+  });
+});
+
+for (const [shape, width, height, ratio] of [
+  ['a tall photo is cropped to 4:5', 300, 400, 5 / 4],
+  ['a landscape photo is shown whole', 400, 300, 3 / 4],
+] as const) {
+  test(`across the details, ${shape}`, async ({ page }) => {
+    await stubMap(page, []);
+    await photos(page, width, height);
+    const check = async (article: Locator) => {
+      const outer = (await article.boundingBox())!;
+      const img = article.locator('img').first();
+      await expect
+        .poll(async () => {
+          const box = (await img.boundingBox())!;
+          return Math.abs(box.height - box.width * ratio);
+        })
+        .toBeLessThanOrEqual(1);
+      const box = (await img.boundingBox())!;
+      expect(box.x).toBeCloseTo(outer.x, 0);
+      expect(box.width).toBeCloseTo(outer.width, 0);
+    };
+    await page.goto(`/en/notes/${id}`);
+    await check(page.getByRole('main').getByRole('article'));
+    await page.goto('/en');
+    await page.locator(`[data-note-id="${id}"] a`).click();
+    const modal = page.getByTestId('detail-modal');
+    await check(modal.getByRole('article'));
+  });
+}
+
+test('a phone switches between the wall and the map with "only this area"', async ({ page }) => {
+  await stubMap(page, []);
+  await page.goto('/en');
+  const area = page.getByRole('checkbox', { name: 'Only this area' });
+  await expect(page.getByTestId('wall')).toBeVisible();
+  await expect(area).toHaveCount(0);
+  await showMap(page);
+  await expect(page.getByTestId('city-map')).toBeVisible();
+  await expect(page.getByTestId('wall')).toBeHidden();
+  await expect(area).toBeVisible();
 });

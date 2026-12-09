@@ -10,9 +10,9 @@
   --color-muted: var(--color-ink-muted);
   --color-border: var(--color-paper-border);
   --color-accent: var(--color-ink-accent);
-  --color-accent-contrast: #ffffff;
+  --color-accent-contrast: var(--color-paper);
   --color-danger: var(--color-ink-danger);
-  --color-focus: #1d4ed8;
+  --color-focus: var(--color-ink-focus);
   color-scheme: light;
   color: var(--color-ink);
   background: var(--color-paper);
