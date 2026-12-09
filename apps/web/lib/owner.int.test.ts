@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Owner Interface Language (owner-interface-language)
 // Every Owner page, Server Action and route handler refuses a request without a session. The files
@@ -118,8 +119,20 @@ describe('without an Owner session', () => {
   });
 });
 
+/** Where the installed app's start address sends the current request. */
+async function startsAt(lang: string) {
+  const { GET } = await import('../app/(public)/[lang]/start/route');
+  const res = await GET(new Request(`${ORIGIN}/${lang}/start`), {
+    params: Promise.resolve({ lang }),
+  });
+  expect(res.status).toBe(307);
+  expect(res.headers.get('cache-control')).toBe('private, no-store');
+  return res.headers.get('location');
+}
+
 describe('with an Owner session', () => {
-  it('lets the guards through', async () => {
+  it('lets the guards through and starts the app on the dashboard', async () => {
+    expect(await startsAt('el')).toBe('/el');
     const { handleAuth } = await import('./auth');
     const { ownerGuard, requireOwner } = await import('./owner');
     const res = await handleAuth(
@@ -134,5 +147,6 @@ describe('with an Owner session', () => {
     request.headers = new Headers({ cookie: res.headers.get('set-cookie')!.split(';')[0]! });
     await expect(requireOwner()).resolves.toBeUndefined();
     expect(await ownerGuard(new Request(ORIGIN, { headers: request.headers }))).toBeNull();
+    expect(await startsAt('el')).toBe('/el/owner');
   });
 });

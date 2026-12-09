@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature City Note Places (city-note-places)
@@ -129,5 +130,6 @@ export const el = (copy: SiteCopy): Messages => ({
     mapData: 'Δεδομένα χάρτη © Maptoolkit, © συντελεστές OpenStreetMap',
     addresses: 'Διευθύνσεις: © συντελεστές OpenStreetMap.',
     boundaries: copy.placesCredit,
+    ownerSignIn: 'Σύνδεση διαχειριστή',
   },
 });

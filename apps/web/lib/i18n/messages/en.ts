@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature City Note Places (city-note-places)
@@ -129,6 +130,7 @@ export const en = (copy: SiteCopy) => ({
     mapData: 'Map data © Maptoolkit, © OpenStreetMap contributors',
     addresses: 'Addresses: © OpenStreetMap contributors.',
     boundaries: copy.placesCredit,
+    ownerSignIn: 'Owner sign-in',
   },
 });
 

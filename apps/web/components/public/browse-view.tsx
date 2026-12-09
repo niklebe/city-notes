@@ -1,4 +1,5 @@
 'use client';
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
 // The home page's interactive part: search, filters, order, the photo wall and the map.
@@ -37,20 +38,22 @@ export type BrowseViewProps = {
   count: number;
   places: PlaceOptions;
   mapStyles: { light: string; dark: string };
+  /** What a phone shows first (`?view=map`). */
+  initialView?: 'wall' | 'map';
 };
 
 /** Same breakpoint as `.layout` in browse.module.css. */
 const WIDE = '(min-width: 60rem)';
 
 export function BrowseView(props: BrowseViewProps) {
-  const { locale, filters, order, initial, count, places, mapStyles } = props;
+  const { locale, filters, order, initial, count, places, mapStyles, initialView = 'wall' } = props;
   const t = messages(locale);
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const wide = useMediaQuery(WIDE);
-  const [view, setView] = useState<'wall' | 'map'>('wall');
-  const [mapWanted, setMapWanted] = useState(false);
+  const [view, setView] = useState<'wall' | 'map'>(initialView);
+  const [mapWanted, setMapWanted] = useState(initialView === 'map');
   const [area, setArea] = useState(Boolean(filters.bbox));
   const showMap = wide || view === 'map';
   const mountMap = wide || mapWanted;

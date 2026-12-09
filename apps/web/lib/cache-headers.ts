@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
@@ -13,6 +14,10 @@ export const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
 /** An Owner page, with or without a locale. The service worker keeps these off its caches. */
 export const ownerPagePath = (languages: readonly string[]) =>
   new RegExp(`^/(?:(?:${languages.join('|')})/)?owner(?:/|$)`);
+
+/** The installed app's start address: its redirect depends on the session, so it is private. */
+export const startPath = (languages: readonly string[]) =>
+  new RegExp(`^/(?:(?:${languages.join('|')})/)?start/?$`);
 
 export type CacheRule = {
   source: string;
@@ -35,6 +40,9 @@ export function cacheRules(languages: readonly string[]): CacheRule[] {
   return [
     // The root redirects by Accept-Language/cookie to /el or /en, so it must never be shared.
     { source: '/', value: CACHE_PRIVATE, kind: 'private' },
+    // The installed app's start address redirects by session
+    { source: '/start', value: CACHE_PRIVATE, kind: 'private' },
+    { source: `${locale}/start`, value: CACHE_PRIVATE, kind: 'private' },
     // Owner-only pages and APIs
     { source: '/owner', value: CACHE_PRIVATE, kind: 'private' },
     { source: '/owner/:path*', value: CACHE_PRIVATE, kind: 'private' },
@@ -54,10 +62,10 @@ export function cacheRules(languages: readonly string[]): CacheRule[] {
     { source: '/api/notes', value: CACHE_PUBLIC, kind: 'public' },
     { source: '/api/notes/:path*', value: CACHE_PUBLIC, kind: 'public' },
     { source: locale, value: CACHE_PUBLIC, kind: 'public' },
-    // Everything else under a locale. It excludes `owner` itself rather than relying on a later
-    // private rule winning, so reordering the rules cannot publish an Owner page.
+    // Everything else under a locale. It excludes `owner` and `start` themselves rather than
+    // relying on a later private rule winning, so reordering the rules cannot publish them.
     {
-      source: `${locale}/:section((?!owner(?:/|$))[^/]+)/:path*`,
+      source: `${locale}/:section((?!(?:owner|start)(?:/|$))[^/]+)/:path*`,
       value: CACHE_PUBLIC,
       kind: 'public',
     },

@@ -1,10 +1,11 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature City Note Capture (city-note-capture)
 // Installability: Lighthouse dropped its PWA audits in v12, so this asks Chrome itself
 // (DevTools protocol Page.getInstallabilityErrors), the same check behind the install prompt.
 import { expect, test } from '@playwright/test';
 import { signInAsOwner } from './helpers';
 
-test('the manifest opens the capture screen standalone and the app is installable', async ({
+test('the manifest opens standalone and the app is installable', async ({
   page,
   context,
   request,
@@ -13,7 +14,7 @@ test('the manifest opens the capture screen standalone and the app is installabl
   expect(manifest).toMatchObject({
     name: 'Ridiculous Athens',
     display: 'standalone',
-    start_url: '/owner/capture',
+    start_url: '/start',
   });
   expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(
     expect.arrayContaining(['192x192', '512x512']),

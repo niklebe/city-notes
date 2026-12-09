@@ -26,6 +26,7 @@ src/
   queues.ts           queue names (analysis, geocode), stages, deterministic job ids, retry schedule
   storage.ts          S3 client and object keys (originals, WebP variants, analysis JPEG)
   upload.ts           accepting an Owner upload
+  owner-dashboard.ts  figures of the Owner home
   owner-review.ts     review queue, Overrides, publish, hide
   location.ts         place assignment (recomputePlace), Owner pin correction
   places.ts           names shared by the seed and place assignment

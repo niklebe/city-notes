@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
 // The Owner's addresses and language against the dev stack: the redirect, sign-in, caching, the
 // installed app's start URL, the language switch and the offline page.
@@ -65,7 +66,7 @@ test('Owner pages are private at their localised addresses; public pages are not
   expect(pub.headers()['cache-control']).toContain('s-maxage=60');
 });
 
-test('the installed app opens the capture screen in the remembered language', async ({
+test('the installed app opens the dashboard in the remembered language', async ({
   page,
   context,
   request,
@@ -75,8 +76,22 @@ test('the installed app opens the capture screen in the remembered language', as
   await signInAsOwner(context);
   await remember(context, 'el', baseURL!);
   await page.goto(start_url);
+  await expect(page).toHaveURL(/\/el\/owner$/);
+  await expect(page.getByRole('heading', { name: 'Διαχείριση' })).toBeVisible();
+  await page.getByRole('link', { name: 'Νέα καταγραφή' }).click();
   await expect(page).toHaveURL(/\/el\/owner\/capture$/);
-  await expect(page.getByRole('heading', { name: 'Νέα καταγραφή' })).toBeVisible();
+});
+
+test('a Viewer who installs the app gets the wall, with the way to sign in', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await remember(context, 'el', baseURL!);
+  await page.goto('/start');
+  await expect(page).toHaveURL(/\/el$/);
+  await page.getByRole('link', { name: 'Σύνδεση διαχειριστή' }).click();
+  await expect(page).toHaveURL(/\/el\/owner\/sign-in$/);
 });
 
 test('the language switch keeps the screen and query, and carries to the public site', async ({
@@ -124,7 +139,7 @@ test('offline, the offline page follows the address, else the remembered choice'
   await context.setOffline(true);
 
   // The installed app's start URL carries no locale.
-  await page.goto('/owner/capture');
+  await page.goto('/start');
   await expect(page.getByRole('heading', { name: 'Είστε εκτός σύνδεσης' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'You are offline' })).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('lang', 'el');

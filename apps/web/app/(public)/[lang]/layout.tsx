@@ -1,3 +1,4 @@
+// @feature Owner Dashboard (owner-dashboard)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature Owner Interface Language (owner-interface-language)
@@ -58,6 +59,12 @@ export default async function PublicLayout({ children, params }: LayoutProps<'/[
         <footer className={s.footer}>
           <p>{t.footer.mapData}</p>
           <p>{[t.footer.addresses, t.footer.boundaries].filter(Boolean).join(' ')}</p>
+          {/* The dashboard for the Owner, sign-in for anyone else: the way in from the installed app. */}
+          <p>
+            <Link href={`/${lang}/owner`} prefetch={false}>
+              {t.footer.ownerSignIn}
+            </Link>
+          </p>
         </footer>
       </body>
     </html>

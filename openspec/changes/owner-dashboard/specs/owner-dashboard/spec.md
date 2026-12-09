@@ -9,8 +9,8 @@ Gives the Owner a landing screen that summarises the state of the gallery and th
 The Owner home at `/{code}/owner` SHALL show, for a signed-in Owner, a dashboard with City Note statistics, feedback board statistics and links to the Owner pages. It SHALL be usable on a phone-width screen. Requests without an Owner session SHALL still be redirected to sign-in as for every Owner page.
 
 #### Scenario: Signed-in Owner opens the home
-- **WHEN** the signed-in Owner opens the installed app
-- **THEN** the dashboard appears with the statistics and links, without opening any other page first
+- **WHEN** the signed-in Owner opens `/en/owner`
+- **THEN** the dashboard appears with the statistics and links
 
 #### Scenario: No session
 - **WHEN** a visitor without an Owner session opens `/en/owner`
@@ -49,9 +49,20 @@ The dashboard SHALL link to New City Note (capture), the review queue, feedback 
 - **WHEN** 3 City Notes need review and 2 Suggestions are pending
 - **THEN** the review link shows 3 and the feedback link shows 2
 
+#### Scenario: Capture is prominent
+- **WHEN** the signed-in Owner sees the dashboard on a phone
+- **THEN** a large New City Note button is its first control
+
 #### Scenario: Open the capture screen
 - **WHEN** the Owner taps New City Note on the dashboard
 - **THEN** the capture screen opens in the same locale
+
+### Requirement: Public footer links to the Owner sign-in
+Every public page SHALL carry an Owner sign-in link in its footer, in the page's language, that leads a signed-in Owner to the dashboard and anyone else to sign-in.
+
+#### Scenario: Signed-out Owner in the installed app
+- **WHEN** a visitor without a session follows the footer link on `/el`
+- **THEN** the Greek sign-in page opens
 
 ### Requirement: Dashboard stays private
 The dashboard and its statistics SHALL be served as private, non-cacheable and `noindex`, like every Owner page, and SHALL expose no data publicly.

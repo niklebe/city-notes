@@ -12,6 +12,7 @@ The Owner home (`apps/web/app/(owner)/[lang]/owner/page.tsx`) renders a heading 
 
 **Non-Goals:**
 - No charting library, no client-side JavaScript, no new tables, columns, caching or background aggregation.
+- No capture button on the public pages (they are cached for everyone).
 - No history beyond 30 days, no per-district breakdown, no Analysis cost or latency stats (separate change if wanted).
 
 ## Decisions
@@ -24,7 +25,12 @@ The Owner home (`apps/web/app/(owner)/[lang]/owner/page.tsx`) renders a heading 
 6. **Live, uncached**: no `unstable_cache`/revalidation tags. The page is behind `Suspense` as now (Next 16 cache components), and the queries are index-friendly (`city_note_captured_at_idx`, `city_note_status_idx`, `suggestion_status_idx`). For a one-Owner tool the load is negligible.
 7. **Messages**: add a `dashboard` group to the Owner message type in both packs (stat labels, Status names reusing existing review labels where present, empty states, link texts, badge `aria` text). Category names come from the Taxonomy names already available per locale. Numbers and dates use `Intl` with the locale code.
 
-No ADR needed: nothing here outlives the change. No glossary term is added; the text uses City Note, Status, Category, Suggestion, Owner.
+8. **Start address by session**: the manifest's `start_url` becomes `/start`. `proxy.ts` adds the locale as for any page, and a route handler at `/{code}/start` redirects (307) to `/{code}/owner` with a session, else to `/{code}`. The handler is `private, no-store`; the public cache rule under a locale excludes `start` as it excludes `owner`, and the service worker takes it network-only, so offline it falls back to the offline page. Alternatives: a manifest that varies by cookie (browsers read it once, at install); a client-side redirect from the public home (flashes the wall and adds a session request for every Viewer). Sign-in still lands on capture.
+9. **Sign-in link**: the public footer links to `/{code}/owner`, which shows the dashboard to the Owner and sends anyone else to sign-in. No prefetch.
+
+10. **Map link**: the phone's wall/map choice was component state only, so the public page now reads `?view=map` as the initial view.
+
+No new ADR: ADR 0017's remark about the start address is updated. No glossary term is added; the text uses City Note, Status, Category, Suggestion, Owner.
 
 ## Risks / Trade-offs
 
