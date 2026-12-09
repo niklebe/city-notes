@@ -1,0 +1,158 @@
+<!-- Source: https://coolify.io/docs/core/automation/deploy-webhooks.md -->
+<!-- Fetched: 2026-12-09 -->
+
+# Deploy Webhooks
+
+Source: https://coolify.io/docs/core/automation/deploy-webhooks
+
+A deploy webhook is an authenticated Coolify API URL that starts a deployment without using the dashboard. Use it after CI checks pass, from a Git provider without a native Coolify integration, or from another automation system.
+
+Resource deploy webhooks target one application or service. Tag deploy webhooks target every application and service assigned to the selected [tag](https://coolify.io/docs/core/automation/tags/overview).
+
+## Before you start
+
+You need:
+
+* API access enabled for the Coolify instance
+* permission to create an API token for the active team
+* the resource or tag you want the webhook to deploy
+* a secure secret store in the system that will call the webhook
+
+On a self-hosted instance, open **Settings > Advanced** and turn on **API Access** if the API is disabled.
+
+***
+
+## Create a deploy token
+
+### Open API Tokens
+
+Open **Keys & Tokens** in the main sidebar, then select **API Tokens**.
+
+### Configure the token
+
+Enter a description, choose an expiration period, and select the `deploy` permission. Clear the `read` permission, which the form selects by default.
+
+A deploy-only token can trigger deploy webhooks without receiving general read or write access to the API.
+
+### Create and copy the token
+
+Click **Create**, then copy the token immediately. Coolify shows the token value only once.
+
+### Store the token
+
+Save it in your CI or automation platform's secret store, for example as `COOLIFY_TOKEN`. Do not commit it to a repository or place it directly in a workflow file.
+
+Read [API Tokens](https://coolify.io/docs/core/security/credentials/api-tokens) for team scoping, expiration, and API access controls.
+
+***
+
+## Copy a webhook URL
+
+Choose the URL that matches the deployment target.
+
+**Resource**
+
+Use a resource webhook to deploy one application or service.
+
+1. Open the application or service.
+2. Select **Webhooks**.
+3. Copy &#x2A;*Deploy Webhook (auth required)**.
+
+The generated URL has this form:
+
+```txt
+https://coolify.shadowarcanist.com/api/v1/deploy?uuid=<resource-uuid>&force=false
+```
+
+**Tag**
+
+Use a tag webhook to deploy every application and service assigned to one tag.
+
+1. Open **Tags** in the main sidebar.
+2. Select the tag.
+3. Copy **Deploy Webhook URL**.
+
+The generated URL has this form:
+
+```txt
+https://coolify.shadowarcanist.com/api/v1/deploy?tag=<tag-name>
+```
+
+Review [Deploy by Tag](https://coolify.io/docs/core/automation/tags/deploy-by-tag) before automating a group deployment.
+
+***
+
+## Trigger the deployment
+
+Store the copied URL as `COOLIFY_DEPLOY_WEBHOOK`, then send a `POST` request with the token in the `Authorization` header:
+
+```sh
+curl --request POST "$COOLIFY_DEPLOY_WEBHOOK" \
+  --header "Authorization: Bearer $COOLIFY_TOKEN"
+```
+
+A `GET` request does not deploy: Coolify answers with `405` and `This endpoint has changed to a POST request.` The endpoint requires either `uuid` or `tag`; do not send both in one request.
+
+> **Warn: Protect the API token**
+>
+> The URL identifies the deployment target, but the Bearer token authorizes the action. Revoke the token from **Keys & Tokens > API Tokens** if it is exposed.
+
+***
+
+## Request options
+
+| Option                    | Purpose                                                                                                                                      | Example                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `uuid`                    | Deploy one or more resource UUIDs. Separate several UUIDs with commas.                                                                       | `uuid=abc,def`           |
+| `tag`                     | Deploy one or more tag groups. Separate several names with commas.                                                                           | `tag=api,worker`         |
+| `force`                   | Rebuild an application without using its build cache.                                                                                        | `force=true`             |
+| `pr` or `pull_request_id` | Deploy the preview of one pull request. Cannot be used with `tag`.                                                                           | `pr=42`                  |
+| `docker_tag`              | Set the image tag of a Docker Image preview. Requires `pr` or `pull_request_id`. Cannot be used with `tag`.                                  | `docker_tag=pr-42`       |
+| `cancel_previous`         | Cancel older webhook, API, and MCP deployments of the same application, pull request, and server: `none` (default), `queued`, or `building`. | `cancel_previous=queued` |
+
+`cancel_previous=queued` cancels the older deployments that wait in the queue. `building` also stops the older deployments that are still building. A deployment that already started to replace containers always finishes. Manual, restart, and rollback deployments are never cancelled.
+
+A request for a service pulls the images of its Compose file before it starts the stack, like **Deploy** on the service page. The start endpoint of the API does the same. With a mutable tag such as `latest`, the pull can update the service. See [Choose a lifecycle action](https://coolify.io/docs/services/operations/overview#choose-a-lifecycle-action).
+
+For an application with the Docker Image build pack, a request with `pr` and `docker_tag` can open a new preview or change the image tag of a preview. This needs a token with `write` in addition to `deploy`. A `deploy`-only token can only redeploy an existing preview with its current tag. For other build packs, the preview must already exist.
+
+For a JSON `POST` request, send the same option names in the request body:
+
+```sh
+curl --request POST "https://coolify.shadowarcanist.com/api/v1/deploy" \
+  --header "Authorization: Bearer $COOLIFY_TOKEN" \
+  --header "Content-Type: application/json" \
+  --data '{"uuid":"<resource-uuid>","force":false}'
+```
+
+***
+
+## Verify the deployment
+
+A successful application request returns deployment details, including a deployment UUID when a deployment was queued. Open the application's **Deployments** page and confirm that the matching deployment starts and finishes successfully.
+
+For a service or tag request, verify each affected resource from its Coolify page. Do not treat an accepted API request as proof that every resource became healthy.
+
+***
+
+## Troubleshooting
+
+**The request returns 401 Unauthorized**
+
+Confirm that the complete token is present after `Bearer`, has not expired, and belongs to the team that owns the target resource or tag.
+
+**The request returns 403 Forbidden**
+
+Create or use a token with `deploy` permission. A read-only token cannot trigger the endpoint.
+
+**The request says uuid or tag is required**
+
+Copy the generated URL again or include exactly one of `uuid` and `tag` in the query string or JSON body.
+
+**No resources were found**
+
+Confirm that the resource UUID or tag name is correct and belongs to the token's active team. For a tag request, confirm that at least one application or service still has the tag.
+
+**The request returns 429 Too Many Requests**
+
+Wait for the `Retry-After` interval before trying again. A busy application deployment queue can also return `429` while a group deployment is being created.

@@ -9,7 +9,7 @@ Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.
 - **Repo**: one pnpm workspace: `apps/web`, `apps/worker`, `packages/core` (ADR 0001)
 - **Cities**: nothing in product code names a city or a language; both come from `cities.config.ts`, `cities/<id>/` and the language packs, selected by the required `CITY` setting (ADR 0018). Core functions take the City as a parameter; only entry points read `CITY`
 - **Local**: `docker compose up --watch` runs the whole system from `compose.yaml`, configured only by the root `.env` (copy `.env.example`); a new variable goes into the env schema, its compose service and `.env.example` (ADR 0013)
-- **Web**: Next.js PWA (Owner capture and review, public wall/map, feedback board), self-hosted on one Coolify server behind a Cloudflare Tunnel (ADR 0001)
+- **Web**: Next.js PWA (Owner capture and review, public wall/map, feedback board), self-hosted on a shared Hetzner app server behind a Cloudflare Tunnel, managed by Coolify on its own small server, with images built by GitHub Actions and promoted from `staging` to `main` (ADR 0001, 0020, 0021, 0022)
 - **Worker**: BullMQ on Redis (AOF, `noeviction`); staged jobs `ingest → triage → judge → settle`; Postgres status is the truth (ADR 0003)
 - **Database**: Postgres + PostGIS via Drizzle ORM, single system of record (ADR 0002); append-only Triage/Judgement plus Override columns (ADR 0004)
 - **Images**: private Hetzner Object Storage bucket, fixed WebP variants served through `/img/{id}/{w}.webp` (ADR 0007)
@@ -26,7 +26,8 @@ Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.
 - `README.md`: what the project is, its services, quickstart, deployment summary and the docs index. Each of `apps/web/`, `apps/worker/` and `packages/core/` has a `README.md` covering that directory's role, layout, configuration and commands.
 - `docs/development.md`: local setup, checks and tests, generated files, paid scripts, troubleshooting and workflow. Update it when a command, env variable or setup step changes.
 - `docs/architecture.md`: how the services and packages fit together and the path of a City Note. Update it when that flow changes.
-- `docs/operations.md`: deploy, secrets, restore and device-test checklists.
+- `DEPLOYMENT.md`: the Owner's step-by-step deploy guide (Hetzner, Coolify, Cloudflare, GitHub, promotion, rollback).
+- `docs/operations.md`: sizing, secrets, Owner account, restore and device-test checklists.
 - `cities.config.ts`: the City Entries and the language definitions. `cities/<id>/`: each city's data files; `cities/athens/README.md` covers the boundary sources and licences, `cities/athens/landing-page-copy.md` holds the Owner's draft landing text.
 - `docs/archive/`: the pre-OpenSpec plan (old ADRs, wayfinder tickets, the old Analysis contract and glossary, the UI prototype `prototypes/ui-direction.html`, variant C chosen). Reference only, never binding.
 
@@ -49,14 +50,16 @@ Use the `openspec` skill when unsure where a change stands or what comes next. O
 A decision that outlives one change also gets an ADR in `docs/adr/` (short, numbered, one paragraph: the decision, the alternatives rejected, the cost). A new domain term goes in `GLOSSARY.md`.
 
 ## Git workflow
-- Commit directly to `main`: OpenSpec planning, implementation and archives alike. Don't open pull requests unless asked.
-- Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> main`), never in the main checkout, because other sessions may be working there at the same time. Merge it back into `main` locally and remove the worktree afterwards.
+- Commit directly to `staging`, the default branch: OpenSpec planning, implementation and archives alike. Never commit to `main`, and don't open pull requests unless asked. CI builds the images on `staging` (ADR 0022).
+- Promotion to production is `git push origin staging:main`, a fast-forward that CI then deploys. Do it only when the Owner asks.
+- Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> staging`), never in the main checkout, because other sessions may be working there at the same time. Merge it back into `staging` locally and remove the worktree afterwards.
 - To run the app from a worktree, or beside another session, start [a second stack](docs/development.md#a-second-stack) (own `.env`, project name and ports) and remove it with `down -v` afterwards. Never stop a stack you did not start.
 
 ## Finishing a task
 Always, without waiting to be asked:
 - Commit the work with a clear message.
 - Check the `@feature` tags on every file the task touched.
+- Update `DEPLOYMENT.md` when a deploy step, service, image or variable changes.
 - Delete temp files, merged or throwaway local and remote branches (including `research/*`) and stale worktrees.
 - Recommend the next step: the next OpenSpec skill for the open change, or the open question to explore next.
 
@@ -88,12 +91,14 @@ All fetched 2026-12-01 unless noted. Each folder holds the tool's `llms.txt` (as
 - [MapLibre GL JS and react-map-gl](docs/vendor/maplibre/): Map, GeoJSONSource, AttributionControl, clustering examples, large-data guide; react-map-gl (maplibre) Map, Source, Layer, Popup, Marker (fetched 2026-12-02), what's new; installation and `setWorkerUrl` (fetched 2026-12-02: MapLibre 6 under a bundler must set the worker URL, see `apps/web/lib/maplibre-worker.ts`)
 - [maptoolkit.org](docs/vendor/maptoolkit/): the LLM-written `llms-index.md` (styles, endpoints, mandatory attribution, no proxying allowed), quick start, MapLibre integration, vector tiles, data privacy
 - [Jev (TypeSafe)](docs/vendor/jev/): official TypeSafe docs (introduction, quickstart, System One, state, primitives Choice/Noul, images with the `TypeSafe-Danger-Zone-Images: true` opt-in and PNG/JPEG only, models, errors, probability routing, parallel questions) the independent jevmodel.org notes (`jevmodel-*`: 1.14 release, API docs, pricing), and the thejevai.com gateway used for L1 until its credit runs out (`thejevai-*` docs, pricing, models; **`thejevai-gateway-notes.md`** has the verified image request format)
-- [Cloudflare](docs/vendor/cloudflare/): Tunnel (get started, routing, run parameters, tokens), Turnstile (get started, client rendering, server-side validation, testing keys), Cache (Cache-Control, CDN-Cache-Control, default behaviour, cache rules incl. bypass on cookie), HTTP headers (`CF-Connecting-IP`)
+- [Cloudflare](docs/vendor/cloudflare/): Tunnel (get started, routing, run parameters, tokens), Turnstile (get started, client rendering, server-side validation, testing keys), Cache (Cache-Control, CDN-Cache-Control, default behaviour, cache rules incl. bypass on cookie), HTTP headers (`CF-Connecting-IP`), Access service tokens (fetched 2026-12-09)
 - [Hetzner Object Storage](docs/vendor/hetzner-object-storage/): overview, supported S3 actions, FAQs (general, buckets/objects, credentials), creating buckets and keys, using S3 libraries, lifecycle rules (no llms.txt for this section; pages from docs.hetzner.com)
-- [Coolify](docs/vendor/coolify/): Dockerfile build pack, env vars, health checks, rolling updates, GitHub auto-deploy and app, Postgres, Redis, database backups, Cloudflare Tunnels, S3, servers
+- [Coolify](docs/vendor/coolify/): Dockerfile build pack, env vars, health checks, rolling updates, GitHub auto-deploy and app, Postgres, Redis, database backups, Cloudflare Tunnels, S3, servers; destinations (overview, create, manage), adding a remote server, the build and deployment model, Docker Image apps (`docs-deploy-your-first-app-docker-image.md`), deploy webhooks and the deploy API (POST `/api/v1/deploy`), API tokens (fetched 2026-12-09)
 - [Serwist](docs/vendor/serwist/): Next.js PWA service worker: getting started (webpack), Turbopack guide, configuring, core `Serwist` class (no llms.txt; HTML converted)
 - [Utopia](docs/vendor/utopia/): fluid type scales, fluid space palette (designing and painting with it), modular scales, the type/space/grid calculators, and the `utopia-core` README (the generator behind `utopia.css`) (no llms.txt; HTML converted)
 - [Radix Primitives](docs/vendor/radix/): introduction, getting started, styling, animation, accessibility; Dialog, Toggle Group, Select, Toast, Popover, Tabs, Checkbox, Slider (no llms.txt; HTML converted)
 - [exifr](docs/vendor/exifr/): the library README (no llms.txt), fetched 2026-12-02: bundles (`lite`), supported formats (no WebP), `pick` and `reviveValues` options
 - [Docker Compose](docs/vendor/docker-compose/): file watch, startup order, variable interpolation and `.env` syntax, `develop` and `services` reference
 - [Nominatim](docs/vendor/nominatim/) (fetched 2026-12-02): reverse API, output formats, the public server's usage policy (1 request/s, identifying User-Agent, attribution, no autocomplete or systematic queries) and OSMF's geocoding guideline on storing results (no llms.txt; HTML converted)
+- [Docker](docs/vendor/docker/): `docker buildx imagetools create`, which adds the `main` tag to an existing image without rebuilding (fetched 2026-12-09)
+- [GitHub](docs/vendor/github/): working with the Container registry (GHCR) for the published images (fetched 2026-12-09)

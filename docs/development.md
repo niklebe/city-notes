@@ -241,7 +241,7 @@ One deployment serves one City Entry of [`cities.config.ts`](../cities.config.ts
 
 4. `pnpm test` checks that every shipped entry is valid and has complete language packs.
 
-For production, set `CITY` on both Coolify apps; the `web` image is built for it ([operations.md](operations.md#2-coolify)).
+For production, set `CITY` on both Coolify apps; the `web` image is built for it, so use that city's `city-notes-web-<city>` image ([DEPLOYMENT.md](../DEPLOYMENT.md#2-coolify)).
 
 ### A language
 
@@ -282,6 +282,6 @@ The full rules are in [`CLAUDE.md`](../CLAUDE.md); this is the short version.
 - **OpenSpec.** Every new or changed behaviour starts as a change under `openspec/changes/`: shape it (`openspec-explore`, `openspec-propose`), build it (`openspec-apply-change`), check it (`openspec-verify-change`), then archive it (`openspec-archive-change`), which folds its delta specs into `openspec/specs/`. A decision that outlives one change gets an ADR in `docs/adr/`; a new domain term goes in [`GLOSSARY.md`](../GLOSSARY.md).
 - **graphify.** `graphify-out/` holds a knowledge graph of the repo. Start a codebase question with `graphify query "<question>"`, then read files only where it points. After changing code, run `graphify update .` and commit the updated graph.
 - **`@feature` tags.** Every code file carries one comment line per feature it serves, for example `// @feature City Note Capture (city-note-capture)`: a Title Case feature name and the OpenSpec capability folder. Find all code for a feature with `grep -rn "@feature City Note Capture" .`. Reuse existing names (grep first). JSON and generated files are exempt.
-- **Git.** Commit directly to `main`, no pull requests unless asked. Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> main`), merged back locally and removed afterwards. Other sessions may be using the local stack: verify with [a second stack](#a-second-stack) instead of stopping theirs.
+- **Git.** Commit directly to `staging` (the default branch), never to `main`, no pull requests unless asked. Every `openspec-apply-change` runs in its own worktree (`git worktree add ../city-notes-<change> -b <change> staging`), merged back into `staging` locally and removed afterwards. Pushes to `staging` build the images (`.github/workflows/publish-image.yml`). Promotion to production is `git push origin staging:main`, a fast-forward, done only when the Owner asks; CI then tags that commit's images `main` and redeploys ([ADR 0022](adr/0022-images-built-in-ci-promoted-from-staging.md)). Other sessions may be using the local stack: verify with [a second stack](#a-second-stack) instead of stopping theirs.
 - **Vendored docs.** Library and service docs written for LLMs live in `docs/vendor/<tool>/` (index in `CLAUDE.md`); read them before relying on memory.
 - **Terms.** Use the [glossary](../GLOSSARY.md) terms (City Note, Remark, Triage, Judgement, Override, ...). Product code names no city and no language: they come from `cities.config.ts`, `cities/` and the language packs ([ADR 0018](adr/0018-one-city-per-deployment-from-a-committed-configuration.md)).

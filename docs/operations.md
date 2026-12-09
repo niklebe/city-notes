@@ -4,43 +4,7 @@ Runbook for a city-notes deployment (one city, for example Ridiculous Athens): d
 
 ## Deploy
 
-Not yet carried out: the live deploy belongs to a later go-live change. This is the procedure to follow then; steps marked _check on go-live_ name what to confirm. The three images build from a clean checkout, and `web` and `worker` have been started locally with production-like variables and turned healthy (2026-12-02). Reference docs: `docs/vendor/coolify/`, `docs/vendor/cloudflare/`, `docs/vendor/hetzner-object-storage/`.
-
-### 1. Hetzner
-
-1. **Server:** a Cloud server with 4 vCPU / 8 GB, Ubuntu LTS, in the same location as the buckets (Falkenstein, `fsn1`). Add your SSH key.
-2. **Cloud Firewall** on the server: inbound TCP 22 from your own IP only, nothing else. Ports 80, 443 and 8000 stay closed, because Cloudflare reaches the app through the outbound tunnel. This is what makes direct origin access fail.
-3. **Object Storage** in `fsn1`: create two private buckets, `city-notes-photos` and `city-notes-backups`, and one S3 key pair with access to both. Endpoint: `https://fsn1.your-objectstorage.com`, virtual-host addressing (`S3_FORCE_PATH_STYLE=false`).
-
-### 2. Coolify
-
-1. Install Coolify on the server (`curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash`). Reach its dashboard through an SSH tunnel (`ssh -L 8000:localhost:8000 server`), since port 8000 is firewalled.
-2. **Postgres:** a new PostgreSQL resource with the custom image `postgis/postgis:17-3.5`. Do not expose a public port. The app's migrator creates the `postgis`, `pg_trgm` and `unaccent` extensions on first start.
-3. **Redis:** a Redis resource with custom config `appendonly yes` and `maxmemory-policy noeviction`. No public port.
-4. **S3 storage:** under Storages, add the Hetzner endpoint, region `fsn1`, bucket `city-notes-backups` and the key pair; validate it.
-5. **Backups:** on the Postgres resource, add a backup schedule: daily at 03:00 (`0 3 * * *`), database `city_notes` only (gives a `pg_dump --format=custom` file), S3 enabled with the storage above, **Local copy: delete after S3 upload**, S3 retention **Days to keep: 14**. Run it once by hand and check that the dump appears in `city-notes-backups`.
-6. **GitHub source:** connect the repository through the Coolify GitHub App so pushes to `main` deploy automatically.
-7. **`web` app:** Dockerfile build pack, branch `main`, base directory `/`, Dockerfile `Dockerfile`, build stage target `web`, port 3000, domain `https://<domain>`, health check path `/api/health`. On the Domains page set **Redirect HTTP to HTTPS: Disabled** (the tunnel speaks HTTP to Coolify's proxy). Environment variables: see Secrets below; `CITY` must be there both at build time (Coolify's build variable) and at run time. _Check on go-live:_ the image is the `web` target, not the default last stage (`worker`).
-8. **`worker` app:** same repository and branch, build stage target `worker`, no domain and no exposed port. The image's own `HEALTHCHECK` (port 8081) tells Coolify whether it is healthy. Set `WEB_INTERNAL_URL` to the `web` app's internal URL on the Coolify network (for example `http://<web-container-name>:3000`).
-9. `web` and `worker` run `migrate.js` before starting (advisory-locked, so whichever starts first migrates; both prepare the database for `CITY`: Site Languages, Category names and places). It refuses a database already prepared for another city. Once `web` is healthy, create the [Owner account](#owner-account).
-10. **`queues` app** (the read-only queue dashboard, [ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)): same repository and branch, Dockerfile build pack, build stage target `queues`, port 3000, domain `https://queues.<domain>`, **Redirect HTTP to HTTPS: Disabled**. Leave Coolify's own health check off: the image's `HEALTHCHECK` applies, and it counts a 401 as healthy. Set only `REDIS_URL`, `BULL_BOARD_USER` and `BULL_BOARD_PASSWORD` (generate it with `openssl rand -base64 48`). The container exits, naming the setting, if one is missing or the password is shorter than 32 characters.
-
-### 3. Cloudflare
-
-1. Add the domain to Cloudflare (nameservers at the registrar).
-2. **Tunnel:** Zero Trust → Networks → Tunnels → create a tunnel, copy its token. In Coolify, add the **Cloudflared** service with that token and deploy it.
-3. **Route:** in the tunnel, add a public hostname `<domain>` → service `http://localhost:80` (Coolify's proxy, which routes by domain to `web`). DNS gets a proxied CNAME automatically. Add a second public hostname `queues.<domain>` → the same service.
-4. **SSL/TLS:** mode Full. **Cache rules:** respect origin `Cache-Control` (the app sends `private, no-store` on Owner and write routes, `public, s-maxage=60` on public pages, `immutable` on `/img/*`), and bypass cache when the cookie header contains `cn.session_token` (over HTTPS the cookie is `__Secure-cn.session_token`). Add a second rule: hostname equals `queues.<domain>` → bypass cache.
-5. **Turnstile:** create a widget for `<domain>`; put its keys in the `web` environment.
-
-### 4. Verify (_check on go-live_)
-
-- `https://<domain>/api/health` answers 200 through Cloudflare.
-- Signing in at `https://<domain>/owner/sign-in` lands on the capture screen, and the cookie is `__Secure-cn.session_token`. If every sign-in is refused, check that `SITE_URL` is exactly this origin.
-- `curl -s -o /dev/null -w '%{http_code}' -X POST https://<domain>/api/auth/sign-up/email` answers 404.
-- `curl -si https://queues.<domain>/api/queues` answers 401 with no queue data. With `-u <user>:<password>` added it lists the `analysis` and `geocode` queues, and on a repeated request `cf-cache-status` is never `HIT`.
-- `curl -m 5 http://<server-ip>/` and `https://<server-ip>/` time out (firewall), so the origin is reachable only through the tunnel.
-- After 03:00 the first scheduled dump is in `city-notes-backups`.
+The deploy guide is [DEPLOYMENT.md](../DEPLOYMENT.md) at the repository root: Hetzner, Coolify, Cloudflare and GitHub setup, deploying by promoting `staging` to `main`, rolling back, and the first-time checks. Not yet carried out: the live deploy belongs to a later go-live change. This runbook keeps what the guide links to: the Owner account, secrets, backups and restore, and the device tests. Reference docs: `docs/vendor/coolify/`, `docs/vendor/cloudflare/`, `docs/vendor/hetzner-object-storage/`.
 
 ## Owner account
 
@@ -62,11 +26,11 @@ unset OWNER_EMAIL OWNER_PASSWORD
 
 ## Secrets
 
-Every variable in `.env.example`. Production values live only in Coolify's environment settings for each app (mark secret ones as **Secret** so they are hidden in logs and the UI); never in git. The root `.env` and `compose.yaml` are for local development only. Rows marked _local only_ are never set in Coolify.
+Every variable in `.env.example`. Production values live only in Coolify's environment settings for each app (the Docker Image apps of [DEPLOYMENT.md](../DEPLOYMENT.md)) (mark secret ones as **Secret** so they are hidden in logs and the UI); never in git. The root `.env` and `compose.yaml` are for local development only. Rows marked _local only_ are never set in Coolify.
 
 | Variable | App | What it is | How to rotate |
 |---|---|---|---|
-| `CITY` | web (build and run), worker | The City Entry of `cities.config.ts` to serve, for example `athens` | Not secret. Changing it needs a new database and a `web` rebuild |
+| `CITY` | web (build and run), worker | The City Entry of `cities.config.ts` to serve, for example `athens` | Not secret. Changing it needs a new database and the `city-notes-web-<city>` image of the new city |
 | `DATABASE_URL` | web, worker | Internal Postgres URL from the Coolify resource | Change the DB password in Coolify, update both apps, redeploy |
 | `REDIS_URL` | web, worker, queues | Internal Redis URL | Change the Redis password in Coolify, update all three apps, redeploy |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_PHOTOS`, `S3_FORCE_PATH_STYLE` | web, worker | `https://fsn1.your-objectstorage.com`, `fsn1`, `city-notes-photos`, `false` | Not secret |
@@ -84,6 +48,11 @@ Every variable in `.env.example`. Production values live only in Coolify's envir
 | `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY` | worker | Model ids and tuning | Not secret |
 | `GEOCODER_URL`, `GEOCODER_USER_AGENT` | worker | The Nominatim server for street addresses and the name the worker gives it; both have defaults ([Street addresses](#street-addresses)) | Not secret; no personal contact details |
 | `WEB_INTERNAL_URL`, `HEALTH_PORT` | worker | Internal web URL, health port (8081) | Not secret |
+| Coolify API token | GitHub secret `COOLIFY_TOKEN` | Lets CI call Coolify's deploy API (deploy permission only) | Create a new token in Coolify (Keys & Tokens), update the GitHub secret, delete the old token |
+| `COOLIFY_DEPLOY_URLS` | GitHub secret | The three apps' deploy URLs, one per line | Not secret on its own, but kept as a secret; change it when an app is re-created |
+| Access service token (`CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`) | GitHub secrets | Lets CI pass Cloudflare Access to reach the Coolify dashboard tunnel | Create a new service token in Zero Trust → Access → Service Auth, update both secrets, delete the old token |
+| Coolify `APP_KEY` | Coolify server (`/data/coolify/source/.env`) and your password manager | Encrypts Coolify's stored secrets; without it a restored Coolify cannot read them | Do not rotate casually; follow Coolify's upgrade notes. Keep the password-manager copy current |
+| Coolify's SSH key | Coolify server and your password manager | Lets Coolify manage the app server | Make a new key in Coolify, add its public half to the app server's `authorized_keys`, remove the old one |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | _local only_ | What the local Postgres container is created with; must agree with the local `DATABASE_URL` | Throwaway; applied only to an empty volume |
 | `DEV_WEB_PORT`, `DEV_POSTGRES_PORT`, `DEV_REDIS_PORT`, `DEV_S3_PORT`, `DEV_WORKER_PORT`, `DEV_QUEUES_PORT` | _local only_ | Ports the local stack publishes | Not secret |
 
@@ -104,11 +73,11 @@ The worker reverse-geocodes each City Note through the public `nominatim.openstr
 
 ## Disaster recovery
 
-What is lost when the server dies: nothing that is not in the buckets. Photos and variants live in `city-notes-photos`; Postgres is dumped daily to `city-notes-backups` (at most one day of City Notes and feedback can be lost; their photos survive in the bucket). Redis holds only queue state: City Notes stuck mid-Analysis are requeued by the sweep after a restore.
+What is lost when a server dies: nothing that is not in the buckets. Photos and variants live in `city-notes-photos`; Postgres is dumped daily to `city-notes-backups` (at most one day of City Notes and feedback can be lost; their photos survive in the bucket). Redis holds only queue state: City Notes stuck mid-Analysis are requeued by the sweep after a restore. The images are on GHCR, so nothing needs building.
 
-### Restore procedure
+### Losing the app server
 
-1. Build a new server and Coolify as in Deploy (steps 1–2.4), but do not start `web` or `worker` yet.
+1. Order a new app server as in [DEPLOYMENT.md](../DEPLOYMENT.md#1-hetzner) (step 1.2 and 1.3), and add it to Coolify (step 2.3). Re-create the `city-notes` destination, Postgres and Redis, but do not start `web` or `worker` yet.
 2. Find the newest dump: `aws --endpoint-url https://fsn1.your-objectstorage.com s3 ls s3://city-notes-backups/ --recursive | sort | tail -1`.
 3. Restore it, either with Coolify's **Import backup** on the Postgres resource (it detects the custom format and uses `pg_restore`), or from any machine with Docker that can reach the database:
    ```sh
@@ -116,8 +85,12 @@ What is lost when the server dies: nothing that is not in the buckets. Photos an
    S3_ACCESS_KEY_ID=... S3_SECRET_ACCESS_KEY=... BACKUP_BUCKET=city-notes-backups \
    scripts/db/restore.sh <object-key>
    ```
-4. Deploy `web` and `worker`. The migrator applies any migrations newer than the dump. The sweep requeues City Notes left in `uploaded` or `analysing`.
-5. Re-create the Cloudflare tunnel route (or reuse the tunnel token) and check `/api/health`.
+4. Deploy `web`, `worker` and `queues` (images tagged `main`). The migrator applies any migrations newer than the dump. The sweep requeues City Notes left in `uploaded` or `analysing`.
+5. Point the app tunnel at the new server (its `cloudflared` service and token) and check `/api/health`.
+
+### Losing the Coolify server
+
+The running apps, their data and the site are untouched; only deploys and scheduled backups pause. Either restore the server from its Hetzner backup, or reinstall Coolify on a new CX23, restore `APP_KEY` into `/data/coolify/source/.env` and the SSH key from the password manager, re-add the app server and re-create the resources' settings. Then check a manual backup runs and update the dashboard tunnel and the `COOLIFY_DEPLOY_URLS` secret if the addresses changed.
 
 `scripts/db/backup.sh` makes the same kind of dump by hand (for example before a risky migration).
 

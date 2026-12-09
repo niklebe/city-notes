@@ -74,4 +74,4 @@ The worker does not migrate the database; locally the stack's `migrate` service 
 - **Nominatim** (`GEOCODER_URL`) for street addresses; Analysis does not depend on it.
 - **web**, for cache revalidation after `settle`. If web cannot be reached, the City Note's new status is already saved; the job logs a failure, its retry finds the City Note settled and stops, and the cached pages catch up when they expire a few minutes later.
 
-The production image is the `worker` target of the root [`Dockerfile`](../../Dockerfile), which Coolify builds, with `pnpm deploy --prod` so it carries only production dependencies; the same file's `dev` target is what the local stack runs.
+The production image is the `worker` target of the root [`Dockerfile`](../../Dockerfile), which GitHub Actions builds and publishes to GHCR (ADR 0022), with `pnpm deploy --prod` so it carries only production dependencies; the same file's `dev` target is what the local stack runs.

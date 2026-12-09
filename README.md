@@ -14,7 +14,7 @@ flowchart LR
   viewers([Viewers]) --> cf
   cf --> web
   cf --> queues
-  subgraph server[One Hetzner server, Coolify]
+  subgraph server[Hetzner app server]
     queues[queues<br/>read-only dashboard] --> redis
     web[web] --> pg[(Postgres + PostGIS)]
     web --> redis[(Redis)]
@@ -40,8 +40,9 @@ External services:
 
 | Service | Used for |
 |---|---|
-| Hetzner Cloud and Object Storage | The server; the private `city-notes-photos` and `city-notes-backups` buckets |
-| Coolify | Builds and runs the containers, Postgres, Redis and backups on the server |
+| Hetzner Cloud and Object Storage | The app server and the Coolify server; the private `city-notes-photos` and `city-notes-backups` buckets |
+| Coolify | Runs the containers CI built, Postgres, Redis and backups on the app server, from its own small server |
+| GitHub Actions and GHCR | Build the images on `staging` and hold them; promotion to `main` tags them for production |
 | Cloudflare | DNS, the Tunnel (the only way in), CDN cache, Turnstile on the feedback board |
 | Jev via the thejevai.com gateway | L1 Triage |
 | Claude API | L2 Judgement (Sonnet) and the L1 fallback (Haiku) |
@@ -92,41 +93,13 @@ Lint, type checks and tests run on your machine and also need Node.js 22 and pnp
 
 ## Deployment
 
-> **Not yet carried out.** This is the plan for the go-live change, and the deployment is untested until then. The images build from a clean checkout, and `web` and `worker` have turned healthy locally with production-like variables (2026-12-02). The exact settings, the secrets table, backups and restore are in the runbook, [docs/operations.md](docs/operations.md); each step below links to its section there.
+> **Not yet carried out.** This is the plan for the go-live change; the deployment is untested until then.
 
-**Prerequisites:** a Hetzner Cloud account (server and Object Storage), a domain you can point at Cloudflare, a Cloudflare account, push access to the GitHub repository, a Claude API key, and a Jev key for the thejevai.com gateway.
+Two Hetzner servers: an app server shared with other projects, and a small one that runs Coolify. GitHub Actions builds the images (`web` per city, `worker`, `queues`) to GHCR on every push to `staging`; promoting `staging` to `main` (`git push origin staging:main`) tags the same images and has Coolify redeploy. All web traffic arrives through Cloudflare Tunnels, so no server opens a web port. Photos and database dumps go to Hetzner Object Storage. See [ADR 0020](docs/adr/0020-one-app-server-shared-with-other-projects.md), [ADR 0021](docs/adr/0021-coolify-on-its-own-small-server.md) and [ADR 0022](docs/adr/0022-images-built-in-ci-promoted-from-staging.md).
 
-**Topology:** one Hetzner server runs Coolify, which builds three images from the root `Dockerfile` (targets `web`, `queues` and `worker`; `compose.yaml` is for local development only) on every push to `main` and runs them next to a Postgres + PostGIS resource and a Redis resource. The server's firewall allows only SSH from your IP; all web traffic arrives through a Cloudflare Tunnel run by a `cloudflared` container. Photos and database dumps go to Hetzner Object Storage in the same location (`fsn1`). See [ADR 0001](docs/adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md).
+**Prerequisites:** a Hetzner Cloud account (servers and Object Storage), a domain you can point at Cloudflare, a Cloudflare account, push access to the GitHub repository, a Claude API key, and a Jev key for the thejevai.com gateway.
 
-**Steps, in order:**
-
-1. **Hetzner** ([details](docs/operations.md#1-hetzner)): create the server (4 vCPU / 8 GB, Ubuntu LTS, `fsn1`), a Cloud Firewall allowing only TCP 22 from your IP, and the private buckets `city-notes-photos` and `city-notes-backups` with one S3 key pair.
-2. **Coolify** ([details](docs/operations.md#2-coolify)):
-   1. Install Coolify and reach its dashboard through an SSH tunnel.
-   2. Add Postgres (image `postgis/postgis:17-3.5`) and Redis (`appendonly yes`, `maxmemory-policy noeviction`), neither with a public port.
-   3. Add the Hetzner bucket as S3 storage and a daily Postgres backup to `city-notes-backups`, kept 14 days.
-   4. Connect the GitHub repository.
-   5. Create the `web` app (Dockerfile build pack, target `web`, port 3000, health check `/api/health`, HTTP-to-HTTPS redirect off).
-   6. Create the `worker` app (target `worker`, no domain or port; the image's health check on 8081).
-   7. Create the `queues` app (target `queues`, port 3000, domain `https://queues.<domain>`, HTTP-to-HTTPS redirect off, the image's own health check).
-   `web` and `worker` run the migrator before they start.
-3. **Cloudflare** ([details](docs/operations.md#3-cloudflare)): add the domain, create a Tunnel and run its `cloudflared` service in Coolify, route the site hostname and `queues.<domain>` to Coolify's proxy, set SSL/TLS to Full and cache rules that bypass the cache when the `cn.session_token` cookie is present and for the whole of `queues.<domain>`, and create a Turnstile widget.
-4. **Variables** ([secrets table](docs/operations.md#secrets)): set them in each Coolify app, marking the secret ones as Secret. Generate long random values with `openssl rand -base64 48`.
-
-   | App | Required | Optional, with defaults |
-   |---|---|---|
-   | both | `CITY` (the City Entry; for `web` also at build time), `DATABASE_URL`, `REDIS_URL`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PHOTOS`, `REVALIDATE_SECRET` (same on both) | `S3_FORCE_PATH_STYLE` (`false`, right for Hetzner) |
-   | `web` | `BETTER_AUTH_SECRET`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `IP_HASH_SALT`, `SITE_URL` (the public `https://` origin) | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` |
-   | `worker` | `ANTHROPIC_API_KEY`, `JEV_API_KEY`, `WEB_INTERNAL_URL` (the `web` container's internal URL) | `JEV_BASE_URL`, `L1_MODEL`, `L1_FALLBACK_MODEL`, `L2_MODEL`, `L1_HIGH_CONFIDENCE`, `L1_LOW_CONFIDENCE`, `L2_DAILY_CAP`, `WORKER_CONCURRENCY`, `GEOCODER_URL`, `GEOCODER_USER_AGENT`, `HEALTH_PORT` |
-   | `queues` (needs only these) | `REDIS_URL`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` (at least 32 characters) | |
-
-   `SITE_URL` has a default (`http://localhost:3000`) but production needs the real origin: sign-in is accepted only from it. Each app validates its variables at startup and refuses to become healthy if one is missing or malformed.
-
-   Then create the [Owner account](docs/operations.md#owner-account) with the command in the `web` container.
-
-5. **Verify** ([details](docs/operations.md#4-verify-check-on-go-live)): `https://<domain>/api/health` answers 200 through Cloudflare, `https://queues.<domain>/` answers 401 without the dashboard credentials, the server's IP does not answer on 80 or 443, and the first nightly dump appears in `city-notes-backups`. Then run the production smoke test and cache check ([operations.md](docs/operations.md#production-smoke-test-and-cache-safety)).
-
-**Backups and restore:** Coolify dumps Postgres nightly to `city-notes-backups`; photos live only in `city-notes-photos`. The restore procedure and the restore rehearsal are in [docs/operations.md](docs/operations.md#disaster-recovery).
+The step-by-step guide is **[DEPLOYMENT.md](DEPLOYMENT.md)**. Variables are in the [secrets table](docs/operations.md#secrets); backups and restore are in [docs/operations.md](docs/operations.md#disaster-recovery).
 
 ## Documentation
 
@@ -134,7 +107,8 @@ Lint, type checks and tests run on your machine and also need Node.js 22 and pnp
 |---|---|
 | [docs/development.md](docs/development.md) | Local setup, checks and tests, generated files, paid scripts, troubleshooting, workflow |
 | [docs/architecture.md](docs/architecture.md) | Services, packages, the path of a City Note, browsing, feedback board, caching, Owner authentication |
-| [docs/operations.md](docs/operations.md) | Deploy runbook, secrets, backups and restore, device tests, pipeline cost |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Step-by-step deploy guide: Hetzner, Coolify, Cloudflare, GitHub, promotion, rollback |
+| [docs/operations.md](docs/operations.md) | Sizing, secrets, Owner account, backups and restore, device tests, pipeline cost |
 | [apps/web/README.md](apps/web/README.md) | The web app: routes, layout, configuration, commands |
 | [apps/worker/README.md](apps/worker/README.md) | The worker: stages, health check, configuration, commands |
 | [packages/core/README.md](packages/core/README.md) | The shared package: layout, exports, database, migrator |

@@ -134,4 +134,4 @@ Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm tes
 - **maptoolkit.org**, loaded by the browser, not the server.
 - The **worker** does the Analysis and calls back to `/api/internal/revalidate`.
 
-The production image is the `web` target of the root [`Dockerfile`](../../Dockerfile), which Coolify builds; the same file's `dev` target is what the local stack runs. `next build` needs only `CITY` (the Dockerfile's build argument).
+The production image is the `web` target of the root [`Dockerfile`](../../Dockerfile), which GitHub Actions builds and publishes to GHCR (ADR 0022); the same file's `dev` target is what the local stack runs. `next build` needs only `CITY` (the Dockerfile's build argument).

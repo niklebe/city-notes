@@ -12,7 +12,7 @@ flowchart LR
     edge[CDN cache<br/>+ Turnstile]
     tunnel[Tunnel]
   end
-  subgraph server[Hetzner server, Coolify]
+  subgraph server[Hetzner app server, shared with other projects]
     web[web<br/>Next.js]
     worker[worker<br/>BullMQ]
     queues[queues<br/>Bull Board, read-only]
@@ -44,7 +44,7 @@ flowchart LR
   owner -. map tiles .-> tiles
 ```
 
-Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open inbound port ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md)). Postgres is the single system of record ([ADR 0002](adr/0002-postgis-postgres-as-single-system-of-record.md)); Redis holds only queue state and the feedback board's rate-limit counters. Photos live in a private bucket and reach the public only through the web app ([ADR 0007](adr/0007-photos-in-private-hetzner-bucket-served-through-web-app.md)). The `web` app and the queue dashboard are the only services reachable from the internet; the dashboard has its own hostname and basic auth, and only reads Redis ([ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)). Browsers fetch the basemap straight from maptoolkit.org ([ADR 0008](adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)).
+The apps run on one Hetzner app server, shared with the Owner's other projects, behind a Cloudflare Tunnel, with no open inbound web port ([ADR 0001](adr/0001-single-server-on-coolify-behind-cloudflare-tunnel.md), [ADR 0020](adr/0020-one-app-server-shared-with-other-projects.md)); city-notes' five services sit on their own Docker network there. Coolify runs on a second, small server behind its own tunnel and Cloudflare Access, and manages the app server over SSH ([ADR 0021](adr/0021-coolify-on-its-own-small-server.md)); if it is down the site keeps serving. The images are built by GitHub Actions and pulled from GHCR: pushes to `staging` build and tag them, and promoting `staging` to `main` (a fast-forward) tags the same images `main` and asks Coolify to redeploy ([ADR 0022](adr/0022-images-built-in-ci-promoted-from-staging.md), [DEPLOYMENT.md](../DEPLOYMENT.md)). Postgres is the single system of record ([ADR 0002](adr/0002-postgis-postgres-as-single-system-of-record.md)); Redis holds only queue state and the feedback board's rate-limit counters. Photos live in a private bucket and reach the public only through the web app ([ADR 0007](adr/0007-photos-in-private-hetzner-bucket-served-through-web-app.md)). The `web` app and the queue dashboard are the only services reachable from the internet; the dashboard has its own hostname and basic auth, and only reads Redis ([ADR 0012](adr/0012-read-only-queue-dashboard-behind-basic-auth.md)). Browsers fetch the basemap straight from maptoolkit.org ([ADR 0008](adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)).
 
 | Service | Code | Role |
 |---|---|---|
@@ -55,7 +55,7 @@ Everything runs on one Coolify server behind a Cloudflare Tunnel, with no open i
 | Redis | `redis:7.4` | The `analysis` and `geocode` queues, the daily L2 call counter, rate-limit windows |
 | Object Storage | Hetzner, `fsn1` | Originals, WebP variants and analysis JPEGs in `city-notes-photos`; database dumps in `city-notes-backups` |
 
-**Locally**, [`compose.yaml`](../compose.yaml) runs the same shape on one machine: Postgres, Redis, an S3 stand-in, a one-shot `migrate` service, `web` and `worker` from source (the `dev` target of the [`Dockerfile`](../Dockerfile)) and the queue dashboard, all configured by the root `.env` ([ADR 0013](adr/0013-compose-dev-stack-with-one-env-file.md), [development.md](development.md#2-the-local-stack)). Production does not use it: Coolify builds the `web`, `queues` and `worker` targets and holds each app's variables.
+**Locally**, [`compose.yaml`](../compose.yaml) runs the same shape on one machine: Postgres, Redis, an S3 stand-in, a one-shot `migrate` service, `web` and `worker` from source (the `dev` target of the [`Dockerfile`](../Dockerfile)) and the queue dashboard, all configured by the root `.env` ([ADR 0013](adr/0013-compose-dev-stack-with-one-env-file.md), [development.md](development.md#2-the-local-stack)). Production does not use it: Coolify runs the images CI built from the `web`, `queues` and `worker` targets and holds each app's variables.
 
 ## One city per deployment
 
@@ -162,7 +162,7 @@ The policy lives in one table, `cacheRules` in [`apps/web/lib/cache-headers.ts`]
 | Public pages under each Site Language (a source that cannot match `owner`), `/api/map`, `/api/notes` | `public, s-maxage=60, stale-while-revalidate=300` |
 | `/img/*` | `public, max-age=31536000, immutable` |
 
-Cloudflare caches what the app marks public and must bypass its cache when the `cn.session_token` cookie is present ([operations.md](operations.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages (in any locale), APIs or image variants.
+Cloudflare caches what the app marks public and must bypass its cache when the `cn.session_token` cookie is present ([operations.md](../DEPLOYMENT.md#3-cloudflare)). Behind that, the Next.js data cache holds query results until `revalidateTag` drops them. The service worker (`apps/web/app/sw.ts`) precaches the build and an offline page and caches static assets, but never Owner pages (in any locale), APIs or image variants.
 
 ## Owner authentication
 

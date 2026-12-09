@@ -1,0 +1,174 @@
+# @feature Platform Infrastructure (platform-infrastructure)
+#
+# Builds the production images and publishes them to GHCR; the server only pulls them (ADR 0022).
+#
+# Images, all on ghcr.io/<owner>/ and linux/amd64 only (the CX servers are x86):
+#   city-notes-web-<city>   one per City Entry in cities.config.ts (the web app is built for one city)
+#   city-notes-worker       the BullMQ worker (reads CITY at run time)
+#   city-notes-queues       the read-only queue dashboard
+#
+# Tags, never `latest`:
+#   sha-<short>   immutable, one per commit built on `staging`; also the rollback handle
+#   staging       moves with every push to `staging`
+#   main          moves with every promotion; the three Coolify apps track it
+#
+# Triggers:
+#   pull_request      builds every target without pushing (changes to Markdown and docs/ only: skipped)
+#   push to staging   builds everything and pushes sha-<short> and staging. It builds docs-only
+#                     commits too, so every commit on `staging` has images and can be promoted.
+#   push to main      builds nothing. `git push origin staging:main` fast-forwards main to a commit
+#                     that was built on staging; this run adds the `main` tag to that commit's existing
+#                     images and fails, tagging nothing, if one is missing. Then it asks Coolify to
+#                     redeploy, or skips with a notice while the four deploy secrets are unset.
+#
+# Secrets (go-live): COOLIFY_TOKEN, COOLIFY_DEPLOY_URLS (one Coolify deploy URL per line, for the
+# web, worker and queues apps), CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET. See DEPLOYMENT.md.
+name: Publish images
+
+on:
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**']
+  push:
+    branches: [staging, main]
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  matrix:
+    name: Image list
+    runs-on: ubuntu-latest
+    if: github.ref != 'refs/heads/main'
+    outputs:
+      include: ${{ steps.list.outputs.include }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: list
+        # cities.config.ts is plain data; Node strips its type-only import. The worker is built with
+        # the first City Entry because the shared Dockerfile `build` stage needs a CITY; nothing
+        # city-specific is baked into the worker (it reads CITY at run time).
+        run: |
+          include=$(node -e "
+            import('./cities.config.ts').then((m) => {
+              const ids = Object.keys(m.default.cities);
+              const list = [
+                ...ids.map((id) => ({ image: 'city-notes-web-' + id, target: 'web', city: id })),
+                { image: 'city-notes-worker', target: 'worker', city: ids[0] },
+                { image: 'city-notes-queues', target: 'queues', city: ids[0] },
+              ];
+              console.log(JSON.stringify(list));
+            });
+          ")
+          echo "include=$include" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.image }}
+    needs: matrix
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.matrix.outputs.include) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image name and tags
+        id: meta
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          name="$REGISTRY/$owner/${{ matrix.image }}"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "tags=$name:sha-${GITHUB_SHA::7},$name:staging" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push'
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: linux/amd64
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            CITY=${{ matrix.city }}
+            BUILD_REVISION=${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=sha-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  promote:
+    name: Promote to main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      COOLIFY_DEPLOY_URLS: ${{ secrets.COOLIFY_DEPLOY_URLS }}
+      CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+      CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Add the main tag to this commit's staging images
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          images=$(node -e "
+            import('./cities.config.ts').then((m) => {
+              const ids = Object.keys(m.default.cities);
+              console.log([...ids.map((id) => 'city-notes-web-' + id), 'city-notes-worker', 'city-notes-queues'].join(' '));
+            });
+          ")
+          sha="sha-${GITHUB_SHA::7}"
+          # Check every image first, so a missing one tags nothing.
+          for image in $images; do
+            ref="$REGISTRY/$owner/$image"
+            if ! docker buildx imagetools inspect "$ref:$sha" > /dev/null 2>&1; then
+              echo "::error::$ref:$sha does not exist. This commit was never built on staging; push it to staging first."
+              exit 1
+            fi
+          done
+          for image in $images; do
+            ref="$REGISTRY/$owner/$image"
+            docker buildx imagetools create --tag "$ref:main" "$ref:$sha"
+          done
+      - name: Ask Coolify to redeploy
+        run: |
+          if [ -z "$COOLIFY_TOKEN" ] || [ -z "$COOLIFY_DEPLOY_URLS" ] || [ -z "$CF_ACCESS_CLIENT_ID" ] || [ -z "$CF_ACCESS_CLIENT_SECRET" ]; then
+            echo "::notice::Deploy skipped: COOLIFY_TOKEN, COOLIFY_DEPLOY_URLS, CF_ACCESS_CLIENT_ID or CF_ACCESS_CLIENT_SECRET is not set."
+            exit 0
+          fi
+          while IFS= read -r url; do
+            [ -z "$url" ] && continue
+            curl --request POST --fail --silent --show-error --max-time 60 \
+              -H "Authorization: Bearer $COOLIFY_TOKEN" \
+              -H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" \
+              -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET" \
+              "$url"
+            echo
+          done <<< "$COOLIFY_DEPLOY_URLS"
