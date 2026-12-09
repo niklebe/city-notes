@@ -16,6 +16,6 @@ Start only after `polaroid-public-pages` is archived.
 ## 3. Checks and docs
 
 - [x] 3.1 Screenshot the home page and a City Note, with and without a Remark, at 390 and 1440 px in both themes on a second stack and compare with the spec scenarios
-- [ ] 3.2 Ask the Owner whether to run the paid sample; if yes, run it and check the Captions in both languages against the spec, if no, record that it was skipped
+- [x] 3.2 Ask the Owner whether to run the paid sample; if yes, run it and check the Captions in both languages against the spec, if no, record that it was skipped — skipped (the Owner's choice, 2026-12-10); the new Caption prompt has not run against the real models
 - [x] 3.3 Add ADR 0025 with pointers from 0004 and 0005; update `GLOSSARY.md` (Caption, Remark, Override, Wall, Site Language; Joke retired), `README.md`, `CLAUDE.md`, `docs/architecture.md`, `docs/development.md` and the package READMEs; verify `grep -rniI joke` finds only history (migrations, ADRs, archives, vendor docs, the retired term)
 - [x] 3.4 Run lint, typecheck, unit, integration and e2e tests (2 workers at most), check `@feature` tags on touched files and run `graphify update .`
