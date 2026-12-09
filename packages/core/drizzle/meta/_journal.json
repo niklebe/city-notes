@@ -71,6 +71,13 @@
       "when": 1796241499333,
       "tag": "0009_site_languages",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796856762810,
+      "tag": "0010_captions_without_jokes",
+      "breakpoints": true
     }
   ]
 }

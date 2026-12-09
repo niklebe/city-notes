@@ -94,7 +94,7 @@ sequenceDiagram
   K->>M: triage (L1): Jev, Haiku if Jev fails
   K->>DB: Triage row
   K->>M: judge (L2): Sonnet structured output
-  K->>DB: Judgement row (Category, Caption and Joke per Site Language)
+  K->>DB: Judgement row (Category, Caption per Site Language)
   K->>DB: settle (L3): published or needs-review
   K->>W: POST /api/internal/revalidate {tags}
   Note over K: geocode queue, independent of Status
@@ -111,7 +111,7 @@ sequenceDiagram
 |---|---|---|---|
 | `ingest` | L0 | No model call. WebP variants with EXIF stripped, the analysis JPEG, a perceptual hash, darkness and blur flags, the places from the city's PostGIS polygons, and a link to a near-duplicate within 30 m | `pipeline/ingest.ts`, `pipeline/image.ts` |
 | `triage` | L1 | Typed questions to Jev (problem visible, family, faces, plates, Attributes) with calibrated probabilities; Haiku answers the same questions if Jev fails. A confident "no problem" skips L2. If both fail, L1 is "not checked" and L2 still runs | `pipeline/triage.ts`, `analysis/jev.ts`, `analysis/fallback.ts` |
-| `judge` | L2 | One Sonnet structured-output call under a daily cap (`L2_DAILY_CAP`), giving the Category, Severity, Ridiculousness, a confidence and a Caption and Joke in each Site Language; the prompt and the output schema are built from the City Entry, and the stored prompt version carries the city and a hash of the prompt. Invalid output or a refusal is retried once, then stored as an errored Judgement | `pipeline/judge.ts`, `analysis/anthropic.ts` |
+| `judge` | L2 | One Sonnet structured-output call under a daily cap (`L2_DAILY_CAP`), giving the Category, Severity, Ridiculousness, a confidence and a Caption in each Site Language; the prompt and the output schema are built from the City Entry, and the stored prompt version carries the city and a hash of the prompt. Invalid output or a refusal is retried once, then stored as an errored Judgement | `pipeline/judge.ts`, `analysis/anthropic.ts` |
 | `settle` | L3 | Publishes when L1's family fits L2's Category and L2 is not low-confidence; otherwise sets `needs-review` with a reason. Then drops the cached public data | `pipeline/settle.ts` |
 
 Paths are under `packages/core/src/`. Triage and Judgement rows are append-only; the Owner's corrections go into Override columns on the City Note ([ADR 0004](adr/0004-append-only-triage-and-judgement-with-override-columns.md)). L2 owns the Category, Jev is the second opinion ([ADR 0005](adr/0005-layered-analysis-jev-second-opinion-sonnet-owns-category.md)), and the Taxonomy and Attributes are closed and versioned in `taxonomy.ts` and `versions.ts` ([ADR 0006](adr/0006-closed-versioned-taxonomy-and-attributes.md)). The model adapters implement provider-agnostic interfaces (`analysis/types.ts`), so a model change is configuration.

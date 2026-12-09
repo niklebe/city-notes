@@ -71,7 +71,7 @@ export const cityEntrySchema = z.strictObject({
     /** Credit of the boundary sources; required with `places`. */
     placesCredit: perLanguage.optional(),
   }),
-  analysis: z.strictObject({ areaName: text, jokeVoice: text }),
+  analysis: z.strictObject({ areaName: text }),
   /** Boundary files (docs/development.md); a city may have none. */
   places: z
     .strictObject({ dir: z.string().regex(/^cities\//, 'must be under cities/') })

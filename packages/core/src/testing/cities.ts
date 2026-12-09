@@ -22,7 +22,7 @@ export const SPRINGFIELD: Entry = {
     outOfAreaWarning: { en: 'This point is outside Springfield. You can still save.' },
     timeZoneNote: { en: '(Springfield time)' },
   },
-  analysis: { areaName: 'Springfield, Illinois', jokeVoice: 'Dry and midwestern.' },
+  analysis: { areaName: 'Springfield, Illinois' },
 };
 
 export const fixtureConfig = (entry: Entry = SPRINGFIELD): CityConfig => ({

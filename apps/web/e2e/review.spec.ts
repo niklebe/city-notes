@@ -111,7 +111,6 @@ async function seedNote(status: 'needs-review' | 'published', seed: number) {
       severity: 'hazard',
       ridiculousness: 'notable',
       caption: { el: 'Σπασμένο πεζοδρόμιο.', en: 'Broken pavement.' },
-      joke: { el: 'Το πεζοδρόμιο παραιτήθηκε.', en: 'The pavement has resigned.' },
       confidence: 'high',
       observation: 'Cracked paving slabs.',
     })
@@ -215,7 +214,6 @@ test('Retry re-runs the Analysis and creates a new Judgement', async ({ page }) 
         severity: 'hazard',
         ridiculousness: 'mild',
         caption: { el: 'Λακούβα.', en: 'Pothole.' },
-        joke: { el: 'Αστείο.', en: 'Joke.' },
         confidence: 'high',
         remark_conflict: false,
         unclassifiable_reason: null,
@@ -322,7 +320,7 @@ test('the review page shows the places, address and labels of its locale', async
     .where(eq(cityNote.id, id));
   const fact = (name: string) => page.locator(`dt:text-is("${name}") + dd`);
   const overrideFields = async () => {
-    for (const field of ['caption.el', 'caption.en', 'joke.el', 'joke.en'])
+    for (const field of ['caption.el', 'caption.en'])
       await expect(page.locator(`textarea[id="${field}"]`)).toBeEditable();
   };
 

@@ -17,6 +17,10 @@ The home page SHALL show published City Notes as a wall of instant prints, each 
 - **WHEN** a City Note has a Municipality but no Quarter or Neighbourhood
 - **THEN** the header line of its details shows the Municipality
 
+#### Scenario: Photo stays clear
+- **WHEN** a print is shown
+- **THEN** no text or shading lies over its photo
+
 #### Scenario: Photo only
 - **WHEN** a print is shown
 - **THEN** it holds the photo and no text, and its link is still named by the City Note's caption for assistive technology

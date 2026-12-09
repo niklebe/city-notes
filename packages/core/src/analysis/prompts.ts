@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import type { City } from '../city';
 import { ATTRIBUTES, CATEGORIES, FAMILIES, FAMILY_DESCRIPTIONS, ORIGIN_LABELS } from '../taxonomy';
 import { L1_PROMPT_VERSION, L2_PROMPT_VERSION } from '../versions';
-import { CAPTION_MAX_CHARS, JOKE_MAX_CHARS, type JudgeInput } from './types';
+import { CAPTION_MAX_CHARS, type JudgeInput } from './types';
 
 const taxonomyText = CATEGORIES.map(
   (c) => `- ${c.id}${c.origin ? ` [${ORIGIN_LABELS[c.origin].en}]` : ''}: ${c.definition}`,
@@ -16,18 +16,18 @@ const taxonomyText = CATEGORIES.map(
 const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
-/** The Caption and Joke section: one pair of fields per Site Language. */
+/** The Caption section: one field per Site Language. */
 function captionRules(city: City): string {
   const languages = city.languages.map((code) => ({ code, ...city.languageDefs[code]! }));
   const names = languages.map((l) => l.englishName);
-  const fields = (name: string) => city.languages.map((code) => `${name}.${code}`).join(' / ');
+  const fields = city.languages.map((code) => `caption.${code}`).join(' / ');
   const native =
     names.length === 1
       ? `Write natively in ${names[0]}.`
       : `Write the ${list(names.map((n, i) => (i ? `the ${n}` : n)))} each natively in its own language: not a translation of each other.`;
   return [
-    `- ${fields('caption')}: one plain factual sentence saying what the problem is, at most about 12 words (max ${CAPTION_MAX_CHARS} characters).`,
-    `- ${fields('joke')}: one or two sentences, at most about 25 words (max ${JOKE_MAX_CHARS} characters). ${city.analysis.jokeVoice}`,
+    `- ${fields}: one short sentence or phrase, at most about 15 words (max ${CAPTION_MAX_CHARS} characters), as a caption under a photo post: it describes or complements what the photo shows.`,
+    '- Plain and natural. Not a joke or punchline, no hashtags, no emoji.',
     `- The keys are language codes: ${languages.map((l) => `${l.code} is ${l.englishName}`).join(', ')}.`,
     `- ${[native, ...languages.map((l) => l.writingRules)].filter(Boolean).join(' ')}`,
   ].join('\n');
@@ -36,15 +36,15 @@ function captionRules(city: City): string {
 const askedFor = (city: City) => {
   const [first] = city.languages;
   if (city.languages.length === 1)
-    return `a short caption and joke in ${city.languageDefs[first!]!.englishName}`;
+    return `a short caption in ${city.languageDefs[first!]!.englishName}`;
   return city.languages.length === 2
-    ? 'a short bilingual caption and joke'
-    : 'a short caption and joke in each of its languages';
+    ? 'a short bilingual caption'
+    : 'a short caption in each of its languages';
 };
 
 export const buildL2SystemPrompt = (
   city: City,
-) => `You are the Analysis layer of "${city.siteName}", a public, comedic gallery of everyday infrastructure problems in ${city.analysis.areaName}. Each photo was taken by the site's Owner on the street. You look at one photo and return structured data plus ${askedFor(city)}.
+) => `You are the Analysis layer of "${city.siteName}", a public photo gallery of everyday infrastructure problems in ${city.analysis.areaName}. Each photo was taken by the site's Owner on the street. You look at one photo and return structured data plus ${askedFor(city)}.
 
 ## Category (exactly one)
 Pick the single primary problem the photo shows from this closed list:
@@ -62,12 +62,12 @@ Use "other" only for a real infrastructure problem that fits nothing above. Use 
 - notable: makes a passer-by stop and stare
 - legendary: so absurd it belongs in a museum of bad decisions
 
-## Caption and Joke
+## Caption
 ${captionRules(city)}
 
-## Guardrails for jokes
-- Target the infrastructure, the situation or "the system", never a person.
-- Never mock a person in the photo, an identifiable private business, a brand, a vehicle number plate or a named official.
+## Guardrails for captions
+- Write about the infrastructure or the scene; never single out a person.
+- Never single out or mock a person in the photo, an identifiable private business, a brand, a vehicle number plate or a named official.
 - Never mock disability, homelessness or poverty.
 
 ## Other fields

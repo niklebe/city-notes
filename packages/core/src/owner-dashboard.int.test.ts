@@ -52,7 +52,6 @@ async function note(
       severity: 'hazard',
       ridiculousness: 'notable',
       caption: { el: 'α', en: 'a' },
-      joke: { el: 'β', en: 'b' },
       confidence: 'high',
     })
     .returning();

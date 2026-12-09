@@ -67,7 +67,6 @@ export interface TriageModel {
 // ---- L2 Judgement ----------------------------------------------------------------------------
 
 export const CAPTION_MAX_CHARS = 120;
-export const JOKE_MAX_CHARS = 220;
 
 /** One string per Site Language, keyed by its code. */
 const inEveryLanguage = (max: number, languages: readonly string[]) =>
@@ -85,7 +84,6 @@ export const judgementOutputSchema = (languages: readonly string[]) =>
     severity: z.enum(SEVERITIES).nullable().describe('null only for unclassifiable'),
     ridiculousness: z.enum(RIDICULOUSNESS).nullable().describe('null only for unclassifiable'),
     caption: inEveryLanguage(CAPTION_MAX_CHARS, languages),
-    joke: inEveryLanguage(JOKE_MAX_CHARS, languages),
     confidence: z.enum(['low', 'medium', 'high']),
     remark_conflict: z.boolean().describe('true if the Owner Remark contradicts the photo'),
     unclassifiable_reason: z

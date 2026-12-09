@@ -64,7 +64,6 @@ async function note(opts: {
       severity: 'hazard',
       ridiculousness: 'notable',
       caption: { el: 'Σπασμένο πεζοδρόμιο.', en: 'Broken pavement.' },
-      joke: { el: 'Αστείο.', en: 'Joke.' },
       confidence: opts.confidence ?? 'high',
     })
     .returning();
@@ -154,7 +153,9 @@ describe('Overrides', () => {
 
   it('does not publish when only other fields change, or the Category is unclassifiable', async () => {
     const a = await note({ status: 'needs-review' });
-    expect(await applyOverrides(pg.db, LANGUAGES, a, { joke: { en: 'Better joke.' } })).toEqual({
+    expect(
+      await applyOverrides(pg.db, LANGUAGES, a, { caption: { en: 'Better caption.' } }),
+    ).toEqual({
       ok: true,
       published: false,
     });
@@ -173,7 +174,7 @@ describe('Overrides', () => {
       error: 'invalid',
     });
     expect(
-      await applyOverrides(pg.db, LANGUAGES, id, { joke: { en: 'x'.repeat(500) } }),
+      await applyOverrides(pg.db, LANGUAGES, id, { caption: { en: 'x'.repeat(500) } }),
     ).toMatchObject({
       ok: false,
       error: 'invalid',

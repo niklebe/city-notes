@@ -65,11 +65,11 @@ const OLD_ROWS = `
     values ('athens-n', 'Γειτονιά', 'Hood', 'openstreetmap', 'reverse');
   insert into city_note (id, status, captured_at, location, location_source, original_ext, remark,
       address_road_el, address_road_en, address_postcode, geocoded_at, geocode_result,
-      override_joke_en)
+      override_caption_en, override_joke_en)
     values ('${NOTE}', 'published', now(), ST_SetSRID(ST_MakePoint(23.7347, 37.9866), 4326),
       'device', 'jpg', 'Σχόλιο', 'Τοσίτσα', 'Tositsa', '106 83', now(),
       '{"quarter":{"el":"Εξάρχεια","en":"Exarcheia"},"neighbourhood":null,"raw":{"el":{"a":1},"en":null}}',
-      'An overridden joke.');
+      'An overridden caption.', 'An overridden joke.');
   insert into judgement (id, note_id, model, prompt_version, taxonomy_version, category,
       caption_el, caption_en, joke_el, joke_en)
     values ('22222222-2222-4222-8222-222222222222', '${NOTE}', 'm', 'p', 't', 'pothole',
@@ -86,23 +86,24 @@ describe('a database from before Site Languages', () => {
     await prepareDatabase(url, athens(), { migrationsFolder: MIGRATIONS_DIR, seed: false });
   });
 
-  it('keeps every text, now by language code', async () => {
+  it('keeps every text but the Jokes, now by language code', async () => {
     const [note] = await query(url, 'select * from public_city_note');
     expect(note).toMatchObject({
-      caption: { el: 'Λακούβα.', en: 'Pothole.' },
-      joke: { el: 'Αστείο.', en: 'An overridden joke.' },
+      caption: { el: 'Λακούβα.', en: 'An overridden caption.' },
+      caption_override: { en: 'An overridden caption.' },
       address_road_local: 'Τοσίτσα',
       address_road_latin: 'Tositsa',
       address_postcode: '106 83',
     });
-    const [stored] = await query(url, 'select geocode_result, override_joke from city_note');
+    expect(note).not.toHaveProperty('joke');
+    const [stored] = await query(url, 'select geocode_result, override_caption from city_note');
     expect(stored).toEqual({
       geocode_result: {
         quarter: { local: 'Εξάρχεια', latin: 'Exarcheia' },
         neighbourhood: null,
         raw: { local: { a: 1 }, en: null },
       },
-      override_joke: { en: 'An overridden joke.' },
+      override_caption: { en: 'An overridden caption.' },
     });
     for (const [table, names] of [
       ['municipality', { el: 'ΑΘΗΝΑΙΩΝ', en: 'Athens' }],
@@ -121,7 +122,7 @@ describe('a database from before Site Languages', () => {
         { code: 'en', search_config: 'english' },
       ],
     );
-    for (const q of ['λακουβα', 'pothole', 'tositsa', 'τοσιτσα', '10683'])
+    for (const q of ['λακουβα', 'overridden caption', 'tositsa', 'τοσιτσα', '10683'])
       expect(
         await query(url, `select id from city_note where search_doc @@ city_search_query('${q}')`),
         q,

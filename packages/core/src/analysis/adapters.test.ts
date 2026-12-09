@@ -138,26 +138,23 @@ describe('Claude adapters (recorded)', () => {
     ['pothole', 'pothole'],
     ['garbage', 'garbage-overflow'],
     ['car-sidewalk', 'bad-parking'],
-  ])(
-    'Sonnet L2 on %s returns Category %s with bilingual Caption and Joke',
-    async (name, category) => {
-      const { f, sent } = replay(recorded(`${name}.sonnet`));
-      const r = await createSonnetJudge({
-        client: createAnthropicClient('k', f),
-        model: 'claude-sonnet-5-5',
-        city: athens(),
-      }).judge({ jpeg });
-      expect(r.output.category).toBe(category);
-      for (const text of [r.output.caption, r.output.joke])
-        for (const language of ['el', 'en']) expect(text[language]!.length).toBeGreaterThan(5);
-      expect(r.output.caption.el).toMatch(/[α-ωά-ώ]/);
-      expect(r.costUsd).toBeGreaterThan(0.001);
-      expect(r.costUsd).toBeLessThan(0.02);
-      // the image comes first in the user message
-      const msg = (sent[0]!.body as { messages: { content: { type: string }[] }[] }).messages[0]!;
-      expect(msg.content[0]!.type).toBe('image');
-    },
-  );
+  ])('Sonnet L2 on %s returns Category %s with a bilingual Caption', async (name, category) => {
+    const { f, sent } = replay(recorded(`${name}.sonnet`));
+    const r = await createSonnetJudge({
+      client: createAnthropicClient('k', f),
+      model: 'claude-sonnet-5-5',
+      city: athens(),
+    }).judge({ jpeg });
+    expect(r.output.category).toBe(category);
+    for (const language of ['el', 'en'])
+      expect(r.output.caption[language]!.length).toBeGreaterThan(5);
+    expect(r.output.caption.el).toMatch(/[α-ωά-ώ]/);
+    expect(r.costUsd).toBeGreaterThan(0.001);
+    expect(r.costUsd).toBeLessThan(0.02);
+    // the image comes first in the user message
+    const msg = (sent[0]!.body as { messages: { content: { type: string }[] }[] }).messages[0]!;
+    expect(msg.content[0]!.type).toBe('image');
+  });
 
   it('rejects output that breaks the Judgement rules as invalid-output', async () => {
     const rec = recorded('pothole.sonnet');
@@ -250,9 +247,9 @@ describe('prompts and Judgement schema of a City Entry', () => {
   });
 
   it('records the city and a hash of the rendered prompt in the stored version', () => {
-    expect(l2PromptVersion(athens())).toMatch(/^l2p2\+athens\.[0-9a-f]{8}$/);
+    expect(l2PromptVersion(athens())).toMatch(/^l2p3\+athens\.[0-9a-f]{8}$/);
     expect(l1FallbackPromptVersion(athens())).toMatch(/^l1p2\+athens\.[0-9a-f]{8}$/);
-    const edited = { ...athens(), analysis: { areaName: 'Athens', jokeVoice: 'Wry.' } };
+    const edited = { ...athens(), analysis: { areaName: 'Athens' } };
     expect(l2PromptVersion(edited)).not.toBe(l2PromptVersion(athens()));
   });
 
@@ -262,7 +259,6 @@ describe('prompts and Judgement schema of a City Entry', () => {
     severity: 'hazard',
     ridiculousness: 'mild',
     caption: { el: 'Λακούβα.', en: 'Pothole.' },
-    joke: { el: 'Αστείο.', en: 'Joke.' },
     confidence: 'high',
     remark_conflict: false,
     unclassifiable_reason: null,
@@ -271,7 +267,7 @@ describe('prompts and Judgement schema of a City Entry', () => {
   it('rejects output missing a Site Language', () => {
     const schema = judgementOutputSchema(['el', 'en']);
     expect(schema.safeParse(output).success).toBe(true);
-    expect(schema.safeParse({ ...output, joke: { en: 'Joke.' } }).success).toBe(false);
+    expect(schema.safeParse({ ...output, caption: { en: 'Pothole.' } }).success).toBe(false);
     expect(judgementOutputSchema(['el', 'en', 'fr']).safeParse(output).success).toBe(false);
   });
 });

@@ -37,7 +37,7 @@ export const el = (copy: SiteCopy): Messages => ({
     clear: 'Καθαρισμός',
     close: 'Κλείσιμο',
     search: 'Αναζήτηση',
-    searchPlaceholder: 'Αναζήτηση σε λεζάντες, αστεία, οδούς, περιοχές…',
+    searchPlaceholder: 'Αναζήτηση σε λεζάντες, οδούς, περιοχές…',
     category: 'Κατηγορία',
     origin: 'Προέλευση',
     severity: 'Σοβαρότητα',
@@ -55,7 +55,6 @@ export const el = (copy: SiteCopy): Messages => ({
   note: {
     back: 'Πίσω στον τοίχο',
     captured: 'Φωτογραφήθηκε',
-    remark: 'Σχόλιο',
     category: 'Κατηγορία',
     origin: 'Προέλευση',
     severity: 'Σοβαρότητα',

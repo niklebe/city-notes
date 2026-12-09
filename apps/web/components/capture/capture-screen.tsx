@@ -306,6 +306,7 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
           onChange={(e) => setRemark(e.target.value)}
           placeholder={t.remarkPlaceholder}
         />
+        <p className={styles.muted}>{t.remarkHint}</p>
         <p className={styles.counter}>
           {remark.length}/{MAX_REMARK}
         </p>

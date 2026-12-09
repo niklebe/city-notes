@@ -50,7 +50,7 @@ export default {
           en: 'Boundaries: Δήμος Αθηναίων (CC BY 3.0 GR) and ELSTAT (adapted; ELSTAT is not responsible for the result).',
         },
       },
-      analysis: { areaName: 'Athens and Attica', jokeVoice: 'Dry, observational, Athenian.' },
+      analysis: { areaName: 'Athens and Attica' },
       places: { dir: 'cities/athens/places' },
     },
   },

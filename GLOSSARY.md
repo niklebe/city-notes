@@ -1,6 +1,6 @@
 # city-notes
 
-A public, comedic gallery of a city's everyday infrastructure problems. One person records them as City Notes; Viewers browse them as a photo wall and a map, and suggest what the site should do next. One deployment serves one city.
+A public, comedic photo gallery of a city's everyday infrastructure problems. One person records them as City Notes; Viewers browse them as a photo wall and a map, and suggest what the site should do next. One deployment serves one city.
 
 ## Language
 
@@ -11,7 +11,7 @@ The description of one city in `cities.config.ts`: site name and copy, Site Lang
 _Avoid_: Tenant, instance, region, profile
 
 **Site Language**:
-A language a City Entry lists: the interface, URLs, Captions, Jokes, names and search exist in it. One is the default, which missing text falls back to. A language is supported when it has a definition, interface catalogues and Category, Origin and Attribute names.
+A language a City Entry lists: the interface, URLs, Captions, names and search exist in it. One is the default, which missing text falls back to. A language is supported when it has a definition, interface catalogues and Category, Origin and Attribute names.
 _Avoid_: Locale (the language of one address), translation
 
 ### People
@@ -31,19 +31,15 @@ One photo of one problem at one place and time, together with everything known a
 _Avoid_: Sighting (retired), Note (retired), report, observation, complaint, post, entry, issue
 
 **Remark**:
-The Owner's optional own words about a City Note, up to 500 characters, normally in a Site Language. Shown publicly with it and given to the Analysis as context.
-_Avoid_: Note (retired), description, comment, caption
+The Owner's optional own words about a City Note, up to 500 characters, normally in a Site Language. Shown publicly as its caption, as written, in every language, and given to the Analysis as context.
+_Avoid_: Note (retired), description, comment
 
 **Caption**:
-The plain, factual sentence saying what the problem is, at most about 12 words. Generated in every Site Language.
-_Avoid_: Description, title, summary
-
-**Joke**:
-The funny line about the problem, one or two sentences of at most about 25 words. Generated in every Site Language, each written natively in its own language rather than translated.
-_Avoid_: Roast, punchline, description, quip
+The short line that describes or complements the photo, at most about 15 words, never a joke. Generated in every Site Language, each written natively rather than translated. The caption a Viewer reads is the Owner's Override of it, else the Remark, else the generated Caption.
+_Avoid_: Description, title, summary, headline
 
 **Override**:
-An Owner's correction of a generated field (Category, Severity, Ridiculousness, Caption, Joke or an Attribute). The generated value is always kept alongside it; public views show the Override where one exists.
+An Owner's correction of a generated field (Category, Severity, Ridiculousness, Caption or an Attribute). The generated value is always kept alongside it; public views show the Override where one exists.
 _Avoid_: Edit, fix, correction
 
 **Hidden**:
@@ -61,7 +57,7 @@ The L1 layer and its stored result: typed answers from a cheap model about wheth
 _Avoid_: Pre-check, screening, filter
 
 **Judgement**:
-The L2 layer and its stored result: one detailed vision-model call returning a private observation, the Category, Severity, Ridiculousness, Captions, Jokes, a confidence and whether the Remark contradicts the photo.
+The L2 layer and its stored result: one detailed vision-model call returning a private observation, the Category, Severity, Ridiculousness, Captions, a confidence and whether the Remark contradicts the photo.
 _Avoid_: Classification, verdict, analysis result
 
 **Attribute**:
@@ -133,7 +129,7 @@ _Avoid_: State, stage, phase
 ### Browsing
 
 **Wall**:
-The public photo mosaic of published City Notes on the home page. Each tile shows the photo with the Joke over it, the Category and the most local place known (Neighbourhood, else Quarter, else Municipality). By default it is ordered by Ridiculousness, then most recent Captured at, and it loads more tiles as the Viewer scrolls.
+The public photo mosaic of published City Notes on the home page. Each tile is the photo alone. By default it is ordered by Ridiculousness, then most recent Captured at, and it loads more tiles as the Viewer scrolls.
 _Avoid_: Feed, gallery, grid, list, timeline
 
 **Filters**:
@@ -162,4 +158,5 @@ _Avoid_: Progress, state, Status (that is a City Note's)
 
 - **Sighting**: the old name for a City Note. Do not use.
 - **Note**: the old name for a Remark. Do not use; it clashes with "City Note".
-- **Tone**: the old per-language comedic register with shortlists. Dropped; Jokes come from one plain prompt.
+- **Tone**: the old per-language comedic register with shortlists. Dropped.
+- **Joke**: the old generated funny line per City Note. Dropped; a City Note carries one caption.

@@ -223,7 +223,7 @@ One deployment serves one City Entry of [`cities.config.ts`](../cities.config.ts
    | `area.bbox` | A rough box around the city: flags uploads from elsewhere and warns about typed coordinates |
    | `map` | The opening `center` and `zoom`, and `pinStart`, where a new pin starts (`[lon, lat]`) |
    | `text` | `tagline`, `cityName`, `outOfArea`, `outOfAreaWarning`, `timeZoneNote` and, with boundaries, `placesCredit`: each written whole in every Site Language |
-   | `analysis` | `areaName` (in English, as the prompts name the city) and `jokeVoice` |
+   | `analysis` | `areaName` (in English, as the prompts name the city) |
    | `places` | `{ dir: 'cities/<id>/places' }`, or leave it out for a city without boundaries |
 
 2. **Add boundaries (optional).** Put up to four GeoJSON files in `cities/<id>/places/`, each optional: `municipalities`, `districts`, `quarters`, `neighbourhoods` (`.geojson`). Each is a `FeatureCollection` with a `source`, a `version` and an optional licence `notice`; each feature has a Polygon or MultiPolygon and these properties:
@@ -253,7 +253,7 @@ A city that uses supported languages (`el`, `en`) is only configuration. A new o
 3. Category, Origin and Attribute names in `packages/core/src/taxonomy.ts`.
 4. For a language in another script, optionally a transliteration to Latin in `packages/core/src/languages/`, used where the map data has no Latin name.
 
-Then list it in a City Entry and give every `text` value in it. City Notes analysed before show their Caption and Joke in the default Site Language until they are analysed again. Right-to-left layout is not supported.
+Then list it in a City Entry and give every `text` value in it. City Notes analysed before show their Caption in the default Site Language until they are analysed again. Right-to-left layout is not supported.
 
 ## Coming from an older checkout
 

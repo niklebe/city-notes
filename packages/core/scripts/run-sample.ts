@@ -156,7 +156,6 @@ for (const [i, file] of files.entries()) {
     l2Error: n!.j?.errorClass,
     l2Cost: n!.j?.costUsd ?? 0,
     caption: n!.j?.caption,
-    joke: n!.j?.joke,
     error,
   };
   results.push(r);

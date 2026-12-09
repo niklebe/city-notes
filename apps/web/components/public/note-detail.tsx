@@ -1,14 +1,15 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
-// A City Note's details, read like a post: a header line, the photo, the Joke, the Caption, then
-// the facts, Remark and a small map. The full page and the intercepted panel or modal render the
+// A City Note's details, read like a post: a header line, the photo, the caption, then the facts
+// and a small map. The full page and the intercepted panel or modal render the
 // same markup.
 import Link from 'next/link';
 import { EMPTY_FILTERS, toQueryString } from '@city-notes/core/browse/filters';
 import type { PublicCityNote } from '@city-notes/core/browse/queries';
 import { ATTRIBUTE_LABELS, ATTRIBUTES, ORIGIN_LABELS } from '@city-notes/core/taxonomy';
+import { shownCaption } from '@/lib/caption';
 import { serverEnv } from '@/lib/env';
-import { formatDate, messages, pick, type Locale } from '@/lib/i18n';
+import { formatDate, messages, type Locale } from '@/lib/i18n';
 import { addressLine, notePlaces, placeName } from '@/lib/places';
 import { DetailControl } from './detail-control';
 import { NoteMiniMap } from './note-mini-map';
@@ -19,8 +20,7 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
   const { id } = note;
   const t = messages(locale);
   const env = serverEnv();
-  const caption = pick(locale, note.caption);
-  const joke = pick(locale, note.joke);
+  const caption = shownCaption(locale, note);
   const place = placeName(locale, note);
   const address = addressLine(locale, note);
   const places = notePlaces(locale, note);
@@ -30,11 +30,13 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
     <article className={s.note} data-origin={note.origin ?? 'none'}>
       <header className={s.head}>
         <DetailControl locale={locale} />
-        <span className={s.category}>
-          <span className={s.dot} aria-hidden />
-          {categoryLabel(locale, note.category)}
-        </span>
-        {place && <span className={s.place}>{place}</span>}
+        <h1 className={s.title} tabIndex={-1}>
+          <span className={s.category}>
+            <span className={s.dot} aria-hidden />
+            {categoryLabel(locale, note.category)}
+          </span>{' '}
+          {place && <span className={s.place}>{place}</span>}
+        </h1>
       </header>
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed variants from the immutable /img route */}
       <img
@@ -46,10 +48,9 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
         fetchPriority="high"
       />
       <div className={s.text}>
-        <p className={s.joke}>{joke}</p>
-        <h1 className={s.caption} tabIndex={-1}>
+        <p className={s.caption} data-testid="caption">
           {caption}
-        </h1>
+        </p>
         <dl className={s.facts}>
           {note.origin && (
             <div>
@@ -104,12 +105,6 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
               <span key={a.id}>{ATTRIBUTE_LABELS[a.id][locale]}</span>
             ))}
           </section>
-        )}
-        {note.remark && (
-          <blockquote className={s.remark}>
-            <span className={s.remarkLabel}>{t.note.remark}</span>
-            <p>{note.remark}</p>
-          </blockquote>
         )}
         <NoteMiniMap
           className={s.mini}
