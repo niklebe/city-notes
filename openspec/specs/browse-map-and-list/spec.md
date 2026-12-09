@@ -47,7 +47,7 @@ Each published City Note SHALL have a shareable page at a stable URL. It shows t
 - **THEN** the wall shows the published City Notes of that Quarter
 
 ### Requirement: Interactive map
-The site SHALL show published City Notes on a MapLibre map of Attica, opening on central Athens, using maptoolkit.org vector tiles, with the required attribution. Markers SHALL be styled by Category Origin. Nearby markers SHALL cluster at low zoom and separate as the Viewer zooms in.
+The site SHALL show published City Notes on a MapLibre map of the configured city, opening on the City Entry's map view, using maptoolkit.org vector tiles, with the required attribution. Markers SHALL be styled by Category Origin. Nearby markers SHALL cluster at low zoom and separate as the Viewer zooms in.
 
 #### Scenario: Clusters split on zoom
 - **WHEN** a Viewer zooms into a cluster of 12 City Notes
@@ -56,6 +56,10 @@ The site SHALL show published City Notes on a MapLibre map of Attica, opening on
 #### Scenario: Attribution shown
 - **WHEN** the map is displayed
 - **THEN** the maptoolkit.org and OpenStreetMap attribution is visible
+
+#### Scenario: Opening view
+- **WHEN** a Viewer opens the map of the `athens` deployment with no area in the URL
+- **THEN** it is centred on central Athens
 
 ### Requirement: Map and wall are linked
 On wide screens the wall and the map SHALL appear side by side. On phones the Viewer SHALL be able to switch between wall and map. Selecting a marker SHALL show a preview card linking to the City Note. Moving the map SHALL be able to limit the wall to the visible area.
@@ -87,29 +91,29 @@ Viewers SHALL be able to filter by Category, Origin, Severity, Ridiculousness, A
 - **THEN** both the wall and the map show only Municipal-made City Notes
 
 ### Requirement: Text search
-Viewers SHALL be able to search City Notes by free text across Captions, Jokes, Remarks, Category names, the names of all four place levels, and street addresses (street, house number, postcode), in Greek and in English. Search SHALL tolerate missing Greek accents and small typos, and it combines with the active filters.
+Viewers SHALL be able to search City Notes by free text across Captions, Jokes, Remarks, Category names, the names of every place level, and street addresses (street, house number, postcode) in local and Latin script, in every Site Language. Search SHALL tolerate missing accents and small typos, and it combines with the active filters.
 
 #### Scenario: Accent-insensitive Greek search
-- **WHEN** a Viewer searches "λακουβα" (without the accent)
+- **WHEN** a Viewer of the `athens` deployment searches "λακουβα" (without the accent)
 - **THEN** City Notes whose text contains "λακούβα" are returned
 
 #### Scenario: English search with filters
-- **WHEN** a Viewer searches "scooter" with the Severity filter set to `hazard`
+- **WHEN** a Viewer of a city offering English searches "scooter" with the Severity filter set to `hazard`
 - **THEN** only hazard-level City Notes mentioning scooters are returned
 
 #### Scenario: Street in Latin letters
-- **WHEN** a Viewer searches "trikoupi"
+- **WHEN** a Viewer of the `athens` deployment searches "trikoupi"
 - **THEN** City Notes on Σπύρου Τρικούπη are returned
 
 #### Scenario: Street in Greek without accents
-- **WHEN** a Viewer searches "τρικουπη"
+- **WHEN** a Viewer of the `athens` deployment searches "τρικουπη"
 - **THEN** City Notes on Σπύρου Τρικούπη are returned
 
-### Requirement: Bilingual interface
-The interface SHALL be available in Greek and English, defaulting from the browser language, with a visible switch. The Caption and Joke SHALL be shown in the active language.
+### Requirement: Site language interface
+The interface SHALL be available in each Site Language of the City Entry, defaulting from the browser language, with a visible switch when there is more than one. The Caption and Joke SHALL be shown in the active language. Dates SHALL be formatted for the active language in the city's time zone.
 
 #### Scenario: Switch to Greek
-- **WHEN** a Viewer switches the language to Greek
+- **WHEN** a Viewer of the `athens` deployment switches the language to Greek
 - **THEN** interface labels, Captions and Jokes appear in Greek
 
 ### Requirement: Performance on phones
@@ -121,7 +125,6 @@ The photo wall's first screen SHALL load with responsive image variants. Map dat
 
 ### Requirement: Place filters
 Viewers SHALL be able to select places at any of the four levels (Municipality, District, Quarter, Neighbourhood), with each option grouped under its parent where it has one and only places with published City Notes offered. Several selected places, at the same or different levels, SHALL match City Notes in any of them, and combine with the other filters.
-
 
 #### Scenario: Places add up
 - **WHEN** a Viewer selects the Quarter Κολωνάκι and the Municipality Piraeus

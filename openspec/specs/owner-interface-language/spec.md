@@ -5,11 +5,11 @@ Lets the Owner work in any Site Language: which language the Owner screens and t
 
 ## Requirements
 
-### Requirement: Owner screens are available in Greek and English
-Every Owner screen (sign-in, Owner home, capture, review queue, City Note review and feedback moderation) SHALL present its interface text, page title, notices and errors in the language of its locale, Greek or English.
+### Requirement: Owner screens are available in every Site Language
+Every Owner screen (sign-in, Owner home, capture, review queue, City Note review and feedback moderation) SHALL present its interface text, page title, notices and errors in the language of its locale, which is one of the Site Languages.
 
 #### Scenario: Capture in Greek
-- **WHEN** the Owner opens the capture screen in the Greek locale
+- **WHEN** the Owner of the `athens` deployment opens the capture screen in the Greek locale
 - **THEN** its headings, buttons, hints, warnings and outbox states are in Greek
 
 #### Scenario: A failed action in Greek
@@ -17,14 +17,14 @@ Every Owner screen (sign-in, Owner home, capture, review queue, City Note review
 - **THEN** the reason is shown in Greek
 
 ### Requirement: Owner addresses carry the locale
-Owner screens SHALL have addresses under `/el/owner` and `/en/owner`. A request for an Owner address without a locale SHALL be redirected, keeping its path and query, to the remembered language choice, else the browser's language, else English. Links, sign-in and completed actions SHALL stay in the current locale.
+Owner screens SHALL have addresses under `/{code}/owner` for each Site Language. A request for an Owner address without a locale SHALL be redirected, keeping its path and query, to the remembered language choice, else the browser's language, else the default Site Language. Links, sign-in and completed actions SHALL stay in the current locale.
 
 #### Scenario: Installed app opens in the remembered language
 - **WHEN** an Owner who chose Greek opens the installed app
 - **THEN** the capture screen appears at its Greek address
 
 #### Scenario: Old bookmark
-- **WHEN** a browser that prefers Greek, with no remembered choice, opens `/owner/review?filter=failed`
+- **WHEN** a browser that prefers Greek, with no remembered choice, opens `/owner/review?filter=failed` on the `athens` deployment
 - **THEN** it arrives at `/el/owner/review?filter=failed`
 
 #### Scenario: Staying in the language
@@ -54,7 +54,7 @@ Owner screens SHALL offer a visible language switch that opens the same screen, 
 - **THEN** the language cannot be switched until the City Note is saved or the photo is discarded
 
 ### Requirement: Owner screens show content in the locale
-Category, Origin, Severity, Ridiculousness and Attribute names, review reasons and statuses, the Caption in the review queue, place names, the street address and dates SHALL be shown in the locale's language, with the street address in Greek script in Greek and in Latin script in English. Where a value exists only in the other language, that one is shown. The Greek and English Caption and Joke SHALL both remain editable in either locale.
+Category, Origin, Severity, Ridiculousness and Attribute names, review reasons and statuses, the Caption in the review queue, place names, the street address and dates SHALL be shown in the locale's language, with dates in the city's time zone and the street address in local script in the city's local language and in Latin script otherwise. Where a value does not exist in that language, it is shown as missing generated text is. The Caption and Joke of every Site Language SHALL remain editable in any locale.
 
 #### Scenario: Address in English
 - **WHEN** the Owner reviews a City Note on Τοσίτσα in the English locale
@@ -65,8 +65,8 @@ Category, Origin, Severity, Ridiculousness and Attribute names, review reasons a
 - **THEN** the address reads "Τοσίτσα" and the places, labels and Category are in Greek
 
 #### Scenario: Editing the other language
-- **WHEN** the Owner is in the Greek locale
-- **THEN** both the Greek and the English Caption and Joke can be overridden
+- **WHEN** the Owner is in one Site Language's locale
+- **THEN** the Caption and Joke of every Site Language can be overridden
 
 ### Requirement: Offline page follows the language
 The offline page SHALL appear in the locale of the address that was asked for; for an address without one, in the remembered choice, else the browser's language.

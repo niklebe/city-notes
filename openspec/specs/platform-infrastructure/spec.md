@@ -186,11 +186,11 @@ A developer with Docker and a local environment file SHALL be able to start ever
 - **THEN** City Notes, photos and queued jobs are still there
 
 ### Requirement: Local database is ready before the apps start
-The local stack SHALL apply pending migrations, seed the District and Neighbourhood polygons and create the storage buckets before the web app or worker starts.
+The local stack SHALL apply pending migrations, seed the place boundaries and the Site Languages of the configured city, and create the storage buckets before the web app or worker starts.
 
 #### Scenario: Empty database
 - **WHEN** the stack starts with no existing data
-- **THEN** the schema, places and buckets exist before the web app and worker start
+- **THEN** the schema, places, languages and buckets exist before the web app and worker start
 
 #### Scenario: Migration fails
 - **WHEN** a migration fails during local start

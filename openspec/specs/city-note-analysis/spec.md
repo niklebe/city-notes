@@ -21,14 +21,14 @@ A City Note's Status SHALL be one of `uploaded`, `analysing`, `published`, `need
 - **THEN** within 15 minutes plus one sweep interval the City Note is requeued and analysed
 
 ### Requirement: L0 deterministic checks
-L0 SHALL compute, without any model call: the places containing the Location that official boundaries give (Municipality, District and, in the City of Athens, Quarter and Neighbourhood), whether the Location is outside Attica, image quality flags (too dark, too blurry), and a near-duplicate flag. A City Note is a near-duplicate when an earlier City Note has a similar perceptual hash and lies within 30 m.
+L0 SHALL compute, without any model call: the places containing the Location that the City Entry's boundaries give, whether the Location is outside the city, image quality flags (too dark, too blurry), and a near-duplicate flag. A City Note is a near-duplicate when an earlier City Note has a similar perceptual hash and lies within 30 m.
 
 #### Scenario: Near-duplicate is flagged, not merged
 - **WHEN** the Owner uploads a second photo of the same pothole 5 m from an existing City Note
 - **THEN** the new City Note is marked as a possible duplicate of the earlier one and both remain separate
 
 #### Scenario: Elsewhere in Attica is not flagged
-- **WHEN** L0 runs for a City Note located in Marathon
+- **WHEN** L0 runs in the `athens` deployment for a City Note located in Marathon
 - **THEN** it has a Municipality and is not marked out-of-area
 
 ### Requirement: L1 triage
@@ -50,11 +50,15 @@ L1 SHALL fill a closed, versioned set of Attributes. Each Attribute is a yes/no/
 - **THEN** that City Note appears when Viewers filter by "blocks a wheelchair"
 
 ### Requirement: L2 detailed judgement
-L2 SHALL return a structured result: a short private observation, one Category, a Severity, a Ridiculousness, a Caption in Greek and in English, a Joke in Greek and in English, a confidence, and whether the Remark contradicts the photo. Output that fails schema validation SHALL be retried once and then routed to `needs-review`.
+L2 SHALL return a structured result: a short private observation, one Category, a Severity, a Ridiculousness, a Caption and a Joke in each Site Language, a confidence, and whether the Remark contradicts the photo. Output that fails schema validation SHALL be retried once and then routed to `needs-review`.
 
 #### Scenario: Invalid output
 - **WHEN** L2 returns output that fails validation twice
 - **THEN** the City Note goes to `needs-review` with reason `invalid_output`, and the raw output is stored
+
+#### Scenario: A language is missing
+- **WHEN** L2 returns no Joke for one of the Site Languages
+- **THEN** the output fails validation
 
 ### Requirement: Closed, versioned Taxonomy
 Every City Note SHALL have exactly one Category from the current Taxonomy, which always includes `other` and `unclassifiable`. Each Category belongs to exactly one Origin: Neglect, Misuse or Municipal-made. Every Analysis SHALL record the Taxonomy version it used.
@@ -71,10 +75,10 @@ Severity (`nuisance`, `hazard`, `dangerous`) SHALL rate honestly how bad the pro
 - **THEN** it can be rated `dangerous` and `mild` independently
 
 ### Requirement: Caption and Joke
-The Caption SHALL be one factual sentence of at most about 12 words. The Joke SHALL be one or two sentences of at most about 25 words. The Greek and English Joke SHALL each be written natively in their own language, not translated, using modern standard Greek with no Greeklish.
+The Caption SHALL be one factual sentence of at most about 12 words. The Joke SHALL be one or two sentences of at most about 25 words, in the voice the City Entry sets. Each Site Language's Joke SHALL be written natively in that language, not translated, following that language's writing rules (for Greek: modern standard Greek, no Greeklish).
 
 #### Scenario: Bilingual output
-- **WHEN** L2 completes for a City Note
+- **WHEN** L2 completes for a City Note in the `athens` deployment
 - **THEN** it has a Greek and an English Caption, and a Greek and an English Joke
 
 ### Requirement: Joke guardrails

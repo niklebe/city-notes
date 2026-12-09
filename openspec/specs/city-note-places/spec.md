@@ -6,10 +6,10 @@ Places every City Note in its Municipality, District, Quarter and Neighbourhood 
 ## Requirements
 
 ### Requirement: Four place levels
-Every City Note SHALL be placed, from its public Location, in up to four levels: Municipality (Δήμος), District (Δημοτική Κοινότητα), Quarter (Συνοικία) and Neighbourhood (Γειτονιά). Municipality and District SHALL come from official boundaries covering the whole Attica region.
+Every City Note SHALL be placed, from its public Location, in up to four levels: Municipality (Δήμος), District (Δημοτική Κοινότητα), Quarter (Συνοικία) and Neighbourhood (Γειτονιά). A City Entry SHALL say which levels it has boundaries for; Municipality and District come only from those boundaries. The `athens` entry SHALL cover the whole Attica region.
 
 #### Scenario: Point in central Athens
-- **WHEN** a City Note is located on Exarcheia Square
+- **WHEN** a City Note of the `athens` deployment is located on Exarcheia Square
 - **THEN** its Municipality is Athens, its District the 1st Municipal Community, its Quarter Μουσείο-Εξάρχεια-Νεάπολη and its Neighbourhood Εξάρχεια
 
 #### Scenario: Point elsewhere in Attica
@@ -24,15 +24,19 @@ Every City Note SHALL be placed, from its public Location, in up to four levels:
 - **WHEN** a City Note is located in Thessaloniki
 - **THEN** all four levels are empty
 
+#### Scenario: A city with fewer levels
+- **WHEN** an entry provides Municipality and Neighbourhood boundaries only
+- **THEN** City Notes are placed in those two and the other levels stay empty and are not offered as filters
+
 ### Requirement: Places are not guessed
-A level with no known value SHALL stay empty and SHALL NOT be guessed from a nearby area, except that a Location within 100 m of Attica's boundaries (such as a quay) SHALL take the nearest Municipality and District. A Location farther outside SHALL have no place at any level.
+A level with no known value SHALL stay empty and SHALL NOT be guessed from a nearby area, except that a Location within 100 m of the city's Municipality boundaries (such as a quay) SHALL take the nearest Municipality and District. A Location farther outside SHALL have no place at any level.
 
 #### Scenario: On a quay
 - **WHEN** a City Note is located on a quay 30 m outside the boundary of Piraeus
 - **THEN** its Municipality is Piraeus
 
-### Requirement: Official Quarters and Neighbourhoods in the City of Athens
-Inside the City of Athens, Quarter and Neighbourhood SHALL come only from the City's official boundaries, including its unofficial areas such as parks and Syntagma, so that the levels nest: a Neighbourhood belongs to one Quarter and a Quarter to one District. Different Neighbourhoods that share a name SHALL stay distinct.
+### Requirement: Quarters and Neighbourhoods from boundaries
+In a Municipality for which the City Entry provides Quarter or Neighbourhood boundaries, those two levels SHALL come only from the boundaries (in the City of Athens, including unofficial areas such as parks and Syntagma), so that the levels nest: a Neighbourhood belongs to one Quarter and a Quarter to one District. Different Neighbourhoods that share a name SHALL stay distinct.
 
 #### Scenario: Park gets a name
 - **WHEN** a City Note is located on Lykavittos hill
@@ -42,8 +46,8 @@ Inside the City of Athens, Quarter and Neighbourhood SHALL come only from the Ci
 - **WHEN** two City Notes are located one in each of the two Neighbourhoods named Πλατεία Αττικής
 - **THEN** they belong to different Neighbourhoods, one in the 4th and one in the 6th District
 
-### Requirement: Quarter and Neighbourhood names outside the City of Athens
-Outside the City of Athens and inside Attica, the Quarter and Neighbourhood SHALL take the names the address lookup returns for the Location, when it returns them, and stay empty otherwise. City Notes with the same name in the same Municipality SHALL share one Quarter or Neighbourhood.
+### Requirement: Quarter and Neighbourhood names from the address lookup
+In a Municipality for which the City Entry provides no Quarter or Neighbourhood boundaries, the Quarter and Neighbourhood SHALL take the names the address lookup returns for the Location, when it returns them, and stay empty otherwise. City Notes with the same name in the same Municipality SHALL share one Quarter or Neighbourhood.
 
 #### Scenario: Name returned
 - **WHEN** the lookup for a City Note in Piraeus returns a neighbourhood name
@@ -54,10 +58,10 @@ Outside the City of Athens and inside Attica, the Quarter and Neighbourhood SHAL
 - **THEN** the City Note has an empty Neighbourhood
 
 ### Requirement: Every City Note gets a street address lookup
-Every City Note SHALL have its public Location reverse-geocoded after upload, whatever its Status, and the street, house number and postcode stored in both Greek and Latin script. Where the map data has no Latin name, the Latin form SHALL be a transliteration of the Greek. A house number SHALL be stored only when the matched address is within 40 m of the Location. A device Location SHALL NOT be sent; only the public Location is.
+Every City Note SHALL have its public Location reverse-geocoded after upload, whatever its Status, and the street, house number and postcode stored in the city's local language and in Latin script. Where the map data has no Latin name, the Latin form SHALL be a transliteration of the local one if the local language provides transliteration, and stay empty otherwise. A house number SHALL be stored only when the matched address is within 40 m of the Location. A device Location SHALL NOT be sent; only the public Location is.
 
 #### Scenario: Address stored
-- **WHEN** a City Note on Σπύρου Τρικούπη is uploaded and the lookup answers
+- **WHEN** a City Note of the `athens` deployment on Σπύρου Τρικούπη is uploaded and the lookup answers
 - **THEN** the City Note stores the street in Greek, its Latin form and the postcode
 
 #### Scenario: Nothing there
@@ -67,6 +71,10 @@ Every City Note SHALL have its public Location reverse-geocoded after upload, wh
 #### Scenario: Distant house number
 - **WHEN** the nearest matched address with a house number is 90 m away
 - **THEN** the street is stored without a house number
+
+#### Scenario: Local script is already Latin
+- **WHEN** the lookup answers in Latin script in the local language
+- **THEN** that name serves as both forms and no second request is made
 
 ### Requirement: Lookup failures never block a City Note
 A failing or unavailable lookup service SHALL NOT delay publishing or change a City Note's Status. A City Note without a completed lookup SHALL be retried automatically until one completes.
@@ -98,7 +106,7 @@ Lookups SHALL be made one at a time at no more than 1 request per second, SHALL 
 - **THEN** only stored data is searched and no request goes to the provider
 
 ### Requirement: Data sources are credited
-Public pages that show a place or address SHALL credit OpenStreetMap contributors for addresses, and the City of Athens and ELSTAT for boundaries.
+Public pages that show a place or address SHALL credit OpenStreetMap contributors for addresses, and every boundary source the City Entry names, with the wording it gives. The `athens` entry SHALL credit the City of Athens and ELSTAT and state that the ELSTAT boundaries are adapted.
 
 #### Scenario: Credit on the detail page
 - **WHEN** a Viewer opens a City Note with an address
