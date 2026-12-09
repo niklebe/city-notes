@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Single-server service topology
-The system SHALL run as five services on one Coolify-managed server: a public web app, a queue dashboard behind its own authentication, a background worker with no public port, a PostGIS-enabled Postgres database, and a Redis instance that persists to disk and never evicts keys. Only the web app and the queue dashboard SHALL be reachable from the internet. The server MAY also host other projects; their containers SHALL NOT be able to reach this system's Postgres, Redis or worker.
+The system SHALL run as five services (web app, authenticated queue dashboard, worker with no public port, PostGIS Postgres, and a disk-persistent, non-evicting Redis) on one server managed by a Coolify instance on a different server. Only the web app and the queue dashboard SHALL be reachable from the internet. Other projects MAY share the server but SHALL NOT reach this system's Postgres, Redis or worker.
 
 #### Scenario: Only the web app is exposed
 - **WHEN** a port scan targets the server's public address
@@ -17,8 +17,12 @@ The system SHALL run as five services on one Coolify-managed server: a public we
 - **WHEN** a container belonging to another project on the same server tries to connect to this system's Postgres or Redis by container name or internal address
 - **THEN** the connection fails, because the two projects share no Docker network
 
+#### Scenario: The app keeps running while Coolify is down
+- **WHEN** the server that runs Coolify is stopped
+- **THEN** the web app, the worker, Postgres and Redis keep serving and processing on the app server
+
 ### Requirement: Cloudflare in front of all public traffic
-All public traffic SHALL pass through Cloudflare's proxy over HTTPS. The origin SHALL accept web traffic only from Cloudflare, and it SHALL see each Viewer's real client IP for rate limiting. No project on the server SHALL open an inbound web port, so that the shared proxy cannot be reached around Cloudflare.
+All public traffic SHALL pass through Cloudflare's proxy over HTTPS. The origin SHALL accept web traffic only from Cloudflare, and it SHALL see each Viewer's real client IP for rate limiting. No project on the server SHALL open an inbound web port, so that the shared proxy cannot be reached around Cloudflare. The Coolify dashboard SHALL NOT be reachable on a public port either; it SHALL be served through Cloudflare behind an access policy.
 
 #### Scenario: Direct origin access is refused
 - **WHEN** a request reaches the origin's address without passing through Cloudflare
@@ -32,17 +36,31 @@ All public traffic SHALL pass through Cloudflare's proxy over HTTPS. The origin 
 - **WHEN** a request sent straight to the server's address on port 80 or 443 carries this site's hostname in its Host header
 - **THEN** it times out like any other direct request, whichever project's ports it targets
 
-### Requirement: Object storage for photos
-Original photos and their variants SHALL be stored in an S3-compatible bucket (Cloudflare R2, in the EU jurisdiction), never on the server's disk or on a volume attached to it. Object keys SHALL be derived from the City Note id and never from user-supplied names. Switching to another S3-compatible provider SHALL need only configuration changes and a copy of the objects, no code change.
+#### Scenario: The Coolify dashboard is not open to the internet
+- **WHEN** a request targets the Coolify server's public address on the dashboard port, or the dashboard hostname without passing the access policy
+- **THEN** it is refused
 
-#### Scenario: Server disk loss keeps photos
-- **WHEN** the server is rebuilt from scratch
-- **THEN** every photo and variant is still available from the bucket
+## ADDED Requirements
 
-#### Scenario: Photos are stored in the EU
-- **WHEN** the Owner checks where the photo and backup buckets are stored
-- **THEN** both are restricted to the EU jurisdiction
+### Requirement: Production images are built by CI
+Production images SHALL be built by CI from commits on the `staging` branch and published to a container registry under an immutable tag naming the commit. The server SHALL only pull published images and SHALL NOT build them. Moving `main` SHALL reuse the images already built from the same commit on `staging`, without rebuilding.
 
-#### Scenario: Provider is a configuration choice
-- **WHEN** the storage endpoint, region, path-style setting and credentials point to a different S3-compatible provider holding the same objects
-- **THEN** capture, Analysis and image delivery work unchanged after a redeploy
+#### Scenario: A push to staging publishes images
+- **WHEN** a commit is pushed to `staging` and its images build
+- **THEN** the web image for each City Entry, the worker image and the queue dashboard image are published under that commit's tag and the `staging` tag
+
+#### Scenario: Promotion reuses the tested images
+- **WHEN** `main` is fast-forwarded to a commit already built on `staging`
+- **THEN** the `main` tag points to that commit's existing images, and no image is rebuilt
+
+#### Scenario: A commit never built on staging is not deployed
+- **WHEN** `main` moves to a commit that has no published images
+- **THEN** CI fails, no image is tagged `main`, and the running deployment is unchanged
+
+#### Scenario: A failed build publishes nothing
+- **WHEN** a pull request is opened, or an image fails to build on `staging`
+- **THEN** no image or tag is published
+
+#### Scenario: Rolling back to an earlier image
+- **WHEN** the Owner points the deployed apps at an earlier commit's tag and redeploys
+- **THEN** the apps run that earlier image without any build
