@@ -215,6 +215,20 @@ test.describe('on a wide screen', () => {
     await expect(page).toHaveURL(/\/en\?.*bbox=/);
     await expect.poll(() => new URL(page.url()).searchParams.get('bbox')).not.toBe(bbox);
   });
+
+  test('turning "only this area" off closes the panel and lifts the limit', async ({ page }) => {
+    await openHome(page);
+    await ready(page);
+    const area = page.getByRole('checkbox', { name: 'Only this area' });
+    await area.check();
+    await expect(page).toHaveURL(/bbox=/);
+    await tile(page, a).click();
+    await expect(panel(page)).toBeVisible();
+    await area.uncheck();
+    await expect(panel(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.getByTestId('wall')).toBeVisible();
+  });
 });
 
 test.describe('on a phone', () => {

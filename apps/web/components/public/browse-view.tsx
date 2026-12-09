@@ -189,8 +189,9 @@ export function BrowseView(props: BrowseViewProps) {
               onChange={(e) => {
                 setArea(e.target.checked);
                 if (!e.target.checked) {
+                  // A filter change like any other: it closes open details.
                   heldArea.current = undefined;
-                  if (!selected) go(withoutBBox(filters), order, true);
+                  go(withoutBBox(filters), order, true);
                 }
               }}
             />
