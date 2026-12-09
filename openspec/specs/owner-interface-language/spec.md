@@ -58,7 +58,7 @@ Owner screens SHALL offer a visible language switch that opens the same screen, 
 - **THEN** the language cannot be switched until the City Note is saved or the photo is discarded
 
 ### Requirement: Owner screens show content in the locale
-Category, Origin, Severity, Ridiculousness and Attribute names, review reasons and statuses, the Caption in the review queue, place names, the street address and dates SHALL be shown in the locale's language, with dates in the city's time zone and the street address in local script in the city's local language and in Latin script otherwise. Where a value does not exist in that language, it is shown as missing generated text is. The Caption and Joke of every Site Language SHALL remain editable in any locale.
+Category, Origin, Severity, Ridiculousness and Attribute names, review reasons and statuses, the caption in the review queue, place names, the street address and dates SHALL be shown in the locale's language, with dates in the city's time zone and the street address in local script in the city's local language and in Latin script otherwise. Where a value does not exist in that language, it is shown as missing generated text is. The Caption of every Site Language SHALL remain editable in any locale.
 
 #### Scenario: Address in English
 - **WHEN** the Owner reviews a City Note on Τοσίτσα in the English locale
@@ -70,7 +70,7 @@ Category, Origin, Severity, Ridiculousness and Attribute names, review reasons a
 
 #### Scenario: Editing the other language
 - **WHEN** the Owner is in one Site Language's locale
-- **THEN** the Caption and Joke of every Site Language can be overridden
+- **THEN** the Caption of every Site Language can be overridden
 
 ### Requirement: Offline page follows the language
 The offline page SHALL appear in the locale of the address that was asked for; for an address without one, in the remembered choice, else the browser's language.

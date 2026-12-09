@@ -64,8 +64,8 @@ A City Entry SHALL list one or more Site Languages and one default among them. T
 Where generated or overridden text is missing in the active Site Language, the public view SHALL show it in the default Site Language, or else in any language that has it.
 
 #### Scenario: Language added later
-- **WHEN** a city adds a Site Language and a Viewer opens an older City Note in it
-- **THEN** the Caption and Joke appear in the default Site Language until the City Note is analysed again
+- **WHEN** a city adds a Site Language and a Viewer opens an older City Note without a Remark in it
+- **THEN** the Caption appears in the default Site Language until the City Note is analysed again
 
 ### Requirement: Places come from the City Entry
 Municipalities, Districts, Quarters and Neighbourhoods, their names, their nesting and their credits SHALL come from the boundary data of the selected City Entry. Boundaries are optional at every level.

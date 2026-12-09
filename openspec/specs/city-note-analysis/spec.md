@@ -50,14 +50,14 @@ L1 SHALL fill a closed, versioned set of Attributes. Each Attribute is a yes/no/
 - **THEN** that City Note appears when Viewers filter by "blocks a wheelchair"
 
 ### Requirement: L2 detailed judgement
-L2 SHALL return a structured result: a short private observation, one Category, a Severity, a Ridiculousness, a Caption and a Joke in each Site Language, a confidence, and whether the Remark contradicts the photo. Output that fails schema validation SHALL be retried once and then routed to `needs-review`.
+L2 SHALL return a structured result: a short private observation, one Category, a Severity, a Ridiculousness, a Caption in each Site Language, a confidence, and whether the Remark contradicts the photo. Output that fails schema validation SHALL be retried once and then routed to `needs-review`.
 
 #### Scenario: Invalid output
 - **WHEN** L2 returns output that fails validation twice
 - **THEN** the City Note goes to `needs-review` with reason `invalid_output`, and the raw output is stored
 
 #### Scenario: A language is missing
-- **WHEN** L2 returns no Joke for one of the Site Languages
+- **WHEN** L2 returns no Caption for one of the Site Languages
 - **THEN** the output fails validation
 
 ### Requirement: Closed, versioned Taxonomy
@@ -73,20 +73,6 @@ Severity (`nuisance`, `hazard`, `dangerous`) SHALL rate honestly how bad the pro
 #### Scenario: Dangerous but dull
 - **WHEN** an open manhole is analysed
 - **THEN** it can be rated `dangerous` and `mild` independently
-
-### Requirement: Caption and Joke
-The Caption SHALL be one factual sentence of at most about 12 words. The Joke SHALL be one or two sentences of at most about 25 words, in the voice the City Entry sets. Each Site Language's Joke SHALL be written natively in that language, not translated, following that language's writing rules (for Greek: modern standard Greek, no Greeklish).
-
-#### Scenario: Bilingual output
-- **WHEN** L2 completes for a City Note in the `athens` deployment
-- **THEN** it has a Greek and an English Caption, and a Greek and an English Joke
-
-### Requirement: Joke guardrails
-Jokes SHALL target the infrastructure or the system, never a person in the photo, an identifiable private business, a brand, a number plate or a named official. Jokes SHALL NOT mock disability, homelessness or poverty.
-
-#### Scenario: Person in frame
-- **WHEN** a passer-by is visible next to a broken pavement
-- **THEN** the Joke is about the pavement, not the person
 
 ### Requirement: L3 agreement check
 L3 SHALL publish the City Note automatically when L1's problem family matches the family of L2's Category and L2's confidence is not `low`. Otherwise it SHALL route the City Note to `needs-review` with the reason recorded. A Remark that contradicts the photo, or Category `unclassifiable`, SHALL also route to `needs-review`.
@@ -132,7 +118,7 @@ Every Analysis run SHALL be stored as a new record and never overwritten. A City
 - **THEN** a new Analysis record exists and the previous one is still stored
 
 ### Requirement: Owner Overrides
-The Owner SHALL be able to override any generated field: Category, Severity, Ridiculousness, Captions, Jokes and Attributes. The public view SHALL show the Override where present and the generated value otherwise. The generated value SHALL always be kept.
+The Owner SHALL be able to override any generated field: Category, Severity, Ridiculousness, Captions and Attributes. The public view SHALL show the Override where present and the generated value otherwise, except that a Remark takes the place of a generated Caption. The generated value SHALL always be kept.
 
 #### Scenario: Category overridden
 - **WHEN** the Owner changes a City Note's Category from `other` to `bad-parking`
@@ -165,3 +151,17 @@ When a City Note is published, hidden, unhidden or overridden, public pages and 
 #### Scenario: New City Note appears
 - **WHEN** a City Note is published
 - **THEN** it appears on the photo wall and the map within one minute
+
+### Requirement: Caption
+The Caption SHALL be one short sentence or phrase of at most about 15 words that describes or complements the photo, as a caption under a photo post does. It SHALL NOT be a joke or punchline and SHALL carry no hashtags or emoji. Each Site Language's Caption SHALL be written natively in that language, following that language's writing rules (for Greek: modern standard Greek, no Greeklish).
+
+#### Scenario: Bilingual output
+- **WHEN** L2 completes for a City Note in the `athens` deployment
+- **THEN** it has a Greek and an English Caption and no other generated public text
+
+### Requirement: Caption guardrails
+Captions SHALL be about the infrastructure or the scene, never single out a person in the photo, an identifiable private business, a brand, a number plate or a named official. Captions SHALL NOT mock disability, homelessness or poverty.
+
+#### Scenario: Person in frame
+- **WHEN** a passer-by is visible next to a broken pavement
+- **THEN** the Caption is about the pavement, not the person
