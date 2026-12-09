@@ -86,6 +86,9 @@
   display: grid;
   gap: var(--space-s);
 }
+.wallColumn {
+  min-width: 0;
+}
 .wallPane[hidden],
 .mapPane[hidden] {
   display: none;
@@ -121,6 +124,13 @@
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
   font-size: var(--step--1);
   cursor: pointer;
+}
+
+/* On a phone the details are a dialog of their own, so the column only holds the wall. */
+@media (width < 60rem) {
+  .layout[data-view='map'] .wallColumn {
+    display: none;
+  }
 }
 
 @media (min-width: 60rem) {

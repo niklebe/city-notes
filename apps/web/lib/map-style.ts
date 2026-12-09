@@ -16,6 +16,7 @@ export const SOURCE_ID = 'city-notes';
 export const CLUSTER_LAYER = 'city-note-clusters';
 export const CLUSTER_COUNT_LAYER = 'city-note-cluster-count';
 export const POINT_LAYER = 'city-note-points';
+export const SELECTED_ID = 'city-note-selected';
 
 /** The City Entry's opening view. */
 export const START_VIEW = {
@@ -168,6 +169,23 @@ export function pointLayer(dark: boolean): CircleLayerSpecification {
       // A Pinned Photo hides its dot (still rendered, so it stays queryable and clickable).
       'circle-opacity': hiddenWhenPinned(1),
       'circle-stroke-opacity': hiddenWhenPinned(1),
+    },
+  };
+}
+
+/** A ring in the Origin colour around the City Note whose details are open. */
+export function selectedLayer(origin: string): CircleLayerSpecification {
+  const color = ORIGIN_COLORS[origin as keyof typeof ORIGIN_COLORS] ?? ORIGIN_COLORS.none;
+  return {
+    id: SELECTED_ID,
+    type: 'circle',
+    source: SELECTED_ID,
+    paint: {
+      'circle-radius': 18,
+      'circle-color': color,
+      'circle-opacity': 0.2,
+      'circle-stroke-width': 4,
+      'circle-stroke-color': color,
     },
   };
 }

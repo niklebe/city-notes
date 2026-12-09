@@ -3,6 +3,7 @@
 // One photo-wall tile: the photo with the Joke over it, the Category and the most local
 // place known.
 // Responsive WebP variants through the immutable /img route (ADR 0007).
+import Link from 'next/link';
 import type { WallTile } from '@city-notes/core/browse/queries';
 import { CATEGORY_LABELS, type Category } from '@city-notes/core/taxonomy';
 import { pick, type Locale } from '@/lib/i18n';
@@ -30,7 +31,7 @@ export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; 
       data-ridiculousness={tile.ridiculousness ?? undefined}
       data-origin={tile.origin ?? 'none'}
     >
-      <a className={s.link} href={`/${locale}/notes/${tile.id}`}>
+      <Link className={s.link} href={`/${locale}/notes/${tile.id}`} scroll={false}>
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed variants from the immutable /img route */}
         <img
           className={s.photo}
@@ -53,7 +54,7 @@ export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; 
             {place && <span className={s.place}>{place}</span>}
           </span>
         </span>
-      </a>
+      </Link>
     </li>
   );
 }

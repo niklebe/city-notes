@@ -25,7 +25,6 @@ const PUBLIC_ROUTES = [
   '../app/api/health/route.ts',
   '../app/api/internal/revalidate/route.ts',
   '../app/api/map/route.ts',
-  '../app/api/notes/[id]/route.ts',
   '../app/api/notes/route.ts',
 ];
 

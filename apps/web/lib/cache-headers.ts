@@ -60,7 +60,6 @@ export function cacheRules(languages: readonly string[]): CacheRule[] {
     // Public reads
     { source: '/api/map', value: CACHE_PUBLIC, kind: 'public' },
     { source: '/api/notes', value: CACHE_PUBLIC, kind: 'public' },
-    { source: '/api/notes/:path*', value: CACHE_PUBLIC, kind: 'public' },
     { source: locale, value: CACHE_PUBLIC, kind: 'public' },
     // Everything else under a locale. It excludes `owner` and `start` themselves rather than
     // relying on a later private rule winning, so reordering the rules cannot publish them.

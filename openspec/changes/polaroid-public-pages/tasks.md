@@ -2,14 +2,14 @@
 
 ## 1. Details routes
 
-- [ ] 1.1 Confirm `image-first-public-pages` is removed and not applied; then spike the route group, slot and intercepted note route and verify against `next build` that soft navigation fills the slot, reload gives the full page, note-to-note replace works and Back clears it
-- [ ] 1.2 Extract `NoteDetail`, move the home page into `(browse)`, add the slot files and `DetailFrame` (panel and modal), with the mini map only on the page and modal; verify with unit tests for the frame and `pnpm typecheck`
-- [ ] 1.3 Make wall tiles links that open details, fix `go()` to target `/{lang}`, restore the scroll position on close; add e2e tests for panel, modal, Back, Escape, filter change, reload and new tab on desktop and phone viewports and verify they pass
+- [x] 1.1 Confirm `image-first-public-pages` is removed and not applied; then spike the route group, slot and intercepted note route and verify against `next build` that soft navigation fills the slot, reload gives the full page, note-to-note replace works and Back clears it
+- [x] 1.2 Extract `NoteDetail`, move the home page into `(browse)`, add the slot files and `DetailFrame` (panel and modal), with the mini map only on the page and modal; verify with unit tests for the frame and `pnpm typecheck`
+- [x] 1.3 Make wall tiles links that open details, fix `go()` to target `/{lang}`, restore the scroll position on close; add e2e tests for panel, modal, Back, Escape, filter change, reload and new tab on desktop and phone viewports and verify they pass
 
 ## 2. Map
 
-- [ ] 2.1 Replace the popup with navigation from markers and Pinned Photos, delete `PreviewCard`, `/api/notes/[id]` (and its `PUBLIC_ROUTES` entry) and unused messages; update `e2e/map.spec.ts` and verify it passes
-- [ ] 2.2 Mark the selected City Note, move the map only when it is out of view, and hold "only this area" updates while details are open; add e2e checks for each and verify they pass
+- [x] 2.1 Replace the popup with navigation from markers and Pinned Photos, delete `PreviewCard`, `/api/notes/[id]` (and its `PUBLIC_ROUTES` entry) and unused messages; update `e2e/map.spec.ts` and verify it passes
+- [x] 2.2 Mark the selected City Note, move the map only when it is out of view, and hold "only this area" updates while details are open; add e2e checks for each and verify they pass
 
 ## 3. Print look
 

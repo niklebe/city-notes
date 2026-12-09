@@ -62,7 +62,8 @@ export const en = (copy: SiteCopy) => ({
     attributes: 'Attributes',
     address: 'Address',
     location: 'Location',
-    open: 'Open City Note',
+    places: 'Places',
+    close: 'Close',
   },
   places: {
     municipality: 'Municipality',
@@ -74,14 +75,13 @@ export const en = (copy: SiteCopy) => ({
     label: `Map of City Notes: ${copy.cityName}`,
     loading: 'Loading the map…',
     error: 'The map could not load.',
-    close: 'Close',
     legend: 'Origin',
     otherOrigin: 'Other',
     /** Accessible name of a Pinned Photo; `category` is empty while the City Note has none. */
     pinnedPhoto: (category: string) =>
       category
-        ? `Photo of a City Note: ${category}. Open its card`
-        : 'Photo of a City Note. Open its card',
+        ? `Photo of a City Note: ${category}. Open it`
+        : 'Photo of a City Note. Open it',
   },
   feedback: {
     heading: 'Suggest a feature',

@@ -8,7 +8,7 @@
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { ToggleGroup } from 'radix-ui';
-import { useCallback, useState, useTransition } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import {
   serializeFilters,
   toQueryString,
@@ -20,6 +20,7 @@ import {
 } from '@city-notes/core/browse/filters';
 import type { PlaceOptions, WallPage } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
+import { noteIdIn, usePanelTarget, WIDE } from './detail-context';
 import { FilterDialog } from './filter-dialog';
 import { useMediaQuery } from './use-prefers-dark';
 import { Wall } from './wall';
@@ -42,14 +43,12 @@ export type BrowseViewProps = {
   initialView?: 'wall' | 'map';
 };
 
-/** Same breakpoint as `.layout` in browse.module.css. */
-const WIDE = '(min-width: 60rem)';
-
 export function BrowseView(props: BrowseViewProps) {
   const { locale, filters, order, initial, count, places, mapStyles, initialView = 'wall' } = props;
   const t = messages(locale);
   const router = useRouter();
-  const pathname = usePathname();
+  const selected = noteIdIn(usePathname());
+  const { setTarget } = usePanelTarget();
   const [pending, startTransition] = useTransition();
   const wide = useMediaQuery(WIDE);
   const [view, setView] = useState<'wall' | 'map'>(initialView);
@@ -58,20 +57,57 @@ export function BrowseView(props: BrowseViewProps) {
   const showMap = wide || view === 'map';
   const mountMap = wide || mapWanted;
 
+  // While details are open the address is the City Note's, so the home address is built here, and
+  // a new selection or filter replaces that entry: one Back always returns to the wall.
   const go = useCallback(
     (f: Filters, o: WallOrder, replace = false) =>
       startTransition(() => {
-        const url = `${pathname}${toQueryString(f, o)}`;
-        if (replace) router.replace(url, { scroll: false });
+        const url = `/${locale}${toQueryString(f, o)}`;
+        if (replace || selected) router.replace(url, { scroll: false });
         else router.push(url, { scroll: false });
       }),
-    [pathname, router],
+    [locale, router, selected],
   );
 
-  const onAreaChange = useCallback(
-    (bbox: BBox) => go({ ...filters, bbox }, order, true),
-    [filters, go, order],
+  const select = useCallback(
+    (id: string) => {
+      const url = `/${locale}/notes/${id}`;
+      if (selected) router.replace(url, { scroll: false });
+      else router.push(url, { scroll: false });
+    },
+    [locale, router, selected],
   );
+
+  // A map move while details are open would navigate home and close them: hold it until then.
+  const heldArea = useRef<BBox>(undefined);
+  const onAreaChange = useCallback(
+    (bbox: BBox) => {
+      if (selected) heldArea.current = bbox;
+      else go({ ...filters, bbox }, order, true);
+    },
+    [filters, go, order, selected],
+  );
+  useEffect(() => {
+    const bbox = heldArea.current;
+    if (selected || !bbox) return;
+    heldArea.current = undefined;
+    go({ ...filters, bbox }, order, true);
+    // Only on closing; `filters` and `order` are then those of the wall shown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
+
+  // The panel replaces the wall's column, so the window's position is kept for the way back.
+  const scrollY = useRef(0);
+  const panel = wide && Boolean(selected);
+  useLayoutEffect(() => {
+    if (panel) {
+      window.scrollTo(0, 0);
+      return () => window.scrollTo(0, scrollY.current);
+    }
+    const save = () => (scrollY.current = window.scrollY);
+    window.addEventListener('scroll', save, { passive: true });
+    return () => window.removeEventListener('scroll', save);
+  }, [panel]);
 
   const wallKey = serializeFilters(filters, order).toString();
   const mapQuery = serializeFilters(withoutBBox(filters)).toString();
@@ -147,9 +183,16 @@ export function BrowseView(props: BrowseViewProps) {
       </div>
 
       <div className={s.layout} data-view={view}>
-        <section className={s.wallPane} aria-busy={pending} hidden={!wide && view !== 'wall'}>
-          <Wall key={wallKey} locale={locale} initial={initial} query={wallKey} />
-        </section>
+        <div className={s.wallColumn} data-open={selected ? true : undefined}>
+          <section
+            className={s.wallPane}
+            aria-busy={pending}
+            hidden={panel || (!wide && view !== 'wall')}
+          >
+            <Wall key={wallKey} locale={locale} initial={initial} query={wallKey} />
+          </section>
+          <div ref={setTarget} />
+        </div>
         <section className={s.mapPane} hidden={!showMap} aria-label={t.map.label}>
           <label className={s.areaToggle}>
             <input
@@ -157,7 +200,10 @@ export function BrowseView(props: BrowseViewProps) {
               checked={area}
               onChange={(e) => {
                 setArea(e.target.checked);
-                if (!e.target.checked) go(withoutBBox(filters), order, true);
+                if (!e.target.checked) {
+                  heldArea.current = undefined;
+                  if (!selected) go(withoutBBox(filters), order, true);
+                }
               }}
             />
             <span>{t.filters.onlyThisArea}</span>
@@ -169,6 +215,8 @@ export function BrowseView(props: BrowseViewProps) {
               styles={mapStyles}
               initialBBox={filters.bbox}
               onlyThisArea={area}
+              selected={panel ? selected : undefined}
+              onSelect={select}
               onAreaChange={onAreaChange}
             />
           )}

@@ -2,7 +2,7 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Configuration (city-configuration)
 // The interactive map of published City Notes (design.md D11): maptoolkit.org basemap (light or
-// dark with the device), GeoJSON clustering, layers coloured by Origin, a preview card on tap,
+// dark with the device), GeoJSON clustering, layers coloured by Origin, City Note details on tap,
 // the map area reported to the wall when "only this area" is on, and a few capped Pinned Photos
 // chosen when the map comes to rest (lib/pinned-photos.ts).
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -12,14 +12,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Map, {
   Layer,
   NavigationControl,
-  Popup,
   Source,
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
 import type { BBox } from '@city-notes/core/browse/filters';
-import type { MapFeature, MapFeed, PublicCityNote } from '@city-notes/core/browse/queries';
-import { messages, pick, type Locale } from '@/lib/i18n';
+import type { MapFeature, MapFeed } from '@city-notes/core/browse/queries';
+import { messages, type Locale } from '@/lib/i18n';
 import {
   START_VIEW,
   CLUSTER_LAYER,
@@ -32,6 +31,8 @@ import {
   PINNED_STATE,
   POINT_LAYER,
   pointLayer,
+  SELECTED_ID,
+  selectedLayer,
   SOURCE_ID,
 } from '@/lib/map-style';
 import {
@@ -44,7 +45,6 @@ import {
 } from '@/lib/pinned-photos';
 import { MapLogo } from './map-logo';
 import { PinnedPhoto, type PinnedPhotoItem } from './pinned-photo';
-import { categoryLabel } from './tile';
 import { usePrefersDark } from './use-prefers-dark';
 import s from './map.module.css';
 
@@ -56,9 +56,10 @@ export type CityMapProps = {
   initialBBox?: BBox;
   onlyThisArea: boolean;
   onAreaChange: (bbox: BBox) => void;
+  /** The City Note whose details are open beside the map: marked, and brought into view. */
+  selected?: string;
+  onSelect: (id: string) => void;
 };
-
-type Card = { id: string; lon: number; lat: number; note?: PublicCityNote | null };
 
 const boundsOf = (map: MapRef): BBox => {
   const b = map.getBounds();
@@ -97,6 +98,7 @@ const DOT_RADIUS = 8;
 
 export default function CityMap(props: CityMapProps) {
   const { locale, query, styles, initialBBox, onlyThisArea, onAreaChange } = props;
+  const { selected, onSelect } = props;
   const t = messages(locale);
   const dark = usePrefersDark();
   const styleUrl = dark ? styles.dark : styles.light;
@@ -104,7 +106,6 @@ export default function CityMap(props: CityMapProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [feed, setFeed] = useState<MapFeed | null>(null);
   const [error, setError] = useState(false);
-  const [card, setCard] = useState<Card | null>(null);
   const [cursor, setCursor] = useState<string>('');
   const probeRef = useRef<HTMLDivElement>(null);
   // Pinned Photos: what is shown, which have loaded, and which failed (never retried this visit).
@@ -133,6 +134,14 @@ export default function CityMap(props: CityMapProps) {
     [photos, ranked],
   );
 
+  const mark = selected ? ranked?.byId[selected] : undefined;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mark) return;
+    const at = mark.geometry.coordinates;
+    if (!map.getBounds().contains(at)) map.easeTo({ center: at });
+  }, [mark]);
+
   useEffect(() => {
     const ctrl = new AbortController();
     fetch(`/api/map${query ? `?${query}` : ''}`, { signal: ctrl.signal })
@@ -154,14 +163,6 @@ export default function CityMap(props: CityMapProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onlyThisArea]);
 
-  const openCard = useCallback((id: string, lon: number, lat: number) => {
-    setCard({ id, lon, lat });
-    fetch(`/api/notes/${id}`)
-      .then((r) => (r.ok ? (r.json() as Promise<PublicCityNote>) : null))
-      .then((note) => setCard((c) => (c?.id === id ? { ...c, note } : c)))
-      .catch(() => setCard((c) => (c?.id === id ? { ...c, note: null } : c)));
-  }, []);
-
   const onClick = useCallback(
     async (e: MapLayerMouseEvent) => {
       const f = e.features?.[0];
@@ -173,15 +174,15 @@ export default function CityMap(props: CityMapProps) {
         const zoom = await src?.getClusterExpansionZoom(f.properties.cluster_id as number);
         map.easeTo({ center: [lon, lat], zoom: (zoom ?? map.getZoom() + 2) + 0.2 });
       } else {
-        openCard(String(f.properties.id), lon, lat);
+        onSelect(String(f.properties.id));
       }
     },
-    [openCard],
+    [onSelect],
   );
 
   const openPhoto = useCallback(
-    (item: PinnedPhotoItem) => openCard(item.placement.id, item.lngLat[0], item.lngLat[1]),
-    [openCard],
+    (item: PinnedPhotoItem) => onSelect(item.placement.id),
+    [onSelect],
   );
   const onPhotoLoad = useCallback(
     (id: string) => setLoaded((s) => (s.has(id) ? s : new Set(s).add(id))),
@@ -326,6 +327,8 @@ export default function CityMap(props: CityMapProps) {
     el.dataset.clusters = String(clusters.length);
     el.dataset.points = String(points.length);
     el.dataset.zoom = map.getZoom().toFixed(2);
+    const { lng, lat } = map.getCenter();
+    el.dataset.center = `${lng.toFixed(4)},${lat.toFixed(4)}`;
     setMoving(false);
     choosePhotos(map, el, clusters, points);
     // After a theme change the new style has no feature state: put the hidden dots back.
@@ -349,6 +352,7 @@ export default function CityMap(props: CityMapProps) {
       data-testid="city-map"
       data-style={styleUrl}
       data-photos={shownIds.size}
+      data-selected={mark?.properties.id}
     >
       <Map
         ref={mapRef}
@@ -388,6 +392,12 @@ export default function CityMap(props: CityMapProps) {
             <Layer {...pointLayer(dark)} />
           </Source>
         )}
+        {/* A source of its own: the mark shows also when the City Note is inside a cluster. */}
+        {mark && (
+          <Source id={SELECTED_ID} type="geojson" data={mark}>
+            <Layer {...selectedLayer(mark.properties.origin)} />
+          </Source>
+        )}
         {current.map((item) => (
           <PinnedPhoto
             key={item.placement.id}
@@ -400,19 +410,6 @@ export default function CityMap(props: CityMapProps) {
             onError={onPhotoError}
           />
         ))}
-        {card && (
-          <Popup
-            longitude={card.lon}
-            latitude={card.lat}
-            anchor="bottom"
-            offset={14}
-            maxWidth="min(18rem, 80vw)"
-            closeButton={false}
-            onClose={() => setCard(null)}
-          >
-            <PreviewCard card={card} locale={locale} onClose={() => setCard(null)} />
-          </Popup>
-        )}
       </Map>
       <MapLogo />
       {/* Measured to learn the Pinned Photo size the CSS gives at this map width. */}
@@ -431,42 +428,6 @@ export default function CityMap(props: CityMapProps) {
           {t.map.loading}
         </p>
       )}
-    </div>
-  );
-}
-
-function PreviewCard({
-  card,
-  locale,
-  onClose,
-}: {
-  card: Card;
-  locale: Locale;
-  onClose: () => void;
-}) {
-  const t = messages(locale);
-  const n = card.note;
-  const caption = n ? pick(locale, n.caption) : '';
-  return (
-    <div className={s.card} data-testid="map-card" data-note-id={card.id}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- immutable /img variant */}
-      <img
-        className={s.cardThumb}
-        src={`/img/${card.id}/320.webp`}
-        alt=""
-        width={320}
-        height={240}
-      />
-      <div className={s.cardBody}>
-        {n && <span className={s.cardCategory}>{categoryLabel(locale, n.category)}</span>}
-        <p className={s.cardCaption}>{n === undefined ? '…' : caption}</p>
-        <div className={s.cardActions}>
-          <a href={`/${locale}/notes/${card.id}`}>{t.note.open}</a>
-          <button type="button" onClick={onClose} aria-label={t.map.close}>
-            ×
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

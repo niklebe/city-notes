@@ -7,6 +7,7 @@
 // browser, so public (cached) responses never carry Set-Cookie.
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { noteIdIn } from './detail-context';
 import { city } from '@/lib/city';
 import { messages } from '@/lib/i18n';
 import {
@@ -49,8 +50,11 @@ function Switch(props: Props) {
             hrefLang={to}
             lang={to}
             onClick={(e) => {
-              e.preventDefault();
               document.cookie = `${LOCALE_COOKIE}=${to}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE_S}; SameSite=Lax`;
+              // A client navigation to a City Note's address is intercepted as details over the
+              // page already shown, in the old language: load the document instead (ADR 0023).
+              if (noteIdIn(pathname)) return;
+              e.preventDefault();
               router.push(href);
             }}
           >

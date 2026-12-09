@@ -5,7 +5,7 @@
 // JavaScript (the URL parser accepts repeated params); with JavaScript the result is pushed as
 // the canonical URL. Filters apply to both the wall and the map.
 import { Dialog } from 'radix-ui';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   activeFilterCount,
   parseFilters,
@@ -25,6 +25,7 @@ import {
   SEVERITIES,
 } from '@city-notes/core/taxonomy';
 import { messages, type Locale } from '@/lib/i18n';
+import { noteIdIn } from './detail-context';
 import { PlaceFilter } from './place-filter';
 import s from './browse.module.css';
 
@@ -59,6 +60,10 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
   const router = useRouter();
   const count = activeFilterCount(filters);
   const action = `/${locale}`;
+  // Open City Note details are replaced, not stacked on, by the filtered wall.
+  const detailsOpen = Boolean(noteIdIn(usePathname()));
+  const show = (url: string) =>
+    detailsOpen ? router.replace(url, { scroll: false }) : router.push(url, { scroll: false });
 
   return (
     <Dialog.Root>
@@ -79,7 +84,7 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
               const sp = new URLSearchParams();
               for (const [k, v] of data) if (typeof v === 'string' && v) sp.append(k, v);
               const next = parseFilters(sp);
-              router.push(`${action}${toQueryString(next, order)}`, { scroll: false });
+              show(`${action}${toQueryString(next, order)}`);
               // Close by clicking the (hidden) close button: keeps Radix in charge of focus.
               e.currentTarget.querySelector<HTMLButtonElement>('[data-close]')?.click();
             }}
@@ -200,12 +205,7 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
                 type="button"
                 className={s.secondary}
                 onClick={(e) => {
-                  router.push(
-                    `${action}${toQueryString({ ...parseFilters({}), q: filters.q }, order)}`,
-                    {
-                      scroll: false,
-                    },
-                  );
+                  show(`${action}${toQueryString({ ...parseFilters({}), q: filters.q }, order)}`);
                   e.currentTarget.form?.querySelector<HTMLButtonElement>('[data-close]')?.click();
                 }}
               >

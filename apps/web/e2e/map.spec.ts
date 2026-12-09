@@ -1,97 +1,8 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // The interactive map with a fixture basemap (no dependency on maptoolkit.org being reachable) and
-// stubbed feeds, so clustering, the preview card, attribution and theming are deterministic.
+// stubbed feeds, so clustering, selection, attribution and theming are deterministic.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-
-const ATTRIBUTION =
-  '<a href="https://www.maptoolkit.com/copyright/">© Maptoolkit</a> <a href="https://www.openstreetmap.org/copyright">© Openstreetmap</a>';
-const CENTRE: [number, number] = [23.7317, 37.9792];
-const PNG_1PX = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-  'base64',
-);
-
-type Point = { id: string; lon: number; lat: number; origin?: string };
-
-const feature = (p: Point) => ({
-  type: 'Feature',
-  id: p.id,
-  geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
-  properties: {
-    id: p.id,
-    origin: p.origin ?? 'neglect',
-    category: 'pothole',
-    ridiculousness: 'notable',
-  },
-});
-
-const uuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
-
-/** `missing`: every photo answers 404, as when a City Note's image is gone. */
-type StubOptions = { images?: 'ok' | 'missing' };
-
-async function stubMap(page: Page, points: Point[], opts: StubOptions = {}) {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.route('https://styles.maptoolkit.org/*.json', (route) => {
-    const dark = route.request().url().endsWith('dark.json');
-    return route.fulfill({
-      json: {
-        version: 8,
-        glyphs: 'https://fonts.maptoolkit.org/{fontstack}/{range}.pbf',
-        sources: {
-          mtk: {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: [] },
-            attribution: ATTRIBUTION,
-          },
-        },
-        // MapLibre only credits sources that a layer uses, as the real style's layers use `mtk`.
-        layers: [
-          {
-            id: 'bg',
-            type: 'background',
-            paint: { 'background-color': dark ? '#202020' : '#eeeeee' },
-          },
-          { id: 'mtk-points', type: 'circle', source: 'mtk' },
-        ],
-      },
-    });
-  });
-  await page.route('https://fonts.maptoolkit.org/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/x-protobuf', body: Buffer.alloc(0) }),
-  );
-  await page.route('https://www.maptoolkit.org/assets/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1PX }),
-  );
-  await page.route('**/img/**', (route) =>
-    opts.images === 'missing'
-      ? route.fulfill({ status: 404 })
-      : route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1PX }),
-  );
-  await page.route('**/api/map*', (route) =>
-    route.fulfill({ json: { type: 'FeatureCollection', features: points.map(feature) } }),
-  );
-  await page.route('**/api/notes/*', (route) => {
-    const id = route.request().url().split('/').pop()!.split('?')[0]!;
-    return route.fulfill({
-      json: {
-        id,
-        category: 'pothole',
-        origin: 'neglect',
-        caption: { en: `Caption for ${id}`, el: 'Λεζάντα' },
-        joke: { en: 'Joke', el: 'Αστείο' },
-      },
-    });
-  });
-  return errors;
-}
-
-/** On a phone the map is a view of its own; from 60rem (960px) wide it sits beside the wall. */
-async function showMap(page: Page) {
-  if ((page.viewportSize()?.width ?? 0) >= 960) return;
-  await page.getByRole('radio', { name: 'Map' }).click();
-}
+import { CENTRE, showMap, stubMap, uuid, type Point } from './map-stub';
 
 async function openMap(page: Page) {
   await page.goto('/en');
@@ -134,21 +45,15 @@ test('a cluster of 12 City Notes splits into smaller clusters and markers on zoo
     .toBe(true);
 });
 
-test('a marker opens its preview card with a link to the City Note', async ({ page }) => {
+test('a marker opens the City Note’s details, with no card on the map', async ({ page }) => {
   const id = uuid(99);
   await stubMap(page, [{ id, lon: CENTRE[0], lat: CENTRE[1] }]);
   const map = await openMap(page);
   await expect(map).toHaveAttribute('data-points', '1');
   const box = (await map.boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  const card = page.getByTestId('map-card');
-  await expect(card).toBeVisible();
-  await expect(card).toContainText(`Caption for ${id}`);
-  await expect(card.getByRole('link', { name: 'Open City Note' })).toHaveAttribute(
-    'href',
-    `/en/notes/${id}`,
-  );
-  await expect(card.locator('img')).toHaveAttribute('src', `/img/${id}/320.webp`);
+  await expect(page).toHaveURL(`/en/notes/${id}`);
+  await expect(map.locator('.maplibregl-popup')).toHaveCount(0);
 });
 
 test('attribution and the Maptoolkit logo stay visible', async ({ page }) => {
@@ -258,7 +163,7 @@ const clusterAt = (first: number, count: number, lon: number, lat = CENTRE[1]): 
   }));
 
 test.describe('Pinned Photos', () => {
-  test('a lone marker becomes a photo pinned at its Location that opens the card', async ({
+  test('a lone marker becomes a photo pinned at its Location that opens the details', async ({
     page,
   }) => {
     const id = uuid(500);
@@ -270,7 +175,7 @@ test.describe('Pinned Photos', () => {
     // The dot is still there under the pin: the map counts it.
     await expect(map).toHaveAttribute('data-points', '1');
     await expect(photo).toHaveAttribute('data-note-id', id);
-    await expect(photo).toHaveAccessibleName(/Photo of a City Note: .+\. Open its card/);
+    await expect(photo).toHaveAccessibleName(/Photo of a City Note: .+\. Open it/);
 
     // The pushpin (the marker's origin) sits at the middle of the map, where the Location is.
     const [pin, frame] = await Promise.all([
@@ -284,13 +189,7 @@ test.describe('Pinned Photos', () => {
     expect(Math.abs(pin.y - (frame!.y + frame!.height / 2))).toBeLessThan(3);
 
     await photo.click();
-    const card = page.getByTestId('map-card');
-    await expect(card).toBeVisible();
-    await expect(card).toContainText(`Caption for ${id}`);
-    await expect(card.getByRole('link', { name: 'Open City Note' })).toHaveAttribute(
-      'href',
-      `/en/notes/${id}`,
-    );
+    await expect(page).toHaveURL(`/en/notes/${id}`);
   });
 
   test('a photo keeps its tilt across reloads, between 4 and 12 degrees', async ({ page }) => {
@@ -353,10 +252,10 @@ test.describe('Pinned Photos', () => {
     await expect
       .poll(async () => Number(await map.getAttribute('data-zoom')))
       .toBeGreaterThan(zoomBefore);
-    await expect(page.getByTestId('map-card')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/en$/);
   });
 
-  test('tapping the photo above a cluster opens the card of the pictured City Note', async ({
+  test('tapping the photo above a cluster opens the details of the pictured City Note', async ({
     page,
   }) => {
     const pts = clusterAt(700, 9, CENTRE[0]);
@@ -367,13 +266,8 @@ test.describe('Pinned Photos', () => {
     await expect(photo).toHaveCount(1);
     // The cluster's first City Note in the feed is the one pictured.
     await expect(photo).toHaveAttribute('data-note-id', pts[0]!.id);
-    const zoomBefore = await map.getAttribute('data-zoom');
     await photo.click();
-    const card = page.getByTestId('map-card');
-    await expect(card).toContainText(`Caption for ${pts[0]!.id}`);
-    await expect(card.getByRole('link', { name: 'Open City Note' })).toBeVisible();
-    // The map did not also zoom into the cluster beneath.
-    await expect(map).toHaveAttribute('data-zoom', zoomBefore!);
+    await expect(page).toHaveURL(`/en/notes/${pts[0]!.id}`);
   });
 
   test('no cluster carries a photo while a single marker is in view', async ({ page }) => {
@@ -399,14 +293,14 @@ test.describe('Pinned Photos', () => {
     await expect(page.getByTestId('pinned-photo')).toHaveCount(0);
     await expect(map).toHaveAttribute('data-photos', '0');
     await expect(map).toHaveAttribute('data-points', '1');
-    // The dot still opens the card.
-    const box = (await map.boundingBox())!;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(page.getByTestId('map-card')).toBeVisible();
     // And it is not asked for again.
     const requested = urls.length;
     await page.waitForTimeout(800);
     expect(urls.length).toBe(requested);
+    // The dot still opens the details.
+    const box = (await map.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(`/en/notes/${uuid(900)}`);
   });
 
   test('a theme change keeps the photo and the map at rest', async ({ page }) => {

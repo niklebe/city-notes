@@ -63,7 +63,8 @@ export const el = (copy: SiteCopy): Messages => ({
     attributes: 'Χαρακτηριστικά',
     address: 'Διεύθυνση',
     location: 'Τοποθεσία',
-    open: 'Άνοιγμα',
+    places: 'Περιοχές',
+    close: 'Κλείσιμο',
   },
   places: {
     municipality: 'Δήμος',
@@ -75,13 +76,12 @@ export const el = (copy: SiteCopy): Messages => ({
     label: `Χάρτης καταγραφών: ${copy.cityName}`,
     loading: 'Ο χάρτης φορτώνει…',
     error: 'Ο χάρτης δεν φόρτωσε.',
-    close: 'Κλείσιμο',
     legend: 'Προέλευση',
     otherOrigin: 'Άλλο',
     pinnedPhoto: (category: string) =>
       category
-        ? `Φωτογραφία καταγραφής: ${category}. Άνοιγμα της κάρτας της`
-        : 'Φωτογραφία καταγραφής. Άνοιγμα της κάρτας της',
+        ? `Φωτογραφία καταγραφής: ${category}. Άνοιγμα`
+        : 'Φωτογραφία καταγραφής. Άνοιγμα',
   },
   feedback: {
     heading: 'Πρότεινε κάτι',
