@@ -3,6 +3,8 @@
    breakpoint (60rem) switches phones to side-by-side wall and map. */
 .browse {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--space-3xs);
   padding: var(--space-3xs) var(--grid-gutter) var(--space-l);
 }
@@ -11,75 +13,74 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-3xs) var(--space-s);
 }
 
+/* Controls are text and icons on the page: no borders, no fills (ADR 0024). */
 .search {
+  display: flex;
   flex: 1 1 8rem;
+  align-items: center;
+  gap: var(--space-3xs);
+  color: var(--color-muted);
+}
+.search svg {
+  flex: none;
+  width: var(--step-0);
+  height: var(--step-0);
 }
 .search input,
-.sort select {
-  width: 100%;
-  padding: var(--space-2xs) var(--space-xs);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
+.sort select,
+.toolButton,
+.toggleItem {
+  border: 0;
+  background: none;
   font-size: var(--step-n1);
 }
+.search input {
+  width: 100%;
+  padding: var(--space-2xs) 0;
+  color: var(--color-text);
+}
 .sort {
-  flex: 1 1 8rem;
+  flex: 0 1 auto;
   min-width: 0;
 }
-@media (min-width: 60rem) {
-  .sort {
-    flex: 0 0 auto;
-  }
+.sort select {
+  max-width: 100%;
+  cursor: pointer;
 }
 
 .toolButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3xs);
-  padding: var(--space-2xs) var(--space-s);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  font-size: var(--step-n1);
+  min-width: 44px;
+  padding: 0;
+  text-underline-offset: 0.3em;
   cursor: pointer;
 }
-.toolButton[data-active] {
-  border-color: var(--color-text);
+.toolButton[data-active],
+.toggleItem[data-state='on'] {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: underline;
 }
 .badge {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.5em;
-  padding-inline: 0.35em;
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  font-size: var(--step-n2);
+  color: var(--color-accent);
   font-weight: 700;
 }
 
 .viewToggle {
   display: inline-flex;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
+  gap: var(--space-3xs);
 }
 .toggleItem {
   min-width: 44px;
-  padding: 0 var(--space-2xs);
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  font-size: var(--step-n1);
+  padding: 0;
+  text-underline-offset: 0.3em;
   cursor: pointer;
-}
-.toggleItem[data-state='on'] {
-  background: var(--color-text);
-  color: var(--color-bg);
 }
 
 .count {
@@ -89,10 +90,6 @@
   white-space: nowrap;
 }
 
-.layout {
-  display: grid;
-  gap: var(--space-s);
-}
 .wallColumn {
   min-width: 0;
 }
@@ -113,55 +110,55 @@
 .mapPlaceholder {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-m);
+  border-radius: var(--map-radius, var(--radius-m));
   background: var(--color-border);
 }
 
-.areaToggle {
-  min-height: 44px;
-  position: absolute;
-  z-index: 5;
-  top: var(--space-2xs);
-  left: var(--space-2xs);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3xs);
-  padding: var(--space-3xs) var(--space-xs);
-  border-radius: 999px;
-  background: var(--color-surface);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
-  font-size: var(--step-n1);
-  cursor: pointer;
-}
-
-/* The count fits beside the search; the order and view controls take the second row. */
+/* The count fits beside the search; the other controls take the second row. */
 @media (width < 60rem) {
   .sort,
-  .viewToggle {
+  .viewToggle,
+  .areaToggle {
     order: 1;
   }
 }
 
 /* On a phone the details are a dialog of their own, so the column only holds the wall. */
 @media (width < 60rem) {
-  .layout[data-view='map'] .wallColumn {
+  .browse[data-view='map'] .wallColumn {
     display: none;
   }
 }
 
+/* Half wall, half map: the map runs from the header to the screen's edges. */
 @media (min-width: 60rem) {
   .viewToggle {
     display: none;
   }
-  .layout {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
+  .browse {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: 0;
+    padding: 0;
+  }
+  .toolbar {
+    grid-area: 1 / 1;
+    padding: var(--space-3xs) var(--grid-gutter) 0;
+  }
+  .wallColumn {
+    grid-area: 2 / 1;
+    padding-block-end: var(--space-l);
+  }
+  .wallPane {
+    padding-inline: var(--grid-gutter);
   }
   .mapPane {
+    --map-radius: 0;
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
     position: sticky;
-    top: calc(var(--space-2xl) + var(--space-2xs));
-    /* Below the header and toolbar, so the logo and attribution stay on screen. */
-    height: calc(100dvh - var(--space-3xl) - var(--space-xl));
+    top: var(--header-height);
+    height: calc(100dvh - var(--header-height));
   }
 }
 
@@ -248,8 +245,10 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3xs);
+  column-gap: var(--space-s);
 }
+/* A choice as plain text: chosen is accent, weight, underline and a check mark. Also the
+   toolbar's "only this area". */
 .check {
   position: relative;
   cursor: pointer;
@@ -258,24 +257,26 @@
   position: absolute;
   opacity: 0;
   inset: 0;
+  margin: 0;
   cursor: pointer;
 }
 .check span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-3xs);
   min-height: 44px;
   min-width: 44px;
-  padding: var(--space-3xs) var(--space-xs);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
   font-size: var(--step-n1);
+  text-underline-offset: 0.3em;
 }
 .check input:checked + span {
-  border-color: var(--color-text);
-  background: var(--color-text);
-  color: var(--color-bg);
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.check input:checked + span::before {
+  content: '✓' / '';
 }
 .check input:focus-visible + span {
   outline: 2px solid var(--color-focus);
@@ -284,10 +285,9 @@
 
 .select {
   width: 100%;
-  padding: var(--space-3xs);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
+  padding: var(--space-3xs) 0;
+  border: 0;
+  background: none;
   font-size: var(--step-n1);
 }
 
@@ -300,25 +300,20 @@
   font-size: var(--step-n1);
 }
 .dates input {
-  padding: var(--space-3xs) var(--space-2xs);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
+  padding: var(--space-3xs) 0;
+  border: 0;
+  background: none;
 }
 
 .primary,
 .secondary {
-  padding: var(--space-2xs) var(--space-m);
-  border-radius: 999px;
-  font-weight: 650;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 .primary {
-  border: 0;
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-}
-.secondary {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  color: var(--color-accent);
+  font-weight: 700;
 }

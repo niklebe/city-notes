@@ -12,6 +12,7 @@ import { LocaleSwitch } from '@/components/public/locale-switch';
 import { isLocale, LOCALES, messages } from '@/lib/i18n';
 import '../../globals.css';
 import s from './layout.module.css';
+import { THEME_COLOR } from '@/lib/theme-colors';
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -31,10 +32,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#efeadf' },
-    { media: '(prefers-color-scheme: dark)', color: '#17140f' },
-  ],
+  themeColor: THEME_COLOR,
   viewportFit: 'cover',
 };
 

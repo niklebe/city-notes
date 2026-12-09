@@ -114,7 +114,7 @@ export function BrowseView(props: BrowseViewProps) {
   const orders = WALL_ORDERS.filter((o) => o !== 'relevance' || filters.q);
 
   return (
-    <div className={s.browse}>
+    <div className={s.browse} data-view={view}>
       <div className={s.toolbar}>
         <form
           className={s.search}
@@ -130,6 +130,10 @@ export function BrowseView(props: BrowseViewProps) {
             );
           }}
         >
+          <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" strokeLinecap="round" />
+          </svg>
           <label className="visually-hidden" htmlFor="wall-search">
             {t.filters.search}
           </label>
@@ -177,24 +181,8 @@ export function BrowseView(props: BrowseViewProps) {
             {t.wall.view.map}
           </ToggleGroup.Item>
         </ToggleGroup.Root>
-        <p className={s.count} aria-live="polite">
-          {t.wall.resultCount(count)}
-        </p>
-      </div>
-
-      <div className={s.layout} data-view={view}>
-        <div className={s.wallColumn} data-open={selected ? true : undefined}>
-          <section
-            className={s.wallPane}
-            aria-busy={pending}
-            hidden={panel || (!wide && view !== 'wall')}
-          >
-            <Wall key={wallKey} locale={locale} initial={initial} query={wallKey} />
-          </section>
-          <div ref={setTarget} />
-        </div>
-        <section className={s.mapPane} hidden={!showMap} aria-label={t.map.label}>
-          <label className={s.areaToggle}>
+        {showMap && (
+          <label className={`${s.check} ${s.areaToggle}`}>
             <input
               type="checkbox"
               checked={area}
@@ -208,20 +196,36 @@ export function BrowseView(props: BrowseViewProps) {
             />
             <span>{t.filters.onlyThisArea}</span>
           </label>
-          {mountMap && (
-            <CityMap
-              locale={locale}
-              query={mapQuery}
-              styles={mapStyles}
-              initialBBox={filters.bbox}
-              onlyThisArea={area}
-              selected={panel ? selected : undefined}
-              onSelect={select}
-              onAreaChange={onAreaChange}
-            />
-          )}
-        </section>
+        )}
+        <p className={s.count} aria-live="polite">
+          {t.wall.resultCount(count)}
+        </p>
       </div>
+
+      <div className={s.wallColumn}>
+        <section
+          className={s.wallPane}
+          aria-busy={pending}
+          hidden={panel || (!wide && view !== 'wall')}
+        >
+          <Wall key={wallKey} locale={locale} initial={initial} query={wallKey} />
+        </section>
+        <div ref={setTarget} />
+      </div>
+      <section className={s.mapPane} hidden={!showMap} aria-label={t.map.label}>
+        {mountMap && (
+          <CityMap
+            locale={locale}
+            query={mapQuery}
+            styles={mapStyles}
+            initialBBox={filters.bbox}
+            onlyThisArea={area}
+            selected={panel ? selected : undefined}
+            onSelect={select}
+            onAreaChange={onAreaChange}
+          />
+        )}
+      </section>
     </div>
   );
 }

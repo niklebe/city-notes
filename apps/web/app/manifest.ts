@@ -1,8 +1,10 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature City Note Capture (city-note-capture)
 // @feature City Configuration (city-configuration)
+// @feature Map And List Browsing (browse-map-and-list)
 import type { MetadataRoute } from 'next';
 import { city } from '@/lib/city';
+import { BACKGROUND } from '@/lib/theme-colors';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -14,8 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#efeadf',
-    theme_color: '#c2410c',
+    background_color: BACKGROUND.light,
+    theme_color: BACKGROUND.light,
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

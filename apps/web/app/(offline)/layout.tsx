@@ -1,6 +1,7 @@
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature Map And List Browsing (browse-map-and-list)
 // Root layout of the offline fallback, the one page without a locale: its script sets the
 // language (components/pwa/offline-notice.tsx).
 import type { Metadata, Viewport } from 'next';
@@ -8,6 +9,7 @@ import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { city } from '@/lib/city';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import '../globals.css';
+import { THEME_COLOR } from '@/lib/theme-colors';
 
 export const metadata: Metadata = {
   title: `Offline · ${city.siteName}`,
@@ -18,10 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#efeadf' },
-    { media: '(prefers-color-scheme: dark)', color: '#17140f' },
-  ],
+  themeColor: THEME_COLOR,
   viewportFit: 'cover',
 };
 

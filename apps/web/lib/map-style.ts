@@ -26,11 +26,14 @@ export const START_VIEW = {
 };
 
 export const ORIGIN_COLORS = {
-  neglect: '#d97706',
-  misuse: '#7c3aed',
-  'municipal-made': '#e11d48',
-  none: '#64748b',
+  neglect: '#c99449',
+  misuse: '#8b7fc0',
+  'municipal-made': '#c96f80',
+  none: '#8b96a5',
 } as const;
+
+/** Dark, because white fails on the pale Origin colours. */
+export const CLUSTER_TEXT_COLOR = '#1c1b1a';
 
 export const CLUSTER_RADIUS = 48;
 export const CLUSTER_MAX_ZOOM = 16;
@@ -132,7 +135,7 @@ export function clusterCountLayer(): SymbolLayerSpecification {
       'text-size': 13,
       'text-allow-overlap': true,
     },
-    paint: { 'text-color': '#ffffff' },
+    paint: { 'text-color': CLUSTER_TEXT_COLOR },
   };
 }
 

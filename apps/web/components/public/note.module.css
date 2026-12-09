@@ -1,15 +1,19 @@
 /* @feature Map And List Browsing (browse-map-and-list) */
 /* @feature City Note Places (city-note-places) */
-/* City Note detail. Utopia scales only (ADR 0010). */
+/* City Note detail, read like a post (ADR 0024). Utopia scales only (ADR 0010). The photo runs
+   from side to side; everything else is inset by the grid gutter. */
 .page {
-  padding: var(--space-s) var(--grid-gutter) var(--space-xl);
+  max-width: 40rem;
+  width: 100%;
+  margin-inline: auto;
+  padding-block-end: var(--space-xl);
+}
+.loading {
+  padding: var(--space-l) var(--grid-gutter);
 }
 
 .note {
-  display: grid;
-  gap: var(--space-m);
-  max-width: var(--grid-max-width);
-  margin-inline: auto;
+  container-type: inline-size;
 }
 .note[data-origin='neglect'] {
   --origin-color: var(--origin-neglect);
@@ -21,21 +25,41 @@
   --origin-color: var(--origin-municipal);
 }
 
-.back {
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-s);
+  min-height: 44px;
+  padding: var(--space-3xs) var(--grid-gutter);
+  font-size: var(--step-n1);
+}
+.category {
+  font-weight: 700;
+}
+.place {
+  color: var(--color-muted);
+}
+
+.back,
+.close {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--color-muted);
-  font-size: var(--step-n1);
   text-decoration: none;
   cursor: pointer;
 }
-
-.noteBox {
-  container-type: inline-size;
+.back {
+  font-size: var(--step-n1);
+}
+.close {
+  font-size: var(--step-3);
+  line-height: 1;
 }
 
 .modal {
@@ -44,79 +68,55 @@
   z-index: 30;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-3xl) var(--grid-gutter) max(var(--space-m), env(safe-area-inset-bottom));
+  padding-block: env(safe-area-inset-top) max(var(--space-m), env(safe-area-inset-bottom));
   background: var(--color-bg);
 }
-.modalClose {
-  position: fixed;
+/* The close control stays at hand while the details scroll. */
+.modal .head {
+  position: sticky;
+  top: 0;
   z-index: 1;
-  top: max(var(--space-2xs), env(safe-area-inset-top));
-  right: var(--grid-gutter);
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
-  font-size: var(--step-2);
-  line-height: 1;
-  cursor: pointer;
+  background: var(--color-bg);
 }
 
-/* The print takes the photo's proportions: no bars beside a portrait one. */
-.figure {
-  display: grid;
-  gap: var(--space-xs);
-  justify-self: center;
-  align-self: start;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0;
-}
+/* The whole width, with no frame or bars: taller than 4:5 is cropped around its centre. */
 .photo {
-  justify-self: center;
-  max-width: 100%;
-  max-height: 75dvh;
-  width: auto;
+  width: 100%;
   height: auto;
+  max-height: 125cqi;
+  object-fit: cover;
 }
 
 .text {
   display: grid;
   gap: var(--space-s);
-  align-content: start;
+  padding: var(--space-s) var(--grid-gutter) 0;
 }
 
 .joke {
-  /* The margin is as wide as the photo, never wider for a long Joke. */
-  contain: inline-size;
-  font-size: var(--step-3);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.25;
 }
 .caption {
   font-size: var(--step-0);
   font-weight: 400;
-  color: var(--color-muted);
+  line-height: 1.5;
 }
 
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-  gap: var(--space-xs);
+  gap: var(--space-2xs) var(--space-s);
   margin: 0;
 }
 .facts dt {
   font-size: var(--step-n2);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--color-muted);
 }
 .facts dd {
   margin: 0;
   font-size: var(--step-n1);
-  font-weight: 650;
 }
 .facts dd[data-severity='dangerous'] {
   color: var(--color-danger);
@@ -160,37 +160,22 @@
 .attributes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3xs);
-}
-.tag {
-  padding: var(--space-3xs) var(--space-xs);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
+  column-gap: var(--space-s);
+  color: var(--color-muted);
   font-size: var(--step-n1);
 }
 
 .remark {
   margin: 0;
-  padding: var(--space-xs) var(--space-s);
-  border-inline-start: 3px solid var(--color-accent);
-  background: var(--color-surface);
+  padding-inline-start: var(--space-xs);
+  border-inline-start: 2px solid var(--color-accent);
 }
 .remarkLabel {
   display: block;
   font-size: var(--step-n2);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--color-muted);
 }
 
 .mini {
   height: calc(var(--space-3xl) * 2.4);
-}
-
-/* Two columns where the details have the room: the page, not the panel. */
-@container (min-width: 56rem) {
-  .note {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-  }
 }

@@ -9,31 +9,36 @@
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', sans-serif;
 
-  /* The table the prints lie on. Pairs are held to 4.5:1 by lib/colour-contrast.test.ts. */
-  --color-bg: #efeadf;
-  --color-surface: #fbfaf6;
-  --color-text: #1b1b1a;
-  --color-muted: #55534d;
-  --color-border: #d3ccbc;
-  --color-accent: #b23a0a;
-  --color-accent-contrast: #ffffff;
-  --color-danger: #a51919;
-  --color-focus: #1d4ed8;
+  /* The table the prints lie on, pale in both themes (ADR 0024). Pairs are held to 4.5:1 by
+     lib/colour-contrast.test.ts; keep --color-bg in step with lib/theme-colors.ts. */
+  --color-bg: #f5f2ec;
+  --color-surface: #fffefd;
+  --color-text: #33312e;
+  --color-muted: #6b6760;
+  --color-border: #e8e3db;
+  --color-accent: #9f5648;
+  --color-accent-contrast: #fffefd;
+  --color-danger: #a0454c;
+  --color-focus: #4a6fa5;
 
-  /* The paper of a print: off-white in both themes, with its own ink (ADR 0024). */
-  --color-paper: #fbfaf6;
-  --color-paper-shade: #f1eee6;
-  --color-paper-border: #d3ccbc;
-  --color-ink: #1b1b1a;
-  --color-ink-muted: #55534d;
-  --color-ink-accent: #b23a0a;
-  --color-ink-danger: #a51919;
+  /* The paper of a print: off-white in both themes, with its own ink. */
+  --color-paper: #fffefd;
+  --color-paper-shade: #f7f5f0;
+  --color-paper-border: #e8e3db;
+  --color-ink: #33312e;
+  --color-ink-muted: #6b6760;
+  --color-ink-accent: #9f5648;
+  --color-ink-danger: #a0454c;
+  --color-ink-focus: #4a6fa5;
 
   /* Category Origin colours; keep in step with ORIGIN_COLORS in lib/map-style.ts. */
-  --origin-neglect: #d97706;
-  --origin-misuse: #7c3aed;
-  --origin-municipal: #e11d48;
-  --origin-none: #64748b;
+  --origin-neglect: #c99449;
+  --origin-misuse: #8b7fc0;
+  --origin-municipal: #c96f80;
+  --origin-none: #8b96a5;
+
+  /* The public header on wide screens; the home page's map starts below it. */
+  --header-height: calc(44px + var(--space-2xs) * 2 + env(safe-area-inset-top));
 
   --radius-s: var(--space-3xs);
   --radius-m: var(--space-2xs);
@@ -41,15 +46,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #17140f;
-    --color-surface: #221f19;
-    --color-text: #f1efe9;
-    --color-muted: #b0ab9f;
-    --color-border: #3d3930;
-    --color-accent: #fb923c;
-    --color-accent-contrast: #17140f;
-    --color-danger: #f87171;
-    --color-focus: #60a5fa;
+    --color-bg: #1c1b1a;
+    --color-surface: #262523;
+    --color-text: #e9e5de;
+    --color-muted: #a9a49b;
+    --color-border: #3b3935;
+    --color-accent: #e3a595;
+    --color-accent-contrast: #1c1b1a;
+    --color-danger: #e8969a;
+    --color-focus: #9db8e0;
   }
 }
 

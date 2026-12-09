@@ -6,7 +6,7 @@
   height: 100%;
   min-height: calc(var(--space-3xl) * 3);
   overflow: hidden;
-  border-radius: var(--radius-m);
+  border-radius: var(--map-radius, var(--radius-m));
   background: var(--color-border);
   /* Pinned Photos size themselves from the map's width (cqi), so a phone gets smaller ones. */
   container-type: inline-size;
@@ -57,7 +57,7 @@
 .photoFrame {
   display: block;
   padding: var(--space-3xs) var(--space-3xs) var(--space-xs);
-  background: #fbfaf6;
+  background: var(--color-paper);
   border-radius: calc(var(--space-3xs) / 2);
   box-shadow:
     0 var(--space-3xs) var(--space-2xs) rgb(0 0 0 / 0.35),
@@ -69,7 +69,7 @@
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  background: #dcdad3;
+  background: var(--color-paper-border);
 }
 /* Measured once to learn the card's real size, so CSS stays the only source of sizes. */
 .photoProbe {

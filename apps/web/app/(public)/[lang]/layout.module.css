@@ -105,6 +105,12 @@
   }
 }
 @media (width >= 60rem) {
+  /* A known height, so the home page's map can fill the rest of the screen. */
+  .header {
+    flex-wrap: nowrap;
+    height: var(--header-height);
+    padding-block: env(safe-area-inset-top) 0;
+  }
   .brand {
     font-size: var(--step-1);
   }

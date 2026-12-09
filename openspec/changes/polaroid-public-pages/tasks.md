@@ -26,10 +26,10 @@
 
 ## 5. Second round: pale, uncluttered layout
 
-- [ ] 5.1 Apply the pale tokens, Origin colours, dark cluster counts and manifest and theme colours; extend the contrast test to the cluster counts and the duplicated colours and verify it passes
-- [ ] 5.2 Remove borders and fills from the toolbar, filter sheet, wall, details and feedback controls, with the selected states; verify `e2e/public.spec.ts` and `e2e/feedback.spec.ts` pass
-- [ ] 5.3 Split the home page in half with the full-bleed sticky map and move the toolbar and "only this area" into the wall's column; add e2e checks for the widths, map edges and phone views and verify they and `e2e/map.spec.ts` pass
-- [ ] 5.4 Rebuild City Note details as a post (header line, full-width unframed photo limited to 4:5, Joke, Caption, facts) in page, panel and modal; add e2e checks for photo width and crop and verify they and the frame unit tests pass
-- [ ] 5.5 Screenshot every public page at 390 and 1440 px in both themes on a second stack, compare with the spec scenarios, and look at one Owner page
-- [ ] 5.6 Run lint, typecheck, unit, integration and e2e tests (2 workers at most) and verify all pass
-- [ ] 5.7 Update ADR 0024, `apps/web/README.md` and `docs/architecture.md`, check `@feature` tags on touched files and run `graphify update .`
+- [x] 5.1 Apply the pale tokens, Origin colours, dark cluster counts and manifest and theme colours; extend the contrast test to the cluster counts and the duplicated colours and verify it passes
+- [x] 5.2 Remove borders and fills from the toolbar, filter sheet, wall, details and feedback controls, with the selected states; verify `e2e/public.spec.ts` and `e2e/feedback.spec.ts` pass
+- [x] 5.3 Split the home page in half with the full-bleed sticky map and move the toolbar and "only this area" into the wall's column; add e2e checks for the widths, map edges and phone views and verify they and `e2e/map.spec.ts` pass
+- [x] 5.4 Rebuild City Note details as a post (header line, full-width unframed photo limited to 4:5, Joke, Caption, facts) in page, panel and modal; add e2e checks for photo width and crop and verify they and the frame unit tests pass
+- [x] 5.5 Screenshot every public page at 390 and 1440 px in both themes on a second stack, compare with the spec scenarios, and look at one Owner page
+- [x] 5.6 Run lint, typecheck, unit, integration and e2e tests (2 workers at most) and verify all pass
+- [x] 5.7 Update ADR 0024, `apps/web/README.md` and `docs/architecture.md`, check `@feature` tags on touched files and run `graphify update .`

@@ -6,7 +6,6 @@
 // wall filtered by it) and a small map, plus social preview metadata (the photo and the Caption)
 // for messaging apps.
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { NoteDetail } from '@/components/public/note-detail';
@@ -60,20 +59,13 @@ async function Detail({ params }: Props) {
   if (!isLocale(lang)) notFound();
   const note = await cachedPublicNote(id);
   if (!note) notFound();
-  return (
-    <>
-      <Link className={s.back} href={`/${lang}`}>
-        ← {messages(lang).note.back}
-      </Link>
-      <NoteDetail locale={lang} note={note} />
-    </>
-  );
+  return <NoteDetail locale={lang} note={note} />;
 }
 
 export default function NotePage(props: Props) {
   return (
     <main className={s.page}>
-      <Suspense fallback={<p>…</p>}>
+      <Suspense fallback={<p className={s.loading}>…</p>}>
         <Detail {...props} />
       </Suspense>
     </main>
