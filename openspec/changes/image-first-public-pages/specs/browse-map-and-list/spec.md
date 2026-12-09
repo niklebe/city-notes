@@ -1,8 +1,8 @@
 # Spec Delta
 
-## MODIFIED Requirements
+## ADDED Requirements
 
-### Requirement: Photo wall
+### Requirement: Photo grid wall
 The home page SHALL show published City Notes as a grid of square photo tiles with small gaps and no text over them at rest: three across on phones, more on wider screens, with `legendary` City Notes twice as wide and tall. By default the wall is ordered by Ridiculousness, then by most recent Captured at. It SHALL load more tiles as the Viewer scrolls.
 
 #### Scenario: Legendary first
@@ -28,6 +28,14 @@ The home page SHALL show published City Notes as a grid of square photo tiles wi
 #### Scenario: Touch screen
 - **WHEN** a Viewer taps a tile on a touch screen
 - **THEN** the City Note page opens at once, without an intermediate overlay
+
+## REMOVED Requirements
+
+### Requirement: Photo wall
+**Reason**: Tiles no longer carry the Joke, Category or place, so the "No Neighbourhood" case does not exist on the wall.
+**Migration**: Replaced by "Photo grid wall". The City Note page still shows every known place.
+
+## MODIFIED Requirements
 
 ### Requirement: City Note detail page
 Each published City Note SHALL have a shareable page at a stable URL, led by the large photo, then the Joke and Caption, then small rows with Category and Origin, Severity, Ridiculousness, Attributes, Remark, Captured at, street address and the known Neighbourhood, Quarter, District and Municipality, and a small map. Each place SHALL link to the wall filtered by it. It SHALL carry social preview metadata including the photo.
