@@ -1,0 +1,25 @@
+'use client';
+// @feature Map And List Browsing (browse-map-and-list)
+// A missing City Note or address. `not-found` gets no params, so the language is read here.
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import print from '@/components/public/print.module.css';
+import { isLocale, messages } from '@/lib/i18n';
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
+
+export default function NotFound() {
+  const { lang } = useParams<{ lang: string }>();
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+  const t = messages(locale).notFound;
+  return (
+    <main className="u-container" style={{ paddingBlock: 'var(--space-xl)' }}>
+      <div className={`${print.print} flow`}>
+        <h1>{t.heading}</h1>
+        <p>{t.body}</p>
+        <p>
+          <Link href={`/${locale}`}>{t.back}</Link>
+        </p>
+      </div>
+    </main>
+  );
+}

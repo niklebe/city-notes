@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfaf7' },
-    { media: '(prefers-color-scheme: dark)', color: '#141413' },
+    { media: '(prefers-color-scheme: light)', color: '#efeadf' },
+    { media: '(prefers-color-scheme: dark)', color: '#17140f' },
   ],
   viewportFit: 'cover',
 };
@@ -47,10 +47,12 @@ export default async function PublicLayout({ children, params }: LayoutProps<'/[
       <body className={s.body}>
         <header className={s.header}>
           <Link className={s.brand} href={`/${lang}`}>
-            {t.site.name}
+            <span className={s.brandName}>{t.site.name}</span>
           </Link>
           <nav className={s.nav} aria-label={t.site.name}>
-            <Link href={`/${lang}`}>{t.site.nav.wall}</Link>
+            <Link className={s.wallLink} href={`/${lang}`}>
+              {t.site.nav.wall}
+            </Link>
             <Link href={`/${lang}/feedback`}>{t.site.nav.feedback}</Link>
             <LocaleSwitch locale={lang} />
           </nav>

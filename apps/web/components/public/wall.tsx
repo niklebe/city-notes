@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WallPage, WallTile } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
+import print from './print.module.css';
 import { Tile } from './tile';
 import s from './wall.module.css';
 
@@ -57,7 +58,7 @@ export function Wall({ locale, initial, query }: Props) {
     return () => io.disconnect();
   }, [loadMore, hasMore, failed]);
 
-  if (items.length === 0) return <p className={s.empty}>{t.empty}</p>;
+  if (items.length === 0) return <p className={`${print.print} ${s.empty}`}>{t.empty}</p>;
 
   return (
     <div className={s.wrap}>

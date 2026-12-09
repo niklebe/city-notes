@@ -20,6 +20,7 @@ import { SuggestionCard } from '@/components/feedback/suggestion-card';
 import { SuggestionForm } from '@/components/feedback/suggestion-form';
 import { VoteButton } from '@/components/feedback/vote-button';
 import s from '@/components/feedback/feedback.module.css';
+import print from '@/components/public/print.module.css';
 import { database } from '@/lib/db';
 import { serverEnv } from '@/lib/env';
 import { SUGGESTIONS_TAG } from '@/lib/feedback';
@@ -95,7 +96,7 @@ async function Board({ params, searchParams }: Props) {
         ))}
       </nav>
       {items.length === 0 ? (
-        <p className={s.empty}>{t.board.empty}</p>
+        <p className={`${print.print} ${s.empty}`}>{t.board.empty}</p>
       ) : (
         <ul className={s.list}>
           {items.map((item) => (

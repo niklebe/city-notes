@@ -3,8 +3,8 @@
    breakpoint (60rem) switches phones to side-by-side wall and map. */
 .browse {
   display: grid;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--grid-gutter) var(--space-l);
+  gap: var(--space-3xs);
+  padding: var(--space-3xs) var(--grid-gutter) var(--space-l);
 }
 
 .toolbar {
@@ -15,7 +15,7 @@
 }
 
 .search {
-  flex: 1 1 14rem;
+  flex: 1 1 8rem;
 }
 .search input,
 .sort select {
@@ -24,10 +24,16 @@
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
-.sort select {
-  width: auto;
+.sort {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+@media (min-width: 60rem) {
+  .sort {
+    flex: 0 0 auto;
+  }
 }
 
 .toolButton {
@@ -38,7 +44,7 @@
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   cursor: pointer;
 }
 .toolButton[data-active] {
@@ -52,23 +58,23 @@
   border-radius: 999px;
   background: var(--color-accent);
   color: var(--color-accent-contrast);
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   font-weight: 700;
 }
 
 .viewToggle {
   display: inline-flex;
-  padding: var(--space-3xs);
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface);
 }
 .toggleItem {
-  padding: var(--space-3xs) var(--space-xs);
+  min-width: 44px;
+  padding: 0 var(--space-2xs);
   border: 0;
   border-radius: 999px;
   background: none;
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   cursor: pointer;
 }
 .toggleItem[data-state='on'] {
@@ -79,7 +85,8 @@
 .count {
   margin-inline-start: auto;
   color: var(--color-muted);
-  font-size: var(--step--1);
+  font-size: var(--step-n2);
+  white-space: nowrap;
 }
 
 .layout {
@@ -111,6 +118,7 @@
 }
 
 .areaToggle {
+  min-height: 44px;
   position: absolute;
   z-index: 5;
   top: var(--space-2xs);
@@ -122,8 +130,16 @@
   border-radius: 999px;
   background: var(--color-surface);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   cursor: pointer;
+}
+
+/* The count fits beside the search; the order and view controls take the second row. */
+@media (width < 60rem) {
+  .sort,
+  .viewToggle {
+    order: 1;
+  }
 }
 
 /* On a phone the details are a dialog of their own, so the column only holds the wall. */
@@ -198,6 +214,7 @@
   background: var(--color-bg);
 }
 .close {
+  min-width: 44px;
   border: 0;
   background: none;
   font-size: var(--step-3);
@@ -215,7 +232,7 @@
 .group legend {
   margin-block-end: var(--space-2xs);
   font-weight: 700;
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-muted);
@@ -225,7 +242,7 @@
   gap: var(--space-3xs);
 }
 .subhead {
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   color: var(--color-muted);
 }
 .chips {
@@ -244,12 +261,16 @@
   cursor: pointer;
 }
 .check span {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   padding: var(--space-3xs) var(--space-xs);
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .check input:checked + span {
   border-color: var(--color-text);
@@ -267,7 +288,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
   background: var(--color-surface);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 
 .dates {
@@ -276,7 +297,7 @@
 .dates label {
   display: grid;
   gap: var(--space-3xs);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .dates input {
   padding: var(--space-3xs) var(--space-2xs);

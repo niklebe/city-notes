@@ -96,7 +96,7 @@ docker compose -p city-notes-second up --watch
 # later: docker compose -p city-notes-second down -v
 ```
 
-The same exports point the end-to-end tests and `run-sample.ts` at it. A worktree has its own `.env` to create, and its directory name already gives it a separate project name.
+The same exports point the end-to-end tests and `run-sample.ts` at it. A worktree has its own `.env` to create, and still needs `-p`: `compose.yaml` fixes the project name, whatever the directory is called.
 
 ## 3. Environment
 

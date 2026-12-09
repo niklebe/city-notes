@@ -80,6 +80,9 @@ export function angleFor(id: string): number {
   return (side * Math.round(magnitude * 100)) / 100;
 }
 
+/** A wall print's gentler tilt, of 1 to 3 degrees: as steady as a Pinned Photo's. */
+export const tiltFor = (id: string) => angleFor(id) / 4;
+
 /** How many Pinned Photos the map has room for. */
 export function photoCap(map: Size, card: Size, mode: SelectInput['mode'] = 'points'): number {
   const fit = Math.floor((COVER_SHARE * map.width * map.height) / (card.width * card.height));

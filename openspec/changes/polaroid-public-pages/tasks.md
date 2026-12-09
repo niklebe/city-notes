@@ -13,13 +13,13 @@
 
 ## 3. Print look
 
-- [ ] 3.1 Add the colour tokens and shared print style and a contrast unit test; verify it passes
-- [ ] 3.2 Restyle the wall, header and toolbar (tilted prints, Joke on the margin); add e2e checks for stable tilt, 44 px targets, no sideways scroll at 320 px and the first photo in the top quarter at 390×844, and verify they pass
-- [ ] 3.3 Restyle City Note details (whole photo in a print, quiet facts, places on one line) in page, panel and modal; verify `e2e/public.spec.ts` passes
-- [ ] 3.4 Restyle the filter sheet, feedback board, offline and not-found pages; verify `e2e/feedback.spec.ts` and `e2e/pwa.spec.ts` pass
+- [x] 3.1 Add the colour tokens and shared print style and a contrast unit test; verify it passes
+- [x] 3.2 Restyle the wall, header and toolbar (tilted prints, Joke on the margin); add e2e checks for stable tilt, 44 px targets, no sideways scroll at 320 px and the first photo in the top quarter at 390×844, and verify they pass
+- [x] 3.3 Restyle City Note details (whole photo in a print, quiet facts, places on one line) in page, panel and modal; verify `e2e/public.spec.ts` passes
+- [x] 3.4 Restyle the filter sheet, feedback board, offline and not-found pages; verify `e2e/feedback.spec.ts` and `e2e/pwa.spec.ts` pass
 
 ## 4. Checks and docs
 
-- [ ] 4.1 Screenshot every public page at 390 and 1440 px in both themes on a second stack, compare with the spec scenarios, and look at one Owner page for the new background
-- [ ] 4.2 Run lint, typecheck, unit, integration and e2e tests (2 workers at most) and verify all pass
-- [ ] 4.3 Add ADRs 0023 and 0024, update the Pinned Photo entry in `GLOSSARY.md`, `apps/web/README.md` and `docs/architecture.md`, check `@feature` tags on touched files and run `graphify update .`
+- [x] 4.1 Screenshot every public page at 390 and 1440 px in both themes on a second stack, compare with the spec scenarios, and look at one Owner page for the new background
+- [x] 4.2 Run lint, typecheck, unit, integration and e2e tests (2 workers at most) and verify all pass
+- [x] 4.3 Add ADRs 0023 and 0024, update the Pinned Photo entry in `GLOSSARY.md`, `apps/web/README.md` and `docs/architecture.md`, check `@feature` tags on touched files and run `graphify update .`

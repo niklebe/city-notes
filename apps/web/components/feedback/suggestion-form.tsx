@@ -6,6 +6,7 @@ import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BODY_MAX, DISPLAY_NAME_MAX, TITLE_MAX, TITLE_MIN } from '@city-notes/core/feedback';
 import { messages, type Locale } from '@/lib/i18n';
+import print from '@/components/public/print.module.css';
 import s from './feedback.module.css';
 
 type Turnstile = {
@@ -83,7 +84,11 @@ export function SuggestionForm({ locale, siteKey }: { locale: Locale; siteKey: s
   }
 
   return (
-    <form className={s.form} onSubmit={(e) => void onSubmit(e)} aria-labelledby="suggest-heading">
+    <form
+      className={`${print.print} ${s.form}`}
+      onSubmit={(e) => void onSubmit(e)}
+      aria-labelledby="suggest-heading"
+    >
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"

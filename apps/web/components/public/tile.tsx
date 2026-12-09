@@ -1,13 +1,15 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
-// One photo-wall tile: the photo with the Joke over it, the Category and the most local
-// place known.
+// One photo-wall print: the photo, then the Joke, the Category and the most local place known on
+// its lower margin.
 // Responsive WebP variants through the immutable /img route (ADR 0007).
 import Link from 'next/link';
 import type { WallTile } from '@city-notes/core/browse/queries';
 import { CATEGORY_LABELS, type Category } from '@city-notes/core/taxonomy';
 import { pick, type Locale } from '@/lib/i18n';
+import { tiltFor } from '@/lib/pinned-photos';
 import { placeName } from '@/lib/places';
+import print from './print.module.css';
 import s from './wall.module.css';
 
 export function imgSrcSet(id: string) {
@@ -26,7 +28,8 @@ export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; 
   const place = placeName(locale, tile);
   return (
     <li
-      className={s.tile}
+      className={`${print.print} ${print.tilted} ${s.tile}`}
+      style={{ '--tilt': `${tiltFor(tile.id)}deg` } as React.CSSProperties}
       data-note-id={tile.id}
       data-ridiculousness={tile.ridiculousness ?? undefined}
       data-origin={tile.origin ?? 'none'}
@@ -47,7 +50,7 @@ export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; 
           fetchPriority={eager ? 'high' : undefined}
           decoding="async"
         />
-        <span className={s.overlay}>
+        <span className={s.margin}>
           <span className={s.joke}>{joke}</span>
           <span className={s.meta}>
             <span className={s.category}>{categoryLabel(locale, tile.category)}</span>

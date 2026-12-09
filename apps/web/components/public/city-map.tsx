@@ -180,10 +180,7 @@ export default function CityMap(props: CityMapProps) {
     [onSelect],
   );
 
-  const openPhoto = useCallback(
-    (item: PinnedPhotoItem) => onSelect(item.placement.id),
-    [onSelect],
-  );
+  const openPhoto = useCallback((item: PinnedPhotoItem) => onSelect(item.placement.id), [onSelect]);
   const onPhotoLoad = useCallback(
     (id: string) => setLoaded((s) => (s.has(id) ? s : new Set(s).add(id))),
     [],

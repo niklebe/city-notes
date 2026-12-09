@@ -79,9 +79,7 @@ export const el = (copy: SiteCopy): Messages => ({
     legend: 'Προέλευση',
     otherOrigin: 'Άλλο',
     pinnedPhoto: (category: string) =>
-      category
-        ? `Φωτογραφία καταγραφής: ${category}. Άνοιγμα`
-        : 'Φωτογραφία καταγραφής. Άνοιγμα',
+      category ? `Φωτογραφία καταγραφής: ${category}. Άνοιγμα` : 'Φωτογραφία καταγραφής. Άνοιγμα',
   },
   feedback: {
     heading: 'Πρότεινε κάτι',
@@ -125,6 +123,11 @@ export const el = (copy: SiteCopy): Messages => ({
       done: 'Ολοκληρώθηκε',
       declined: 'Απορρίφθηκε',
     },
+  },
+  notFound: {
+    heading: 'Δεν υπάρχει τίποτα εδώ',
+    body: 'Η σελίδα δεν υπάρχει ή η καταγραφή της δεν είναι πια δημοσιευμένη.',
+    back: 'Πίσω στον τοίχο',
   },
   footer: {
     mapData: 'Δεδομένα χάρτη © Maptoolkit, © συντελεστές OpenStreetMap',

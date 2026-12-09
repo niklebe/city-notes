@@ -17,10 +17,8 @@ type Props = { locale: Locale; id: string; title: string; children: ReactNode };
 export function DetailFrame(props: Props) {
   const wide = useMediaQuery(WIDE);
   const { target } = usePanelTarget();
-  const open = noteIdIn(usePathname()) === props.id;
-  // Next keeps a left route's slot alive but hidden, which does not hide what is portalled out of
-  // it: show the frame only while the address is this City Note's.
-  if (!open) return null;
+  const here = noteIdIn(usePathname()) === props.id;
+  if (!here) return null;
   if (!wide) return <Modal {...props} />;
   return target && createPortal(<Panel {...props} />, target);
 }

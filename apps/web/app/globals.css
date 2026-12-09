@@ -1,7 +1,7 @@
 /* @feature Platform Infrastructure (platform-infrastructure) */
 /* @feature Map And List Browsing (browse-map-and-list) */
 /* Base styles. All sizes come from the Utopia fluid scales in styles/utopia.css (ADR 0010):
-   use --step-* for type and --space-* for spacing; avoid fixed px sizes and breakpoints. */
+   use --step-* for type (--step-n1, --step-n2 below the base) and --space-* for spacing; avoid fixed px sizes and breakpoints. */
 @import './styles/utopia.css';
 
 :root {
@@ -9,15 +9,25 @@
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', sans-serif;
 
-  --color-bg: #fbfaf7;
-  --color-surface: #ffffff;
+  /* The table the prints lie on. Pairs are held to 4.5:1 by lib/colour-contrast.test.ts. */
+  --color-bg: #efeadf;
+  --color-surface: #fbfaf6;
   --color-text: #1b1b1a;
-  --color-muted: #5f5e5a;
-  --color-border: #dcdad3;
-  --color-accent: #c2410c;
+  --color-muted: #55534d;
+  --color-border: #d3ccbc;
+  --color-accent: #b23a0a;
   --color-accent-contrast: #ffffff;
-  --color-danger: #b91c1c;
-  --color-focus: #2563eb;
+  --color-danger: #a51919;
+  --color-focus: #1d4ed8;
+
+  /* The paper of a print: off-white in both themes, with its own ink (ADR 0024). */
+  --color-paper: #fbfaf6;
+  --color-paper-shade: #f1eee6;
+  --color-paper-border: #d3ccbc;
+  --color-ink: #1b1b1a;
+  --color-ink-muted: #55534d;
+  --color-ink-accent: #b23a0a;
+  --color-ink-danger: #a51919;
 
   /* Category Origin colours; keep in step with ORIGIN_COLORS in lib/map-style.ts. */
   --origin-neglect: #d97706;
@@ -31,13 +41,13 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #141413;
-    --color-surface: #1e1e1c;
+    --color-bg: #17140f;
+    --color-surface: #221f19;
     --color-text: #f1efe9;
-    --color-muted: #a8a59c;
-    --color-border: #3a3935;
+    --color-muted: #b0ab9f;
+    --color-border: #3d3930;
     --color-accent: #fb923c;
-    --color-accent-contrast: #141413;
+    --color-accent-contrast: #17140f;
     --color-danger: #f87171;
     --color-focus: #60a5fa;
   }

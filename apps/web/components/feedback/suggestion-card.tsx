@@ -3,6 +3,7 @@
 // Markdown, and URLs stay plain (not links).
 import type { BoardItem } from '@city-notes/core/feedback';
 import { formatDate, messages, type Locale } from '@/lib/i18n';
+import print from '@/components/public/print.module.css';
 import s from './feedback.module.css';
 
 export function SuggestionCard({
@@ -16,7 +17,11 @@ export function SuggestionCard({
 }) {
   const t = messages(locale).feedback;
   return (
-    <li className={s.card} data-suggestion-id={item.id} data-roadmap={item.roadmapStatus}>
+    <li
+      className={`${print.print} ${s.card}`}
+      data-suggestion-id={item.id}
+      data-roadmap={item.roadmapStatus}
+    >
       <div className={s.vote}>{vote}</div>
       <div className={s.cardBody}>
         <div className={s.cardHead}>

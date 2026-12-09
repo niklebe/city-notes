@@ -50,6 +50,16 @@ const ready = async (page: Page) => {
   await expect(map).toHaveAttribute('data-center', /,/);
   return map;
 };
+/** Where the window was when the Viewer clicked: the click itself may have scrolled to its target. */
+const recordClicks = (page: Page) =>
+  page.evaluate(() =>
+    document.addEventListener(
+      'click',
+      () => ((window as unknown as { at: number }).at = window.scrollY),
+      true,
+    ),
+  );
+const clickedAt = (page: Page) => page.evaluate(() => (window as unknown as { at: number }).at);
 /** Marks the document, to tell a client navigation from a reload. */
 const mark = (page: Page) =>
   page.evaluate(() => ((window as unknown as { mark: number }).mark = 1));
@@ -77,11 +87,12 @@ test.describe('on a wide screen', () => {
     await mark(page);
     const last = tile(page, ids[7]!);
     await last.scrollIntoViewIfNeeded();
-    const before = await scrollY(page);
-    expect(before).toBeGreaterThan(0);
+    await recordClicks(page);
 
     for (const close of ['button', 'back', 'Escape'] as const) {
       await last.click();
+      const before = await clickedAt(page);
+      expect(before).toBeGreaterThan(0);
       await expect(panel(page)).toBeVisible();
       await expect(heading(page)).toHaveText('Filler 7.');
       await expect(heading(page)).toBeFocused();
@@ -110,8 +121,10 @@ test.describe('on a wide screen', () => {
     await photo(page, a).click();
     await expect(panel(page)).toContainText('Alpha note.');
     await photo(page, b).click();
-    await expect(panel(page)).toContainText('Beta note.');
     await expect(page).toHaveURL(`/en/notes/${b}`);
+    // The details left behind go once their hidden tree has re-rendered.
+    await expect(panel(page)).toHaveCount(1);
+    await expect(panel(page)).toContainText('Beta note.');
     await page.goBack();
     await expect(panel(page)).toHaveCount(0);
     await expect(page).toHaveURL(/\/en$/);
@@ -214,11 +227,12 @@ test.describe('on a phone', () => {
     await mark(page);
     const last = tile(page, ids[7]!);
     await last.scrollIntoViewIfNeeded();
-    const before = await scrollY(page);
-    expect(before).toBeGreaterThan(0);
+    await recordClicks(page);
 
     for (const close of ['button', 'back', 'Escape'] as const) {
       await last.click();
+      const before = await clickedAt(page);
+      expect(before).toBeGreaterThan(0);
       await expect(modal(page)).toBeVisible();
       await expect(heading(page)).toHaveText('Filler 7.');
       await expect(page).toHaveURL(`/en/notes/${ids[7]}`);

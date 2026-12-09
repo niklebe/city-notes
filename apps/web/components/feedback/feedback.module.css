@@ -34,11 +34,17 @@
   gap: var(--space-3xs);
 }
 .filters a {
-  padding: var(--space-3xs) var(--space-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-xs);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 999px;
   color: var(--color-text);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   text-decoration: none;
 }
 .filters a[aria-current='page'] {
@@ -62,10 +68,6 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-xs);
-  padding: var(--space-xs);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-m);
-  background: var(--color-surface);
 }
 .vote {
   display: grid;
@@ -94,7 +96,7 @@
   border-radius: 999px;
   background: var(--color-bg);
   border: 1px solid var(--color-border);
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   white-space: nowrap;
 }
 .status[data-status='planned'],
@@ -110,11 +112,11 @@
 .text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .byline {
   color: var(--color-muted);
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
 }
 .response {
   margin-block-start: var(--space-3xs);
@@ -124,7 +126,7 @@
 }
 .responseLabel {
   display: block;
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -134,12 +136,13 @@
 .voteButton {
   display: grid;
   justify-items: center;
-  min-width: var(--space-xl);
+  min-width: max(44px, var(--space-xl));
+  min-height: 44px;
   padding: var(--space-3xs) var(--space-2xs);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
   background: var(--color-bg);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   cursor: pointer;
 }
 .voteButton[aria-pressed='true'] {
@@ -153,17 +156,13 @@
 .voteError {
   max-width: 8rem;
   color: var(--color-danger);
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   text-align: center;
 }
 
 .form {
   display: grid;
   gap: var(--space-xs);
-  padding: var(--space-s);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-m);
-  background: var(--color-surface);
 }
 .form h2 {
   font-size: var(--step-1);
@@ -171,7 +170,7 @@
 .field {
   display: grid;
   gap: var(--space-3xs);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .field input,
 .field textarea,
@@ -183,7 +182,7 @@
 }
 .field small {
   color: var(--color-muted);
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
 }
 .turnstile {
   min-height: calc(var(--space-xl) * 1.2);
@@ -203,7 +202,7 @@
   cursor: not-allowed;
 }
 .formStatus {
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .formStatus[data-state='sent'] {
   color: inherit;

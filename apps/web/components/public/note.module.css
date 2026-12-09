@@ -29,7 +29,7 @@
   border: 0;
   background: none;
   color: var(--color-muted);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   text-decoration: none;
   cursor: pointer;
 }
@@ -62,15 +62,22 @@
   cursor: pointer;
 }
 
+/* The print takes the photo's proportions: no bars beside a portrait one. */
 .figure {
+  display: grid;
+  gap: var(--space-xs);
+  justify-self: center;
+  align-self: start;
+  width: fit-content;
+  max-width: 100%;
   margin: 0;
 }
 .photo {
-  width: 100%;
-  max-height: 80dvh;
-  object-fit: contain;
-  border-radius: var(--radius-m);
-  background: var(--color-border);
+  justify-self: center;
+  max-width: 100%;
+  max-height: 75dvh;
+  width: auto;
+  height: auto;
 }
 
 .text {
@@ -80,6 +87,8 @@
 }
 
 .joke {
+  /* The margin is as wide as the photo, never wider for a long Joke. */
+  contain: inline-size;
   font-size: var(--step-3);
   font-weight: 800;
   line-height: 1.1;
@@ -99,13 +108,14 @@
   margin: 0;
 }
 .facts dt {
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-muted);
 }
 .facts dd {
   margin: 0;
+  font-size: var(--step-n1);
   font-weight: 650;
 }
 .facts dd[data-severity='dangerous'] {
@@ -125,13 +135,26 @@
   column-gap: var(--space-2xs);
 }
 .places a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
   color: inherit;
   text-underline-offset: 0.2em;
 }
-.places a + a::before {
-  content: '·';
-  display: inline-block;
-  margin-inline-end: var(--space-2xs);
+.places a {
+  position: relative;
+}
+/* Out of flow, so the link's underline does not run under the separator. */
+.places a:not(:last-child)::after {
+  content: '·' / '';
+  position: absolute;
+  left: calc(100% + var(--space-2xs) / 2);
+  transform: translateX(-50%);
+}
+/* A row of their own, to read as one line. */
+.facts > div:has(.places) {
+  grid-column: 1 / -1;
 }
 
 .attributes {
@@ -143,7 +166,7 @@
   padding: var(--space-3xs) var(--space-xs);
   border: 1px solid var(--color-border);
   border-radius: 999px;
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 
 .remark {
@@ -154,7 +177,7 @@
 }
 .remarkLabel {
   display: block;
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-muted);

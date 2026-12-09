@@ -1,0 +1,43 @@
+/* @feature Map And List Browsing (browse-map-and-list) */
+/* @feature Feedback Board (feedback-board) */
+/* @feature City Note Capture (city-note-capture) */
+/* An instant print: off-white frame, deeper lower margin, soft shadow (ADR 0024). Whatever lies on
+   it is written in ink, in both themes: the colour tokens are redefined for its children. */
+.print {
+  --color-bg: var(--color-paper-shade);
+  --color-surface: var(--color-paper);
+  --color-text: var(--color-ink);
+  --color-muted: var(--color-ink-muted);
+  --color-border: var(--color-paper-border);
+  --color-accent: var(--color-ink-accent);
+  --color-accent-contrast: #ffffff;
+  --color-danger: var(--color-ink-danger);
+  --color-focus: #1d4ed8;
+  color-scheme: light;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  padding: var(--space-2xs) var(--space-2xs) var(--space-s);
+  border-radius: calc(var(--space-3xs) / 2);
+  box-shadow:
+    0 var(--space-3xs) var(--space-xs) rgb(0 0 0 / 0.22),
+    0 0 var(--space-3xs) rgb(0 0 0 / 0.12);
+}
+
+/* Links without a style of their own are written in the same ink. */
+.print :where(a) {
+  color: inherit;
+}
+
+/* A print laid down by hand: `--tilt` straightens while it is looked at. */
+.tilted {
+  rotate: var(--tilt, 0deg);
+}
+.tilted:hover,
+.tilted:focus-within {
+  rotate: 0deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tilted {
+    transition: rotate 200ms ease;
+  }
+}

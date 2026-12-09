@@ -79,9 +79,7 @@ export const en = (copy: SiteCopy) => ({
     otherOrigin: 'Other',
     /** Accessible name of a Pinned Photo; `category` is empty while the City Note has none. */
     pinnedPhoto: (category: string) =>
-      category
-        ? `Photo of a City Note: ${category}. Open it`
-        : 'Photo of a City Note. Open it',
+      category ? `Photo of a City Note: ${category}. Open it` : 'Photo of a City Note. Open it',
   },
   feedback: {
     heading: 'Suggest a feature',
@@ -125,6 +123,11 @@ export const en = (copy: SiteCopy) => ({
       done: 'Done',
       declined: 'Declined',
     },
+  },
+  notFound: {
+    heading: 'Nothing here',
+    body: 'This page does not exist, or its City Note is no longer published.',
+    back: 'Back to the wall',
   },
   footer: {
     mapData: 'Map data © Maptoolkit, © OpenStreetMap contributors',

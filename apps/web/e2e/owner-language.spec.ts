@@ -100,7 +100,10 @@ test('the language switch keeps the screen and query, and carries to the public 
 }) => {
   await signInAsOwner(context);
   await page.goto('/en/owner/review?filter=failed');
-  await page.getByRole('link', { name: 'Ελληνικά' }).click();
+  const greek = page.getByRole('link', { name: 'Ελληνικά' });
+  // Until it hydrates, the switch is a plain link to that language's home page.
+  await expect(greek).toHaveAttribute('href', '/el/owner/review?filter=failed');
+  await greek.click();
   await expect(page).toHaveURL(/\/el\/owner\/review\?filter=failed$/);
   await expect(page.getByRole('heading', { name: 'Έλεγχος' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'el');

@@ -23,13 +23,17 @@
 }
 
 .brand {
-  font-size: var(--step-1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--step-0);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--color-text);
   text-decoration: none;
 }
-.brand::first-letter {
+/* `::first-letter` does not apply to the flex box itself. */
+.brandName::first-letter {
   color: var(--color-accent);
 }
 
@@ -38,9 +42,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2xs) var(--space-s);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   color: var(--color-text);
   text-decoration: none;
 }
@@ -52,11 +61,51 @@
   margin-block-start: auto;
   padding: var(--space-m) var(--grid-gutter);
   color: var(--color-muted);
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3xs) var(--space-m);
 }
 .footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: inherit;
+}
+
+/* Touch targets of every public control, dialogs included (they render into the body). */
+.body :where(button, select, textarea, input:not([type='checkbox'], [type='radio'])) {
+  min-height: 44px;
+}
+.body :global(.maplibregl-ctrl-group button) {
+  width: 44px;
+  height: 44px;
+}
+
+@media (width < 30rem) {
+  /* One row on a phone: the site's name may take two lines, and is the way home. */
+  .header {
+    flex-wrap: nowrap;
+    gap: var(--space-3xs);
+  }
+  .brand {
+    flex: 1 1 0;
+    min-width: min-content;
+    font-size: var(--step-n1);
+    line-height: 1.1;
+  }
+  .nav {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    gap: var(--space-2xs);
+    font-size: var(--step-n2);
+  }
+  .nav .wallLink {
+    display: none;
+  }
+}
+@media (width >= 60rem) {
+  .brand {
+    font-size: var(--step-1);
+  }
 }

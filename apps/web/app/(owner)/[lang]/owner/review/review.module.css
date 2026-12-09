@@ -28,7 +28,7 @@
   border-radius: var(--radius-s);
   color: var(--color-text);
   text-decoration: none;
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   text-align: center;
   white-space: nowrap;
 }
@@ -79,7 +79,7 @@
   min-width: 0;
 }
 .caption {
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   color: var(--color-muted);
   overflow: hidden;
   display: -webkit-box;
@@ -91,7 +91,7 @@
   justify-self: start;
   padding: 0 var(--space-2xs);
   border-radius: 999px;
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   background: color-mix(in srgb, var(--color-accent) 15%, transparent);
   color: var(--color-text);
 }
@@ -120,7 +120,7 @@
   grid-template-columns: max-content 1fr;
   gap: var(--space-3xs) var(--space-s);
   margin: 0;
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .facts dt {
   color: var(--color-muted);
@@ -132,13 +132,13 @@
   padding: var(--space-2xs) var(--space-xs);
   border-radius: var(--radius-s);
   background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .notice {
   padding: var(--space-2xs) var(--space-xs);
   border-radius: var(--radius-s);
   background: color-mix(in srgb, var(--color-focus) 12%, transparent);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 
 .form {
@@ -152,10 +152,10 @@
 .field label,
 .legend {
   font-weight: 600;
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .generated {
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   color: var(--color-muted);
 }
 .input,
@@ -193,7 +193,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3xs) var(--space-xs);
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
 }
 .segmented {
   display: inline-flex;
@@ -213,7 +213,7 @@
 .segmented span {
   display: block;
   padding: var(--space-3xs) var(--space-2xs);
-  font-size: var(--step--2);
+  font-size: var(--step-n2);
   cursor: pointer;
 }
 .segmented input:checked + span {
@@ -247,7 +247,7 @@
   color: var(--color-accent-contrast);
 }
 .back {
-  font-size: var(--step--1);
+  font-size: var(--step-n1);
   color: var(--color-muted);
 }
 /* Some sources write names in capitals, as on the public pages. */

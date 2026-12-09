@@ -45,6 +45,8 @@ test.describe('locale routing', () => {
     await expect(page).toHaveURL(/\/el$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'el');
 
+    // Until it hydrates, the switch is a plain link that does not remember the choice.
+    await page.waitForLoadState('networkidle');
     await page.getByRole('link', { name: 'English' }).click();
     await expect(page).toHaveURL(/\/en$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -162,6 +164,6 @@ test('an unknown or unpublished City Note shows the not-found page, never indexe
   // The prerendered shell streams first, so the status stays 200 (a soft 404); Next.js marks the
   // page noindex and renders the not-found UI.
   await page.goto('/en/notes/00000000-0000-4000-8000-000000000000');
-  await expect(page.getByText('This page could not be found')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', 'noindex');
 });

@@ -10,6 +10,7 @@ import { serverEnv } from '@/lib/env';
 import { formatDate, messages, pick, type Locale } from '@/lib/i18n';
 import { addressLine, notePlaces, placeName } from '@/lib/places';
 import { NoteMiniMap } from './note-mini-map';
+import print from './print.module.css';
 import { categoryLabel, imgSrcSet } from './tile';
 import s from './note.module.css';
 
@@ -27,7 +28,7 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
   return (
     <article className={s.noteBox}>
       <div className={s.note} data-origin={note.origin ?? 'none'}>
-        <figure className={s.figure}>
+        <figure className={`${print.print} ${s.figure}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- fixed variants from the immutable /img route */}
           <img
             className={s.photo}
