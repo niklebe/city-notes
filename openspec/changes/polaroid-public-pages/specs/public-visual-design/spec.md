@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Gives the public pages one instant-print look, in which photos lead, text stays legible and secondary information stays quiet.
+Gives the public pages one pale, uncluttered look, with photos as instant prints on the wall and map and edge to edge in details, in which photos lead, text stays legible and secondary information stays quiet.
 
 ## ADDED Requirements
 
 ### Requirement: Instant-print look
-Photos on the wall, in City Note details and on the map SHALL appear as prints: an off-white frame with a deeper lower margin and a soft shadow, in both themes. Wall prints SHALL be tilted by at most 3 degrees, the same angle for a City Note on every visit, and straighten on hover or keyboard focus.
+Photos on the wall and on the map SHALL appear as prints: an off-white frame with a deeper lower margin and a soft shadow, in both themes. Wall prints SHALL be tilted by at most 3 degrees, the same angle for a City Note on every visit, and straighten on hover or keyboard focus.
 
 #### Scenario: Same angle after reload
 - **WHEN** a Viewer reloads the home page
@@ -17,15 +17,30 @@ Photos on the wall, in City Note details and on the map SHALL appear as prints: 
 - **WHEN** the Viewer's device prefers reduced motion
 - **THEN** prints change angle without animation
 
-### Requirement: Whole photo in details
-City Note details SHALL show the whole photo in a print that follows the photo's proportions, with no filler bars, and the Joke on its margin.
+### Requirement: Photo fills the details width
+City Note details, on the page, in the panel and in the modal, SHALL show the photo without a frame, across the full width of the details, with no filler bars. A photo taller than 4:5 (width to height) SHALL be cropped to 4:5 around its centre; any other photo SHALL be shown whole.
 
-#### Scenario: Portrait photo
-- **WHEN** the details of a City Note with a portrait photo are shown
-- **THEN** the frame fits the photo and no grey bars appear beside it
+#### Scenario: In the panel
+- **WHEN** the details panel is open on a wide screen
+- **THEN** the photo reaches both sides of the panel
+
+#### Scenario: Tall portrait photo
+- **WHEN** the details of a City Note with a 3:4 photo are shown
+- **THEN** the photo is as wide as the details and 4:5 in proportion
+
+#### Scenario: Landscape photo
+- **WHEN** the details of a City Note with a 4:3 photo are shown
+- **THEN** the whole photo is shown, as wide as the details
+
+### Requirement: Details read like a post
+City Note details SHALL show, in this order: a header line with the way back or close control, the Category and the most local place known; the photo; the Joke; the Caption; then the other facts.
+
+#### Scenario: Phone modal
+- **WHEN** details open on a phone
+- **THEN** the close control is in the header line, not over the photo
 
 ### Requirement: Facts stay quiet and readable
-In details, Category, Origin, Severity, Ridiculousness, address, places and date SHALL be smaller or lighter than the Joke, and the known places SHALL read as one line, each still linking to its filtered wall.
+In details, the Joke SHALL be set modestly, no more than one type step above body text. Category, Origin, Severity, Ridiculousness, address, places and date SHALL be smaller or lighter than the Joke, and the known places SHALL read as one line, each still linking to its filtered wall.
 
 #### Scenario: Narrow screen
 - **WHEN** details are shown at any width from 320 pixels up
@@ -39,11 +54,25 @@ The header and wall controls SHALL be compact on phones.
 - **THEN** the first photo starts within the top quarter of the screen
 
 ### Requirement: Every public page matches
-The filter sheet, feedback board, offline and not-found pages SHALL use the same paper background, frames, type hierarchy and controls as the wall.
+The filter sheet, feedback board, offline and not-found pages SHALL use the same paper background, type hierarchy and controls as the wall, and cards on them SHALL be prints.
 
 #### Scenario: Feedback board
 - **WHEN** a Viewer opens the feedback board
 - **THEN** its Suggestions, form and empty state use the same look as the wall
+
+### Requirement: Pale palette
+Public pages SHALL use a pale, low-saturation palette in both themes, with no pure black or saturated fills. The three Category Origins and "none" SHALL remain distinguishable from each other on the wall and map, and cluster counts SHALL stay legible.
+
+#### Scenario: Dark theme palette
+- **WHEN** the Viewer's device prefers dark mode
+- **THEN** pages use the dark variant of the same palette
+
+### Requirement: Controls without boxes
+Search, filter, order, view, area and filter-sheet controls and buttons SHALL have no border or filled background. A selected or active control SHALL be marked by more than colour alone. Text-entry fields of the feedback form MAY keep a single faint underline so they can be found.
+
+#### Scenario: Active choice
+- **WHEN** a filter option is selected
+- **THEN** it is told apart from the others without a box around it
 
 ### Requirement: Legibility is kept
 Text SHALL have a contrast ratio of at least 4.5:1 against its background in both themes, and controls SHALL have a visible focus indicator and a touch target of at least 44×44 CSS pixels.

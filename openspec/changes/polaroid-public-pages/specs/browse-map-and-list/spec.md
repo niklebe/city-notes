@@ -35,7 +35,11 @@ Selecting a Pinned Photo, by tap, click or keyboard, SHALL open the details of t
 ## ADDED Requirements
 
 ### Requirement: Wall and map together
-On wide screens the wall and the map SHALL appear side by side. On phones the Viewer SHALL be able to switch between wall and map. Selecting a marker SHALL open the City Note's details; the map SHALL NOT show a popup. Moving the map SHALL be able to limit the wall to the visible area.
+On wide screens the wall and the map SHALL appear side by side, each taking half the width. The map SHALL fill its half from below the header to the bottom of the screen and to the screen's edge, with no margin or rounded corners, and stay in place while the wall scrolls. On phones the Viewer SHALL be able to switch between wall and map. Selecting a marker SHALL open the City Note's details; the map SHALL NOT show a popup. Moving the map SHALL be able to limit the wall to the visible area.
+
+#### Scenario: Half each
+- **WHEN** a Viewer opens the home page on a wide screen
+- **THEN** the map covers the right half of the screen below the header
 
 #### Scenario: Marker selected
 - **WHEN** a Viewer selects a marker

@@ -8,7 +8,7 @@ Docs: `docs/vendor/nextjs/` intercepting routes, parallel routes and `default.js
 
 ## Goals / Non-Goals
 
-**Goals:** one visual language; details without losing the wall or map; shareable URLs unchanged.
+**Goals:** one visual language; details without losing the wall or map; shareable URLs unchanged; photos and map large, controls quiet.
 
 **Non-Goals:** Owner layouts, basemap style, Pinned Photo placement, new fonts or dependencies, data or schema changes.
 
@@ -38,15 +38,41 @@ A slot keeps its content on soft navigation to a route it does not match, hence 
 
 **Mini map.** Omitted in the wide panel (the real map is beside it), kept on the full page and in the phone modal. Decided on the client so the panel never creates a second WebGL context.
 
-**Prints.** A shared `Print` style (frame, margin, shadow) used by wall, details and Suggestion cards; the Pinned Photo keeps its own sizing. Wall: one column on narrow phones, more from about 16rem per print, square cropped photo, `legendary` spanning two columns, Joke clamped to four lines. Tilt reuses the id hash, scaled to ±1–3°. Tokens: a warmer, slightly darker `--color-bg` as the table, `--color-paper` `#fbfaf6` for frames in both themes with its own dark ink; Origin colours unchanged, since pins and clusters already read well. Exact values are tuned against screenshots; a unit test enforces the contrast pairs.
+**Prints.** A shared `Print` style (frame, margin, shadow) used by wall, details and Suggestion cards; the Pinned Photo keeps its own sizing. Wall: one column on narrow phones, more from about 16rem per print, square cropped photo, `legendary` spanning two columns, Joke clamped to four lines. Details no longer use `Print`. Tilt reuses the id hash, scaled to ±1–3°. Tokens: `--color-bg` as the table, `--color-paper` for frames in both themes with its own ink. Exact values are tuned against screenshots; a unit test enforces the contrast pairs.
 
-**ADRs.** 0023: details open through intercepting routes, no map popup. 0024: the public pages use the instant-print look (adds to ADR 0010).
+**Pale palette.** Starting values, tuned against screenshots and held by the contrast test:
+
+| Token | Light | Dark |
+|---|---|---|
+| bg | `#f5f2ec` | `#1c1b1a` |
+| surface | `#fffefd` | `#262523` |
+| text, ink | `#33312e` | `#e9e5de` (ink as light) |
+| muted, ink-muted | `#6b6760` | `#a9a49b` (ink-muted as light) |
+| border | `#e8e3db` | `#3b3935` |
+| accent, ink-accent | `#9f5648` | `#e3a595` (ink-accent as light) |
+| danger, ink-danger | `#a0454c` | `#e8969a` (ink-danger as light) |
+| focus | `#4a6fa5` | `#9db8e0` |
+| paper | `#fffefd` | as light |
+
+Origin colours, both themes: neglect `#c99449`, misuse `#8b7fc0`, municipal-made `#c96f80`, none `#8b96a5`, kept in step in `lib/map-style.ts`. Cluster counts turn dark, as white fails on these. Manifest and theme colours follow `--color-bg`.
+
+**Controls without boxes.** Text and icons on the page background; search is a borderless field with a leading magnifier. Selection is accent colour, weight and an underline (a check mark for filter options). Primary actions are bold accent text. Focus rings and 44 px targets stay. The filter badge is a plain accent number.
+
+**Half-and-half home page.** From 60rem the browse grid is two equal columns with no outer padding on the right or bottom. Toolbar and wall share the left column, inset by `--grid-gutter`; the map pane is sticky below a header height token and fills the rest of the viewport. The window still scrolls, so scroll restoration and endless scroll are unchanged. "Only this area" moves from over the map into the toolbar, shown while the map is. Alternative: a separately scrolling list column, rejected because it changes both of those.
+
+**Details as a post.** `NoteDetail` is one column: header line (the frames' back or close control, Category, most local place), photo, Joke at `--step-1`, Caption, facts at `--step-n1`/`--step-n2`, mini map. The 4:5 limit is CSS only (`width: 100%`, `max-height: 125cqi`, `object-fit: cover`). The full page is a centred column of about 40rem; the panel and modal use their whole width. Spacing uses the Utopia space pairs.
+
+**ADRs.** 0023: details open through intercepting routes, no map popup. 0024: the public pages use the instant-print look on a pale palette, with unframed photos in details (adds to ADR 0010).
 
 ## Risks / Trade-offs
 
 - [Interception behaves differently in a production build, behind Cloudflare, or from a note URL to a note URL] → spike first (task 1.1) against `next build`; check that RSC responses for a note URL are not served for a document load.
 - [`cacheComponents` keeps hidden routes alive and the slot shows stale details] → covered by the spike and e2e tests for close, reopen and filter change.
 - [Opening details re-renders or remounts the map] → e2e check that centre and zoom survive open and close.
+- [In a half-width panel on a large screen a 4:5 photo is taller than the viewport] → accepted: the Owner asked for full width.
+- [Pale pins get lost on the basemap] → check dots and clusters on both styles; darken the stroke if needed.
+- [Borderless controls are not recognised as controls] → icons, accent colour and underlines; check the screenshots.
+- [The footer pushes the sticky map up at the end of the wall] → accepted: only once the list is exhausted.
 - [Tilted prints overlap neighbours or cause sideways scroll] → grid gap larger than the tilt's reach; checked at 320 px.
 - [`image-first-public-pages` is applied first or in parallel] → remove it, or stop, before applying this change.
 
