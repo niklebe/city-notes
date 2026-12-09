@@ -18,14 +18,14 @@ AWS_IMAGE=amazon/aws-cli:2.38.0
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-docker run --rm --network host -v "$work:/in" \
+docker run --rm --name "city-notes-db-download-$$" --network host -v "$work:/in" \
   -e AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY_ID" -e AWS_SECRET_ACCESS_KEY="$S3_SECRET_ACCESS_KEY" \
   -e AWS_DEFAULT_REGION="$S3_REGION" "$AWS_IMAGE" \
   --endpoint-url "$S3_ENDPOINT" s3 cp "s3://$BACKUP_BUCKET/$key" /in/backup.dmp >&2
 
 # Extensions first (the dump references PostGIS types), then the data.
-docker run --rm --network host "$PG_IMAGE" psql "$TARGET_URL" -v ON_ERROR_STOP=1 -q \
+docker run --rm --name "city-notes-db-extensions-$$" --network host "$PG_IMAGE" psql "$TARGET_URL" -v ON_ERROR_STOP=1 -q \
   -c 'create extension if not exists postgis; create extension if not exists pg_trgm; create extension if not exists unaccent;'
-docker run --rm --network host -v "$work:/in" "$PG_IMAGE" \
+docker run --rm --name "city-notes-db-restore-$$" --network host -v "$work:/in" "$PG_IMAGE" \
   pg_restore --clean --if-exists --no-owner --exit-on-error --dbname="$TARGET_URL" /in/backup.dmp
 echo "restored $key into ${TARGET_URL##*@}" >&2

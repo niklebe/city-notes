@@ -12,7 +12,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 : "${SCRATCH_DB:=city_notes_restore_check}"
 export DATABASE_URL S3_ENDPOINT S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
 PG_IMAGE=postgis/postgis:17-3.5
-psql() { docker run --rm -i --network host "$PG_IMAGE" psql -X -v ON_ERROR_STOP=1 -q "$@"; }
+psql() { docker run --rm -i --name "city-notes-db-psql-$$-$RANDOM" --network host "$PG_IMAGE" psql -X -v ON_ERROR_STOP=1 -q "$@"; }
 
 key=$(BACKUP_PREFIX=rehearsal "$here/backup.sh")
 echo "backup: $key"

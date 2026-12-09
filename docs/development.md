@@ -87,7 +87,7 @@ http://127.0.0.1:3010 is a read-only [Bull Board](vendor/bull-board/) on the loc
 
 ### A second stack
 
-Another session or branch can run its own stack with its own data: give it a project name and free ports.
+Compose names every artifact after the project (`name: city-notes` in `compose.yaml`): containers `city-notes-<service>-1`, network `city-notes_default`, volumes `city-notes_pgdata`, `city-notes_redisdata`, `city-notes_s3data`. Another session or branch can run its own stack with its own data: give it a project name and free ports.
 
 ```sh
 export DEV_WEB_PORT=3100 DEV_POSTGRES_PORT=5532 DEV_REDIS_PORT=6479 \

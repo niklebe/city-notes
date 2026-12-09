@@ -11,6 +11,11 @@
 # (packages/core/src/testing/compose.test.ts holds the three together). Production does not use
 # this file: Coolify builds the Dockerfile's targets and holds its own variables.
 
+# Every Docker artifact is named after the project: containers city-notes-<service>-1, network
+# city-notes_default, volumes city-notes_<volume>, built images city-notes-<service>. `-p` or
+# COMPOSE_PROJECT_NAME replaces the prefix, which keeps a second stack's artifacts apart.
+name: city-notes
+
 # Variables of commonEnvSchema, shared by web and worker.
 x-common-env: &common-env
   CITY: ${CITY}

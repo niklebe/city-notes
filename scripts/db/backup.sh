@@ -20,10 +20,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 name="city-notes-$(date -u +%Y%m%dT%H%M%SZ).dmp"
 
-docker run --rm --network host -v "$work:/out" "$PG_IMAGE" \
+docker run --rm --name "city-notes-db-dump-$$" --network host -v "$work:/out" "$PG_IMAGE" \
   pg_dump --format=custom --no-owner --file="/out/$name" "$DATABASE_URL"
 
-docker run --rm --network host -v "$work:/out" \
+docker run --rm --name "city-notes-db-upload-$$" --network host -v "$work:/out" \
   -e AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY_ID" -e AWS_SECRET_ACCESS_KEY="$S3_SECRET_ACCESS_KEY" \
   -e AWS_DEFAULT_REGION="$S3_REGION" "$AWS_IMAGE" \
   --endpoint-url "$S3_ENDPOINT" s3 cp "/out/$name" "s3://$BACKUP_BUCKET/$BACKUP_PREFIX/$name" >&2
