@@ -1,14 +1,12 @@
 // @feature Map And List Browsing (browse-map-and-list)
-// @feature City Note Places (city-note-places)
-// One photo-wall print: the photo, then the Joke, the Category and the most local place known on
-// its lower margin.
+// One photo-wall print: the photo only, named by the City Note's caption.
 // Responsive WebP variants through the immutable /img route (ADR 0007).
 import Link from 'next/link';
 import type { WallTile } from '@city-notes/core/browse/queries';
 import { CATEGORY_LABELS, type Category } from '@city-notes/core/taxonomy';
-import { pick, type Locale } from '@/lib/i18n';
+import { shownCaption } from '@/lib/caption';
+import type { Locale } from '@/lib/i18n';
 import { tiltFor } from '@/lib/pinned-photos';
-import { placeName } from '@/lib/places';
 import print from './print.module.css';
 import s from './wall.module.css';
 
@@ -23,9 +21,6 @@ export function categoryLabel(locale: Locale, category: string | null): string {
 }
 
 export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; eager?: boolean }) {
-  const joke = pick(locale, tile.joke);
-  const caption = pick(locale, tile.caption);
-  const place = placeName(locale, tile);
   return (
     <li
       className={`${print.print} ${print.tilted} ${s.tile}`}
@@ -45,18 +40,11 @@ export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; 
               ? '(min-width: 100rem) 50vw, (min-width: 60rem) 25vw, (min-width: 30rem) 66vw, 100vw'
               : '(min-width: 60rem) 25vw, (min-width: 30rem) 33vw, 100vw'
           }
-          alt={caption}
+          alt={shownCaption(locale, tile)}
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : undefined}
           decoding="async"
         />
-        <span className={s.margin}>
-          <span className={s.joke}>{joke}</span>
-          <span className={s.meta}>
-            <span className={s.category}>{categoryLabel(locale, tile.category)}</span>
-            {place && <span className={s.place}>{place}</span>}
-          </span>
-        </span>
       </Link>
     </li>
   );

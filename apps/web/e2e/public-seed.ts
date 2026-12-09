@@ -22,6 +22,7 @@ export function publicSeeder() {
     ridiculousness: 'mild' | 'notable' | 'legendary';
     category?: string;
     captionEn?: string;
+    remark?: string;
     capturedAt?: Date;
     at?: [number, number];
     /** Place the City Note by the seeded boundaries, with this street. */
@@ -40,6 +41,7 @@ export function publicSeeder() {
       location: { x: lon, y: lat },
       locationSource: 'device',
       originalExt: 'jpg',
+      remark: opts.remark ?? null,
       ingestedAt: new Date(),
       // So a running stack's worker never looks up test rows.
       geocodedAt: new Date(),
@@ -73,7 +75,6 @@ export function publicSeeder() {
         severity: 'hazard',
         ridiculousness: opts.ridiculousness,
         caption: { el: 'Δοκιμαστική λεζάντα.', en: opts.captionEn ?? 'A test caption.' },
-        joke: { el: 'Δοκιμαστικό αστείο.', en: 'A test joke.' },
         confidence: 'high',
       })
       .returning();

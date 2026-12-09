@@ -83,8 +83,7 @@ for (const file of readdirSync(photoDir).filter((f) => f.endsWith('.jpg'))) {
   console.log(
     `${name} sonnet ${j.output.category} ${j.output.severity}/${j.output.ridiculousness} conf=${j.output.confidence} $${j.costUsd.toFixed(5)}`,
   );
-  for (const l of city.languages)
-    console.log(`   ${l}: ${j.output.caption[l]} | ${j.output.joke[l]}`);
+  for (const l of city.languages) console.log(`   ${l}: ${j.output.caption[l]}`);
   total += t.costUsd + h.costUsd + j.costUsd;
 }
 console.log(`total ≈ $${total.toFixed(4)}`);

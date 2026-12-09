@@ -92,7 +92,8 @@ const tileColumns = {
   severity: v.severity,
   ridiculousness: v.ridiculousness,
   caption: v.caption,
-  joke: v.joke,
+  captionOverride: v.captionOverride,
+  remark: v.remark,
   neighbourhoodSlug: v.neighbourhoodSlug,
   neighbourhoodNames: v.neighbourhoodNames,
   quarterNames: v.quarterNames,
@@ -197,7 +198,6 @@ export async function mapFeed(db: Db, timeZone: string, f: Filters): Promise<Map
 }
 
 const detailColumns = {
-  remark: v.remark,
   lon: v.lon,
   lat: v.lat,
   attributes: v.attributes,

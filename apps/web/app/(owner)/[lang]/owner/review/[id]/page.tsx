@@ -16,7 +16,7 @@ import {
   RIDICULOUSNESS,
   SEVERITIES,
 } from '@city-notes/core/taxonomy';
-import { CAPTION_MAX_CHARS, JOKE_MAX_CHARS } from '@city-notes/core/analysis/types';
+import { CAPTION_MAX_CHARS } from '@city-notes/core/analysis/types';
 import { city } from '@/lib/city';
 import { database } from '@/lib/db';
 import { formatDateTime, messages, pick } from '@/lib/i18n';
@@ -84,7 +84,11 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
       {n.remark && (
         <>
           <dt>{ownerMessages(locale).capture.remark}</dt>
-          <dd>{n.remark}</dd>
+          <dd>
+            {n.remark}
+            <br />
+            <small>{t.remarkIsCaption}</small>
+          </dd>
         </>
       )}
       <dt>{t.triage}</dt>
@@ -289,22 +293,17 @@ async function Detail({ params, searchParams }: Props) {
           />
         </div>
         <div className={s.grid2}>
-          {(['caption', 'joke'] as const).flatMap((field) =>
-            city.languages.map((language) => {
-              const label = field === 'caption' ? t.captionIn : t.jokeIn;
-              return (
-                <TextField
-                  key={`${field}.${language}`}
-                  locale={locale}
-                  name={`${field}.${language}`}
-                  label={label(city.languageDefs[language]!.nativeName)}
-                  max={field === 'caption' ? CAPTION_MAX_CHARS : JOKE_MAX_CHARS}
-                  override={o[field]?.[language] ?? null}
-                  generated={g[field]?.[language] ?? null}
-                />
-              );
-            }),
-          )}
+          {city.languages.map((language) => (
+            <TextField
+              key={language}
+              locale={locale}
+              name={`caption.${language}`}
+              label={t.captionIn(city.languageDefs[language]!.nativeName)}
+              max={CAPTION_MAX_CHARS}
+              override={o.caption?.[language] ?? null}
+              generated={g.caption?.[language] ?? null}
+            />
+          ))}
         </div>
         <fieldset className={s.attributes}>
           <legend className={s.legend}>{pub.note.attributes}</legend>

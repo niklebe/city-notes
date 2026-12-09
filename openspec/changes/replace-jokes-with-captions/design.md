@@ -14,7 +14,7 @@ See proposal.md. `judgement.caption`/`joke` and `city_note.override_caption`/`ov
 
 **Drop the Joke columns.** A migration drops the view and trigger, drops `judgement.joke` and `city_note.override_joke`, recreates both without them, and touches every City Note so the search document is rebuilt. Old Jokes remain in `judgement.raw`. Alternative: keep the columns unused, rejected as dead schema while there is no production data. This departs from "never overwritten" (ADR 0004) once, as 0009 did.
 
-**Choose the caption in the app, not the view.** The view keeps `caption` (generated with Override merged) and gains `caption_override`. One function returns `override[locale] ?? remark ?? pick(locale, caption)`, used by wall `alt`, details, metadata, Pinned Photo names and the review queue. Alternative: merge the Remark in SQL, which would lose the generated Caption that search still needs.
+**Choose the caption in the app, not the view.** The view keeps `caption` (generated with Override merged) and gains `caption_override`. One function returns `override[locale] ?? remark ?? pick(locale, caption)`, used by wall `alt`, details, metadata and the review queue (Pinned Photos are named by Category). Alternative: merge the Remark in SQL, which would lose the generated Caption that search still needs.
 
 **Override above Remark.** The Remark cannot be edited after upload, so without this the review screen's Caption fields would do nothing for a City Note with a Remark. The review screen says that the Remark is the caption until a field is filled in.
 

@@ -86,10 +86,6 @@ const goodOutput: JudgementOutput = {
   severity: 'hazard',
   ridiculousness: 'notable',
   caption: { el: 'Λακούβα στον δρόμο.', en: 'Pothole in the road.' },
-  joke: {
-    el: 'Η λακούβα έχει πια δική της ταχυδρομική διεύθυνση.',
-    en: 'The pothole now has its own postcode.',
-  },
   confidence: 'high',
   remark_conflict: false,
   unclassifiable_reason: null,

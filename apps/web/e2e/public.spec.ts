@@ -8,6 +8,7 @@ import { publicSeeder } from './public-seed';
 const seeder = publicSeeder();
 let detailId = '';
 let placedId = '';
+let remarkedId = '';
 
 test.beforeAll(async ({ baseURL }) => {
   const t0 = Date.now();
@@ -22,6 +23,12 @@ test.beforeAll(async ({ baseURL }) => {
     ridiculousness: 'notable',
     category: 'bad-parking',
     captionEn: 'A car parked across the whole ramp.',
+  });
+  remarkedId = await seeder.seed({
+    capturedAt: new Date(t0 - 90_000),
+    ridiculousness: 'legendary',
+    captionEn: 'A generated caption.',
+    remark: 'Here since May.',
   });
   placedId = await seeder.seed({
     ridiculousness: 'mild',
@@ -151,11 +158,27 @@ test('the detail page carries social preview metadata', async ({ page, request }
   );
 
   await page.goto(`/en/notes/${detailId}`);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'A car parked across the whole ramp.',
-  );
-  await expect(page.getByRole('main').getByText('Bad parking', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Bad parking');
+  await expect(page.getByTestId('caption')).toHaveText('A car parked across the whole ramp.');
   await expect(page.getByTestId('mini-map')).toBeVisible();
+});
+
+test('a print is the photo only, and a Remark takes the place of the Caption', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/en');
+  const print = page.locator(`[data-note-id="${remarkedId}"]`);
+  await expect(print.locator('a')).toHaveText('');
+  await expect(print.locator('img')).toHaveAttribute('alt', 'Here since May.');
+
+  for (const lang of ['en', 'el']) {
+    const html = await (await request.get(`/${lang}/notes/${remarkedId}`)).text();
+    expect(html).toContain('<meta property="og:description" content="Here since May."');
+    expect(html).not.toContain('A generated caption.');
+  }
+  await page.goto(`/en/notes/${remarkedId}`);
+  await expect(page.getByTestId('caption')).toHaveText('Here since May.');
 });
 
 test('an unknown or unpublished City Note shows the not-found page, never indexed', async ({

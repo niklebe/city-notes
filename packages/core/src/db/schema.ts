@@ -40,7 +40,7 @@ const multiPolygon = customType<{ data: string }>({
   dataType: () => 'geometry(MultiPolygon,4326)',
 });
 
-/** Text by language code: place and Category names, Captions and Jokes. */
+/** Text by language code: place and Category names, Captions. */
 export type Localised = Record<string, string>;
 
 /** A name as the address lookup gives it: in the city's local script and in Latin script, which
@@ -206,7 +206,6 @@ export const cityNote = pgTable(
     overrideSeverity: severity('override_severity'),
     overrideRidiculousness: ridiculousness('override_ridiculousness'),
     overrideCaption: jsonb('override_caption').$type<Localised>(),
-    overrideJoke: jsonb('override_joke').$type<Localised>(),
     /** Per-Attribute Overrides, merged over the Triage answers ({"on-sidewalk": "yes"}). */
     overrideAttributes:
       jsonb('override_attributes').$type<Record<string, 'yes' | 'no' | 'unsure'>>(),
@@ -295,7 +294,6 @@ export const judgement = pgTable(
     severity: severity('severity'),
     ridiculousness: ridiculousness('ridiculousness'),
     caption: jsonb('caption').$type<Localised>(),
-    joke: jsonb('joke').$type<Localised>(),
     confidence: judgementConfidence('confidence'),
     remarkConflict: boolean('remark_conflict'),
     unclassifiableReason: text('unclassifiable_reason'),
@@ -362,7 +360,8 @@ export const publicCityNote = pgView('public_city_note', {
   severity: severity('severity'),
   ridiculousness: ridiculousness('ridiculousness'),
   caption: jsonb('caption').$type<Localised>().notNull(),
-  joke: jsonb('joke').$type<Localised>().notNull(),
+  /** The Owner's Override alone: it wins over the Remark, a generated Caption does not. */
+  captionOverride: jsonb('caption_override').$type<Localised>(),
   attributes: jsonb('attributes').$type<Record<string, 'yes' | 'no' | 'unsure'>>().notNull(),
   searchDoc: tsvector('search_doc'),
   searchText: text('search_text'),

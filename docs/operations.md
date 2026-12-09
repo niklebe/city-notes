@@ -165,9 +165,8 @@ The four review cases were all genuinely ambiguous: a missing patch of sidewalk 
 Findings and fixes:
 
 - **Jev on detailed wide photos.** A 1568×707 gravel close-up could not be shrunk under the gateway's ~22 KB image budget at JPEG quality 30, so Jev was never called and Haiku answered. `prepareJevImage` now goes down to quality 15 and a 280 px short side; the same photo then fits at 665×300 and Jev answered (road surface, 0.99). The stored Triage now also records the primary model's error whenever the fallback answers.
-- **Sonnet costs more than design D7 estimated** ($0.0136 against $0.006–0.01), mostly output tokens for the bilingual Captions and Jokes. Still under the $0.02 target; at the default cap of 200 L2 calls a day the worst case is about $2.75 a day.
+- **Sonnet costs more than design D7 estimated** ($0.0136 against $0.006–0.01), mostly output tokens for the bilingual Captions and Jokes (Jokes since dropped, [ADR 0025](adr/0025-image-first-city-notes-with-one-short-caption.md), so a call should now cost less; not re-measured). Still under the $0.02 target; at the default cap of 200 L2 calls a day the worst case is about $2.75 a day.
 - **The thejevai credit lasts a long time:** at 2 credits per City Note, the €10 top-up covers roughly 50,000 City Notes, so the switch to TypeSafe direct is not a cost question.
-- Jokes read as written natively in both languages, for example "The repair is a scoop of loose gravel, as if asphalt were optional." / «Το μπάλωμα έγινε με χαλίκια, σαν η άσφαλτος να είναι προαιρετική.» None targeted a person, a business or a plate.
 
 ## Production smoke test and cache safety
 

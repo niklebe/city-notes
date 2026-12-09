@@ -36,7 +36,7 @@ export const en = (copy: SiteCopy) => ({
     clear: 'Clear all',
     close: 'Close',
     search: 'Search',
-    searchPlaceholder: 'Search captions, jokes, streets, places…',
+    searchPlaceholder: 'Search captions, streets, places…',
     category: 'Category',
     origin: 'Origin',
     severity: 'Severity',
@@ -54,7 +54,6 @@ export const en = (copy: SiteCopy) => ({
   note: {
     back: 'Back to the wall',
     captured: 'Captured',
-    remark: "Owner's remark",
     category: 'Category',
     origin: 'Origin',
     severity: 'Severity',

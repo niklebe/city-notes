@@ -51,7 +51,6 @@ type Seed = {
   ridiculousness?: 'mild' | 'notable' | 'legendary';
   captionEl?: string;
   captionEn?: string;
-  jokeEn?: string;
   remark?: string;
   at?: [number, number];
   nbhd?: number | null;
@@ -103,7 +102,6 @@ async function seed(s: Seed = {}) {
       severity: s.severity ?? 'nuisance',
       ridiculousness: s.ridiculousness ?? 'mild',
       caption: { el: s.captionEl ?? 'Σπασμένες πλάκες.', en: s.captionEn ?? 'Broken slabs.' },
-      joke: { el: 'Αστείο.', en: s.jokeEn ?? 'A joke.' },
       confidence: 'high',
       observation: 'private observation',
     })
@@ -239,7 +237,7 @@ describe('search', () => {
     });
     const nuisance = await seed({
       severity: 'nuisance',
-      jokeEn: 'The scooter has found its home.',
+      captionEn: 'The scooter has found its home.',
     });
     const unrelated = await seed({ severity: 'hazard', captionEn: 'A missing drain cover.' });
     const got = await ids({ q: 'scooter', severity: ['hazard'] });
@@ -463,7 +461,6 @@ describe('a city with English only', () => {
         taxonomyVersion: 't',
         category: 'pothole',
         caption: { en: 'Potholes everywhere.' },
-        joke: { en: 'A joke.' },
       })
       .returning();
     await one.db.update(cityNote).set({ currentJudgementId: j!.id }).where(eq(cityNote.id, id));

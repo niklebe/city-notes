@@ -44,7 +44,6 @@ export async function saveOverrides(lang: string, id: string, form: FormData) {
     severity: field(form, 'severity'),
     ridiculousness: field(form, 'ridiculousness'),
     caption: perLanguage('caption'),
-    joke: perLanguage('joke'),
     attributes,
   });
   if (!res.ok) back(lang, id, `error=${res.error}`);

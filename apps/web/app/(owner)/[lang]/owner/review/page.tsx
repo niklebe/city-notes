@@ -3,6 +3,7 @@
 // Owner review queue: City Notes in needs-review, failed, or published with low confidence.
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { shownCaption } from '@/lib/caption';
 import { Suspense } from 'react';
 import {
   countReviewQueue,
@@ -11,7 +12,6 @@ import {
   type ReviewFilter,
 } from '@city-notes/core/owner-review';
 import { database } from '@/lib/db';
-import { pick } from '@/lib/i18n';
 import { toLocale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 import { requireOwnerPage } from '@/lib/owner';
@@ -64,8 +64,11 @@ async function Queue({ params, searchParams }: Props) {
         <ul className={s.list} aria-label={t.filters[filter]}>
           {items.map((n) => {
             const category = n.override.category ?? n.generated.category;
-            const caption =
-              pick(locale, { ...n.generated.caption, ...n.override.caption }) || (n.remark ?? '');
+            const caption = shownCaption(locale, {
+              captionOverride: n.override.caption,
+              remark: n.remark,
+              caption: { ...n.generated.caption, ...n.override.caption },
+            });
             return (
               <li key={n.id}>
                 <Link className={s.card} href={`${base}/review/${n.id}`} data-note-id={n.id}>

@@ -88,7 +88,6 @@ export async function judge(
           severity: result.output.severity,
           ridiculousness: result.output.ridiculousness,
           caption: result.output.caption,
-          joke: result.output.joke,
           confidence: result.output.confidence,
           remarkConflict: result.output.remark_conflict,
           unclassifiableReason: result.output.unclassifiable_reason,

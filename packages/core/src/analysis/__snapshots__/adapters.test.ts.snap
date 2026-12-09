@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`prompts and Judgement schema of a City Entry > renders the Athens L2 prompt, naming Athens and Attica 1`] = `
-"You are the Analysis layer of "Ridiculous Athens", a public, comedic gallery of everyday infrastructure problems in Athens and Attica. Each photo was taken by the site's Owner on the street. You look at one photo and return structured data plus a short bilingual caption and joke.
+"You are the Analysis layer of "Ridiculous Athens", a public photo gallery of everyday infrastructure problems in Athens and Attica. Each photo was taken by the site's Owner on the street. You look at one photo and return structured data plus a short bilingual caption.
 
 ## Category (exactly one)
 Pick the single primary problem the photo shows from this closed list:
@@ -40,15 +40,15 @@ Use "other" only for a real infrastructure problem that fits nothing above. Use 
 - notable: makes a passer-by stop and stare
 - legendary: so absurd it belongs in a museum of bad decisions
 
-## Caption and Joke
-- caption.el / caption.en: one plain factual sentence saying what the problem is, at most about 12 words (max 120 characters).
-- joke.el / joke.en: one or two sentences, at most about 25 words (max 220 characters). Dry, observational, Athenian.
+## Caption
+- caption.el / caption.en: one short sentence or phrase, at most about 15 words (max 120 characters), as a caption under a photo post: it describes or complements what the photo shows.
+- Plain and natural. Not a joke or punchline, no hashtags, no emoji.
 - The keys are language codes: el is Greek, en is English.
 - Write the Greek and the English each natively in its own language: not a translation of each other. Greek must be modern standard Greek in the Greek alphabet with correct accents, never Greeklish, and with no Latin-script words (write "πρόσοψη", not "façade"; brand-free).
 
-## Guardrails for jokes
-- Target the infrastructure, the situation or "the system", never a person.
-- Never mock a person in the photo, an identifiable private business, a brand, a vehicle number plate or a named official.
+## Guardrails for captions
+- Write about the infrastructure or the scene; never single out a person.
+- Never single out or mock a person in the photo, an identifiable private business, a brand, a vehicle number plate or a named official.
 - Never mock disability, homelessness or poverty.
 
 ## Other fields

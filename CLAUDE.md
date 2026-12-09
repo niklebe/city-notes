@@ -1,6 +1,6 @@
 # city-notes
 
-A public, comedic gallery of a city's everyday infrastructure problems. One deployment serves one City Entry of `cities.config.ts`; the shipped `athens` entry is Ridiculous Athens (Athens and Attica, Greek and English). The Owner records each problem as a City Note from a phone PWA. A worker runs a layered Analysis (L0 checks, L1 Jev Triage, L2 Sonnet Judgement, L3 agreement) that sets the Category and writes a Caption and Joke in each Site Language. Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board. Map and visualisation quality is a first-class goal.
+A public, comedic gallery of a city's everyday infrastructure problems. One deployment serves one City Entry of `cities.config.ts`; the shipped `athens` entry is Ridiculous Athens (Athens and Attica, Greek and English). The Owner records each problem as a City Note from a phone PWA. A worker runs a layered Analysis (L0 checks, L1 Jev Triage, L2 Sonnet Judgement, L3 agreement) that sets the Category and writes a short Caption in each Site Language; the Owner's Remark takes its place when there is one (ADR 0025). Viewers browse the results as a photo wall and a map, and suggest roadmap items on a moderated feedback board. Map and visualisation quality is a first-class goal.
 
 **Status: foundation being built.** The OpenSpec change `redefine-project-foundation` resets the definition and lays the first code. The pre-OpenSpec plan is archived in `docs/archive/` (reference only).
 

@@ -3,7 +3,7 @@
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // Message catalogues, one per supported language, and locale-aware picks of generated text
-// (Caption, Joke, names). Plain data and functions so both server and client components can use
+// (Caption, names). Plain data and functions so both server and client components can use
 // them.
 import { city } from '../city';
 import { siteCopy, type SiteCopy } from './copy';

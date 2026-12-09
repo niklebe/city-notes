@@ -42,7 +42,6 @@ async function note(
       severity: 'hazard',
       ridiculousness: 'notable',
       caption: { el: 'Λακούβα', en: 'Pothole' },
-      joke: { el: 'αστείο', en: 'joke' },
       confidence: 'high',
     })
     .returning();

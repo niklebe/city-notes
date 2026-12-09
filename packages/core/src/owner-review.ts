@@ -6,7 +6,7 @@
 // fields (the generated values stay in their Judgement/Triage rows), publish, hide and unhide.
 import { and, desc, eq, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
-import { CAPTION_MAX_CHARS, JOKE_MAX_CHARS } from './analysis/types';
+import { CAPTION_MAX_CHARS } from './analysis/types';
 import type { Db } from './db';
 import {
   cityNote,
@@ -77,7 +77,6 @@ const reviewColumns = {
     severity: cityNote.overrideSeverity,
     ridiculousness: cityNote.overrideRidiculousness,
     caption: cityNote.overrideCaption,
-    joke: cityNote.overrideJoke,
     attributes: cityNote.overrideAttributes,
   },
   generated: {
@@ -86,7 +85,6 @@ const reviewColumns = {
     severity: judgement.severity,
     ridiculousness: judgement.ridiculousness,
     caption: judgement.caption,
-    joke: judgement.joke,
     confidence: judgement.confidence,
     observation: judgement.observation,
     errorClass: judgement.errorClass,
@@ -187,7 +185,6 @@ export const overridesSchema = (languages: readonly string[]) =>
     severity: optionalEnum(SEVERITIES),
     ridiculousness: optionalEnum(RIDICULOUSNESS),
     caption: localisedOverride(CAPTION_MAX_CHARS, languages),
-    joke: localisedOverride(JOKE_MAX_CHARS, languages),
     /** Only Attributes that differ from the Triage answer need to be sent. */
     attributes: z
       .partialRecord(z.enum(ATTRIBUTE_IDS), z.enum(ATTRIBUTE_VALUES))
@@ -199,7 +196,6 @@ export type OverridesInput = Partial<
   Record<'category' | 'severity' | 'ridiculousness', string | null>
 > & {
   caption?: Record<string, string | null> | null;
-  joke?: Record<string, string | null> | null;
   attributes?: Record<string, string> | null;
 };
 
@@ -242,7 +238,6 @@ export async function applyOverrides(
       overrideSeverity: o.severity,
       overrideRidiculousness: o.ridiculousness,
       overrideCaption: o.caption,
-      overrideJoke: o.joke,
       overrideAttributes: attributes,
       ...(publish
         ? { status: 'published' as const, reviewReason: null, statusChangedAt: sql`now()` }

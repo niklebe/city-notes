@@ -42,7 +42,9 @@ async function openHome(page: Page, path = '/en') {
 const tile = (page: Page, id: string) => page.locator(`[data-note-id="${id}"] a`);
 const photo = (page: Page, id: string) =>
   page.locator(`[data-testid="pinned-photo"][data-note-id="${id}"]`);
-const heading = (page: Page) => page.getByRole('heading', { level: 1, name: /note\.|Filler/ });
+/** The details' own heading: the wall keeps a hidden one. */
+const heading = (page: Page) => page.getByRole('article').getByRole('heading', { level: 1 });
+const captionText = (page: Page) => page.getByTestId('caption');
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 const ready = async (page: Page) => {
   const map = page.getByTestId('city-map');
@@ -68,7 +70,7 @@ const marked = (page: Page) =>
 
 /** The full City Note page: no wall behind, no panel or modal. */
 async function expectFullPage(page: Page, caption: string) {
-  await expect(heading(page)).toHaveText(caption);
+  await expect(captionText(page)).toHaveText(caption);
   await expect(page.getByTestId('wall')).toHaveCount(0);
   await expect(page.getByTestId('detail-panel')).toHaveCount(0);
   await expect(page.getByTestId('detail-modal')).toHaveCount(0);
@@ -94,7 +96,7 @@ test.describe('on a wide screen', () => {
       const before = await clickedAt(page);
       expect(before).toBeGreaterThan(0);
       await expect(panel(page)).toBeVisible();
-      await expect(heading(page)).toHaveText('Filler 7.');
+      await expect(captionText(page)).toHaveText('Filler 7.');
       await expect(heading(page)).toBeFocused();
       await expect(page).toHaveURL(`/en/notes/${ids[7]}`);
       await expect(page.getByTestId('city-map')).toBeVisible();
@@ -248,7 +250,7 @@ test.describe('on a phone', () => {
       const before = await clickedAt(page);
       expect(before).toBeGreaterThan(0);
       await expect(modal(page)).toBeVisible();
-      await expect(heading(page)).toHaveText('Filler 7.');
+      await expect(captionText(page)).toHaveText('Filler 7.');
       await expect(page).toHaveURL(`/en/notes/${ids[7]}`);
       await expect(modal(page).getByTestId('mini-map')).toBeVisible();
       if (close === 'button') await modal(page).getByRole('button', { name: 'Close' }).click();
@@ -304,6 +306,6 @@ test.describe('on a phone', () => {
     await greek.click();
     await expect(page).toHaveURL(`/el/notes/${a}`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'el');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Δοκιμαστική λεζάντα.');
+    await expect(captionText(page)).toHaveText('Δοκιμαστική λεζάντα.');
   });
 });

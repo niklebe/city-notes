@@ -1,17 +1,18 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
 // @feature City Configuration (city-configuration)
-// A City Note's shareable page: large photo, Caption, Joke, Category and Origin, Severity,
+// A City Note's shareable page: large photo, caption, Category and Origin, Severity,
 // Ridiculousness, Attributes, Remark, Captured at, street address, places (each linking to the
-// wall filtered by it) and a small map, plus social preview metadata (the photo and the Caption)
+// wall filtered by it) and a small map, plus social preview metadata (the photo and the caption)
 // for messaging apps.
 import type { Metadata } from 'next';
+import { shownCaption } from '@/lib/caption';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { NoteDetail } from '@/components/public/note-detail';
 import { categoryLabel } from '@/components/public/tile';
 import { serverEnv } from '@/lib/env';
-import { intlLocale, isLocale, LOCALES, messages, pick } from '@/lib/i18n';
+import { intlLocale, isLocale, LOCALES, messages } from '@/lib/i18n';
 import { placeName } from '@/lib/places';
 import { cachedPublicNote } from '@/lib/public-data';
 import s from '@/components/public/note.module.css';
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(lang)) notFound();
   const note = await cachedPublicNote(id);
   if (!note) notFound();
-  const caption = pick(lang, note.caption);
+  const caption = shownCaption(lang, note);
   const title = [categoryLabel(lang, note.category), placeName(lang, note)]
     .filter(Boolean)
     .join(' · ');

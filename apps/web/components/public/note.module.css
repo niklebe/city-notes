@@ -34,6 +34,13 @@
   padding: var(--space-3xs) var(--grid-gutter);
   font-size: var(--step-n1);
 }
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-s);
+  font-size: inherit;
+  font-weight: 400;
+}
 .category {
   font-weight: 700;
 }
@@ -93,15 +100,12 @@
   padding: var(--space-s) var(--grid-gutter) 0;
 }
 
-.joke {
-  font-size: var(--step-1);
-  font-weight: 700;
-  line-height: 1.25;
-}
 .caption {
   font-size: var(--step-0);
-  font-weight: 400;
   line-height: 1.5;
+  /* The Owner's Remark keeps its own line breaks. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .facts {
@@ -163,17 +167,6 @@
   column-gap: var(--space-s);
   color: var(--color-muted);
   font-size: var(--step-n1);
-}
-
-.remark {
-  margin: 0;
-  padding-inline-start: var(--space-xs);
-  border-inline-start: 2px solid var(--color-accent);
-}
-.remarkLabel {
-  display: block;
-  font-size: var(--step-n2);
-  color: var(--color-muted);
 }
 
 .mini {
