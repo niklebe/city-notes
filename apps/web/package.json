@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "gen:tokens": "node scripts/gen-utopia.mjs",
     "test:e2e": "next build && playwright test",
-    "gen:icons": "node scripts/gen-icons.mjs"
+    "gen:icons": "node scripts/gen-icons.mjs",
+    "review:capture": "next build && playwright test -c playwright.review.config.ts"
   },
   "dependencies": {
     "@city-notes/core": "workspace:*",
@@ -31,6 +32,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "@serwist/turbopack": "9.6.0",
     "@testing-library/jest-dom": "^8.0.0",

@@ -17,7 +17,8 @@
     "test:budget": "node scripts/check-test-budget.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:e2e": "CITY=${CITY:-athens} pnpm --filter @city-notes/web test:e2e"
+    "test:e2e": "CITY=${CITY:-athens} pnpm --filter @city-notes/web test:e2e",
+    "review:capture": "CITY=${CITY:-athens} pnpm --filter @city-notes/web review:capture"
   },
   "devDependencies": {
     "@eslint/js": "^9",
