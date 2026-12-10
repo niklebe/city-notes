@@ -2,6 +2,7 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Places (city-note-places)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature Site Navigation (site-navigation)
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -11,6 +12,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => '/en/owner/capture',
   useSearchParams: () => new URLSearchParams(),
+  useSelectedLayoutSegment: () => 'capture',
 }));
 vi.mock('next/dynamic', () => ({
   default: () =>
@@ -44,6 +46,9 @@ vi.mock('@/lib/capture/downscale', async (orig) => ({
 
 import { readCapturedAt, type CapturedAtPrefill } from '@/lib/capture/captured-at';
 import { addToOutbox, openOutbox, type OutboxEntry } from '@/lib/capture/outbox';
+import { OwnerRow } from '@/components/nav/owner-row';
+import { SiteHeader } from '@/components/nav/site-header';
+import { UnsavedCaptureProvider } from '@/components/nav/unsaved-capture';
 import { CaptureScreen } from './capture-screen';
 
 type GeoResult = {
@@ -370,28 +375,56 @@ describe('CaptureScreen Captured at', () => {
   });
 });
 
-describe('CaptureScreen language', () => {
+describe('CaptureScreen unsaved photo', () => {
+  const wallLink = () => screen.queryByRole('link', { name: 'Wall' });
   const languageLink = () => screen.queryByRole('link', { name: 'Ελληνικά' });
+  const signOut = () => screen.getByRole('button', { name: 'Sign out' });
 
-  it('offers the other language only while no photo is unsaved', async () => {
-    renderScreen();
-    expect(languageLink()).toBeInTheDocument();
+  function renderWithNavigation() {
+    render(
+      <UnsavedCaptureProvider>
+        <SiteHeader locale="en" />
+        <OwnerRow locale="en" />
+        <CaptureScreen locale="en" mapStyleUrl="https://example.test/style.json" />
+      </UnsavedCaptureProvider>,
+    );
+  }
+
+  function expectHeld(held: boolean) {
+    for (const link of [
+      wallLink(),
+      languageLink(),
+      screen.queryByRole('link', { name: 'Ridiculous Athens' }),
+      screen.queryByRole('link', { name: 'Review' }),
+    ]) {
+      if (held) expect(link).toBeNull();
+      else expect(link).toBeInTheDocument();
+    }
+    expect(signOut()).toHaveProperty('disabled', held);
+    expect(screen.queryByText('Save or discard the photo first.') !== null).toBe(held);
+  }
+
+  it('makes the header and Owner row unavailable until the photo is discarded', async () => {
+    renderWithNavigation();
+    expectHeld(false);
     await choosePhoto();
-    expect(languageLink()).toBeNull();
-    expect(screen.getByText(/Save or discard the photo/)).toBeInTheDocument();
+    expectHeld(true);
     fireEvent.click(screen.getByRole('button', { name: 'Discard photo' }));
-    expect(languageLink()).toBeInTheDocument();
+    expectHeld(false);
     expect(screen.getByText('No photo yet')).toBeInTheDocument();
   });
 
-  it('offers it again once the City Note is saved', async () => {
-    renderScreen();
+  it('makes them work again once the City Note is saved', async () => {
+    renderWithNavigation();
     await choosePhoto();
     typePoint('37.9838', '23.7275');
     await saved();
-    await waitFor(() => expect(languageLink()).toBeInTheDocument());
+    await waitFor(() => expect(wallLink()).toBeInTheDocument());
+    expectHeld(false);
   });
+});
 
+describe('CaptureScreen language', () => {
   it('shows its headings, hints and warnings in Greek', async () => {
     renderScreen('el');
     expect(screen.getByRole('heading', { name: 'Νέα καταγραφή' })).toBeInTheDocument();

@@ -6,6 +6,7 @@
 // @feature City Note Places (city-note-places)
 // @feature Feedback Board (feedback-board)
 // @feature City Configuration (city-configuration)
+// @feature Site Navigation (site-navigation)
 // Greek catalogue of the Owner screens and the offline page. Written in Greek, not translated word
 // for word.
 import type { SiteCopy } from '../copy';
@@ -21,8 +22,15 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     feedback: 'Προτάσεις',
     offline: 'Εκτός σύνδεσης',
   },
-  language: {
-    unavailable: 'Αποθηκεύστε ή απορρίψτε τη φωτογραφία για να αλλάξετε γλώσσα.',
+  nav: {
+    label: 'Οθόνες διαχειριστή',
+    dashboard: 'Επισκόπηση',
+    capture: 'Νέα καταγραφή',
+    review: 'Έλεγχος',
+    moderation: 'Προτάσεις',
+    signOut: 'Αποσύνδεση',
+    signOutFailed: 'Η αποσύνδεση απέτυχε. Δοκιμάστε ξανά.',
+    unavailable: 'Πρώτα αποθηκεύστε ή απορρίψτε τη φωτογραφία.',
   },
   signIn: {
     email: 'Email',
@@ -130,7 +138,6 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
   },
   review: {
     heading: 'Έλεγχος',
-    toCapture: 'Νέα καταγραφή',
     filtersLabel: 'Φίλτρα ελέγχου',
     filters: {
       'needs-review': 'Προς έλεγχο',
@@ -228,7 +235,6 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
   },
   moderation: {
     heading: 'Προτάσεις',
-    home: 'Διαχείριση',
     done: {
       approved: 'Εγκρίθηκε.',
       rejected: 'Απορρίφθηκε.',

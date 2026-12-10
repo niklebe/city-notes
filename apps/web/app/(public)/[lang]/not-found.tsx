@@ -1,5 +1,6 @@
 'use client';
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature Site Navigation (site-navigation)
 // A missing City Note or address. `not-found` gets no params, so the language is read here.
 import Link from 'next/link';
 import { useParams } from 'next/navigation';

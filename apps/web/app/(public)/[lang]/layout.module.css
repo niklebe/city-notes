@@ -1,60 +1,10 @@
 /* @feature Owner Dashboard (owner-dashboard) */
 /* @feature Map And List Browsing (browse-map-and-list) */
+/* @feature Site Navigation (site-navigation) */
 /* Public site frame. Sizes from the Utopia scales only (ADR 0010). */
 .body {
   display: flex;
   flex-direction: column;
-}
-
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2xs) var(--space-s);
-  padding: var(--space-2xs) var(--grid-gutter);
-  padding-block-start: max(var(--space-2xs), env(safe-area-inset-top));
-  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
-  backdrop-filter: blur(8px);
-  border-block-end: 1px solid var(--color-border);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--step-0);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-  text-decoration: none;
-}
-/* `::first-letter` does not apply to the flex box itself. */
-.brandName::first-letter {
-  color: var(--color-accent);
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2xs) var(--space-s);
-  font-size: var(--step-n1);
-}
-.nav a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  color: var(--color-text);
-  text-decoration: none;
-}
-.nav a:hover {
-  text-decoration: underline;
 }
 
 .footer {
@@ -80,38 +30,4 @@
 .body :global(.maplibregl-ctrl-group button) {
   width: 44px;
   height: 44px;
-}
-
-@media (width < 30rem) {
-  /* One row on a phone: the site's name may take two lines, and is the way home. */
-  .header {
-    flex-wrap: nowrap;
-    gap: var(--space-3xs);
-  }
-  .brand {
-    flex: 1 1 0;
-    min-width: min-content;
-    font-size: var(--step-n1);
-    line-height: 1.1;
-  }
-  .nav {
-    flex: 0 1 auto;
-    justify-content: flex-end;
-    gap: var(--space-2xs);
-    font-size: var(--step-n2);
-  }
-  .nav .wallLink {
-    display: none;
-  }
-}
-@media (width >= 60rem) {
-  /* A known height, so the home page's map can fill the rest of the screen. */
-  .header {
-    flex-wrap: nowrap;
-    height: var(--header-height);
-    padding-block: env(safe-area-inset-top) 0;
-  }
-  .brand {
-    font-size: var(--step-1);
-  }
 }

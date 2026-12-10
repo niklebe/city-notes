@@ -2,6 +2,7 @@
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature Site Navigation (site-navigation)
 // Root layout of the offline fallback, the one page without a locale: its script sets the
 // language (components/pwa/offline-notice.tsx).
 import type { Metadata, Viewport } from 'next';
