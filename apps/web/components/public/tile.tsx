@@ -37,8 +37,8 @@ export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; 
           srcSet={imgSrcSet(tile.id)}
           sizes={
             tile.ridiculousness === 'legendary'
-              ? '(min-width: 100rem) 50vw, (min-width: 60rem) 25vw, (min-width: 30rem) 66vw, 100vw'
-              : '(min-width: 60rem) 25vw, (min-width: 30rem) 33vw, 100vw'
+              ? '(min-width: 100rem) 25vw, (min-width: 60rem) 17vw, (min-width: 48rem) 50vw, 33vw'
+              : '(min-width: 60rem) 17vw, 33vw'
           }
           alt={shownCaption(locale, tile)}
           loading={eager ? 'eager' : 'lazy'}

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WallPage, WallTile } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
+import ui from '@/components/ui/ui.module.css';
 import print from './print.module.css';
 import { Tile } from './tile';
 import s from './wall.module.css';
@@ -71,7 +72,7 @@ export function Wall({ locale, initial, query }: Props) {
         {loading && t.loading}
         {!hasMore && items.length > 0 && t.end}
         {hasMore && !loading && (
-          <button type="button" className={s.more} onClick={() => void loadMore()}>
+          <button type="button" className={ui.button} onClick={() => void loadMore()}>
             {t.loadMore}
           </button>
         )}

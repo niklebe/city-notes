@@ -4,6 +4,7 @@
 // for is fetched separately (private, uncached) once per page and shared through a tiny store.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { messages, type Locale } from '@/lib/i18n';
+import ui from '@/components/ui/ui.module.css';
 import s from './feedback.module.css';
 
 let voted = new Set<string>();
@@ -74,7 +75,7 @@ export function VoteButton({ id, votes, locale }: { id: string; votes: number; l
     <>
       <button
         type="button"
-        className={s.voteButton}
+        className={`${ui.button} ${s.voteButton}`}
         aria-pressed={isVoted}
         aria-label={`${isVoted ? t.removeUpvote : t.upvote}: ${t.votes_n(count)}`}
         onClick={() => void toggle()}

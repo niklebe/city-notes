@@ -9,33 +9,36 @@
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', sans-serif;
 
-  /* The table the prints lie on, pale in both themes (ADR 0024). Pairs are held to 4.5:1 by
-     lib/colour-contrast.test.ts; keep --color-bg in step with lib/theme-colors.ts. */
-  --color-bg: #f5f2ec;
-  --color-surface: #fffefd;
-  --color-text: #33312e;
-  --color-muted: #6b6760;
-  --color-border: #e8e3db;
-  --color-accent: #9f5648;
-  --color-accent-contrast: #fffefd;
-  --color-danger: #a0454c;
-  --color-focus: #4a6fa5;
+  /* The table the prints lie on: soft brown paper in both themes (ADR 0026). Text colours are
+     held to 4.5:1 on bg, surface and control; keep --color-bg in step with lib/theme-colors.ts. */
+  --color-bg: #e9e0d2;
+  --color-surface: #f4eee3;
+  --color-text: #3a332a;
+  --color-muted: #5f564a;
+  --color-border: #d3c6b2;
+  --color-control: #f2ebdd;
+  --color-control-border: #c6b69c;
+  --color-accent: #8a4b37;
+  --color-accent-contrast: #fbf8f1;
+  --color-danger: #8f3a40;
+  --color-focus: #46678f;
 
   /* The paper of a print: off-white in both themes, with its own ink. */
-  --color-paper: #fffefd;
-  --color-paper-shade: #f7f5f0;
-  --color-paper-border: #e8e3db;
-  --color-ink: #33312e;
-  --color-ink-muted: #6b6760;
-  --color-ink-accent: #9f5648;
-  --color-ink-danger: #a0454c;
-  --color-ink-focus: #4a6fa5;
+  --color-paper: #fbf8f1;
+  --color-paper-shade: #f3eee3;
+  --color-paper-border: #e2d9ca;
+  --color-paper-control-border: #c6b69c;
+  --color-ink: #3a332a;
+  --color-ink-muted: #5f564a;
+  --color-ink-accent: #8a4b37;
+  --color-ink-danger: #8f3a40;
+  --color-ink-focus: #46678f;
 
   /* Category Origin colours; keep in step with ORIGIN_COLORS in lib/map-style.ts. */
-  --origin-neglect: #c99449;
-  --origin-misuse: #8b7fc0;
-  --origin-municipal: #c96f80;
-  --origin-none: #8b96a5;
+  --origin-neglect: #bd9452;
+  --origin-misuse: #8e809f;
+  --origin-municipal: #b8725f;
+  --origin-none: #8d978a;
 
   /* The public header on wide screens; the home page's map starts below it. */
   --header-height: calc(44px + var(--space-2xs) * 2 + env(safe-area-inset-top));
@@ -46,15 +49,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #1c1b1a;
-    --color-surface: #262523;
-    --color-text: #e9e5de;
-    --color-muted: #a9a49b;
-    --color-border: #3b3935;
-    --color-accent: #e3a595;
-    --color-accent-contrast: #1c1b1a;
-    --color-danger: #e8969a;
-    --color-focus: #9db8e0;
+    --color-bg: #241f1a;
+    --color-surface: #2e2822;
+    --color-text: #ebe3d5;
+    --color-muted: #b3a897;
+    --color-border: #463e34;
+    --color-control: #352e27;
+    --color-control-border: #574c3f;
+    --color-accent: #dfa58e;
+    --color-accent-contrast: #241f1a;
+    --color-danger: #e8a09a;
+    --color-focus: #a3bbd9;
   }
 }
 

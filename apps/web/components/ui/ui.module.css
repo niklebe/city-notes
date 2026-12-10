@@ -1,0 +1,148 @@
+/* @feature Map And List Browsing (browse-map-and-list) */
+/* @feature Feedback Board (feedback-board) */
+/* @feature City Note Capture (city-note-capture) */
+/* @feature City Note Analysis (city-note-analysis) */
+/* @feature Platform Infrastructure (platform-infrastructure) */
+/* @feature City Note Places (city-note-places) */
+/* @feature Site Navigation (site-navigation) */
+/* The one look of every control (ADR 0026): a subtle surface and border, with the check mark or
+   weight that says what is chosen. Pages add only layout. */
+.button,
+.primary,
+.field,
+.select,
+.checkbox,
+.radio {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-s);
+  background: var(--color-control);
+  color: var(--color-text);
+  font-size: var(--step-n1);
+}
+
+.button,
+.primary,
+.checkbox,
+.radio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3xs);
+  padding: var(--space-3xs) var(--space-xs);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button[aria-pressed='true'],
+.button[data-active],
+.button[data-state='on'],
+.button[aria-current='page'],
+.radio[data-state='checked'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 700;
+}
+.button:disabled,
+.primary:disabled,
+.select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  padding: var(--space-2xs) var(--space-2xs);
+}
+textarea.field {
+  resize: vertical;
+}
+.field[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+  max-width: 100%;
+  padding: var(--space-3xs) var(--space-2xs);
+  text-align: start;
+  cursor: pointer;
+}
+.value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Portalled to the body, above the header and the filter sheet. */
+.menu {
+  z-index: 50;
+  min-width: var(--radix-select-trigger-width);
+  max-width: var(--radix-select-content-available-width);
+  max-height: var(--radix-select-content-available-height);
+  overflow: hidden;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 var(--space-3xs) var(--space-s) rgb(0 0 0 / 0.2);
+}
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-height: 44px;
+  padding: var(--space-3xs) var(--space-xs);
+  font-size: var(--step-n1);
+  cursor: pointer;
+}
+.item[data-highlighted] {
+  background: var(--color-control);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.item[data-state='checked'] {
+  font-weight: 700;
+}
+
+.checkbox {
+  justify-content: flex-start;
+  text-align: start;
+}
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--step-0);
+  height: var(--step-0);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-s);
+  line-height: 1;
+}
+.checkbox[data-state='checked'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.radioGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+}
+.radio {
+  padding-inline: var(--space-2xs);
+  font-size: var(--step-n2);
+}

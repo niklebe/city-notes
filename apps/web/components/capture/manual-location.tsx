@@ -6,11 +6,13 @@
 // Location of a photo chosen from the gallery or files: latitude and longitude fields kept in step
 // with a pin map, with a warning (not a block) for points outside the city's area.
 import { isInArea } from '@city-notes/core/geo';
+import { Label } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { city } from '@/lib/city';
 import { formatCoordinate, parseCoordinate, splitPair, type Axis } from '@/lib/capture/coordinates';
 import type { Locale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
+import ui from '@/components/ui/ui.module.css';
 import styles from './capture.module.css';
 
 export type CoordinateText = Record<Axis, string>;
@@ -59,10 +61,10 @@ export function ManualLocation({
           const invalid = parseCoordinate(value[axis], axis).kind === 'invalid';
           return (
             <div key={axis} className={styles.field}>
-              <label htmlFor={axis}>{label}</label>
+              <Label.Root htmlFor={axis}>{label}</Label.Root>
               <input
                 id={axis}
-                className={styles.input}
+                className={ui.field}
                 inputMode="decimal"
                 autoComplete="off"
                 value={value[axis]}

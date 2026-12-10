@@ -56,9 +56,10 @@ app/
   serwist/[path]/    service worker build and route
   manifest.ts        PWA manifest
   sw.ts              service worker source
-  globals.css        base styles, the pale colour tokens ([ADR 0024](../../docs/adr/0024-public-pages-use-the-instant-print-look.md))
+  globals.css        base styles, the natural colour tokens ([ADR 0026](../../docs/adr/0026-subtle-control-surfaces-on-a-brown-ground.md))
   styles/utopia.css  generated fluid type and space tokens (do not edit)
 components/
+  ui/                the shared control styles and Radix wrappers
   capture/           capture screen, pin map
   public/            wall, map, filters, tiles, City Note details, print style, mini map, locale switch
   nav/               the header of every page, the Owner row, the unsaved-capture flag
@@ -89,7 +90,7 @@ proxy.ts             locale redirect
 instrumentation.ts   validates the environment when the server starts
 ```
 
-**Design.** All layout and type use the Utopia fluid scales in `app/styles/utopia.css` (custom properties such as `--step-1`, `--space-m`), and interactive components use Radix Primitives ([ADR 0010](../../docs/adr/0010-utopia-fluid-design-with-radix-primitives.md)). Styles are CSS Modules next to their component.
+**Design.** All layout and type use the Utopia fluid scales in `app/styles/utopia.css` (custom properties such as `--step-1`, `--space-m`), and interactive components use Radix Primitives ([ADR 0010](../../docs/adr/0010-utopia-fluid-design-with-radix-primitives.md)). Styles are CSS Modules next to their component. Every control takes its look from `components/ui/`: a class for buttons and native fields (`ui.module.css`), and thin wrappers over Radix `Select`, `Checkbox` and `RadioGroup`. Their values reach a form only once the page has hydrated, so such a form submits with `SubmitButton`.
 
 **Navigation.** `SiteHeader` is on every page: public, Owner, offline and not-found. It reads only the public message catalogue. The Owner layout adds `OwnerRow` (dashboard, capture, review, moderation, sign out) on every screen but sign-in; it is chosen by route segment, not by session, so public pages stay the same for everyone. While the capture screen holds an unsaved photo, both are unavailable (`unsaved-capture.tsx`).
 

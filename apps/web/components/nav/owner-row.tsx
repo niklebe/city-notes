@@ -11,6 +11,7 @@ import { Suspense, useState } from 'react';
 import type { Locale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 import { isCurrent } from './current';
+import ui from '@/components/ui/ui.module.css';
 import s from './owner-row.module.css';
 import { useUnsavedCapture } from './unsaved-capture';
 
@@ -66,7 +67,7 @@ function Row({ locale, pathname }: { locale: Locale; pathname: string | null }) 
           </li>
         ))}
         <li>
-          <button type="button" className={s.entry} disabled={held || pending} onClick={signOut}>
+          <button type="button" className={ui.button} disabled={held || pending} onClick={signOut}>
             {t.signOut}
           </button>
         </li>

@@ -7,7 +7,9 @@
 // straight into the on-device outbox. A camera photo gets the device Location; a photo chosen from
 // the gallery or files gets typed or pinned coordinates and an editable Captured at.
 import dynamic from 'next/dynamic';
+import { Label } from 'radix-ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ui from '@/components/ui/ui.module.css';
 import { useHoldUnsavedCapture } from '@/components/nav/unsaved-capture';
 import { checkCapturedAt, readCapturedAt } from '@/lib/capture/captured-at';
 import { PIN_START } from '@/lib/capture/coordinates';
@@ -212,7 +214,7 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
           </div>
         )}
         <div className={styles.photoActions}>
-          <label className={styles.primary} onClick={startLocating}>
+          <Label.Root className={ui.primary} onClick={startLocating}>
             {photo?.origin === 'camera' ? t.retake : t.take}
             <input
               type="file"
@@ -222,8 +224,8 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
               onChange={(e) => onFile('camera', e)}
               data-testid="camera-input"
             />
-          </label>
-          <label className={styles.secondary}>
+          </Label.Root>
+          <Label.Root className={ui.button}>
             {t.choose}
             <input
               type="file"
@@ -232,10 +234,10 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
               onChange={(e) => onFile('chosen', e)}
               data-testid="library-input"
             />
-          </label>
+          </Label.Root>
         </div>
         {photo && (
-          <button type="button" className={styles.secondary} disabled={saving} onClick={reset}>
+          <button type="button" className={ui.button} disabled={saving} onClick={reset}>
             {t.discardPhoto}
           </button>
         )}
@@ -271,7 +273,7 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
             />
             <button
               type="button"
-              className={pinConfirmed ? styles.confirmed : styles.secondary}
+              className={ui.button}
               onClick={() => setPinConfirmed(true)}
               aria-pressed={pinConfirmed}
             >
@@ -291,12 +293,12 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
       )}
 
       <section className="flow" aria-label={t.remark}>
-        <label htmlFor="remark" className={styles.sectionTitle}>
+        <Label.Root htmlFor="remark" className={styles.sectionTitle}>
           {t.remark} <span className={styles.muted}>{t.optional}</span>
-        </label>
+        </Label.Root>
         <textarea
           id="remark"
-          className={styles.textarea}
+          className={ui.field}
           value={remark}
           maxLength={MAX_REMARK}
           rows={3}
@@ -309,7 +311,12 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
         </p>
       </section>
 
-      <button type="button" className={styles.save} disabled={!canSave} onClick={save}>
+      <button
+        type="button"
+        className={`${ui.primary} ${styles.save}`}
+        disabled={!canSave}
+        onClick={save}
+      >
         {saving ? t.saving : t.save}
       </button>
 
@@ -328,6 +335,7 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
                 <span className={styles.outboxActions}>
                   <button
                     type="button"
+                    className={ui.button}
                     onClick={() =>
                       void retryEntry(e.id)
                         .then(() => flushOutbox())
@@ -336,7 +344,11 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
                   >
                     {t.retry}
                   </button>
-                  <button type="button" onClick={() => void discardEntry(e.id).then(refresh)}>
+                  <button
+                    type="button"
+                    className={ui.button}
+                    onClick={() => void discardEntry(e.id).then(refresh)}
+                  >
                     {t.discard}
                   </button>
                 </span>

@@ -126,7 +126,9 @@ test('overriding the Category publishes the City Note and keeps the generated va
   await card.click();
 
   await expect(page.getByText('Waste 90%')).toBeVisible();
-  await page.getByLabel('Category').selectOption('illegal-dumping');
+  const category = page.getByRole('combobox', { name: 'Category' });
+  await category.click();
+  await page.getByRole('option', { name: 'Illegal dumping', exact: true }).click();
   await page
     .getByRole('radiogroup', { name: 'Vehicle involved' })
     .getByRole('radio', { name: 'yes' })
@@ -145,7 +147,11 @@ test('overriding the Category publishes the City Note and keeps the generated va
   expect(j!.category).toBe('broken-pavement');
   expect(await publicRow(id)).toEqual({ category: 'illegal-dumping' });
   // The form shows the Override and still names the generated value.
-  await expect(page.getByLabel('Category')).toHaveValue('illegal-dumping');
+  await expect(category).toContainText('Illegal dumping');
+  await expect(
+    page.getByRole('radiogroup', { name: 'Vehicle involved' }).getByRole('radio', { name: 'yes' }),
+  ).toBeChecked();
+  await category.click();
   await expect(page.getByRole('option', { name: 'Generated: Broken pavement' })).toBeAttached();
 });
 

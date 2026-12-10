@@ -51,7 +51,7 @@ export default function PinMap({ value, onChange, styleUrl }: PinMapProps) {
             longitude={value.lon}
             latitude={value.lat}
             draggable
-            color="#c2410c"
+            color="#8a4b37"
             onDragEnd={(e) => onChange({ lat: e.lngLat.lat, lon: e.lngLat.lng })}
           />
         )}

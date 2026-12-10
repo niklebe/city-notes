@@ -31,17 +31,13 @@
 a.entry:hover {
   text-decoration: underline;
 }
-button.entry {
-  cursor: pointer;
-}
 .entry[aria-current='page'] {
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
   text-decoration-thickness: 2px;
 }
-.entry[aria-disabled='true'],
-button.entry:disabled {
+.entry[aria-disabled='true'] {
   color: var(--color-muted);
   cursor: default;
 }

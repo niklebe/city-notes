@@ -3,9 +3,11 @@
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // One City Note in review: photo, why it is here, what each layer said, the Override form and
-// the Publish / Hide / Retry actions. Works without JavaScript (plain forms + Server Actions).
+// the Publish / Hide / Retry actions: plain forms and Server Actions. The Override form's Radix
+// fields need JavaScript.
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Label } from 'radix-ui';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getReviewNote, type ReviewItem } from '@city-notes/core/owner-review';
@@ -17,6 +19,10 @@ import {
   SEVERITIES,
 } from '@city-notes/core/taxonomy';
 import { CAPTION_MAX_CHARS } from '@city-notes/core/analysis/types';
+import { RadioGroup } from '@/components/ui/radio-group';
+import { Select } from '@/components/ui/select';
+import { SubmitButton } from '@/components/ui/submit-button';
+import ui from '@/components/ui/ui.module.css';
 import { city } from '@/lib/city';
 import { database } from '@/lib/db';
 import { formatDateTime, messages, pick } from '@/lib/i18n';
@@ -158,20 +164,14 @@ function SelectField(props: {
   const t = ownerMessages(props.locale).review;
   return (
     <div className={s.field}>
-      <label htmlFor={props.name}>{props.label}</label>
-      <select
+      <Label.Root htmlFor={props.name}>{props.label}</Label.Root>
+      <Select
         id={props.name}
         name={props.name}
-        className={s.select}
         defaultValue={props.override ?? ''}
-      >
-        <option value="">{t.generated(props.optionLabel(props.generated))}</option>
-        {props.options.map((o) => (
-          <option key={o} value={o}>
-            {props.optionLabel(o)}
-          </option>
-        ))}
-      </select>
+        emptyLabel={t.generated(props.optionLabel(props.generated))}
+        options={props.options.map((o) => ({ value: o, label: props.optionLabel(o) }))}
+      />
     </div>
   );
 }
@@ -187,11 +187,11 @@ function TextField(props: {
   const t = ownerMessages(props.locale).review;
   return (
     <div className={s.field}>
-      <label htmlFor={props.name}>{props.label}</label>
+      <Label.Root htmlFor={props.name}>{props.label}</Label.Root>
       <textarea
         id={props.name}
         name={props.name}
-        className={s.textarea}
+        className={`${ui.field} ${s.textarea}`}
         maxLength={props.max}
         defaultValue={props.override ?? ''}
         placeholder={props.generated ?? ''}
@@ -246,18 +246,20 @@ async function Detail({ params, searchParams }: Props) {
       <div className={s.actions}>
         {n.status !== 'published' && (
           <form action={publish.bind(null, locale, n.id)}>
-            <button className={`${s.button} ${s.primary}`}>{t.publish}</button>
+            <button className={ui.primary}>{t.publish}</button>
           </form>
         )}
         <form action={hide.bind(null, locale, n.id, !n.hiddenAt)}>
-          <button className={s.button}>{n.hiddenAt ? t.unhide : t.hide}</button>
+          <button className={ui.button}>{n.hiddenAt ? t.unhide : t.hide}</button>
         </form>
         <form action={retry.bind(null, locale, n.id)}>
-          <button className={s.button}>{t.retry}</button>
+          <button className={ui.button}>{t.retry}</button>
         </form>
       </div>
 
+      {/* Keyed by what is saved: Radix fields would keep a form reset's old values. */}
       <form
+        key={JSON.stringify(o)}
         className={s.form}
         action={saveOverrides.bind(null, locale, n.id)}
         aria-label={t.overrides}
@@ -311,32 +313,23 @@ async function Detail({ params, searchParams }: Props) {
             const generated = label.attributeValue(n.triage.attributes?.[a.id]);
             const current = o.attributes?.[a.id] ?? 'generated';
             return (
-              <div
-                key={a.id}
-                className={s.attrRow}
-                role="radiogroup"
-                aria-label={ATTRIBUTE_LABELS[a.id][locale]}
-              >
+              <div key={a.id} className={s.attrRow}>
                 <span>{ATTRIBUTE_LABELS[a.id][locale]}</span>
-                <span className={s.segmented}>
-                  {(['generated', 'yes', 'no', 'unsure'] as const).map((v) => (
-                    <label key={v}>
-                      <input
-                        type="radio"
-                        name={`attr:${a.id}`}
-                        value={v}
-                        defaultChecked={current === v}
-                      />
-                      <span>{v === 'generated' ? t.auto(generated) : label.attributeValue(v)}</span>
-                    </label>
-                  ))}
-                </span>
+                <RadioGroup
+                  name={`attr:${a.id}`}
+                  defaultValue={current}
+                  aria-label={ATTRIBUTE_LABELS[a.id][locale]}
+                  options={(['generated', 'yes', 'no', 'unsure'] as const).map((v) => ({
+                    value: v,
+                    label: v === 'generated' ? t.auto(generated) : label.attributeValue(v),
+                  }))}
+                />
               </div>
             );
           })}
         </fieldset>
         <div className={s.actions}>
-          <button className={`${s.button} ${s.primary}`}>{t.save}</button>
+          <SubmitButton primary>{t.save}</SubmitButton>
         </div>
         {n.status === 'needs-review' && <p className={s.generated}>{t.categoryPublishes}</p>}
       </form>

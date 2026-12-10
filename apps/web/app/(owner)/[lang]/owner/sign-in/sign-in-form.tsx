@@ -3,7 +3,10 @@
 // @feature Owner Interface Language (owner-interface-language)
 // Signs in through Better Auth's HTTP endpoint, so its throttle and origin check apply.
 import { createAuthClient } from 'better-auth/client';
-import { type SubmitEvent, useState, useSyncExternalStore } from 'react';
+import { Label } from 'radix-ui';
+import { type SubmitEvent, useState } from 'react';
+import { useHydrated } from '@/components/ui/use-hydrated';
+import ui from '@/components/ui/ui.module.css';
 import type { Locale } from '@/lib/i18n/locales';
 import { ownerMessages, type OwnerMessages } from '@/lib/i18n/owner';
 import styles from './sign-in.module.css';
@@ -18,18 +21,12 @@ function message(t: OwnerMessages['signIn'], failure: Failure): string {
   return t.failed;
 }
 
-const subscribe = () => () => {};
-
 export function SignInForm({ locale }: { locale: Locale }) {
   const t = ownerMessages(locale).signIn;
   const [failure, setFailure] = useState<Failure>();
   const [pending, setPending] = useState(false);
   // False in the server-rendered HTML: the button waits until the script can handle the form.
-  const ready = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const ready = useHydrated();
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,28 +60,28 @@ export function SignInForm({ locale }: { locale: Locale }) {
   return (
     // method="post": a submit before the script has loaded never puts the password in the URL.
     <form method="post" onSubmit={submit} className={`${styles.form} flow`}>
-      <label htmlFor="email" className={styles.label}>
+      <Label.Root htmlFor="email" className={styles.label}>
         {t.email}
-      </label>
+      </Label.Root>
       <input
         id="email"
         name="email"
         type="email"
         autoComplete="username"
         required
-        className={styles.input}
+        className={ui.field}
         aria-describedby={describedBy}
       />
-      <label htmlFor="password" className={styles.label}>
+      <Label.Root htmlFor="password" className={styles.label}>
         {t.password}
-      </label>
+      </Label.Root>
       <input
         id="password"
         name="password"
         type="password"
         autoComplete="current-password"
         required
-        className={styles.input}
+        className={ui.field}
         aria-describedby={describedBy}
       />
       {failure && (
@@ -92,7 +89,11 @@ export function SignInForm({ locale }: { locale: Locale }) {
           {message(t, failure)}
         </p>
       )}
-      <button type="submit" disabled={!ready || pending} className={styles.button}>
+      <button
+        type="submit"
+        disabled={!ready || pending}
+        className={`${ui.primary} ${styles.button}`}
+      >
         {pending ? t.pending : t.submit}
       </button>
     </form>
