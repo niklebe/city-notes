@@ -20,5 +20,5 @@
 ## 4. End to end
 
 - [x] 4.1 Run `/design-review` on the current app and verify it writes a report whose findings each point to an existing evidence file; show the Owner the report.
-- [ ] 4.2 With FigCraft connected, run `mockup` on one finding and `verify` against an unchanged screen; verify a mockup PNG is exported and `inspect.compare` returns a result, and fix any step of the skill that did not work as written.
+- [x] 4.2 With FigCraft connected, run `mockup` on one finding and `verify` against an unchanged screen; verify a mockup PNG is exported and `inspect.compare` returns a result, and fix any step of the skill that did not work as written.
 - [x] 4.3 Run `pnpm lint`, `pnpm typecheck`, `pnpm run test --maxWorkers=2`, check the `@feature` tags on touched files and run `graphify update .`; no e2e or integration file is affected.
