@@ -7,11 +7,11 @@ The suite has about 440 test declarations (more once `it.each` tables expand) ov
 ## What Changes
 
 - **Delete most existing tests**, keeping only high-level journeys and crucial rules: from about 440 to at most 100.
-- **Hard budget** per group, counted as executed tests so `it.each` rows count too: unit 45, integration 45, e2e 12. A script fails `pnpm test` when a group is over.
+- **Hard budget** per group, counted as executed tests so `it.each` rows count too: unit 44, integration 44, e2e 12, and 100 in total. A script fails `pnpm test` when a group is over.
 - **Rules for new tests**: none by default; a test must protect against data loss, exposure of private data or an auth bypass, uncontrolled paid API spend, or a broken main journey; at most 3 new tests per change; at a full group, a new test replaces one.
 - **Rules for running tests**: only the affected files while working; the full suite only before promotion to `main`.
 - Write the rules where agents read them (`CLAUDE.md`, `openspec/config.yaml`) and for people (`docs/development.md`).
-- Rewrite the test tasks of the two open changes (`consistent-site-nav`, `replace-jokes-with-captions`) to follow the rules.
+- Rewrite the test tasks of the open change (`calm-natural-look-and-fix-reload-loop`; the two changes first named here are archived) to follow the rules.
 
 Rejected: keeping the old tests in an optional "extended" group. Nobody would run it, and it would still break and need fixing on every change. Git history holds the deleted tests.
 

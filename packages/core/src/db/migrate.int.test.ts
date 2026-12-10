@@ -1,6 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Places (city-note-places)
-import { spawnSync } from 'node:child_process';
+
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -11,9 +11,6 @@ import { MIGRATIONS_DIR, startPostgis } from '../testing/postgres';
 import { athens } from '../testing/cities';
 import { runMigrations } from './migrate';
 import { prepareDatabase } from './prepare';
-
-const CLI = path.resolve(import.meta.dirname, 'migrate-cli.ts');
-const TSX = path.resolve(import.meta.dirname, '../../../../node_modules/.bin/tsx');
 
 let pgc: StartedPostgreSqlContainer;
 beforeAll(async () => {
@@ -34,35 +31,6 @@ describe('runMigrations', () => {
     ]);
     const applied = results.map((r) => r.applied).sort();
     expect(applied).toEqual([0, journalSize(MIGRATIONS_DIR)]);
-  });
-
-  it('exits non-zero when a migration fails', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'city-notes-migrations-'));
-    cpSync(MIGRATIONS_DIR, dir, { recursive: true });
-    const journalPath = path.join(dir, 'meta/_journal.json');
-    const journal = JSON.parse(readFileSync(journalPath, 'utf8'));
-    journal.entries.push({
-      idx: journal.entries.length,
-      version: '7',
-      when: Date.now(),
-      tag: '9999_broken',
-      breakpoints: true,
-    });
-    writeFileSync(journalPath, JSON.stringify(journal));
-    writeFileSync(path.join(dir, '9999_broken.sql'), 'SELECT * FROM table_that_does_not_exist;');
-
-    const run = spawnSync(TSX, [CLI], {
-      env: {
-        ...process.env,
-        CITY: 'athens',
-        DATABASE_URL: pgc.getConnectionUri(),
-        MIGRATIONS_DIR: dir,
-        SKIP_PLACE_SEED: '1',
-      },
-      encoding: 'utf8',
-    });
-    expect(run.status).not.toBe(0);
-    expect(run.stderr).toMatch(/migrate: failed/);
   });
 });
 

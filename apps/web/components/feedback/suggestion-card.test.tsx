@@ -35,35 +35,4 @@ describe('SuggestionCard safe rendering', () => {
     expect(container.querySelector('b')).toBeNull();
     expect((window as unknown as { hacked?: boolean }).hacked).toBeUndefined();
   });
-
-  it('does not turn URLs or Markdown into links', () => {
-    const { container } = render(
-      <ul>
-        <SuggestionCard
-          item={item({ body: 'See https://example.com and [a link](https://evil.example)' })}
-          locale="en"
-        />
-      </ul>,
-    );
-    expect(container.querySelector('a')).toBeNull();
-    expect(screen.getByText(/\[a link\]\(https:\/\/evil\.example\)/)).toBeInTheDocument();
-  });
-
-  it('shows the Owner response, display name and roadmap status', () => {
-    render(
-      <ul>
-        <SuggestionCard
-          item={item({
-            roadmapStatus: 'declined',
-            ownerResponse: 'Out of scope.',
-            displayName: 'Eleni',
-          })}
-          locale="el"
-        />
-      </ul>,
-    );
-    expect(screen.getByText('Out of scope.')).toBeInTheDocument();
-    expect(screen.getByText(/από Eleni/)).toBeInTheDocument();
-    expect(screen.getByText('Απορρίφθηκε')).toBeInTheDocument();
-  });
 });

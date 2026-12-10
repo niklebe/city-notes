@@ -1,18 +1,13 @@
 // @feature Map And List Browsing (browse-map-and-list)
-// @feature City Note Places (city-note-places)
-// @feature City Configuration (city-configuration)
 // Seeds published City Notes straight into the dev database for public-page tests, and removes
 // them afterwards. Photos are not uploaded: the wall only needs rows (images may 404).
 import { randomUUID } from 'node:crypto';
 import { eq, inArray } from 'drizzle-orm';
-import { resolveCity } from '@city-notes/core/city';
 import { createDb } from '@city-notes/core/db';
 import { cityNote, judgement, triage } from '@city-notes/core/db/schema';
-import { recomputePlace } from '@city-notes/core/location';
 import { envExample } from '../playwright.config';
 
 const env = envExample as Record<string, string>;
-const city = resolveCity(env.CITY);
 
 export function publicSeeder() {
   const { db, pool } = createDb(env.DATABASE_URL!);
@@ -22,11 +17,8 @@ export function publicSeeder() {
     ridiculousness: 'mild' | 'notable' | 'legendary';
     category?: string;
     captionEn?: string;
-    remark?: string;
     capturedAt?: Date;
     at?: [number, number];
-    /** Place the City Note by the seeded boundaries, with this street. */
-    street?: { el: string; en: string };
   }) {
     const id = randomUUID();
     ids.push(id);
@@ -41,18 +33,10 @@ export function publicSeeder() {
       location: { x: lon, y: lat },
       locationSource: 'device',
       originalExt: 'jpg',
-      remark: opts.remark ?? null,
       ingestedAt: new Date(),
       // So a running stack's worker never looks up test rows.
       geocodedAt: new Date(),
-      ...(opts.street && {
-        addressRoadLocal: opts.street.el,
-        addressRoadLatin: opts.street.en,
-        addressHouseNumber: '12',
-        addressPostcode: '106 73',
-      }),
     });
-    if (opts.street) await recomputePlace(db, id, city);
     const [t] = await db
       .insert(triage)
       .values({

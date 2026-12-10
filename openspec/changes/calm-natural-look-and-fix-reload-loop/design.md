@@ -6,7 +6,7 @@
 
 Deterministic reproduction in the stack: delete `.next`, restart, load `/en` and `/en/owner/sign-in`, restart, load `/en/feedback`: 51 loads in 12 s. With `turbopackFileSystemCacheForDev: false`: 1 load.
 
-**Look.** Sizes already come from `styles/utopia.css` (ADR 0010); colours are tokens in `globals.css`, held to 4.5:1 by `lib/colour-contrast.test.ts`. Radix is used for dialogs and the view toggle; selects and checkboxes are native.
+**Look.** Sizes already come from `styles/utopia.css` (ADR 0010); colours are tokens in `globals.css`, held to 4.5:1 (checked by hand since `limit-test-suite`). Radix is used for dialogs and the view toggle; selects and checkboxes are native.
 
 ## Goals / Non-Goals
 
@@ -18,7 +18,7 @@ Deterministic reproduction in the stack: delete `.next`, restart, load `/en` and
 
 **Turn off the dev cache** with `experimental.turbopackFileSystemCacheForDev: false` in `next.config.ts`, with a comment naming the upstream issues so it is removed when a fixed Next ships. Alternatives: upgrade (no confirmed fix), delete `.next` on start (misses native `next dev`), patch Next (a patch to maintain). It only affects `next dev`.
 
-**Palette.** Starting values, adjusted only as far as the contrast test needs:
+**Palette.** Starting values, adjusted only as far as 4.5:1 contrast needs:
 
 | token | light | dark |
 | --- | --- | --- |
@@ -49,8 +49,8 @@ Origins: neglect ochre `#bd9452`, misuse heather `#8e809f`, municipal clay `#b87
 - [Slower first page after a restart] → accepted; edits while running are as fast as before.
 - [Three prints at 320 px are about 90 px wide] → requested; the tile stays a 44px-plus target and opens the full photo.
 - [Radix selects are less handy than native ones on phones] → keep lists short; check the review screen at 390 px.
-- [Brown ground lowers contrast] → the contrast test covers the new pairs, including control backgrounds.
-- [Another active change, `limit-test-suite`, trims tests] → rebase whichever applies second.
+- [Brown ground lowers contrast] → check the new pairs, including control backgrounds, against 4.5:1 while applying.
+- [`limit-test-suite` trimmed the tests first] → follow "Testing" in CLAUDE.md.
 
 ## Migration Plan
 

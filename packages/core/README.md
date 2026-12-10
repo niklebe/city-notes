@@ -45,7 +45,7 @@ src/
   places-seed.ts      upsert the city's place files (up to four levels), then place every City Note
   health.ts           Redis PING + Postgres SELECT 1
   testing/            Testcontainers helpers for the integration tests; env-file.ts (the root env file
-                      for tools on the host); compose.test.ts (compose, .env.example and schemas agree)
+                      for tools on the host); compose.test.ts (compose.yaml matches the env schemas)
 drizzle/              generated SQL migrations and drizzle-kit metadata
 scripts/              run-sample.ts, record-fixtures.ts (call real models, cost money)
 ```
@@ -95,7 +95,7 @@ The City Entries are in [`cities.config.ts`](../../cities.config.ts) and each ci
 
 ## Tests
 
-Tests sit next to the code and run from the repo root (the Vitest config is there):
+Tests sit next to the code and run from the repo root (the Vitest config is there). They are kept few on purpose: see [the test budget](../../docs/development.md#checks).
 
 - `*.test.ts`: unit tests, `pnpm test`.
 - `*.int.test.ts`: integration tests against throwaway Postgres, Redis and S3 containers (`src/testing/`), `pnpm test:integration`; needs Docker.

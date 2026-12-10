@@ -129,7 +129,7 @@ Run from the repo root. To run the app, start the whole stack: `docker compose u
 | `pnpm --filter @city-notes/web gen:icons` | Regenerate `public/icons/*.png` from the SVG in `scripts/gen-icons.mjs` |
 | `pnpm test:e2e` | `next build`, then Playwright on port 3400 against the compose stack; see [docs/development.md](../../docs/development.md#checks) |
 
-Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm test`.
+Unit tests for `app/`, `lib/` and `components/` run from the root with `pnpm test`. The whole repo never exceeds 100 tests; see [docs/development.md](../../docs/development.md#checks).
 
 ## Dependencies
 

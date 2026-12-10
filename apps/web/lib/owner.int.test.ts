@@ -73,79 +73,47 @@ function suspended(node: ReactNode): ReactElement | undefined {
 }
 
 describe('without an Owner session', () => {
-  it('finds the Owner routes, actions and pages', () => {
-    expect(ownerRoutes.sort()).toEqual([
-      '../app/api/owner/notes/[id]/location/route.ts',
-      '../app/api/upload/route.ts',
-    ]);
-    expect(Object.keys(actions)).toHaveLength(2);
-    expect(ownerPages).toHaveLength(5);
-  });
-
-  it.each(ownerRoutes)('%s answers 401', async (file) => {
-    const handlers = Object.entries(await routes[file]!()).filter(([k]) => /^[A-Z]+$/.test(k));
-    expect(handlers.length).toBeGreaterThan(0);
-    for (const [method, handler] of handlers) {
-      for (const cookie of ['', 'cn.session_token=forged.forged']) {
-        const res = (await handler(
-          new Request(`${ORIGIN}/api/x`, { method, headers: { cookie } }),
-          { params: Promise.resolve({ id: 'x' }) },
-        )) as Response;
-        expect(res.status).toBe(401);
-        expect(res.headers.get('cache-control')).toBe('private, no-store');
+  it('every Owner route answers 401', async () => {
+    for (const file of ownerRoutes) {
+      const handlers = Object.entries(await routes[file]!()).filter(([k]) => /^[A-Z]+$/.test(k));
+      expect(handlers.length).toBeGreaterThan(0);
+      for (const [method, handler] of handlers) {
+        for (const cookie of ['', 'cn.session_token=forged.forged']) {
+          const res = (await handler(
+            new Request(`${ORIGIN}/api/x`, { method, headers: { cookie } }),
+            { params: Promise.resolve({ id: 'x' }) },
+          )) as Response;
+          expect(res.status).toBe(401);
+          expect(res.headers.get('cache-control')).toBe('private, no-store');
+        }
       }
     }
   });
 
-  it.each(Object.keys(actions))('every action in %s throws', async (file) => {
-    const exported = Object.values(await actions[file]!()).filter((v) => typeof v === 'function');
-    expect(exported.length).toBeGreaterThan(0);
-    for (const action of exported) {
-      await expect(action('el', 'x', new FormData())).rejects.toThrow('Owner sign-in required');
+  it('every Server Action throws', async () => {
+    for (const file of Object.keys(actions)) {
+      const exported = Object.values(await actions[file]!()).filter((v) => typeof v === 'function');
+      expect(exported.length).toBeGreaterThan(0);
+      for (const action of exported) {
+        await expect(action('el', 'x', new FormData())).rejects.toThrow('Owner sign-in required');
+      }
     }
   });
 
   const localePages = ownerPages.flatMap((file) => ['el', 'en'].map((lang) => [file, lang]));
 
-  it.each(localePages)('%s (%s) redirects to that sign-in', async (file, lang) => {
-    const props = { params: Promise.resolve({ lang, id: 'x' }), searchParams: Promise.resolve({}) };
-    const inner = suspended((await pages[file]!()).default!(props) as ReactNode);
-    expect(inner).toBeDefined();
-    const component = inner!.type as (p: unknown) => Promise<unknown>;
-    await expect(component(inner!.props)).rejects.toMatchObject({
-      digest: expect.stringContaining(`;/${lang}/owner/sign-in;`),
-    });
-  });
-});
-
-/** Where the installed app's start address sends the current request. */
-async function startsAt(lang: string) {
-  const { GET } = await import('../app/(public)/[lang]/start/route');
-  const res = await GET(new Request(`${ORIGIN}/${lang}/start`), {
-    params: Promise.resolve({ lang }),
-  });
-  expect(res.status).toBe(307);
-  expect(res.headers.get('cache-control')).toBe('private, no-store');
-  return res.headers.get('location');
-}
-
-describe('with an Owner session', () => {
-  it('lets the guards through and starts the app on the dashboard', async () => {
-    expect(await startsAt('el')).toBe('/el');
-    const { handleAuth } = await import('./auth');
-    const { ownerGuard, requireOwner } = await import('./owner');
-    const res = await handleAuth(
-      new Request(`${ORIGIN}/api/auth/sign-in/email`, {
-        method: 'POST',
-        headers: { origin: ORIGIN, 'content-type': 'application/json' },
-        body: JSON.stringify(OWNER),
-      }),
-    );
-    expect(res.status).toBe(200);
-    expect(res.headers.get('cache-control')).toBe('private, no-store');
-    request.headers = new Headers({ cookie: res.headers.get('set-cookie')!.split(';')[0]! });
-    await expect(requireOwner()).resolves.toBeUndefined();
-    expect(await ownerGuard(new Request(ORIGIN, { headers: request.headers }))).toBeNull();
-    expect(await startsAt('el')).toBe('/el/owner');
+  it('every Owner page redirects to sign-in in its language', async () => {
+    for (const [file, lang] of localePages as [string, string][]) {
+      const props = {
+        params: Promise.resolve({ lang, id: 'x' }),
+        searchParams: Promise.resolve({}),
+      };
+      const inner = suspended((await pages[file]!()).default!(props) as ReactNode);
+      expect(inner).toBeDefined();
+      const component = inner!.type as (p: unknown) => Promise<unknown>;
+      await expect(component(inner!.props)).rejects.toMatchObject({
+        digest: expect.stringContaining(`;/${lang}/owner/sign-in;`),
+      });
+    }
   });
 });

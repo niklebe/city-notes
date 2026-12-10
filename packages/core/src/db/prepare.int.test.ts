@@ -114,21 +114,6 @@ describe('a database from before Site Languages', () => {
       expect(await query(url, `select names from ${table}`), table).toEqual([{ names }]);
   });
 
-  it('adopts the selected city and makes the rows searchable again', async () => {
-    expect(await query(url, 'select city_id from deployment')).toEqual([{ city_id: 'athens' }]);
-    expect(await query(url, 'select code, search_config from site_language order by code')).toEqual(
-      [
-        { code: 'el', search_config: 'greek' },
-        { code: 'en', search_config: 'english' },
-      ],
-    );
-    for (const q of ['λακουβα', 'overridden caption', 'tositsa', 'τοσιτσα', '10683'])
-      expect(
-        await query(url, `select id from city_note where search_doc @@ city_search_query('${q}')`),
-        q,
-      ).toHaveLength(1);
-  });
-
   it('refuses a changed city, naming both and changing nothing', async () => {
     const before = await query(url, 'select * from city_note');
     await expect(
@@ -136,17 +121,5 @@ describe('a database from before Site Languages', () => {
     ).rejects.toThrow(/"athens".*"springfield"/);
     expect(await query(url, 'select * from city_note')).toEqual(before);
     expect(await query(url, 'select code from site_language order by code')).toHaveLength(2);
-  });
-});
-
-describe('an unknown search configuration', () => {
-  it('is refused before anything is migrated', async () => {
-    const url = await newDatabase('bad_config');
-    const city = fixtureCity();
-    city.languageDefs = { en: { ...city.languageDefs.en!, searchConfig: 'klingon' } };
-    await expect(prepareDatabase(url, city, { migrationsFolder: MIGRATIONS_DIR })).rejects.toThrow(
-      /no text search configuration "klingon"/,
-    );
-    expect(await query(url, "select to_regclass('public.city_note') as t")).toEqual([{ t: null }]);
   });
 });

@@ -1,7 +1,7 @@
 // @feature Map And List Browsing (browse-map-and-list)
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { serveVariant, variantKeyFor } from './image-route';
+import { serveVariant } from './image-route';
 
 const ID = '0b9c1f6e-2f0a-4c55-9d64-3c8a8e7f1a22';
 
@@ -18,24 +18,6 @@ function fakeStorage(objects: Record<string, string>) {
     },
   };
 }
-
-describe('variantKeyFor', () => {
-  it('maps the three variant widths and nothing else', () => {
-    expect(variantKeyFor(ID, '800.webp')).toBe(`notes/${ID}/w800.webp`);
-    for (const f of [
-      'original.jpg',
-      'original.webp',
-      'analysis.jpg',
-      '640.webp',
-      '800.jpg',
-      '../800.webp',
-      'w800.webp',
-    ])
-      expect(variantKeyFor(ID, f)).toBeNull();
-    expect(variantKeyFor('not-a-uuid', '800.webp')).toBeNull();
-    expect(variantKeyFor(ID.toUpperCase(), '800.webp')).toBeNull();
-  });
-});
 
 describe('serveVariant', () => {
   it('serves a variant with the immutable cache header', async () => {
@@ -55,9 +37,5 @@ describe('serveVariant', () => {
       expect(res.headers.get('cache-control')).not.toContain('immutable');
     }
     expect(s.asked).toEqual([]);
-  });
-
-  it('returns 404 for a variant that does not exist yet', async () => {
-    expect((await serveVariant(fakeStorage({}), ID, '1600.webp')).status).toBe(404);
   });
 });

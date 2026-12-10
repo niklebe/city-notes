@@ -15,7 +15,7 @@ import {
   type TriageModel,
   type TriageResult,
 } from '../analysis/types';
-import { cityNote, judgement, neighbourhood, triage as triageTable } from '../db/schema';
+import { cityNote, judgement } from '../db/schema';
 import { seedPlaces } from '../places-seed';
 import {
   createAnalysisQueue,
@@ -203,14 +203,6 @@ async function runAll(d: PipelineDeps, id: string, from: Stage = 'ingest') {
 // ---- 6.3 flow and sweep ----------------------------------------------------------------------
 
 describe('queue and sweep', () => {
-  it('adding the same stage job twice yields one job', async () => {
-    const id = randomUUID();
-    await enqueueStage(queue, id, 'ingest');
-    await enqueueStage(queue, id, 'ingest');
-    expect(await queue.getJobCountByTypes('waiting')).toBe(1);
-    expect((await queue.getJob(stageJobId(id, 'ingest')))?.data).toEqual({ noteId: id, run: null });
-  });
-
   it('requeues a City Note stuck in analysing whose job was lost', async () => {
     const id = await createNote();
     await runStage(deps(), 'ingest', { noteId: id }, ctx()); // ingested, triage queued
@@ -229,27 +221,6 @@ describe('queue and sweep', () => {
 
     // A second sweep straight away leaves it alone (fresh status time, live job).
     expect((await sweep({ db: pg.db, queue, geocodeQueue })).requeued).toEqual([]);
-  });
-
-  it('leaves a stuck City Note alone while its job is delayed (backoff or daily cap)', async () => {
-    const id = await createNote();
-    await queue.add(
-      'ingest',
-      { noteId: id, run: null },
-      { jobId: stageJobId(id, 'ingest'), delay: 3_600_000 },
-    );
-    await pg.db
-      .update(cityNote)
-      .set({ status: 'analysing', statusChangedAt: sql`now() - interval '40 minutes'` })
-      .where(eq(cityNote.id, id));
-    expect((await sweep({ db: pg.db, queue, geocodeQueue })).requeued).not.toContain(id);
-  });
-
-  it('ignores jobs from an older run', async () => {
-    const id = await createNote();
-    await pg.db.update(cityNote).set({ analysisRun: 'r2' }).where(eq(cityNote.id, id));
-    expect(await runStage(deps(), 'ingest', { noteId: id, run: null }, ctx())).toBe('stale');
-    expect((await noteRow(id)).ingestedAt).toBeNull();
   });
 });
 
@@ -271,35 +242,6 @@ describe('ingest (L0)', () => {
     }
     expect(await s3.storage.exists(analysisJpegKey(id))).toBe(true);
     expect(await queue.getJob(stageJobId(id, 'triage'))).toBeDefined();
-  });
-
-  it('links a near-identical photo 5 m away to the earlier City Note, not a different one', async () => {
-    const first = await createNote({
-      photo: await testPhoto(7),
-      capturedAt: new Date(Date.now() - 60_000),
-    });
-    // ~5 m north (1e-5 deg latitude is about 1.1 m).
-    const second = await createNote({
-      photo: await testPhoto(7, { brightness: 1.04, quality: 70 }),
-      lat: SYNTAGMA.lat + 0.000045,
-    });
-    const other = await createNote({ photo: await testPhoto(11), lat: SYNTAGMA.lat + 0.00003 });
-    const far = await createNote({ photo: await testPhoto(7), lat: SYNTAGMA.lat + 0.001 }); // ~110 m
-    for (const id of [first, second, other, far])
-      await runStage(deps(), 'ingest', { noteId: id }, ctx());
-    expect((await noteRow(first)).duplicateOf).toBeNull();
-    expect((await noteRow(second)).duplicateOf).toBe(first);
-    expect((await noteRow(other)).duplicateOf).toBeNull();
-    expect((await noteRow(far)).duplicateOf).toBeNull();
-  });
-
-  it('sends an undecodable photo to review', async () => {
-    const id = await createNote({ photo: Buffer.from('definitely not a jpeg') });
-    await runStage(deps(), 'ingest', { noteId: id }, ctx());
-    expect(await noteRow(id)).toMatchObject({
-      status: 'needs-review',
-      reviewReason: 'unreadable_photo',
-    });
   });
 });
 
@@ -325,62 +267,6 @@ describe('triage (L1)', () => {
     expect(n).toMatchObject({ status: 'needs-review', reviewReason: 'no_problem_visible' });
     const [j] = await pg.db.select().from(judgement).where(eq(judgement.id, n.currentJudgementId!));
     expect(j).toMatchObject({ model: L1_SKIP_MODEL, category: 'unclassifiable', costUsd: 0 });
-  });
-
-  it('an unsure "no problem" still goes to L2', async () => {
-    const id = await createNote();
-    const l2 = stubL2([goodOutput]);
-    const d = deps({
-      l1: stubL1([
-        triageResult({
-          problemVisible: false,
-          family: 'none',
-          confidences: { problem_visible: 0.55, family: 0.4 },
-        }),
-      ]),
-      l2,
-    });
-    expect(await runAll(d, id)).toEqual(['ingest', 'triage', 'judge', 'settle']);
-    expect(l2.calls).toHaveLength(1);
-    // L1 said "none", L2 said pothole: the layers disagree.
-    expect(await noteRow(id)).toMatchObject({
-      status: 'needs-review',
-      reviewReason: 'layer_disagreement',
-    });
-  });
-
-  it('uses the fallback when the primary fails, and records which model answered', async () => {
-    const id = await createNote();
-    const d = deps({
-      l1: stubL1([new ModelError('transient', 'jev down')]),
-      l1Fallback: {
-        id: 'stub-haiku',
-        triage: async () => triageResult({ model: 'stub-haiku', calibrated: false }),
-      },
-    });
-    await runAll(d, id);
-    const n = await noteRow(id);
-    const [t] = await pg.db
-      .select()
-      .from(triageTable)
-      .where(eq(triageTable.id, n.currentTriageId!));
-    expect(t).toMatchObject({ model: 'stub-haiku', calibrated: false });
-    expect(n.status).toBe('published');
-  });
-
-  it('when L1 cannot run at all on the last attempt, L2 still runs and L3 says not_checked', async () => {
-    const id = await createNote();
-    await runStage(deps(), 'ingest', { noteId: id }, ctx());
-    const d = deps({ l1: stubL1([new ModelError('transient', 'down')]) });
-    await expect(runStage(d, 'triage', { noteId: id }, ctx())).rejects.toThrow('down');
-    await runStage(d, 'triage', { noteId: id }, ctx({ isLastAttempt: true }));
-    await runStage(d, 'judge', { noteId: id }, ctx());
-    await runStage(d, 'settle', { noteId: id }, ctx());
-    expect(await noteRow(id)).toMatchObject({
-      status: 'needs-review',
-      reviewReason: 'not_checked',
-      agreement: 'not_checked',
-    });
   });
 
   it('never pays twice for a stored Triage', async () => {
@@ -410,42 +296,6 @@ describe('judge (L2)', () => {
     const [j] = await pg.db.select().from(judgement).where(eq(judgement.id, n.currentJudgementId!));
     expect(j!.errorClass).toBe('invalid-output');
     expect(j!.raw).toMatchObject({ raw: { category: 'spaceship' } });
-  });
-
-  it('recovers when the retry returns valid output', async () => {
-    const id = await createNote();
-    const l2 = stubL2([new ModelError('invalid-output', 'bad'), goodOutput]);
-    await runAll(deps({ l2 }), id);
-    expect(l2.calls).toHaveLength(2);
-    expect((await noteRow(id)).status).toBe('published');
-  });
-
-  it('passes the Remark and Neighbourhood to L2 and routes a Remark conflict to review', async () => {
-    const id = await createNote({ remark: 'Μια τέλεια λεία άσφαλτος' });
-    let seen: unknown;
-    const l2: JudgeModel = {
-      id: 'stub-sonnet',
-      judge: async (input) => {
-        seen = { remark: input.remark, nb: input.neighbourhood };
-        return {
-          model: 'stub-sonnet',
-          output: { ...goodOutput, remark_conflict: true },
-          raw: {},
-          usage: { inputTokens: 1, outputTokens: 1 },
-          costUsd: 0,
-        };
-      },
-    };
-    await runAll(deps({ l2 }), id);
-    const [nb] = await pg.db
-      .select({ names: neighbourhood.names })
-      .from(neighbourhood)
-      .where(eq(neighbourhood.id, (await noteRow(id)).neighbourhoodId!));
-    expect(seen).toMatchObject({ remark: 'Μια τέλεια λεία άσφαλτος', nb: nb!.names });
-    expect(await noteRow(id)).toMatchObject({
-      status: 'needs-review',
-      reviewReason: 'remark_conflict',
-    });
   });
 });
 

@@ -1,18 +1,9 @@
 // @feature City Note Analysis (city-note-analysis)
-// @feature Owner Interface Language (owner-interface-language)
-// @feature City Configuration (city-configuration)
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cityNote, judgement, triage } from './db/schema';
-import {
-  applyOverrides,
-  countReviewQueue,
-  getReviewNote,
-  listReviewQueue,
-  publishNote,
-  setHidden,
-} from './owner-review';
+import { applyOverrides, getReviewNote, publishNote, setHidden } from './owner-review';
 import { startMigratedDb } from './testing/postgres';
 
 const LANGUAGES = ['el', 'en'];
@@ -78,56 +69,6 @@ const publicRow = async (id: string) =>
   (await pg.pool.query('select category, attributes from public_city_note where id = $1', [id]))
     .rows[0];
 
-describe('review queue', () => {
-  it('lists needs-review, failed and low-confidence City Notes separately', async () => {
-    const review = await note({ status: 'needs-review' });
-    const failed = await note({ status: 'failed' });
-    const medium = await note({ status: 'published', confidence: 'medium' });
-    const weakL1 = await note({ status: 'published', familyConfidence: 0.4 });
-    const fine = await note({ status: 'published' });
-    const ids = async (f: Parameters<typeof listReviewQueue>[1]) =>
-      (await listReviewQueue(pg.db, f)).map((r) => r.id);
-    expect(await ids('needs-review')).toContain(review);
-    expect(await ids('failed')).toEqual([failed]);
-    const low = await ids('low-confidence');
-    expect(low).toEqual(expect.arrayContaining([medium, weakL1]));
-    expect(low).not.toContain(fine);
-    expect((await countReviewQueue(pg.db))['failed']).toBe(1);
-    const item = await getReviewNote(pg.db, review);
-    expect(item).toMatchObject({
-      reviewReason: 'layer_disagreement',
-      generated: { category: 'broken-pavement' },
-      triage: { family: 'waste' },
-    });
-  });
-});
-
-describe('review data in both languages', () => {
-  it('returns every place level and the street in both scripts', async () => {
-    const id = await note({ status: 'needs-review' });
-    await pg.db
-      .update(cityNote)
-      .set({
-        addressRoadLocal: 'Τοσίτσα',
-        addressRoadLatin: 'Tositsa',
-        addressHouseNumber: '19',
-        addressPostcode: '106 83',
-        geocodedAt: new Date(),
-      })
-      .where(eq(cityNote.id, id));
-    const item = (await getReviewNote(pg.db, id))!;
-    expect(item.address).toMatchObject({
-      roadLocal: 'Τοσίτσα',
-      roadLatin: 'Tositsa',
-      houseNumber: '19',
-      postcode: '106 83',
-    });
-    for (const level of ['neighbourhood', 'quarter', 'district', 'municipality'] as const) {
-      expect(item).toHaveProperty(`${level}Names`);
-    }
-  });
-});
-
 describe('Overrides', () => {
   it('overriding the Category publishes a needs-review City Note and keeps the generated value', async () => {
     const id = await note({ status: 'needs-review' });
@@ -148,40 +89,6 @@ describe('Overrides', () => {
     expect(await publicRow(id)).toEqual({
       category: 'illegal-dumping',
       attributes: { 'on-sidewalk': 'yes', 'vehicle-involved': 'yes' },
-    });
-  });
-
-  it('does not publish when only other fields change, or the Category is unclassifiable', async () => {
-    const a = await note({ status: 'needs-review' });
-    expect(
-      await applyOverrides(pg.db, LANGUAGES, a, { caption: { en: 'Better caption.' } }),
-    ).toEqual({
-      ok: true,
-      published: false,
-    });
-    const b = await note({ status: 'needs-review' });
-    expect(await applyOverrides(pg.db, LANGUAGES, b, { category: 'unclassifiable' })).toEqual({
-      ok: true,
-      published: false,
-    });
-    expect((await getReviewNote(pg.db, a))!.status).toBe('needs-review');
-  });
-
-  it('rejects unknown values', async () => {
-    const id = await note({ status: 'needs-review' });
-    expect(await applyOverrides(pg.db, LANGUAGES, id, { category: 'spaceship' })).toMatchObject({
-      ok: false,
-      error: 'invalid',
-    });
-    expect(
-      await applyOverrides(pg.db, LANGUAGES, id, { caption: { en: 'x'.repeat(500) } }),
-    ).toMatchObject({
-      ok: false,
-      error: 'invalid',
-    });
-    expect(await applyOverrides(pg.db, LANGUAGES, randomUUID(), {})).toEqual({
-      ok: false,
-      error: 'not-found',
     });
   });
 });

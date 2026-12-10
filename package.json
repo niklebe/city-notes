@@ -11,9 +11,10 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "CITY=${CITY:-athens} pnpm -r typecheck",
-    "test": "vitest run --project unit",
+    "test": "node scripts/check-test-budget.mjs && vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",
+    "test:budget": "node scripts/check-test-budget.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "CITY=${CITY:-athens} pnpm --filter @city-notes/web test:e2e"

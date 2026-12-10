@@ -1,6 +1,4 @@
 // @feature City Note Capture (city-note-capture)
-// @feature City Note Places (city-note-places)
-// @feature City Configuration (city-configuration)
 import { athens } from './testing/cities';
 import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
@@ -74,16 +72,6 @@ describe('acceptUpload', () => {
     expect(lookups).toContainEqual({ id: f.id, lon: 23.7275, lat: 37.9838 });
   });
 
-  it('rejects a missing Location and stores nothing', async () => {
-    const f = fields({ lat: undefined, lon: undefined });
-    const res = await acceptUpload({ fields: f, photo: photo() }, deps());
-    expect(res).toMatchObject({ ok: false, status: 400, error: 'location-missing' });
-    expect(await s3.storage.exists(originalKey(f.id, 'jpg'))).toBe(false);
-    const rows = await pg.db.select().from(cityNote).where(eq(cityNote.id, f.id));
-    expect(rows).toHaveLength(0);
-    expect(lookups.filter((l) => l.id === f.id)).toEqual([]);
-  });
-
   it('returns the existing City Note for a duplicate id and creates nothing new', async () => {
     const f = fields();
     await acceptUpload({ fields: f, photo: photo() }, deps());
@@ -93,31 +81,6 @@ describe('acceptUpload', () => {
       await pg.db.execute(sql`select count(*)::int as n from city_note where id = ${f.id}`)
     ).rows as [{ n: number }];
     expect(n).toBe(1);
-  });
-
-  it('asks again for a retried upload only while its lookup is missing', async () => {
-    const f = fields();
-    await acceptUpload({ fields: f, photo: photo() }, deps());
-    lookups.length = 0;
-    // The retry may carry another point; the stored one is what gets looked up.
-    await acceptUpload({ fields: { ...f, lat: '38.0' }, photo: photo() }, deps());
-    expect(lookups).toEqual([{ id: f.id, lon: 23.7275, lat: 37.9838 }]);
-    await pg.db.update(cityNote).set({ geocodedAt: new Date() }).where(eq(cityNote.id, f.id));
-    lookups.length = 0;
-    await acceptUpload({ fields: f, photo: photo() }, deps());
-    expect(lookups).toEqual([]);
-  });
-
-  it('accepts but flags an out-of-area Location', async () => {
-    const f = fields({ lat: '40.6401', lon: '22.9444' }); // Thessaloniki
-    const res = await acceptUpload({ fields: f, photo: photo() }, deps());
-    expect(res).toMatchObject({ ok: true, created: true, outOfArea: true });
-  });
-
-  it('does not flag a Location elsewhere in Attica', async () => {
-    const f = fields({ lat: '37.7141', lon: '24.0564' }); // Lavrio
-    const res = await acceptUpload({ fields: f, photo: photo() }, deps());
-    expect(res).toMatchObject({ ok: true, created: true, outOfArea: false });
   });
 
   it('rejects a missing photo, an oversized photo and an unsupported type', async () => {
@@ -139,13 +102,5 @@ describe('acceptUpload', () => {
     ).toMatchObject({
       status: 415,
     });
-  });
-
-  it('rejects a Remark over 500 characters', async () => {
-    const res = await acceptUpload(
-      { fields: fields({ remark: 'x'.repeat(501) }), photo: photo() },
-      deps(),
-    );
-    expect(res).toMatchObject({ ok: false, status: 400, error: 'invalid-fields' });
   });
 });

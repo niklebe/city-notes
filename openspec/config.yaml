@@ -14,9 +14,11 @@ rules:
     - Find existing code and docs with graphify (query, explain, path) before reading source files, once graphify-out/ exists.
     - Before relying on a tool's API, read its vendored docs in docs/vendor/<tool>/; if none exist, fetch its LLM-specific docs (llms.txt, docs-for-AI pages) into docs/vendor/<tool>/ and index them in CLAUDE.md.
   tasks:
-    - End with tasks to run the project's lint and tests (once they exist), check the @feature tags on touched files, and update GLOSSARY.md / docs/adr/ where the change introduces terms or lasting decisions.
+    - Follow "Testing" in CLAUDE.md. The suite never exceeds 100 tests. Name a test only where those rules call for one, add at most 3 per change, and verify other tasks by command or observation.
+    - End with tasks to run lint, typecheck, the unit tests and the affected integration and e2e files, check the @feature tags on touched files, and update GLOSSARY.md / docs/adr/ where the change introduces terms or lasting decisions.
 
 operations:
   apply:
     guidance:
       - Run `graphify update .` after changing code.
+      - Follow "Testing" in CLAUDE.md; never exceed 100 tests, and while working run only the affected test files, with 2 workers at most.

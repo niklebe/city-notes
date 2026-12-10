@@ -30,23 +30,15 @@ function run(env: Record<string, string | undefined>, args: string[] = []) {
 }
 
 describe('queue dashboard entrypoint', () => {
-  it.each(['REDIS_URL', 'BULL_BOARD_USER', 'BULL_BOARD_PASSWORD'])(
-    'refuses to start without %s',
-    (name) => {
+  it('refuses to start without its Redis URL and credentials', () => {
+    for (const name of Object.keys(valid)) {
       for (const value of [undefined, '']) {
         const res = run({ ...valid, [name]: value });
         expect(res.status).toBe(1);
         expect(res.stderr).toContain(`${name} is not set`);
         expect(res.stdout).toBe('');
       }
-    },
-  );
-
-  it('refuses a 31-character password', () => {
-    const res = run({ ...valid, BULL_BOARD_PASSWORD: 'p'.repeat(31) });
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('at least 32 characters');
-    expect(res.stdout).toBe('');
+    }
   });
 
   it('starts read-only with the Redis URL in the environment, not the arguments', () => {

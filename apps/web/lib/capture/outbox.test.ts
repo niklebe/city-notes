@@ -72,15 +72,4 @@ describe('outbox', () => {
     );
     expect((await listOutbox())[0]).toMatchObject({ status: 'failed', lastError: 'signed-out' });
   });
-
-  it('sends every field and the photo', async () => {
-    await add('d');
-    const spy = vi.fn().mockResolvedValue(new Response('{}', { status: 201 }));
-    await flushOutbox(spy as unknown as typeof fetch);
-    const form = spy.mock.calls[0]![1].body as FormData;
-    expect(form.get('id')).toBe('d');
-    expect(form.get('lat')).toBe('37.98');
-    expect(form.get('locationSource')).toBe('device');
-    expect(form.get('photo')).toBeInstanceOf(Blob);
-  });
 });

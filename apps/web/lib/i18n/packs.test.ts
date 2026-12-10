@@ -6,12 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { CATALOGUE_LANGUAGES } from './index';
 import { OWNER_CATALOGUE_LANGUAGES } from './owner';
 
-describe.each(cityIds())('language packs of the "%s" city', (id) => {
-  const { languages } = resolveCity(id);
-
-  it.each(languages)('has all of "%s"', (language) => {
-    expect(missingLabels(language)).toEqual([]);
-    expect(CATALOGUE_LANGUAGES).toContain(language);
-    expect(OWNER_CATALOGUE_LANGUAGES).toContain(language);
+describe('language packs', () => {
+  it('are complete for every language of every city', () => {
+    for (const id of cityIds()) {
+      for (const language of resolveCity(id).languages) {
+        expect(missingLabels(language)).toEqual([]);
+        expect(CATALOGUE_LANGUAGES).toContain(language);
+        expect(OWNER_CATALOGUE_LANGUAGES).toContain(language);
+      }
+    }
   });
 });

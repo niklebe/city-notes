@@ -102,7 +102,7 @@ The same exports point the end-to-end tests and `run-sample.ts` at it. A worktre
 
 The repo-root `.env` is the only env file. `CITY` picks the City Entry to serve and is required; a database belongs to the first city it was prepared for, so to try another one use [a second stack](#a-second-stack) or start fresh. Every variable is listed, with a comment, in [`.env.example`](../.env.example). `compose.yaml` passes each service only the variables it uses, as Coolify does per app in production. Each process validates its own set at startup (`webEnvSchema` and `workerEnvSchema` in [`packages/core/src/env.ts`](../packages/core/src/env.ts)) and exits listing every missing or malformed variable. After editing `.env`, run the start command again.
 
-Adding a variable means three places: the schema, the service in `compose.yaml`, and `.env.example`. [`compose.test.ts`](../packages/core/src/testing/compose.test.ts) fails when they disagree. Add it to the [secrets table](operations.md#secrets) too.
+Adding a variable means three places: the schema, the service in `compose.yaml`, and `.env.example`. [`compose.test.ts`](../packages/core/src/testing/compose.test.ts) fails when the web app or worker is not passed a variable of its schema. Add it to the [secrets table](operations.md#secrets) too.
 
 Service addresses in `.env` are compose network names (`postgres`, `redis`, `s3`, `web`). The end-to-end tests and `run-sample.ts` run on your machine and translate them to `127.0.0.1` and the `DEV_*_PORT` ports ([`env-file.ts`](../packages/core/src/testing/env-file.ts)).
 
@@ -133,17 +133,22 @@ Sign-in works only from the origin in `SITE_URL` (so not from `127.0.0.1` or a L
 
 ## Checks
 
-Run these on your machine before committing, after `pnpm install`. They are the same commands CI would run.
+Run these on your machine, after `pnpm install`. CI runs no tests; it only builds images.
 
 | Command | What it does | Needs |
 |---|---|---|
 | `pnpm lint` | ESLint in every package | nothing |
 | `pnpm typecheck` | `tsc` in every package (`next typegen` first for web); builds for `athens` unless `CITY` is set | nothing |
 | `pnpm format:check` | Prettier check (`pnpm format` to fix). Markdown, `docs/` and `openspec/` are ignored | nothing |
-| `pnpm test` | Vitest unit tests (`*.test.ts[x]`) | nothing |
+| `pnpm test` | The test budget check, then Vitest unit tests (`*.test.ts[x]`) | nothing |
+| `pnpm test:budget` | Counts the tests of all three groups and fails over a cap | nothing |
 | `pnpm test:integration` | Vitest integration tests (`*.int.test.ts`) against throwaway Postgres, Redis and S3 containers started by Testcontainers | Docker running (not the compose stack) |
 | `pnpm test:all` | Both projects | Docker |
 | `pnpm test:e2e` | `next build`, then Playwright (Pixel 7 profile) against `next start` on port 3400 with the values from `.env.example` | The compose stack running; Playwright's Chromium (`pnpm --filter @city-notes/web exec playwright install chromium`) |
+
+**Test budget.** The suite never exceeds 100 tests: unit 44, integration 44, e2e 12, counting every `it.each` row. A test is added only for data loss, exposed private data or an auth bypass, unbounded paid API calls, or a broken main journey; the full rules are under "Testing" in [`CLAUDE.md`](../CLAUDE.md).
+
+**What to run when.** While working, only the affected files (`pnpm run test <file>`). Before a commit, `pnpm lint`, `pnpm typecheck` and `pnpm run test`, plus the integration or e2e files the change touches. Before `git push origin staging:main`, everything. Use 2 workers at most: `--maxWorkers=2` (Vitest; with `pnpm run test`, not `pnpm test`) and `--workers=2` (Playwright).
 
 The e2e server runs on your machine and uses the stack's Postgres, S3 and Redis. It uses Redis database 1, so the stack's `worker` does not take the jobs the tests drive. The tests write City Notes and Suggestions into the local database, where the worker's sweep may later pick up City Notes they leave unfinished.
 
@@ -203,7 +208,7 @@ To open a SQL shell on the local database: `docker compose exec postgres psql -U
 | City Notes end as `failed` (review reason `retries_exhausted:auth` or similar) | Expected with placeholder model keys. With real keys, the worker log shows the failing stage and error. Retry from the review screen. |
 | Sign-in says "too many attempts" | Five attempts in 15 minutes. Wait, or clear the counters: `docker compose exec postgres psql -U city_notes -d city_notes -c 'delete from rate_limit;'`. |
 | Sign-in says "Sign-in failed" with the right password | The page's origin is not `SITE_URL`. Open the site at that address, or change `SITE_URL` and restart. |
-| One or two e2e tests time out in a full run, and pass when run again | Known flaky under load (seen 2026-12-02 in `outbox`, `capture`, `feedback` and `public` specs). Re-run, or run the spec alone: `pnpm --filter @city-notes/web exec playwright test e2e/outbox.spec.ts`. |
+| One or two e2e tests time out in a full run, and pass when run again | Known flaky under load (seen 2026-12-02 in `outbox`, `capture`, `feedback` and `public` specs, before the suite was cut). Re-run, or run the spec alone: `pnpm --filter @city-notes/web exec playwright test e2e/outbox.spec.ts`. |
 | `pnpm test:integration` hangs at start | Docker is not running, or Testcontainers cannot reach the Docker socket. |
 
 ## Add a city or a language

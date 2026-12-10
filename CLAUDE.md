@@ -49,6 +49,21 @@ Use the `openspec` skill when unsure where a change stands or what comes next. O
 
 A decision that outlives one change also gets an ADR in `docs/adr/` (short, numbered, one paragraph: the decision, the alternatives rejected, the cost). A new domain term goes in `GLOSSARY.md`.
 
+## Testing
+**Never more than 100 tests.** This is a standing limit from the Owner, for every change and every session. A test is one executed case, so each `it.each` row counts. Caps: unit 44, integration 44, e2e 12 (100 together). `scripts/check-test-budget.mjs` runs as part of `pnpm test` and as `pnpm test:budget`; only the Owner may raise a cap or the total.
+
+Writing tests:
+- Write none by default. Verify a change by running a command or observing the app.
+- A test must protect against one of: (1) data loss, corruption or a bad migration; (2) private or unpublished data shown, or an auth bypass; (3) paid API calls repeated or unbounded; (4) a main journey broken (capture, browse wall and details, map, review, feedback, sign-in).
+- Not tested: wording and translations, styling and layout, input validation case by case, behaviour of libraries, dashboard counters, one test per spec scenario.
+- At most 3 new tests per change. When a group is full, a new test replaces one.
+- Never fold cases into one test body to stay under a cap. The exception is a table that states one rule (such as the settle decision, or "every Owner route refuses").
+
+Running tests (2 workers at most, one heavy process at a time):
+- While working: only the affected files.
+- Before a commit: `pnpm lint`, `pnpm typecheck`, `pnpm run test --maxWorkers=2`; the affected integration or e2e files only if the change touches what they cover.
+- Before `staging:main`: everything.
+
 ## Git workflow
 - Commit directly to `staging`, the default branch: OpenSpec planning, implementation and archives alike. Never commit to `main`, and don't open pull requests unless asked. CI builds the images on `staging` (ADR 0022).
 - Promotion to production is `git push origin staging:main`, a fast-forward that CI then deploys. Do it only when the Owner asks.

@@ -29,18 +29,3 @@ test('the Owner signs in and lands on capture', async ({ page, context }) => {
   const cookie = (await context.cookies()).find((c) => c.name === 'cn.session_token');
   expect(cookie?.httpOnly).toBe(true);
 });
-
-test('wrong credentials are reported, then repeated attempts are throttled', async ({ page }) => {
-  await page.goto('/owner/sign-in');
-  // The form has its own alert; Next's route announcer is an empty one.
-  const error = page.locator('#sign-in-error');
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const answered = page.waitForResponse('**/api/auth/sign-in/email');
-    await submit(page, 'not-the-password-at-all');
-    await answered;
-    await expect(error).toHaveText('That email or password is not right.');
-  }
-  await submit(page, OWNER.password);
-  await expect(error).toHaveText(/Too many attempts\. Try again in \d+ min\./);
-  await expect(page).toHaveURL(/\/owner\/sign-in$/);
-});
