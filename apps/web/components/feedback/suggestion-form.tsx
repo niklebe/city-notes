@@ -2,10 +2,12 @@
 // @feature Feedback Board (feedback-board)
 // Suggestion form with a Cloudflare Turnstile widget (explicit rendering). The server verifies the
 // token with siteverify; the widget is reset after each attempt because tokens are single-use.
+import { Label } from 'radix-ui';
 import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BODY_MAX, DISPLAY_NAME_MAX, TITLE_MAX, TITLE_MIN } from '@city-notes/core/feedback';
 import { messages, type Locale } from '@/lib/i18n';
+import ui from '@/components/ui/ui.module.css';
 import print from '@/components/public/print.module.css';
 import s from './feedback.module.css';
 
@@ -95,9 +97,10 @@ export function SuggestionForm({ locale, siteKey }: { locale: Locale; siteKey: s
         onReady={() => setScriptReady(true)}
       />
       <h2 id="suggest-heading">{t.title}</h2>
-      <label className={s.field}>
+      <Label.Root className={s.field}>
         <span>{t.title}</span>
         <input
+          className={ui.field}
           name="title"
           required
           minLength={TITLE_MIN}
@@ -105,24 +108,35 @@ export function SuggestionForm({ locale, siteKey }: { locale: Locale; siteKey: s
           aria-describedby="title-hint"
         />
         <small id="title-hint">{t.titleHint}</small>
-      </label>
-      <label className={s.field}>
+      </Label.Root>
+      <Label.Root className={s.field}>
         <span>{t.body}</span>
-        <textarea name="body" rows={4} maxLength={BODY_MAX} aria-describedby="body-hint" />
+        <textarea
+          className={ui.field}
+          name="body"
+          rows={4}
+          maxLength={BODY_MAX}
+          aria-describedby="body-hint"
+        />
         <small id="body-hint">{t.bodyHint}</small>
-      </label>
-      <label className={s.field}>
+      </Label.Root>
+      <Label.Root className={s.field}>
         <span>{t.displayName}</span>
         <input
+          className={ui.field}
           name="displayName"
           maxLength={DISPLAY_NAME_MAX}
           autoComplete="nickname"
           aria-describedby="name-hint"
         />
         <small id="name-hint">{t.displayNameHint}</small>
-      </label>
+      </Label.Root>
       <div ref={box} className={s.turnstile} />
-      <button type="submit" className={s.submit} disabled={state === 'sending' || !token}>
+      <button
+        type="submit"
+        className={`${ui.primary} ${s.submit}`}
+        disabled={state === 'sending' || !token}
+      >
         {state === 'sending' ? t.sending : t.submit}
       </button>
       <p role="status" className={s.formStatus} data-state={state}>

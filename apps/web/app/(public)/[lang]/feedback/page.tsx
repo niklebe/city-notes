@@ -20,6 +20,7 @@ import { SuggestionCard } from '@/components/feedback/suggestion-card';
 import { SuggestionForm } from '@/components/feedback/suggestion-form';
 import { VoteButton } from '@/components/feedback/vote-button';
 import s from '@/components/feedback/feedback.module.css';
+import ui from '@/components/ui/ui.module.css';
 import print from '@/components/public/print.module.css';
 import { database } from '@/lib/db';
 import { serverEnv } from '@/lib/env';
@@ -71,12 +72,17 @@ async function Board({ params, searchParams }: Props) {
     <section className={s.board} aria-labelledby="board-heading">
       <h2 id="board-heading">{t.board.heading}</h2>
       <nav className={s.filters} aria-label={t.board.status}>
-        <Link href={boardHref(lang, undefined, sort)} aria-current={!status ? 'page' : undefined}>
+        <Link
+          className={ui.button}
+          href={boardHref(lang, undefined, sort)}
+          aria-current={!status ? 'page' : undefined}
+        >
           {t.board.all}
         </Link>
         {ROADMAP_STATUSES.map((st) => (
           <Link
             key={st}
+            className={ui.button}
             href={boardHref(lang, st, sort)}
             aria-current={status === st ? 'page' : undefined}
           >
@@ -88,6 +94,7 @@ async function Board({ params, searchParams }: Props) {
         {BOARD_SORTS.map((so) => (
           <Link
             key={so}
+            className={ui.button}
             href={boardHref(lang, status, so)}
             aria-current={sort === so ? 'page' : undefined}
           >

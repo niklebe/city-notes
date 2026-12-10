@@ -31,23 +31,7 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-s);
-}
-.filters a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  color: var(--color-text);
-  font-size: var(--step-n1);
-  text-decoration: none;
-  text-underline-offset: 0.3em;
-}
-.filters a[aria-current='page'] {
-  color: var(--color-accent);
-  font-weight: 700;
-  text-decoration: underline;
+  gap: var(--space-3xs);
 }
 
 .list {
@@ -126,26 +110,15 @@
 }
 
 .voteButton {
-  display: grid;
-  justify-items: center;
+  flex-direction: column;
+  gap: 0;
   min-width: max(44px, var(--space-xl));
-  min-height: 44px;
-  padding: var(--space-3xs) var(--space-2xs);
-  border: 0;
-  background: none;
-  font-size: var(--step-n1);
-  text-underline-offset: 0.3em;
-  cursor: pointer;
-}
-.voteButton[aria-pressed='true'] {
-  color: var(--color-accent);
-  text-decoration: underline;
 }
 .voteCount {
   font-weight: 700;
 }
 .voteError {
-  max-width: 8rem;
+  max-width: var(--space-3xl);
   color: var(--color-danger);
   font-size: var(--step-n2);
   text-align: center;
@@ -163,15 +136,6 @@
   gap: var(--space-3xs);
   font-size: var(--step-n1);
 }
-.field input,
-.field textarea,
-.field select {
-  padding: var(--space-3xs) 0;
-  border: 0;
-  /* A faint line, so the field can be found. */
-  border-block-end: 1px solid var(--color-border);
-  background: none;
-}
 .field small {
   color: var(--color-muted);
   font-size: var(--step-n2);
@@ -181,17 +145,6 @@
 }
 .submit {
   justify-self: start;
-  min-width: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent);
-  font-weight: 700;
-  cursor: pointer;
-}
-.submit:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 .formStatus {
   font-size: var(--step-n1);
@@ -221,16 +174,4 @@
   flex-wrap: wrap;
   align-items: end;
   gap: var(--space-2xs);
-}
-.modActions button {
-  padding: var(--space-3xs) var(--space-s);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-bg);
-  cursor: pointer;
-}
-.modActions button[data-primary] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
 }

@@ -16,57 +16,41 @@
   gap: var(--space-3xs) var(--space-s);
 }
 
-/* Controls are text and icons on the page: no borders, no fills (ADR 0024). */
+/* Control surfaces come from components/ui; the search box is one around its icon and input. */
 .search {
   display: flex;
-  flex: 1 1 8rem;
+  flex: 1 1 var(--space-3xl);
   align-items: center;
   gap: var(--space-3xs);
+  padding-inline-start: var(--space-2xs);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-s);
+  background: var(--color-control);
   color: var(--color-muted);
+}
+.search:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .search svg {
   flex: none;
   width: var(--step-0);
   height: var(--step-0);
 }
-.search input,
-.sort select,
-.toolButton,
-.toggleItem {
-  border: 0;
-  background: none;
-  font-size: var(--step-n1);
-}
 .search input {
   width: 100%;
-  padding: var(--space-2xs) 0;
+  padding: var(--space-2xs) var(--space-3xs);
+  border: 0;
+  outline: 0;
+  background: none;
   color: var(--color-text);
+  font-size: var(--step-n1);
 }
 .sort {
   flex: 0 1 auto;
   min-width: 0;
 }
-.sort select {
-  max-width: 100%;
-  cursor: pointer;
-}
 
-.toolButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3xs);
-  min-width: 44px;
-  padding: 0;
-  text-underline-offset: 0.3em;
-  cursor: pointer;
-}
-.toolButton[data-active],
-.toggleItem[data-state='on'] {
-  color: var(--color-accent);
-  font-weight: 700;
-  text-decoration: underline;
-}
 .badge {
   color: var(--color-accent);
   font-weight: 700;
@@ -75,12 +59,6 @@
 .viewToggle {
   display: inline-flex;
   gap: var(--space-3xs);
-}
-.toggleItem {
-  min-width: 44px;
-  padding: 0;
-  text-underline-offset: 0.3em;
-  cursor: pointer;
 }
 
 .count {
@@ -179,12 +157,12 @@
   padding: var(--space-s) var(--grid-gutter) max(var(--space-s), env(safe-area-inset-bottom));
   border-radius: var(--radius-m) var(--radius-m) 0 0;
   background: var(--color-bg);
-  box-shadow: 0 -4px 24px rgb(0 0 0 / 0.25);
+  box-shadow: 0 calc(var(--space-3xs) * -1) var(--space-m) rgb(0 0 0 / 0.25);
 }
 @media (min-width: 60rem) {
   .sheet {
     inset: 0 0 0 auto;
-    width: min(32rem, 100vw);
+    width: min(calc(var(--space-3xl) * 4.5), 100vw);
     max-height: none;
     border-radius: 0;
   }
@@ -210,15 +188,6 @@
   padding-block: var(--space-xs);
   background: var(--color-bg);
 }
-.close {
-  min-width: 44px;
-  border: 0;
-  background: none;
-  font-size: var(--step-3);
-  line-height: 1;
-  cursor: pointer;
-}
-
 .group {
   display: grid;
   gap: var(--space-2xs);
@@ -245,75 +214,31 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-s);
-}
-/* A choice as plain text: chosen is accent, weight, underline and a check mark. Also the
-   toolbar's "only this area". */
-.check {
-  position: relative;
-  cursor: pointer;
-}
-.check input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-  cursor: pointer;
-}
-.check span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: var(--space-3xs);
-  min-height: 44px;
-  min-width: 44px;
-  font-size: var(--step-n1);
-  text-underline-offset: 0.3em;
-}
-.check input:checked + span {
-  color: var(--color-accent);
-  font-weight: 700;
-  text-decoration: underline;
-}
-.check input:checked + span::before {
-  content: '✓' / '';
-}
-.check input:focus-visible + span {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
 }
 
-.select {
-  width: 100%;
-  padding: var(--space-3xs) 0;
-  border: 0;
-  background: none;
-  font-size: var(--step-n1);
+.disclosure {
+  justify-self: start;
+}
+.disclosure::after {
+  content: '▾' / '';
+}
+.disclosure[data-state='open']::after {
+  content: '▴' / '';
+}
+.placeList {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.placeList[data-state='closed'] {
+  display: none;
 }
 
 .dates {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-3xl) * 1.4)), 1fr));
 }
 .dates label {
   display: grid;
   gap: var(--space-3xs);
   font-size: var(--step-n1);
-}
-.dates input {
-  padding: var(--space-3xs) 0;
-  border: 0;
-  background: none;
-}
-
-.primary,
-.secondary {
-  min-width: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.primary {
-  color: var(--color-accent);
-  font-weight: 700;
 }

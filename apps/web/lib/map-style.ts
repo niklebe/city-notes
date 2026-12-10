@@ -26,14 +26,14 @@ export const START_VIEW = {
 };
 
 export const ORIGIN_COLORS = {
-  neglect: '#c99449',
-  misuse: '#8b7fc0',
-  'municipal-made': '#c96f80',
-  none: '#8b96a5',
+  neglect: '#bd9452',
+  misuse: '#8e809f',
+  'municipal-made': '#b8725f',
+  none: '#8d978a',
 } as const;
 
 /** Dark, because white fails on the pale Origin colours. */
-export const CLUSTER_TEXT_COLOR = '#1c1b1a';
+export const CLUSTER_TEXT_COLOR = '#1a1612';
 
 export const CLUSTER_RADIUS = 48;
 export const CLUSTER_MAX_ZOOM = 16;

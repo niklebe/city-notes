@@ -4,7 +4,7 @@
 // The filter sheet (Radix Dialog, ADR 0010). It is a plain GET form, so it also works without
 // JavaScript (the URL parser accepts repeated params); with JavaScript the result is pushed as
 // the canonical URL. Filters apply to both the wall and the map.
-import { Dialog } from 'radix-ui';
+import { Dialog, Label } from 'radix-ui';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   activeFilterCount,
@@ -25,6 +25,8 @@ import {
   SEVERITIES,
 } from '@city-notes/core/taxonomy';
 import { messages, type Locale } from '@/lib/i18n';
+import { Checkbox } from '@/components/ui/checkbox';
+import ui from '@/components/ui/ui.module.css';
 import { noteIdIn } from './detail-context';
 import { PlaceFilter } from './place-filter';
 import s from './browse.module.css';
@@ -48,10 +50,9 @@ function Check({
   label: string;
 }) {
   return (
-    <label className={s.check}>
-      <input type="checkbox" name={name} value={value} defaultChecked={checked} />
-      <span>{label}</span>
-    </label>
+    <Checkbox name={name} value={value} defaultChecked={checked}>
+      {label}
+    </Checkbox>
   );
 }
 
@@ -67,7 +68,7 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
 
   return (
     <Dialog.Root>
-      <Dialog.Trigger className={s.toolButton} data-active={count > 0 || undefined}>
+      <Dialog.Trigger className={ui.button} data-active={count > 0 || undefined}>
         {t.filters.open}
         {count > 0 && <span className={s.badge}>{count}</span>}
       </Dialog.Trigger>
@@ -91,7 +92,7 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
           >
             <div className={s.sheetHead}>
               <Dialog.Title>{t.filters.title}</Dialog.Title>
-              <Dialog.Close className={s.close} aria-label={t.filters.close} data-close>
+              <Dialog.Close className={ui.button} aria-label={t.filters.close} data-close>
                 ×
               </Dialog.Close>
             </div>
@@ -190,20 +191,20 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
             <PlaceFilter locale={locale} filters={filters} places={places} />
 
             <fieldset className={`${s.group} ${s.dates}`}>
-              <label>
+              <Label.Root>
                 <span>{t.filters.dateFrom}</span>
-                <input type="date" name="from" defaultValue={filters.from} />
-              </label>
-              <label>
+                <input type="date" name="from" className={ui.field} defaultValue={filters.from} />
+              </Label.Root>
+              <Label.Root>
                 <span>{t.filters.dateTo}</span>
-                <input type="date" name="to" defaultValue={filters.to} />
-              </label>
+                <input type="date" name="to" className={ui.field} defaultValue={filters.to} />
+              </Label.Root>
             </fieldset>
 
             <div className={s.sheetFoot}>
               <button
                 type="button"
-                className={s.secondary}
+                className={ui.button}
                 onClick={(e) => {
                   show(`${action}${toQueryString({ ...parseFilters({}), q: filters.q }, order)}`);
                   e.currentTarget.form?.querySelector<HTMLButtonElement>('[data-close]')?.click();
@@ -211,7 +212,7 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
               >
                 {t.filters.clear}
               </button>
-              <button type="submit" className={s.primary}>
+              <button type="submit" className={ui.primary}>
                 {t.filters.apply}
               </button>
             </div>

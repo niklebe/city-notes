@@ -9,6 +9,8 @@
   --color-text: var(--color-ink);
   --color-muted: var(--color-ink-muted);
   --color-border: var(--color-paper-border);
+  --color-control: var(--color-paper-shade);
+  --color-control-border: var(--color-paper-control-border);
   --color-accent: var(--color-ink-accent);
   --color-accent-contrast: var(--color-paper);
   --color-danger: var(--color-ink-danger);

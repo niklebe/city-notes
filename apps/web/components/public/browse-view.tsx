@@ -7,7 +7,7 @@
 // filter, so the view can be shared; the map reports its area when "only this area" is on.
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
-import { ToggleGroup } from 'radix-ui';
+import { Label, ToggleGroup } from 'radix-ui';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import {
   serializeFilters,
@@ -20,6 +20,9 @@ import {
 } from '@city-notes/core/browse/filters';
 import type { PlaceOptions, WallPage } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select } from '@/components/ui/select';
+import ui from '@/components/ui/ui.module.css';
 import { noteIdIn, usePanelTarget, WIDE } from './detail-context';
 import { FilterDialog } from './filter-dialog';
 import { useMediaQuery } from './use-prefers-dark';
@@ -134,9 +137,9 @@ export function BrowseView(props: BrowseViewProps) {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-4-4" strokeLinecap="round" />
           </svg>
-          <label className="visually-hidden" htmlFor="wall-search">
+          <Label.Root className="visually-hidden" htmlFor="wall-search">
             {t.filters.search}
-          </label>
+          </Label.Root>
           <input
             id="wall-search"
             name="q"
@@ -149,20 +152,13 @@ export function BrowseView(props: BrowseViewProps) {
           />
         </form>
         <FilterDialog locale={locale} filters={filters} order={order} places={places} />
-        <label className={s.sort}>
-          <span className="visually-hidden">{t.wall.sort.label}</span>
-          <select
-            value={order}
-            onChange={(e) => go(filters, e.target.value as WallOrder)}
-            aria-label={t.wall.sort.label}
-          >
-            {orders.map((o) => (
-              <option key={o} value={o}>
-                {t.wall.sort[o]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          className={s.sort}
+          aria-label={t.wall.sort.label}
+          value={order}
+          onValueChange={(v) => go(filters, v as WallOrder)}
+          options={orders.map((o) => ({ value: o, label: t.wall.sort[o] }))}
+        />
         <ToggleGroup.Root
           type="single"
           className={s.viewToggle}
@@ -174,29 +170,29 @@ export function BrowseView(props: BrowseViewProps) {
             if (v === 'map') setMapWanted(true);
           }}
         >
-          <ToggleGroup.Item value="wall" className={s.toggleItem}>
+          <ToggleGroup.Item value="wall" className={ui.button}>
             {t.wall.view.wall}
           </ToggleGroup.Item>
-          <ToggleGroup.Item value="map" className={s.toggleItem}>
+          <ToggleGroup.Item value="map" className={ui.button}>
             {t.wall.view.map}
           </ToggleGroup.Item>
         </ToggleGroup.Root>
         {showMap && (
-          <label className={`${s.check} ${s.areaToggle}`}>
-            <input
-              type="checkbox"
+          <div className={s.areaToggle}>
+            <Checkbox
               checked={area}
-              onChange={(e) => {
-                setArea(e.target.checked);
-                if (!e.target.checked) {
+              onCheckedChange={(checked) => {
+                setArea(checked === true);
+                if (checked !== true) {
                   // A filter change like any other: it closes open details.
                   heldArea.current = undefined;
                   go(withoutBBox(filters), order, true);
                 }
               }}
-            />
-            <span>{t.filters.onlyThisArea}</span>
-          </label>
+            >
+              {t.filters.onlyThisArea}
+            </Checkbox>
+          </div>
         )}
         <p className={s.count} aria-live="polite">
           {t.wall.resultCount(count)}

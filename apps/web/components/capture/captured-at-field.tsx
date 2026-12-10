@@ -4,9 +4,11 @@
 // @feature City Configuration (city-configuration)
 // Editable Captured at (in the city's time zone) for a photo chosen from the gallery or files, saying where the
 // prefilled value came from.
+import { Label } from 'radix-ui';
 import type { CapturedAtCheck, CapturedAtPrefill } from '@/lib/capture/captured-at';
 import type { Locale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
+import ui from '@/components/ui/ui.module.css';
 import styles from './capture.module.css';
 
 export type CapturedAtDraft = { local: string; source: CapturedAtPrefill['source'] | 'owner' };
@@ -27,14 +29,14 @@ export function CapturedAtField({
   const problem = draft && check && 'problem' in check ? check.problem : null;
   return (
     <section className={`${styles.location} flow`} aria-label={t.label}>
-      <label htmlFor="captured-at" className={styles.sectionTitle}>
+      <Label.Root htmlFor="captured-at" className={styles.sectionTitle}>
         {t.label} <span className={styles.muted}>{t.zone}</span>
-      </label>
+      </Label.Root>
       <input
         id="captured-at"
         type="datetime-local"
         step={1}
-        className={styles.input}
+        className={ui.field}
         value={draft?.local ?? ''}
         aria-invalid={!!problem}
         aria-describedby="captured-at-hint"

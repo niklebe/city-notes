@@ -3,8 +3,12 @@
 // Owner moderation (phone-first): pending Suggestions first (approve, reject, merge into another),
 // then approved ones (roadmap status, public response, merge). Plain-text rendering throughout.
 import type { Metadata } from 'next';
+import { Label } from 'radix-ui';
 import { Suspense } from 'react';
 import { listModeration, RESPONSE_MAX, ROADMAP_STATUSES } from '@city-notes/core/feedback';
+import { Select } from '@/components/ui/select';
+import { SubmitButton } from '@/components/ui/submit-button';
+import ui from '@/components/ui/ui.module.css';
 import s from '@/components/feedback/feedback.module.css';
 import { database } from '@/lib/db';
 import { messages } from '@/lib/i18n';
@@ -35,20 +39,16 @@ async function Moderation({ params, searchParams }: Props) {
     if (!targets.length) return null;
     return (
       <form action={merge.bind(null, locale, id)} className={s.modActions}>
-        <label className={s.field}>
+        <Label.Root className={s.field}>
           <span>{t.mergeInto}</span>
-          <select name="into" required defaultValue="">
-            <option value="" disabled>
-              {t.choose}
-            </option>
-            {targets.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.title} ({o.votes})
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit">{t.merge}</button>
+          <Select
+            name="into"
+            required
+            placeholder={t.choose}
+            options={targets.map((o) => ({ value: o.id, label: `${o.title} (${o.votes})` }))}
+          />
+        </Label.Root>
+        <SubmitButton>{t.merge}</SubmitButton>
       </form>
     );
   };
@@ -68,12 +68,14 @@ async function Moderation({ params, searchParams }: Props) {
             {i.displayName && <p className={s.byline}>{board.by(i.displayName)}</p>}
             <div className={s.modActions}>
               <form action={approve.bind(null, locale, i.id)}>
-                <button type="submit" data-primary>
+                <button type="submit" className={ui.primary}>
                   {t.approve}
                 </button>
               </form>
               <form action={reject.bind(null, locale, i.id)}>
-                <button type="submit">{t.reject}</button>
+                <button type="submit" className={ui.button}>
+                  {t.reject}
+                </button>
               </form>
             </div>
             {mergeForm(i.id)}
@@ -89,30 +91,32 @@ async function Moderation({ params, searchParams }: Props) {
               {i.title} · {board.votes_n(i.votes)}
             </strong>
             {i.body && <p className={s.text}>{i.body}</p>}
-            <form action={saveRoadmap.bind(null, locale, i.id)} className="flow">
-              <label className={s.field}>
+            {/* Keyed by what is saved: Radix fields would keep a form reset's old values. */}
+            <form
+              key={`${i.roadmapStatus} ${i.ownerResponse}`}
+              action={saveRoadmap.bind(null, locale, i.id)}
+              className="flow"
+            >
+              <Label.Root className={s.field}>
                 <span>{board.status}</span>
-                <select name="roadmapStatus" defaultValue={i.roadmapStatus}>
-                  {ROADMAP_STATUSES.map((st) => (
-                    <option key={st} value={st}>
-                      {roadmap[st]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={s.field}>
+                <Select
+                  name="roadmapStatus"
+                  defaultValue={i.roadmapStatus}
+                  options={ROADMAP_STATUSES.map((st) => ({ value: st, label: roadmap[st] }))}
+                />
+              </Label.Root>
+              <Label.Root className={s.field}>
                 <span>{t.response}</span>
                 <textarea
+                  className={ui.field}
                   name="ownerResponse"
                   rows={2}
                   maxLength={RESPONSE_MAX}
                   defaultValue={i.ownerResponse ?? ''}
                 />
-              </label>
+              </Label.Root>
               <div className={s.modActions}>
-                <button type="submit" data-primary>
-                  {t.save}
-                </button>
+                <SubmitButton primary>{t.save}</SubmitButton>
               </div>
             </form>
             {mergeForm(i.id)}

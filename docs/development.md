@@ -203,6 +203,7 @@ To open a SQL shell on the local database: `docker compose exec postgres psql -U
 | `relation "city_note" does not exist` (or any missing table or column) | A migration is not applied yet: `docker compose up migrate`. |
 | `port is already allocated` | Something else uses the port (another Postgres, or a second stack). Change the `DEV_*_PORT` in `.env`; with `DEV_WEB_PORT`, change `SITE_URL` too. |
 | Postgres rejects the password after changing `POSTGRES_*` | Postgres applies them only to an empty volume: `docker compose down -v` (wipes local data). |
+| A page keeps reloading in `next dev` (`HMR hash mismatch`) | A restored Turbopack dev cache, a Next 16.4 bug. The cache is off in [`next.config.ts`](../apps/web/next.config.ts), so the first page after a restart compiles from scratch. With a checkout that still has it on, delete `apps/web/.next`. |
 | The map is grey | The basemap style URL is unreachable (offline, or blocked). The City Note layers still draw. |
 | Uploads stay in `uploaded` and never reach `analysing` | The worker is not running: `docker compose logs worker`. The sweep requeues stuck City Notes every 5 minutes once it runs. |
 | City Notes end as `failed` (review reason `retries_exhausted:auth` or similar) | Expected with placeholder model keys. With real keys, the worker log shows the failing stage and error. Retry from the review screen. |

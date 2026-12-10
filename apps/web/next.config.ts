@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@city-notes/core'],
   cacheComponents: true,
   partialPrefetching: true,
+  // Only `next dev`. A restored Turbopack dev cache can make pages reload without
+  // end in Next 16.4 (vercel/next.js#100251, #100267, #100735). Remove once a
+  // release carries the fix (#100291).
+  experimental: { turbopackFileSystemCacheForDev: false },
   async headers() {
     return nextHeaders(city.languages);
   },
