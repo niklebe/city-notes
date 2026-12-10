@@ -1,4 +1,5 @@
 // @feature City Note Capture (city-note-capture)
+// @feature Design Review (public-visual-design)
 import { readFileSync } from 'node:fs';
 import type { BrowserContext } from '@playwright/test';
 import { OWNER_STATE } from './owner-session';

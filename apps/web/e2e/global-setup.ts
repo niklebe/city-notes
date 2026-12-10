@@ -1,5 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Configuration (city-configuration)
+// @feature Design Review (public-visual-design)
 // Before the e2e run: bring the compose stack's database up to the current schema, make the
 // example file's Owner the account, forget earlier sign-in attempts, and sign in once.
 import path from 'node:path';

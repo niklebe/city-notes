@@ -152,6 +152,28 @@ Run these on your machine, after `pnpm install`. CI runs no tests; it only build
 
 The e2e server runs on your machine and uses the stack's Postgres, S3 and Redis. It uses Redis database 1, so the stack's `worker` does not take the jobs the tests drive. The tests write City Notes and Suggestions into the local database, where the worker's sweep may later pick up City Notes they leave unfinished.
 
+## Design review capture
+
+The `/design-review` skill (`.claude/skills/design-review/`) runs this for you; run it by hand to get the evidence without a review. It renders every public and Owner screen at 320, 390, 768 and 1440 px, light and dark, in each Site Language, over seeded content, and writes to `design-review/<date>/` (git-ignored): one screenshot and one measurement file per shot, and `measurements.json` with a summary (sideways scrolling, tap targets under 24 px, axe-core violations, console errors and failed requests, repeated page loads). It asserts nothing and is not part of the test budget.
+
+It needs a stack of its own, services only: the web server runs on your machine as in e2e (port 3400), so no worker runs and nothing calls a model or the address lookup. No `.env` is needed.
+
+```sh
+export DEV_POSTGRES_PORT=5632 DEV_REDIS_PORT=6579 DEV_S3_PORT=9200 \
+  DEV_WEB_PORT=3410 DEV_WORKER_PORT=8281 DEV_QUEUES_PORT=3210
+docker compose --env-file .env.example -p city-notes-review up -d --wait postgres redis s3 s3-buckets
+pnpm review:capture                       # next build, then every screen (about 15 to 20 minutes)
+REVIEW_SCREENS=wall,details pnpm review:capture   # only those screens
+docker compose -p city-notes-review down -v       # removes its containers, network and volumes
+```
+
+- The capture refuses to start without the `DEV_*_PORT` exports, so it never seeds or reads the dev database.
+- To skip the build when only the capture changed: `pnpm --filter @city-notes/web exec playwright test -c playwright.review.config.ts` (with `CITY=athens` and the exports).
+- `REVIEW_SCREENS` takes the screen ids in [`apps/web/review/b-screens.capture.ts`](../apps/web/review/b-screens.capture.ts) and [`a-empty.capture.ts`](../apps/web/review/a-empty.capture.ts). `REVIEW_OUT=<dir>` writes somewhere else.
+- **`REVIEW_PHOTOS=<dir>`** uses your own JPEG, PNG or WebP photos instead of synthetic ones, so the wall can be judged as a photo wall. They are re-encoded without EXIF (no GPS, no camera data) into the review stack's bucket only, and are gone after `down -v`. The screenshots in `design-review/` show them, and a review run by Claude sends those screenshots to the model.
+- The map is drawn with the real maptoolkit.org basemap, so the capture needs the network.
+- Nothing is cleaned up on the host except the seeded rows; delete old `design-review/<date>/` folders yourself.
+
 ## Generated files
 
 Committed files produced by a script. Change the input, then regenerate; don't edit the output by hand. After `gen:tokens`, run `pnpm format`: the generator does not write Prettier's style (it prints `77.50rem`, Prettier writes `77.5rem`), so `pnpm format:check` fails until you do.

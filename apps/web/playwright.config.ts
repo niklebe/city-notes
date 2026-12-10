@@ -2,6 +2,7 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature Design Review (public-visual-design)
 import path from 'node:path';
 import { readHostEnv } from '@city-notes/core/testing/env-file';
 import { defineConfig, devices } from '@playwright/test';
