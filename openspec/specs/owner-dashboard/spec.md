@@ -52,7 +52,7 @@ The dashboard SHALL link to New City Note (capture), the review queue, feedback 
 
 #### Scenario: Capture is prominent
 - **WHEN** the signed-in Owner sees the dashboard on a phone
-- **THEN** a large New City Note button is its first control
+- **THEN** a large New City Note button is the first control below the header and Owner row
 
 #### Scenario: Open the capture screen
 - **WHEN** the Owner taps New City Note on the dashboard
