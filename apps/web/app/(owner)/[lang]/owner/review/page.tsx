@@ -39,12 +39,7 @@ async function Queue({ params, searchParams }: Props) {
 
   return (
     <div className="flow">
-      <div className={s.header}>
-        <h1>{t.heading}</h1>
-        <Link className={s.back} href={`${base}/capture`}>
-          {t.toCapture}
-        </Link>
-      </div>
+      <h1>{t.heading}</h1>
       <nav className={s.tabs} aria-label={t.filtersLabel}>
         {REVIEW_FILTERS.map((f) => (
           <Link

@@ -2,18 +2,19 @@
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature Site Navigation (site-navigation)
 // The Owner's capture screen (installed PWA start URL): photo, Location, optional Remark, then
 // straight into the on-device outbox. A camera photo gets the device Location; a photo chosen from
 // the gallery or files gets typed or pinned coordinates and an editable Captured at.
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LocaleSwitch } from '@/components/public/locale-switch';
+import { useHoldUnsavedCapture } from '@/components/nav/unsaved-capture';
 import { checkCapturedAt, readCapturedAt } from '@/lib/capture/captured-at';
 import { PIN_START } from '@/lib/capture/coordinates';
 import { downscaleImage, isAcceptedImage } from '@/lib/capture/downscale';
 import { requestDeviceFix, type LocationOutcome } from '@/lib/capture/location';
 import { formatTime } from '@/lib/i18n';
-import { LOCALES, type Locale } from '@/lib/i18n/locales';
+import type { Locale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 import { CapturedAtField, type CapturedAtDraft } from './captured-at-field';
 import { ManualLocation, readPoint, type CoordinateText } from './manual-location';
@@ -45,7 +46,6 @@ const NO_COORDINATES: CoordinateText = { lat: '', lon: '' };
 
 export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyleUrl: string }) {
   const t = ownerMessages(locale).capture;
-  const language = ownerMessages(locale).language;
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
@@ -60,6 +60,9 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
   const [entries, setEntries] = useState<OutboxEntry[]>([]);
   const locRequest = useRef<symbol | null>(null);
   const currentFile = useRef<File | null>(null);
+
+  // Leaving the screen would lose the photo.
+  useHoldUnsavedCapture(photo !== null);
 
   const refresh = useCallback(() => void listOutbox().then(setEntries), []);
 
@@ -191,12 +194,6 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
             {t.waiting(pending)}
             {failed.length ? ` · ${t.failedCount(failed.length)}` : ''}
           </p>
-        )}
-        {/* Switching language remounts the screen, which would lose an unsaved photo. */}
-        {photo && LOCALES.length > 1 ? (
-          <p className={styles.languageHint}>{language.unavailable}</p>
-        ) : (
-          <LocaleSwitch locale={locale} />
         )}
       </header>
 

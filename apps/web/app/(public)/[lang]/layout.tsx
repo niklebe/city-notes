@@ -3,12 +3,13 @@
 // @feature Feedback Board (feedback-board)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature Site Navigation (site-navigation)
 // Root layout for the public, localized site (/{code} per Site Language). The Owner's pages have their own root
 // layout in app/(owner), so they keep their own chrome.
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { LocaleSwitch } from '@/components/public/locale-switch';
+import { SiteHeader } from '@/components/nav/site-header';
 import { isLocale, LOCALES, messages } from '@/lib/i18n';
 import '../../globals.css';
 import s from './layout.module.css';
@@ -43,18 +44,7 @@ export default async function PublicLayout({ children, params }: LayoutProps<'/[
   return (
     <html lang={lang}>
       <body className={s.body}>
-        <header className={s.header}>
-          <Link className={s.brand} href={`/${lang}`}>
-            <span className={s.brandName}>{t.site.name}</span>
-          </Link>
-          <nav className={s.nav} aria-label={t.site.name}>
-            <Link className={s.wallLink} href={`/${lang}`}>
-              {t.site.nav.wall}
-            </Link>
-            <Link href={`/${lang}/feedback`}>{t.site.nav.feedback}</Link>
-            <LocaleSwitch locale={lang} />
-          </nav>
-        </header>
+        <SiteHeader locale={lang} />
         {children}
         <footer className={s.footer}>
           <p>{t.footer.mapData}</p>

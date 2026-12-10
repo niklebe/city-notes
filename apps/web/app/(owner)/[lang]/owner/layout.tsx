@@ -3,11 +3,14 @@
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature Site Navigation (site-navigation)
 // Root layout of the Owner's pages, under /{code}/owner for each Site Language (ADR 0017). Separate from the
-// public layout, so the Owner screens keep their own chrome.
+// public layout for the PWA metadata and `noindex`; the header is the same one.
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { LanguageBar } from '@/components/owner/language-bar';
+import { OwnerRow } from '@/components/nav/owner-row';
+import { SiteHeader } from '@/components/nav/site-header';
+import { UnsavedCaptureProvider } from '@/components/nav/unsaved-capture';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { isLocale, LOCALES, messages } from '@/lib/i18n';
 import '../../../globals.css';
@@ -45,8 +48,11 @@ export default async function OwnerLayout({ children, params }: LayoutProps<'/[l
     <html lang={lang}>
       <body>
         <PwaProvider>
-          <LanguageBar locale={lang} />
-          {children}
+          <UnsavedCaptureProvider>
+            <SiteHeader locale={lang} />
+            <OwnerRow locale={lang} />
+            {children}
+          </UnsavedCaptureProvider>
         </PwaProvider>
       </body>
     </html>

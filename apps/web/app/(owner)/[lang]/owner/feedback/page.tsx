@@ -3,7 +3,6 @@
 // Owner moderation (phone-first): pending Suggestions first (approve, reject, merge into another),
 // then approved ones (roadmap status, public response, merge). Plain-text rendering throughout.
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { listModeration, RESPONSE_MAX, ROADMAP_STATUSES } from '@city-notes/core/feedback';
 import s from '@/components/feedback/feedback.module.css';
@@ -56,10 +55,7 @@ async function Moderation({ params, searchParams }: Props) {
 
   return (
     <div className="flow">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <h1>{t.heading}</h1>
-        <Link href={`/${locale}/owner`}>{t.home}</Link>
-      </div>
+      <h1>{t.heading}</h1>
       <p role="status">{notice ?? (error ? t.couldNot(error) : '')}</p>
 
       <h2>{t.pending(pending.length)}</h2>

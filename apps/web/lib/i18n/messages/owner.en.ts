@@ -6,6 +6,7 @@
 // @feature City Note Places (city-note-places)
 // @feature Feedback Board (feedback-board)
 // @feature City Configuration (city-configuration)
+// @feature Site Navigation (site-navigation)
 // English catalogue of the Owner screens and the offline page. The other catalogues (owner.<code>.ts) must
 // have exactly the same shape. Kept apart from en.ts so public bundles do not carry it. Names the
 // Taxonomy or the public catalogue already has in both languages are not repeated here.
@@ -21,8 +22,15 @@ export const ownerEn = (copy: SiteCopy) => ({
     feedback: 'Feedback',
     offline: 'Offline',
   },
-  language: {
-    unavailable: 'Save or discard the photo to change the language.',
+  nav: {
+    label: 'Owner screens',
+    dashboard: 'Dashboard',
+    capture: 'New City Note',
+    review: 'Review',
+    moderation: 'Moderation',
+    signOut: 'Sign out',
+    signOutFailed: 'Sign-out failed. Please try again.',
+    unavailable: 'Save or discard the photo first.',
   },
   signIn: {
     email: 'Email',
@@ -127,7 +135,6 @@ export const ownerEn = (copy: SiteCopy) => ({
   },
   review: {
     heading: 'Review',
-    toCapture: 'Capture',
     filtersLabel: 'Review filters',
     filters: {
       'needs-review': 'Needs review',
@@ -229,7 +236,6 @@ export const ownerEn = (copy: SiteCopy) => ({
   },
   moderation: {
     heading: 'Feedback',
-    home: 'Owner',
     done: {
       approved: 'Approved.',
       rejected: 'Rejected.',

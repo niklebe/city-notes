@@ -1,5 +1,6 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature Site Navigation (site-navigation)
 // The Owner's addresses and language against the dev stack: the redirect, sign-in, caching, the
 // installed app's start URL, the language switch and the offline page.
 import { createDb } from '@city-notes/core/db';
@@ -78,7 +79,7 @@ test('the installed app opens the dashboard in the remembered language', async (
   await page.goto(start_url);
   await expect(page).toHaveURL(/\/el\/owner$/);
   await expect(page.getByRole('heading', { name: 'Διαχείριση' })).toBeVisible();
-  await page.getByRole('link', { name: 'Νέα καταγραφή' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Νέα καταγραφή' }).click();
   await expect(page).toHaveURL(/\/el\/owner\/capture$/);
 });
 
@@ -122,7 +123,7 @@ test('the language cannot be switched while a chosen photo is unsaved', async ({
   await page
     .getByTestId('library-input')
     .setInputFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: TINY_JPEG });
-  await expect(page.getByText('Save or discard the photo to change the language.')).toBeVisible();
+  await expect(page.getByText('Save or discard the photo first.')).toBeVisible();
   await expect(other).toHaveCount(0);
   await page.getByRole('button', { name: 'Discard photo' }).click();
   await other.click();
@@ -147,6 +148,9 @@ test('offline, the offline page follows the address, else the remembered choice'
   await expect(page.getByRole('heading', { name: 'You are offline' })).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('lang', 'el');
   await expect(page).toHaveTitle('Εκτός σύνδεσης · Ridiculous Athens');
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('link', { name: 'Τοίχος' })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'English' })).toHaveCount(0);
 
   await page.goto('/en/owner/capture');
   await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
