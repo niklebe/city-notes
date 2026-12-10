@@ -38,7 +38,7 @@ Public and Owner pages SHALL present the same kind of control with the same look
 - **THEN** the wall is reordered and focus returns to the control
 
 #### Scenario: Owner form
-- **WHEN** the Owner changes a select and a checkbox while reviewing and saves
+- **WHEN** the Owner changes a select and a radio choice while reviewing and saves
 - **THEN** the chosen values are saved
 
 ## MODIFIED Requirements

@@ -227,6 +227,13 @@ While the stack runs in watch mode, changes to application source SHALL take eff
 - **WHEN** source changed while the stack was down and the developer starts it
 - **THEN** the services run the current code
 
+### Requirement: Local pages load once
+In the local stack, opening a page SHALL load it once. It SHALL NOT keep reloading itself, whatever state an earlier run of the stack left behind.
+
+#### Scenario: After a restart
+- **WHEN** the web service is restarted after pages were visited, and a Viewer then opens a page not visited before
+- **THEN** the page loads once and stays
+
 ### Requirement: Single local environment file
 All configuration of the local stack SHALL come from one environment file at the repository root, and an example of it SHALL document every variable with a comment. No service SHALL need a second env file or variables exported into a shell.
 
