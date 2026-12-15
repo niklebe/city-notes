@@ -39,8 +39,12 @@ if (!page) {
   process.exit(1);
 }
 const frames = (page.children ?? []).map((id) => nodes[id]);
-const baseline = frames.find((f) => f.name.startsWith('baseline'));
 const proposal = frames.find((f) => f.name.startsWith(proposalPrefix));
+// The baseline of the same shot (width, theme, language) when the page has several.
+const shot = proposal?.name.split(' · ').slice(-3).join(' · ');
+const baseline =
+  frames.find((f) => f.name.startsWith('baseline') && f.name.endsWith(shot)) ??
+  frames.find((f) => f.name.startsWith('baseline'));
 if (!baseline || !proposal) {
   console.error(
     `page needs a "baseline …" and a "${proposalPrefix} …" frame; found: ${frames.map((f) => f.name).join(', ')}`,
@@ -51,14 +55,14 @@ if (!baseline || !proposal) {
 /** path key -> node, for one frame's tree. */
 function index(root) {
   const out = new Map();
-  const walk = (n, key, trail) => {
-    out.set(key, { n, trail });
+  const walk = (n, key, trail, parentKey = null) => {
+    out.set(key, { n, trail, parentKey });
     const seen = new Map();
     for (const id of n.children ?? []) {
       const c = nodes[id];
       const k = seen.get(c.name) ?? 0;
       seen.set(c.name, k + 1);
-      walk(c, `${key}/${c.name}#${k}`, [...trail, c.name]);
+      walk(c, `${key}/${c.name}#${k}`, [...trail, c.name], key);
     }
   };
   walk(root, '', []);
@@ -173,6 +177,13 @@ function compare(a, b) {
 
 /** One line on what a layer is, for added layers. */
 function describe(n) {
+  // An instance holds only its overrides: name its main component and its rotation instead.
+  if (n.kind?.type === 'instance') {
+    const main = nodes[n.kind.component];
+    const [a = 1, b = 0] = n.transform ?? [];
+    const deg = Math.round((Math.atan2(b, a) * 180) / Math.PI);
+    return `instance of "${main?.name ?? n.kind.component}"${deg ? `, rotated ${-deg}°` : ''}${main ? `, ${r2(main.width)}×${r2(main.height)}` : ''}`;
+  }
   const bits = [n.type];
   if (n.characters) bits.push(JSON.stringify(n.characters.slice(0, 80)));
   if (n.fills?.length) bits.push(`fill ${withToken(paints(n.fills), n.bound?.fill)}`);
@@ -196,13 +207,13 @@ out.push(
 );
 let count = 0;
 const changed = [];
-for (const [key, { n: b, trail }] of after) {
+for (const [key, { n: b, trail, parentKey }] of after) {
   const a = before.get(key)?.n;
   if (!key) continue;
   const where = trail.join(' › ');
   if (!a) {
-    // Only the top of an added subtree.
-    const parentKey = key.slice(0, key.lastIndexOf('/'));
+    // Only the top of an added subtree. (Layer names hold slashes, so the parent's key is kept
+    // rather than cut from the path.)
     if (!before.has(parentKey)) continue;
     out.push(`## Added: ${where}`, `- ${describe(b)}`);
     const kids = [...after.keys()].filter((k) => k.startsWith(key + '/')).length;
@@ -232,9 +243,8 @@ for (const c of changed) {
   out.push(`## Changed: ${c.where}${c.times > 1 ? ` (×${c.times})` : ''}`, c.text, '');
   count++;
 }
-for (const [key, { trail }] of before) {
+for (const [key, { trail, parentKey }] of before) {
   if (!key || after.has(key)) continue;
-  const parentKey = key.slice(0, key.lastIndexOf('/'));
   if (!after.has(parentKey)) continue;
   out.push(`## Removed: ${trail.join(' › ')}`, '');
   count++;
