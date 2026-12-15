@@ -6,7 +6,7 @@ On a tablet or a desktop the wall shows three very large prints across: the mini
 
 ## What Changes
 
-- An ordinary wall print is never wider than 220 CSS pixels; a wider wall gets more columns instead of bigger prints.
+- An ordinary wall print is about the size of a Pinned Photo on the map and never wider than 170 CSS pixels; a wider wall gets more columns instead of bigger prints.
 - The column minimum becomes fluid with CSS `clamp()`, following the wall's own width, so prints still stretch to fill the row.
 - Phones keep three prints across; legendary City Notes still span two columns on wide walls.
 - The image `sizes` hint follows the new print size, so browsers do not download larger variants than they show.
@@ -27,5 +27,5 @@ None.
 
 ## Open questions
 
-- Settled here: the "special CSS property" of the todo item is read as `clamp()` (inside `minmax()`); 220 px is chosen as the largest ordinary print.
+- Settled here: the "special CSS property" of the todo item is read as `clamp()` (inside `minmax()`); the Owner asked for prints about the size of the map's Pinned Photos (108 to 120 px on a desktop). Phones keep three across instead of following the Pinned Photos down to 72 px.
 - Left open: none.

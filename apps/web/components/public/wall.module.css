@@ -13,11 +13,18 @@
   display: grid;
   --gap: var(--space-xs);
   gap: var(--space-s) var(--gap);
-  /* At least three across at any width: a column is a third of the row until that third passes
-     the width a print needs, from where there are more. */
+  /* Prints about the size of the map's Pinned Photos (spec public-visual-design): a column is at
+     least --space-3xl, their largest width, and stretches to fill the row. A narrow wall eases the
+     minimum, and a third of the row caps it, so at least three stay across. */
   grid-template-columns: repeat(
     auto-fill,
-    minmax(min(calc((100% - var(--gap) * 2) / 3), calc(var(--space-3xl) * 2.5)), 1fr)
+    minmax(
+      min(
+        calc((100% - var(--gap) * 2) / 3),
+        clamp(var(--space-3xl) * 0.85, 18cqi, var(--space-3xl))
+      ),
+      1fr
+    )
   );
   grid-auto-flow: dense;
   align-items: start;
