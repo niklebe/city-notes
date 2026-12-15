@@ -43,11 +43,14 @@
   background: var(--color-bg);
 }
 
-/* The whole width, with no frame or bars: taller than 4:5 is cropped around its centre. */
+/* The whole width, with no frame or bars: taller than 4:5 is cropped around its centre. It never
+   runs past the bottom of the screen either: at most the viewport below the site header and the
+   note's header line (about --space-3xl tall), so a wide panel cannot make it taller than the page. */
 .photo {
   width: 100%;
   height: auto;
-  max-height: 125cqi;
+  max-height: min(125cqi, 100dvh - var(--header-height) - var(--space-3xl));
+  min-height: 12rem;
   object-fit: cover;
 }
 
