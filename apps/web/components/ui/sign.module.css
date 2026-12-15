@@ -2,7 +2,7 @@
 /* @feature Site Navigation (site-navigation) */
 /* @feature City Configuration (city-configuration) */
 /* The name plate (ADR 0029), the only sign left: a deep blue Greek street name plate, 13:7, tilted
-   3°, with a white inset line whose corners curve inwards, drawn as one SVG path (ADR 0030). The
+   3°, with a white inset line whose corners curve inwards (ADR 0030). The
    same in both themes and for every city. Lettering is 7.6:1 on the blue; the red letter is decoration (aria-hidden). Sizes from the
    Utopia scales and the plate height token. */
 .plate {
@@ -29,38 +29,11 @@ a.plate:hover {
 .plate[data-held] {
   opacity: 0.5;
 }
-/* The blue and the inset line are one SVG (PlateGround in site-header.tsx): a single path has no
-   seams between separately anti-aliased layers, and the blue painted in the same vector leaves no
-   light fringe along the rotated edge (ADR 0030). */
-.ground {
-  position: absolute;
-  inset: 0;
+/* The plate is an image exported from VectorCraft (PlateImage in site-header.tsx): ground, inset line
+   and lettering in one vector (ADR 0030). */
+.image {
+  display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
   pointer-events: none;
-}
-.blue {
-  fill: var(--sign-plate-blue);
-}
-
-/* The name inside the plate: capitals (CSS drops the Greek accents), in the condensed face. */
-.name {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-plate), 'Arial Narrow', 'Roboto Condensed', sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-/* The letter the name's pun interjects: bright red and a little larger, centred on the other
-   capitals. At 1.2 times their size its bottom sits at -1/12 of its own cap height, so it reaches as
-   far above their tops as below their baseline. Without `cap` it stays on the baseline. */
-.accent {
-  display: inline-block;
-  color: var(--sign-letter-red);
-  font-size: 1.2em;
-  line-height: 1;
-  vertical-align: calc(-1cap / 12);
 }

@@ -6,7 +6,7 @@
 // @feature City Configuration (city-configuration)
 // @feature Public Visual Design (public-visual-design)
 // The one header of every page: public, Owner, offline and not-found (ADR 0029, 0030). One quiet
-// row: the name plate, the Wall and Map icons (phones only; CSS hides them on wide screens, where the
+// row: the name plate (an exported image), the Wall and Map icons (phones only; CSS hides them on wide screens, where the
 // home page shows both), and the menu. It reads only the public catalogue, so public
 // pages ship no Owner text: the Owner's menu entries arrive as `ownerMenu` from the Owner layout.
 import { LayoutGrid, Map as MapIcon } from 'lucide-react';
@@ -14,7 +14,6 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { IconLink } from '@/components/ui/icon-button';
-import { plateFont } from '@/lib/plate-font';
 import { messages } from '@/lib/i18n';
 import { type Locale } from '@/lib/i18n/locales';
 import { CurrentPath } from './current';
@@ -33,52 +32,20 @@ type Props = {
   markCurrent?: boolean;
 };
 
-/* The plate's ground and inset line in its 13:7 box (130 x 70 units, 52 px tall in the header): the
-   blue, then one closed path, four straight runs joined by four inward quarter arcs, so the line
-   anti-aliases as one shape with no seam at the corners (ADR 0030). Inset 7 and corner 11.5 units are
-   the former 0.28em and 0.45em at the header's type size. */
-const INSET_LINE =
-  'M18.5 7H111.5A11.5 11.5 0 0 0 123 18.5V51.5A11.5 11.5 0 0 0 111.5 63H18.5A11.5 11.5 0 0 0 7 51.5V18.5A11.5 11.5 0 0 0 18.5 7Z';
-
-function PlateGround() {
+/* The name plate is an image exported from VectorCraft (public/brand/plate-<locale>.svg, sources in
+   brand/), the blue, inset line and lettering outlined in one vector, so it needs no font. Each Site
+   Language of a city needs its own export. */
+function PlateImage({ locale }: { locale: Locale }) {
   return (
-    <svg
-      className={sign.ground}
-      viewBox="0 0 130 70"
-      preserveAspectRatio="none"
-      shapeRendering="geometricPrecision"
-      aria-hidden
-      focusable="false"
-    >
-      <rect className={sign.blue} width="130" height="70" rx="6" />
-      <path
-        d={INSET_LINE}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
-/** The name as written, with the interjected letter set apart (decoration: the link is named by the name). */
-function Plate({ locale }: { locale: Locale }) {
-  const t = messages(locale);
-  const letters = [...t.site.name];
-  const accent = t.site.nameAccent;
-  return (
-    <span className={`${sign.name} ${plateFont.variable}`} aria-hidden>
-      {letters.map((ch, i) =>
-        i === accent ? (
-          <span key={i} className={sign.accent}>
-            {ch}
-          </span>
-        ) : (
-          ch
-        ),
-      )}
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- a fixed vector; next/image adds nothing
+    <img
+      className={sign.image}
+      src={`/brand/plate-${locale}.svg`}
+      alt=""
+      width={130}
+      height={70}
+      draggable={false}
+    />
   );
 }
 
@@ -87,13 +54,11 @@ function Brand({ locale }: { locale: Locale }) {
   const name = messages(locale).site.name;
   return held ? (
     <span className={`${s.brand} ${sign.plate}`} role="img" aria-label={name} data-held>
-      <PlateGround />
-      <Plate locale={locale} />
+      <PlateImage locale={locale} />
     </span>
   ) : (
     <Link className={`${s.brand} ${sign.plate}`} href={`/${locale}`} aria-label={name}>
-      <PlateGround />
-      <Plate locale={locale} />
+      <PlateImage locale={locale} />
     </Link>
   );
 }
