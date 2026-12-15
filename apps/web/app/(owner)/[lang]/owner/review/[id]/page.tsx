@@ -164,7 +164,9 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
       )}
     </>
   );
-  return <More as="dl" className={s.facts} head={head} rest={rest} more={t.seeMore} less={t.seeLess} />;
+  return (
+    <More as="dl" className={s.facts} head={head} rest={rest} more={t.seeMore} less={t.seeLess} />
+  );
 }
 
 function SelectField(props: {
@@ -263,6 +265,7 @@ async function Detail({ params, searchParams }: Props) {
         control={<BackLink label={t.back} href={`/${locale}/owner/review`} />}
         category={category}
         categoryLabel={label.category(category)}
+        categoryKind={pub.note.category}
         origin={category ? originOf(category) : null}
         sub={[place, label.status(n.status)].filter(Boolean).join(' · ')}
       />

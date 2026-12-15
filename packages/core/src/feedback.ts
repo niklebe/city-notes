@@ -12,8 +12,6 @@ import { RULES, type RateLimiter } from './ratelimit';
 
 export const ROADMAP_STATUSES = roadmapStatus.enumValues;
 export type RoadmapStatus = (typeof ROADMAP_STATUSES)[number];
-export const BOARD_SORTS = ['votes', 'newest'] as const;
-export type BoardSort = (typeof BOARD_SORTS)[number];
 
 export const TITLE_MIN = 5;
 export const TITLE_MAX = 100;
@@ -193,11 +191,8 @@ export type BoardItem = {
   votes: number;
 };
 
-/** Approved Suggestions only, optionally one roadmap status, by votes (default) or newest. */
-export async function listBoard(
-  db: Db,
-  opts: { status?: RoadmapStatus; sort?: BoardSort } = {},
-): Promise<BoardItem[]> {
+/** Approved Suggestions only, whatever their roadmap status: most votes first, newest among ties. */
+export async function listBoard(db: Db): Promise<BoardItem[]> {
   const rows = await db
     .select({
       id: suggestion.id,
@@ -210,17 +205,8 @@ export async function listBoard(
       votes: votesSql,
     })
     .from(suggestion)
-    .where(
-      and(
-        eq(suggestion.status, 'approved'),
-        opts.status ? eq(suggestion.roadmapStatus, opts.status) : undefined,
-      ),
-    )
-    .orderBy(
-      ...(opts.sort === 'newest'
-        ? [desc(suggestion.createdAt)]
-        : [desc(votesSql), desc(suggestion.createdAt)]),
-    )
+    .where(eq(suggestion.status, 'approved'))
+    .orderBy(desc(votesSql), desc(suggestion.createdAt))
     .limit(500);
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
 }

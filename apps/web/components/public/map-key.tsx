@@ -1,9 +1,12 @@
 'use client';
 // @feature Map And List Browsing (browse-map-and-list)
-// The map's key: a small button that opens what the markers mean (a dot or a numbered circle is
-// coloured by Origin; a photo is a City Note pinned to the map). Radix Popover, so it works with
-// keyboard and touch.
+// @feature Public Visual Design (public-visual-design)
+// The map's key: an icon button, named "Key" with a tooltip like the other icon-only controls, that
+// opens what the markers mean (a dot or a numbered circle is coloured by Origin; a photo is a City
+// Note pinned to the map). Radix Popover, so it works with keyboard and touch.
+import { Info } from 'lucide-react';
 import { Popover } from 'radix-ui';
+import { IconButton } from '@/components/ui/icon-button';
 import { ORIGINS, ORIGIN_LABELS } from '@city-notes/core/taxonomy';
 import { messages, type Locale } from '@/lib/i18n';
 import { ORIGIN_COLORS } from '@/lib/map-style';
@@ -14,8 +17,8 @@ export function MapKey({ locale }: { locale: Locale }) {
   return (
     <Popover.Root>
       {/* data-keepout: Pinned Photos never cover the key. */}
-      <Popover.Trigger className={s.keyButton} data-keepout>
-        {t.keyOpen}
+      <Popover.Trigger asChild>
+        <IconButton label={t.keyOpen} icon={Info} className={s.keyButton} data-keepout />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className={s.keyPanel} side="top" align="start" sideOffset={8}>

@@ -5,8 +5,9 @@
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // @feature Public Visual Design (public-visual-design)
-// The one header of every page: public, Owner, offline and not-found (ADR 0029). One quiet row: the
-// name plate, the Wall and Map icons, and the menu. It reads only the public catalogue, so public
+// The one header of every page: public, Owner, offline and not-found (ADR 0029, 0030). One quiet
+// row: the name plate, the Wall and Map icons (phones only; CSS hides them on wide screens, where the
+// home page shows both), and the menu. It reads only the public catalogue, so public
 // pages ship no Owner text: the Owner's menu entries arrive as `ownerMenu` from the Owner layout.
 import { LayoutGrid, Map as MapIcon } from 'lucide-react';
 import Link from 'next/link';
@@ -31,6 +32,35 @@ type Props = {
   /** Off where the address says nothing about the page shown, as on the offline page. */
   markCurrent?: boolean;
 };
+
+/* The plate's ground and inset line in its 13:7 box (130 x 70 units, 52 px tall in the header): the
+   blue, then one closed path, four straight runs joined by four inward quarter arcs, so the line
+   anti-aliases as one shape with no seam at the corners (ADR 0030). Inset 7 and corner 11.5 units are
+   the former 0.28em and 0.45em at the header's type size. */
+const INSET_LINE =
+  'M18.5 7H111.5A11.5 11.5 0 0 0 123 18.5V51.5A11.5 11.5 0 0 0 111.5 63H18.5A11.5 11.5 0 0 0 7 51.5V18.5A11.5 11.5 0 0 0 18.5 7Z';
+
+function PlateGround() {
+  return (
+    <svg
+      className={sign.ground}
+      viewBox="0 0 130 70"
+      preserveAspectRatio="none"
+      shapeRendering="geometricPrecision"
+      aria-hidden
+      focusable="false"
+    >
+      <rect className={sign.blue} width="130" height="70" rx="6" />
+      <path
+        d={INSET_LINE}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
 
 /** The name as written, with the interjected letter set apart (decoration: the link is named by the name). */
 function Plate({ locale }: { locale: Locale }) {
@@ -57,17 +87,27 @@ function Brand({ locale }: { locale: Locale }) {
   const name = messages(locale).site.name;
   return held ? (
     <span className={`${s.brand} ${sign.plate}`} role="img" aria-label={name} data-held>
+      <PlateGround />
       <Plate locale={locale} />
     </span>
   ) : (
     <Link className={`${s.brand} ${sign.plate}`} href={`/${locale}`} aria-label={name}>
+      <PlateGround />
       <Plate locale={locale} />
     </Link>
   );
 }
 
 /** The home page shows the map by `?view=map` on a phone, and both together on wide screens. */
-function Icons({ locale, pathname, view }: { locale: Locale; pathname: string | null; view: string | null }) {
+function Icons({
+  locale,
+  pathname,
+  view,
+}: {
+  locale: Locale;
+  pathname: string | null;
+  view: string | null;
+}) {
   const held = useUnsavedCapture();
   const t = messages(locale);
   const home = `/${locale}`;
@@ -100,7 +140,6 @@ function Icons({ locale, pathname, view }: { locale: Locale; pathname: string | 
           window.history.pushState(null, '', q ? `${home}?${q}` : home);
         }}
         aria-current={current ? 'page' : undefined}
-        data-home={onHome ? '' : undefined}
       />
     );
   };

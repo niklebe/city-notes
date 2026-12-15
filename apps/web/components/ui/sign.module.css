@@ -2,12 +2,10 @@
 /* @feature Site Navigation (site-navigation) */
 /* @feature City Configuration (city-configuration) */
 /* The name plate (ADR 0029), the only sign left: a deep blue Greek street name plate, 13:7, tilted
-   3°, with a white inset line whose corners curve inwards. The same in both themes and for every
-   city. Lettering is 7.6:1 on the blue; the red letter is decoration (aria-hidden). Sizes from the
+   3°, with a white inset line whose corners curve inwards, drawn as one SVG path (ADR 0030). The
+   same in both themes and for every city. Lettering is 7.6:1 on the blue; the red letter is decoration (aria-hidden). Sizes from the
    Utopia scales and the plate height token. */
 .plate {
-  --corner: 0.45em;
-  --line: 1.5px;
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -18,9 +16,9 @@
   /* The tilt is about the centre; the margin keeps its corners inside the row. */
   margin-block: 0;
   rotate: -3deg;
+  /* Composite the rotated layer with smoothing in Chromium. */
+  backface-visibility: hidden;
   color: var(--sign-ink);
-  background: var(--sign-plate-blue);
-  border-radius: var(--radius-s);
   font-size: var(--step-0);
   text-decoration: none;
   line-height: 1;
@@ -31,54 +29,19 @@ a.plate:hover {
 .plate[data-held] {
   opacity: 0.5;
 }
-/* The inset line: straight along the edges, cut away at each corner... */
-.plate::before,
-.plate::after {
-  content: '';
+/* The blue and the inset line are one SVG (PlateGround in site-header.tsx): a single path has no
+   seams between separately anti-aliased layers, and the blue painted in the same vector leaves no
+   light fringe along the rotated edge (ADR 0030). */
+.ground {
   position: absolute;
-  inset: 0.28em;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
-.plate::before {
-  border: var(--line) solid var(--sign-ink);
-  mask:
-    radial-gradient(circle at 0 0, transparent var(--corner), #000 var(--corner)),
-    radial-gradient(circle at 100% 0, transparent var(--corner), #000 var(--corner)),
-    radial-gradient(circle at 0 100%, transparent var(--corner), #000 var(--corner)),
-    radial-gradient(circle at 100% 100%, transparent var(--corner), #000 var(--corner));
-  mask-composite: intersect;
-}
-/* ...and bridged by a quarter circle that curves inwards. */
-.plate::after {
-  background:
-    radial-gradient(
-        circle at 0 0,
-        transparent calc(var(--corner) - var(--line)),
-        var(--sign-ink) calc(var(--corner) - var(--line)) var(--corner),
-        transparent var(--corner)
-      )
-      0 0 / var(--corner) var(--corner) no-repeat,
-    radial-gradient(
-        circle at 100% 0,
-        transparent calc(var(--corner) - var(--line)),
-        var(--sign-ink) calc(var(--corner) - var(--line)) var(--corner),
-        transparent var(--corner)
-      )
-      100% 0 / var(--corner) var(--corner) no-repeat,
-    radial-gradient(
-        circle at 0 100%,
-        transparent calc(var(--corner) - var(--line)),
-        var(--sign-ink) calc(var(--corner) - var(--line)) var(--corner),
-        transparent var(--corner)
-      )
-      0 100% / var(--corner) var(--corner) no-repeat,
-    radial-gradient(
-        circle at 100% 100%,
-        transparent calc(var(--corner) - var(--line)),
-        var(--sign-ink) calc(var(--corner) - var(--line)) var(--corner),
-        transparent var(--corner)
-      )
-      100% 100% / var(--corner) var(--corner) no-repeat;
+.blue {
+  fill: var(--sign-plate-blue);
 }
 
 /* The name inside the plate: capitals (CSS drops the Greek accents), in the condensed face. */
@@ -91,9 +54,13 @@ a.plate:hover {
   text-transform: uppercase;
   white-space: nowrap;
 }
-/* The letter the name's pun interjects: bright red and a little larger. */
+/* The letter the name's pun interjects: bright red and a little larger, centred on the other
+   capitals. At 1.2 times their size its bottom sits at -1/12 of its own cap height, so it reaches as
+   far above their tops as below their baseline. Without `cap` it stays on the baseline. */
 .accent {
+  display: inline-block;
   color: var(--sign-letter-red);
   font-size: 1.2em;
-  line-height: 0;
+  line-height: 1;
+  vertical-align: calc(-1cap / 12);
 }

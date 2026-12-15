@@ -99,7 +99,7 @@ describe('votes', () => {
 });
 
 describe('public board', () => {
-  it('lists only approved Suggestions, filters by roadmap status, sorts by votes or newest', async () => {
+  it('lists only approved Suggestions, of every roadmap status, by votes', async () => {
     const pending = await submitSuggestion(deps(), {
       title: 'Never approved',
       token: 't',
@@ -123,13 +123,12 @@ describe('public board', () => {
     const ids = all.map((s) => s.id);
     expect(ids).not.toContain((pending as { id: string }).id);
     expect(ids).not.toContain((rejectedRes as { id: string }).id);
-    expect(ids).toEqual(expect.arrayContaining([a, b, c]));
-
-    const planned = await listBoard(pg.db, { status: 'planned' });
-    expect(planned.map((s) => s.id)).toEqual([b, a]);
-    expect(planned[0]).toMatchObject({ votes: 3, ownerResponse: 'Coming in spring.' });
-
-    const newest = await listBoard(pg.db, { status: 'planned', sort: 'newest' });
-    expect(newest.map((s) => s.id)).toEqual([b, a]); // b was created after a
+    // b has 3 votes, a 1 and c none, whatever their roadmap status.
+    expect(ids.filter((id) => [a, b, c].includes(id))).toEqual([b, a, c]);
+    expect(all.find((s) => s.id === b)).toMatchObject({
+      votes: 3,
+      roadmapStatus: 'planned',
+      ownerResponse: 'Coming in spring.',
+    });
   });
 });

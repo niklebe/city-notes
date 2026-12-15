@@ -100,7 +100,7 @@ export function BrowseView(props: BrowseViewProps) {
   const orders = WALL_ORDERS.filter((o) => o !== 'relevance' || filters.q);
 
   return (
-    <div className={s.browse} data-view={view}>
+    <div className={s.browse} data-view={view} data-panel={panel ? '' : undefined}>
       <div className={s.toolbar}>
         {searching ? (
           <form

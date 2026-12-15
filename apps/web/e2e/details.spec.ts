@@ -71,6 +71,7 @@ const marked = (page: Page) =>
 test.describe('on a wide screen', () => {
   test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
   const panel = (page: Page) => page.getByTestId('detail-panel');
+  const filters = (page: Page) => page.getByRole('button', { name: 'Filters', exact: true });
 
   test('a print opens a panel beside the map; closing restores the wall and its scroll', async ({
     page,
@@ -93,12 +94,15 @@ test.describe('on a wide screen', () => {
       await expect(page.getByTestId('city-map')).toBeVisible();
       await expect(page.getByTestId('mini-map')).toHaveCount(0);
       await expect(page.getByTestId('wall')).toBeHidden();
+      // The wall's toolbar steps aside while the details are open.
+      await expect(filters(page)).toBeHidden();
       if (close === 'button') await panel(page).getByRole('button').first().click();
       else if (close === 'back') await page.goBack();
       else await page.keyboard.press('Escape');
       await expect(panel(page)).toHaveCount(0);
       await expect(page).toHaveURL(/\/en$/);
       await expect(page.getByTestId('wall')).toBeVisible();
+      await expect(filters(page)).toBeVisible();
       await expect.poll(() => scrollY(page)).toBe(before);
     }
     expect(await marked(page)).toBe(true);

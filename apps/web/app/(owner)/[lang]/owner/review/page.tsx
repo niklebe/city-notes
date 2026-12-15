@@ -22,6 +22,7 @@ import { requireOwnerPage } from '@/lib/owner';
 import { reviewLabels } from './labels';
 import s from './review.module.css';
 import { ReviewThumb } from './review-thumb';
+import { TagTip } from '@/components/ui/icon-button';
 
 type Props = PageProps<'/[lang]/owner/review'>;
 
@@ -86,14 +87,40 @@ async function Queue({ params, searchParams }: Props) {
                 <Link className={s.card} href={`${base}/review/${n.id}`} data-note-id={n.id}>
                   <ReviewThumb src={imgUrl(n.id, 320, n.photoVersion)} noPhoto={t.noPhoto} />
                   <span className={s.cardBody}>
-                    <span className={`${s.chip} ${n.status === 'failed' ? s.chipDanger : ''}`}>
-                      {n.status === 'published'
-                        ? t.confidenceChip(label.confidence(n.generated.confidence))
-                        : label.reason(n.reviewReason)}
-                    </span>
+                    {n.status === 'published' ? (
+                      <TagTip
+                        kind={t.tip.confidence}
+                        value={label.confidence(n.generated.confidence)}
+                      >
+                        <span className={s.chip}>
+                          {t.confidenceChip(label.confidence(n.generated.confidence))}
+                        </span>
+                      </TagTip>
+                    ) : (
+                      <TagTip
+                        kind={t.status}
+                        value={[label.status(n.status), label.reason(n.reviewReason)]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      >
+                        <span className={`${s.chip} ${n.status === 'failed' ? s.chipDanger : ''}`}>
+                          <span className="visually-hidden">
+                            {t.status}: {label.status(n.status)},{' '}
+                          </span>
+                          {label.reason(n.reviewReason)}
+                        </span>
+                      </TagTip>
+                    )}
                     <strong>{label.category(category)}</strong>
                     <span className={s.caption}>{caption}</span>
-                    {n.hiddenAt && <span className={s.chip}>{t.hidden}</span>}
+                    {n.hiddenAt && (
+                      <TagTip kind={t.tip.visibility} value={t.hidden}>
+                        <span className={s.chip}>
+                          <span className="visually-hidden">{t.tip.visibility}: </span>
+                          {t.hidden}
+                        </span>
+                      </TagTip>
+                    )}
                   </span>
                 </Link>
               </li>

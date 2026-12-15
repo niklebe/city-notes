@@ -1,4 +1,5 @@
 /* @feature Map And List Browsing (browse-map-and-list) */
+/* @feature Public Visual Design (public-visual-design) */
 /* Map frame, logo, status, and Pinned Photos. Utopia scales only (ADR 0010). */
 .map {
   position: relative;
@@ -118,18 +119,14 @@
   width: auto;
 }
 
-.keyButton {
+button.keyButton {
   position: absolute;
   left: var(--space-2xs);
   bottom: calc(var(--space-2xs) * 2 + 24px);
   z-index: 2;
-  min-height: 44px;
-  padding-inline: var(--space-xs);
+  /* The rest comes from ui/icon-button.module.css; a raised surface keeps it legible on the map. */
   border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-s);
   background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--step-n1);
 }
 .keyPanel {
   z-index: 30;

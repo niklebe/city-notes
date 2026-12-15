@@ -1,5 +1,7 @@
 /* @feature Feedback Board (feedback-board) */
-/* Feedback board and moderation. Utopia scales only (ADR 0010). */
+/* @feature Public Visual Design (public-visual-design) */
+/* Feedback board and moderation. Utopia scales only (ADR 0010). The board's Suggestions and form
+   lie on the page's ground, parted by quiet dividers, not prints (ADR 0030). */
 .page {
   display: grid;
   gap: var(--space-m);
@@ -49,18 +51,11 @@
   display: grid;
   gap: var(--space-s);
 }
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3xs);
-}
-
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-xs);
 }
 .empty {
   color: var(--color-muted);
@@ -70,6 +65,8 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-xs);
+  padding-block: var(--space-s);
+  border-block-end: 1px solid var(--color-border);
 }
 .vote {
   display: grid;
@@ -146,6 +143,17 @@
 .form {
   display: grid;
   gap: var(--space-xs);
+  padding: 0;
+}
+/* On a phone the form follows the list: a divider parts them. */
+@media (width < 60rem) {
+  .card:last-child {
+    border-block-end: 0;
+  }
+  .form {
+    padding-block-start: var(--space-l);
+    border-block-start: 1px solid var(--color-border);
+  }
 }
 .form h2 {
   font-size: var(--step-1);

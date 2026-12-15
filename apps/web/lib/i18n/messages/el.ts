@@ -3,6 +3,7 @@
 // @feature Feedback Board (feedback-board)
 // @feature City Note Places (city-note-places)
 // @feature City Configuration (city-configuration)
+// @feature Public Visual Design (public-visual-design)
 // Greek message catalogue. Written in Greek, not translated word for word.
 import type { SiteCopy } from '../copy';
 import type { Messages } from './en';
@@ -65,6 +66,7 @@ export const el = (copy: SiteCopy): Messages => ({
     severity: 'Σοβαρότητα',
     ridiculousness: 'Παραλογισμός',
     attributes: 'Χαρακτηριστικά',
+    attribute: 'Χαρακτηριστικό',
     address: 'Διεύθυνση',
     location: 'Τοποθεσία',
     places: 'Περιοχές',
@@ -118,10 +120,6 @@ export const el = (copy: SiteCopy): Messages => ({
       heading: 'Προτάσεις',
       empty: 'Δεν υπάρχουν ακόμη προτάσεις εδώ.',
       status: 'Κατάσταση',
-      all: 'Όλες',
-      sort: 'Σειρά',
-      votes: 'Περισσότερες ψήφοι',
-      newest: 'Πιο πρόσφατες',
       by: (name: string) => `από ${name}`,
       response: 'Απάντηση',
       upvote: 'Υπερψήφιση',

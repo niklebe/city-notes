@@ -2,11 +2,14 @@
 // @feature Site Navigation (site-navigation)
 // @feature Public Visual Design (public-visual-design)
 // @feature Map And List Browsing (browse-map-and-list)
+// @feature Feedback Board (feedback-board)
+// @feature Owner Dashboard (owner-dashboard)
 // Icon-only controls (ADR 0029): a Lucide glyph in a 44 px target, named by `aria-label` and shown
 // as a Radix tooltip on hover and keyboard focus. `Tip` wraps any other control the same way.
+// `TagTip` explains a value tag, chip or badge on hover ("Origin: Neglect").
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { Tooltip } from 'radix-ui';
+import { Slot, Tooltip } from 'radix-ui';
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import s from './icon-button.module.css';
 
@@ -27,6 +30,45 @@ export function Tip({
         <Tooltip.Portal>
           <Tooltip.Content className={s.tip} sideOffset={6} collisionPadding={8}>
             {label}
+          </Tooltip.Content>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </Tooltip.Provider>
+  );
+}
+
+/** Passes the trigger's props to the tag, except the description Radix adds while open. */
+const Undescribed = forwardRef<HTMLElement, ComponentPropsWithoutRef<typeof Slot.Root>>(
+  function Undescribed(props, ref) {
+    return <Slot.Root ref={ref} {...props} aria-describedby={undefined} />;
+  },
+);
+
+/**
+ * A hover tooltip on a value tag that stays out of the tab order. The tag already carries its kind
+ * for assistive technology (a visually hidden "Kind: " prefix), so the tooltip is pointer-only and
+ * hidden from it: nothing is announced twice.
+ */
+export function TagTip({
+  kind,
+  value,
+  children,
+}: {
+  /** What the value is, such as "Origin"; left out where the value says it all. */
+  kind?: string;
+  value: string;
+  /** One element that can hold a ref, such as a `li` or `span`. */
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip.Provider delayDuration={400} skipDelayDuration={200}>
+      <Tooltip.Root>
+        <Tooltip.Trigger asChild>
+          <Undescribed>{children}</Undescribed>
+        </Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Content className={s.tip} sideOffset={6} collisionPadding={8} aria-hidden>
+            {kind ? `${kind}: ${value}` : value}
           </Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>

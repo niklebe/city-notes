@@ -36,15 +36,12 @@
   opacity: 0.5;
 }
 
-/* On wide screens the wall and the map are shown together: both are the current page. */
+/* On wide screens the home page shows the wall and the map together, so the icons have nothing to
+   switch: the header is the plate and the menu, and the plate leads home (ADR 0030). 60rem is WIDE
+   in public/detail-context.tsx. Hidden with display: none, they leave the accessibility tree too. */
 @media (width >= 60rem) {
-  .icons a[data-home]::after {
-    content: '';
-    position: absolute;
-    inset-inline: var(--space-2xs);
-    inset-block-end: var(--space-3xs);
-    height: 2px;
-    background: var(--sign-green);
+  .icons {
+    display: none;
   }
 }
 @media (width >= 30rem) {

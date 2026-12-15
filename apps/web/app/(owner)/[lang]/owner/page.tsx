@@ -19,6 +19,7 @@ import { toLocale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 import { requireOwnerPage } from '@/lib/owner';
 import { reviewLabels } from './review/labels';
+import { TagTip } from '@/components/ui/icon-button';
 import s from './dashboard.module.css';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/owner'>): Promise<Metadata> {
@@ -80,9 +81,11 @@ async function Dashboard({ params }: Pick<PageProps<'/[lang]/owner'>, 'params'>)
                 {l.text}
                 {l.waiting > 0 && (
                   <>
-                    <span className={s.badge} aria-hidden="true">
-                      {number.format(l.waiting)}
-                    </span>
+                    <TagTip value={t.waiting(l.waiting)}>
+                      <span className={s.badge} aria-hidden="true">
+                        {number.format(l.waiting)}
+                      </span>
+                    </TagTip>
                     <span className="visually-hidden">, {t.waiting(l.waiting)}</span>
                   </>
                 )}
