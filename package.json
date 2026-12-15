@@ -18,6 +18,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "CITY=${CITY:-athens} pnpm --filter @city-notes/web test:e2e",
+    "eval:export": "pnpm --filter @city-notes/core exec tsx scripts/eval-export.ts",
+    "eval:run": "pnpm --filter @city-notes/core exec tsx scripts/eval-run.ts",
     "review:capture": "CITY=${CITY:-athens} pnpm --filter @city-notes/web review:capture"
   },
   "devDependencies": {

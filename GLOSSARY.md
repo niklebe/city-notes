@@ -60,6 +60,18 @@ _Avoid_: Pre-check, screening, filter
 The L2 layer and its stored result: one detailed vision-model call returning a private observation, the Category, Severity, Ridiculousness, Captions, a confidence and whether the Remark contradicts the photo.
 _Avoid_: Classification, verdict, analysis result
 
+**Evaluation Set**:
+A folder on the Owner's machine of City Notes' photos with the Category and Attributes each is expected to get, used to measure the Analysis. Never committed, served or part of the test suite.
+_Avoid_: Benchmark, test set, golden set, dataset
+
+**Evaluation Case**:
+One photo of an Evaluation Set with its Remark and its expected Category and Attributes. Checked when the Owner has confirmed the expected values (an Override, or a photo added by hand); otherwise the expected values are the stored Analysis and only show drift.
+_Avoid_: Test case, sample, example, golden
+
+**Evaluation Run**:
+One paid pass of an Evaluation Set through L1 and L2 within a spending limit, with a report of Category and Attribute accuracy that can be compared with an earlier run.
+_Avoid_: Eval run, benchmark run, test run
+
 **Attribute**:
 A yes/no/unsure property of a City Note from a closed, versioned list, such as "on the sidewalk", "blocks a wheelchair or pram" or "vehicle involved". Filled by Triage, overridable by the Owner, public as a filter.
 _Avoid_: Tag, label, flag, feature

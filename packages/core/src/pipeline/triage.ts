@@ -1,4 +1,5 @@
 // @feature City Note Analysis (city-note-analysis)
+// @feature Analysis Evaluation (analysis-evaluation)
 // `triage` (L1): typed questions to Jev, Haiku if Jev fails. A stored Triage is never paid for
 // twice. A confident "no problem" skips L2; if L1 cannot run at all, L2 still runs and L3
 // records the agreement as not_checked.
@@ -12,6 +13,20 @@ import type { PipelineDeps, StageContext, StageResult } from './context';
 
 /** Model id of the synthetic Judgement written when L1 skips L2 (no model was called). */
 export const L1_SKIP_MODEL = 'l1-skip';
+
+/** The skip rule: a stored Triage that confidently sees no problem makes L2 unnecessary. */
+export function isConfidentNoProblem(
+  t: {
+    errorClass?: string | null;
+    problemVisible: boolean | null;
+    confidences: { problem_visible?: number } | null;
+  },
+  l1High: number,
+): boolean {
+  return (
+    !t.errorClass && t.problemVisible === false && (t.confidences?.problem_visible ?? 0) >= l1High
+  );
+}
 
 const retryable = (e: ModelError) =>
   e.kind === 'transient' || e.kind === 'rate-limit' || e.kind === 'auth';
@@ -90,11 +105,7 @@ export async function triage(
     await db.update(cityNote).set({ currentTriageId: row!.id }).where(eq(cityNote.id, noteId));
   }
 
-  const confidentNoProblem =
-    !row!.errorClass &&
-    row!.problemVisible === false &&
-    (row!.confidences?.problem_visible ?? 0) >= config.l1High;
-  if (!confidentNoProblem) return { next: 'judge' };
+  if (!isConfidentNoProblem(row!, config.l1High)) return { next: 'judge' };
 
   // Skip L2: record Category `unclassifiable` without a model call; L3 routes it to review.
   const [j] = await db

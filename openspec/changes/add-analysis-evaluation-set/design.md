@@ -140,7 +140,7 @@ Hand-added photos:
 Scoring, labels parsing and report formatting get no tests. A wrong figure is visible in the report, and none of them is a reason in CLAUDE.md "Testing".
 
 ### D9. ADR
-A new ADR, 0030 ("Analysis quality is measured by a paid Evaluation Set outside the test suite"):
+A new ADR, 0031 ("Analysis quality is measured by a paid Evaluation Set outside the test suite"):
 - **Rejected:** model-calling Vitest tests, CI runs, and committing photos.
 - **Cost:** real money per changed prompt or model, labels that the Owner maintains by hand, and figures only as good as the checked Cases.
 
