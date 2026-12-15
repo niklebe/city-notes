@@ -8,7 +8,6 @@
 // @feature Public Visual Design (public-visual-design)
 // The Owner home: capture, the pages that need attention and the figures of the gallery and the
 // feedback board, read live. Server-rendered only.
-import sign from '@/components/ui/sign.module.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -69,7 +68,7 @@ async function Dashboard({ params }: Pick<PageProps<'/[lang]/owner'>, 'params'>)
 
   return (
     <div className="flow">
-      <h1 className={`${sign.plate} ${sign.heading}`}>{t.heading}</h1>
+      <h1>{t.heading}</h1>
       <Link className={s.capture} href={`${base}/capture`}>
         {t.newNote}
       </Link>

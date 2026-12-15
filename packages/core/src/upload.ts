@@ -42,6 +42,19 @@ export type UploadFields = z.infer<typeof uploadFieldsSchema>;
 
 export type UploadPhoto = { type: string; size: number; stream: () => ReadableStream<Uint8Array> };
 
+export type PhotoCheck =
+  | { ok: true; ext: OriginalExt }
+  | { ok: false; status: 400 | 413 | 415; error: string };
+
+/** The type and size rules for a photo, shared by capture and the Owner's photo replacement. */
+export function checkPhoto(photo: UploadPhoto | null): PhotoCheck {
+  if (!photo || photo.size === 0) return { ok: false, status: 400, error: 'photo-missing' };
+  if (photo.size > MAX_UPLOAD_BYTES) return { ok: false, status: 413, error: 'photo-too-large' };
+  const ext = PHOTO_TYPES[photo.type];
+  if (!ext) return { ok: false, status: 415, error: 'photo-type-unsupported' };
+  return { ok: true, ext };
+}
+
 export type UploadResult =
   | { ok: true; created: boolean; id: string; status: string; outOfArea: boolean }
   | { ok: false; status: 400 | 413 | 415; error: string; issues?: string[] };
@@ -57,11 +70,10 @@ export async function acceptUpload(
     enqueueGeocode: (id: string, at: { lon: number; lat: number }) => Promise<void>;
   },
 ): Promise<UploadResult> {
-  if (!raw.photo || raw.photo.size === 0) return { ok: false, status: 400, error: 'photo-missing' };
-  if (raw.photo.size > MAX_UPLOAD_BYTES)
-    return { ok: false, status: 413, error: 'photo-too-large' };
-  const ext = PHOTO_TYPES[raw.photo.type];
-  if (!ext) return { ok: false, status: 415, error: 'photo-type-unsupported' };
+  const checked = checkPhoto(raw.photo);
+  if (!checked.ok) return checked;
+  const { ext } = checked;
+  const photo = raw.photo!;
 
   if (
     raw.fields.lat === undefined ||
@@ -102,9 +114,9 @@ export async function acceptUpload(
 
   await deps.storage.put(
     originalKey(f.id, ext),
-    Readable.fromWeb(raw.photo.stream() as import('node:stream/web').ReadableStream),
-    raw.photo.type,
-    raw.photo.size,
+    Readable.fromWeb(photo.stream() as import('node:stream/web').ReadableStream),
+    photo.type,
+    photo.size,
   );
 
   const outOfArea = !isInArea(deps.city.area, f.lon, f.lat);

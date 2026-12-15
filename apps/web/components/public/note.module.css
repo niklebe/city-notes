@@ -26,34 +26,6 @@
   --origin-color: var(--origin-municipal);
 }
 
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-s);
-  min-height: 44px;
-  padding: var(--space-3xs) var(--grid-gutter);
-  font-size: var(--step-n1);
-}
-.title {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-s);
-  font-size: inherit;
-  font-weight: 400;
-}
-.category {
-  font-weight: 700;
-}
-.place {
-  color: var(--color-muted);
-}
-
-.close {
-  font-size: var(--step-3);
-  line-height: 1;
-}
-
 .modal {
   position: fixed;
   inset: 0;
@@ -64,7 +36,7 @@
   background: var(--color-bg);
 }
 /* The close control stays at hand while the details scroll. */
-.modal .head {
+.modal [data-note-head] {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -93,68 +65,156 @@
   overflow-wrap: anywhere;
 }
 
-.facts {
+.text {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-3xl) * 1.3)), 1fr));
-  gap: var(--space-2xs) var(--space-s);
-  margin: 0;
+  gap: var(--space-xs);
+  padding: var(--space-s) var(--space-s-l) 0;
 }
-.facts dt {
-  font-size: var(--step-n2);
-  color: var(--color-muted);
-}
-.facts dd {
+
+/* Facts are tags: pale pills that name their value in text, so colour is never the only mark. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-2xs);
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tag,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  padding: 0.15em var(--space-2xs);
+  border: 1px solid var(--color-control-border);
+  border-radius: 1em;
+  background: var(--color-control);
   font-size: var(--step-n1);
+  line-height: 1.4;
 }
-.facts dd[data-severity='dangerous'] {
+.origin {
+  border-color: transparent;
+  background: var(--origin-tint, var(--origin-none-tint));
+}
+.note[data-origin='neglect'] .origin {
+  --origin-tint: var(--origin-neglect-tint);
+}
+.note[data-origin='misuse'] .origin {
+  --origin-tint: var(--origin-misuse-tint);
+}
+.note[data-origin='municipal-made'] .origin {
+  --origin-tint: var(--origin-municipal-tint);
+}
+.tag[data-severity='dangerous'] {
   color: var(--color-danger);
 }
-.dot {
-  display: inline-block;
-  width: 0.65em;
-  height: 0.65em;
-  margin-inline-end: 0.35em;
-  border-radius: 50%;
-  background: var(--origin-color, var(--origin-none));
+/* Three steps; the ones reached are filled. */
+.meter {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-start: var(--space-3xs);
 }
-/* Each place is a blue street name plate (ui/sign.module.css); they wrap without separators. */
-.places {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-2xs);
+.meter i {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 25%, transparent);
 }
-/* Quiet plates: the plate is small, the 44 px touch target is an invisible extension. */
-.placePlate {
-  position: relative;
-  padding-block: var(--space-3xs);
-  font-size: var(--step-n2);
-  font-weight: 600;
-  text-transform: uppercase;
+.meter[data-step='1'] i:nth-child(-n + 1),
+.meter[data-step='2'] i:nth-child(-n + 2),
+.meter[data-step='3'] i:nth-child(-n + 3) {
+  background: currentColor;
 }
-.placePlate::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 44px;
-  min-width: 44px;
-  transform: translateY(-50%);
+.ridiculous {
+  border-color: transparent;
 }
-/* A row of their own, to read as one line. */
-.facts > div:has(.places),
-.address {
-  grid-column: 1 / -1;
+.ridiculous[data-level='mild'] {
+  background: var(--ridiculousness-mild);
+}
+.ridiculous[data-level='notable'] {
+  background: var(--ridiculousness-notable);
+}
+.ridiculous[data-level='legendary'] {
+  background: var(--ridiculousness-legendary);
 }
 
-.attributes {
+.caption {
+  font-size: var(--step-0);
+  line-height: 1.5;
+  /* The Owner's Remark keeps its own line breaks. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* The address: a quiet link to Google Maps, with its pin and its "opens elsewhere" mark. */
+.address {
   display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-s);
+  align-items: baseline;
+  gap: var(--space-3xs);
   color: var(--color-muted);
   font-size: var(--step-n1);
 }
+.address svg {
+  flex: none;
+  align-self: center;
+}
+.address a,
+.places a {
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.address a:hover,
+.places a:hover {
+  color: var(--color-text);
+}
+/* Places read as one run of links separated by "·", wrapping as text. */
+.places {
+  color: var(--color-muted);
+  font-size: var(--step-n1);
+  line-height: 1.3;
+}
+.dot {
+  white-space: pre;
+}
+.captured {
+  color: var(--color-muted);
+  font-size: var(--step-n2);
+}
 
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The map, with its buttons beside it (not inside the map's container). */
 .mini {
-  height: calc(var(--space-3xl) * 2.4);
+  position: relative;
+  height: clamp(11.875rem, 10.71rem + 4.76vw, 15rem);
+}
+.mini > [role='group'] {
+  min-height: 0;
+}
+.mapActions {
+  position: absolute;
+  inset-block-start: var(--space-2xs);
+  inset-inline-end: var(--space-2xs);
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2xs);
+}
+.raised {
+  border: 1px solid var(--color-control-border);
+  background: var(--color-control);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-text) 20%, transparent);
+}
+.fullMap {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-bg);
 }

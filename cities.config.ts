@@ -9,6 +9,7 @@ export default {
   languages: {
     en: {
       nativeName: 'English',
+      shortLabel: 'EN',
       englishName: 'English',
       intlLocale: 'en-GB',
       searchConfig: 'english',
@@ -16,6 +17,7 @@ export default {
     },
     el: {
       nativeName: 'Ελληνικά',
+      shortLabel: 'ΕΛ',
       englishName: 'Greek',
       intlLocale: 'el-GR',
       searchConfig: 'greek',
@@ -26,6 +28,8 @@ export default {
   cities: {
     athens: {
       siteName: { el: 'ΠαρΟδία', en: 'ParoAdy' },
+      // The interjected letter of the pun, which the header plate sets in red: Ο and A.
+      siteNameAccent: { el: 3, en: 4 },
       shortName: 'ParoAdy',
       languages: ['el', 'en'],
       defaultLanguage: 'en',

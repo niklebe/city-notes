@@ -1,62 +1,99 @@
 /* @feature Public Visual Design (public-visual-design) */
 /* @feature Site Navigation (site-navigation) */
-/* Road-sign elements (ADR 0027): a muted plate with a light inner border and light lettering.
-   Colours come from the --sign-* tokens, which both themes share. Sizes from the Utopia scales. */
+/* @feature City Configuration (city-configuration) */
+/* The name plate (ADR 0029), the only sign left: a deep blue Greek street name plate, 13:7, tilted
+   3°, with a white inset line whose corners curve inwards. The same in both themes and for every
+   city. Lettering is 7.6:1 on the blue; the red letter is decoration (aria-hidden). Sizes from the
+   Utopia scales and the plate height token. */
 .plate {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  --corner: 0.45em;
+  --line: 1.5px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
   box-sizing: border-box;
-  max-width: 100%;
-  padding: var(--space-3xs) var(--space-xs);
+  flex: none;
+  height: var(--plate-height);
+  aspect-ratio: 13 / 7;
+  /* The tilt is about the centre; the margin keeps its corners inside the row. */
+  margin-block: 0;
+  rotate: -3deg;
   color: var(--sign-ink);
-  background: var(--sign-blue);
+  background: var(--sign-plate-blue);
   border-radius: var(--radius-s);
-  /* Offset inner border, as on a stamped sign. */
-  box-shadow: inset 0 0 0 2px var(--sign-blue), inset 0 0 0 3px color-mix(in srgb, var(--sign-ink) 85%, transparent);
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: var(--step-0);
   text-decoration: none;
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-.blue {
-  background: var(--sign-blue);
-}
-.green {
-  background: var(--sign-green);
-  box-shadow: inset 0 0 0 2px var(--sign-green), inset 0 0 0 3px color-mix(in srgb, var(--sign-ink) 85%, transparent);
-}
-/* A heading that is a sign: the h1 itself is the plate, wrapping inside its width. */
-.heading {
-  display: block;
-  width: fit-content;
-  text-align: start;
-  padding-inline: var(--space-s);
-  font-size: var(--step-2);
-  /* No inner border: that line marks a plate you can press, and a heading is not one. */
-  box-shadow: none;
-}
-/* The arrow is drawn, with an empty alternative, so it is not announced. */
-.arrow::after {
-  content: '→' / '';
-  margin-inline-start: var(--space-2xs);
+  line-height: 1;
 }
 a.plate:hover {
   filter: brightness(1.12);
 }
-/* Marks more than colour: a light underline bar. */
-.plate[aria-current='page'] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
-}
-/* The sign of the page you are on is the inverse: light plate, green lettering. */
-.plate.green[aria-current='page'] {
-  color: var(--sign-green);
-  background: var(--sign-ink);
-  box-shadow: inset 0 0 0 2px var(--sign-ink), inset 0 0 0 3px color-mix(in srgb, var(--sign-green) 85%, transparent);
-}
-.faded {
+.plate[data-held] {
   opacity: 0.5;
+}
+/* The inset line: straight along the edges, cut away at each corner... */
+.plate::before,
+.plate::after {
+  content: '';
+  position: absolute;
+  inset: 0.28em;
+  pointer-events: none;
+}
+.plate::before {
+  border: var(--line) solid var(--sign-ink);
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--corner), #000 var(--corner)),
+    radial-gradient(circle at 100% 0, transparent var(--corner), #000 var(--corner)),
+    radial-gradient(circle at 0 100%, transparent var(--corner), #000 var(--corner)),
+    radial-gradient(circle at 100% 100%, transparent var(--corner), #000 var(--corner));
+  mask-composite: intersect;
+}
+/* ...and bridged by a quarter circle that curves inwards. */
+.plate::after {
+  background:
+    radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--corner) - var(--line)),
+        var(--sign-ink) calc(var(--corner) - var(--line)) var(--corner),
+        transparent var(--corner)
+      )
+      0 0 / var(--corner) var(--corner) no-repeat,
+    radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--corner) - var(--line)),
+        var(--sign-ink) calc(var(--corner) - var(--line)) var(--corner),
+        transparent var(--corner)
+      )
+      100% 0 / var(--corner) var(--corner) no-repeat,
+    radial-gradient(
+        circle at 0 100%,
+        transparent calc(var(--corner) - var(--line)),
+        var(--sign-ink) calc(var(--corner) - var(--line)) var(--corner),
+        transparent var(--corner)
+      )
+      0 100% / var(--corner) var(--corner) no-repeat,
+    radial-gradient(
+        circle at 100% 100%,
+        transparent calc(var(--corner) - var(--line)),
+        var(--sign-ink) calc(var(--corner) - var(--line)) var(--corner),
+        transparent var(--corner)
+      )
+      100% 100% / var(--corner) var(--corner) no-repeat;
+}
+
+/* The name inside the plate: capitals (CSS drops the Greek accents), in the condensed face. */
+.name {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-plate), 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The letter the name's pun interjects: bright red and a little larger. */
+.accent {
+  color: var(--sign-letter-red);
+  font-size: 1.2em;
+  line-height: 0;
 }

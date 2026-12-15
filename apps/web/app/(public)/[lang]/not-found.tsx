@@ -3,7 +3,6 @@
 // @feature Site Navigation (site-navigation)
 // @feature Public Visual Design (public-visual-design)
 // A missing City Note or address. `not-found` gets no params, so the language is read here.
-import sign from '@/components/ui/sign.module.css';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import ui from '@/components/ui/ui.module.css';
@@ -18,7 +17,7 @@ export default function NotFound() {
   return (
     <main className="u-container" style={{ paddingBlock: 'var(--space-xl)' }}>
       <div className={`${print.print} ${print.text} flow`}>
-        <h1 className={`${sign.plate} ${sign.heading}`}>{t.heading}</h1>
+        <h1>{t.heading}</h1>
         <p>{t.body}</p>
         <p>
           <Link className={ui.button} href={`/${locale}`}>

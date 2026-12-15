@@ -52,6 +52,7 @@ function filterWhere(filter: ReviewFilter): SQL {
 
 const reviewColumns = {
   id: cityNote.id,
+  photoVersion: cityNote.photoVersion,
   status: cityNote.status,
   hiddenAt: cityNote.hiddenAt,
   capturedAt: cityNote.capturedAt,

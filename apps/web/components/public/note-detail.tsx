@@ -2,21 +2,28 @@
 // @feature City Note Places (city-note-places)
 // @feature Public Visual Design (public-visual-design)
 // A City Note's details, read like a post: a header line, the photo, the caption, then the facts
-// and a small map. The full page and the intercepted panel or modal render the
-// same markup.
+// as tags, the address, the places as one line of links, the Attributes as chips and a small map.
+// The full page and the intercepted panel or modal render the same markup.
+import { ExternalLink, Gauge, Laugh, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { EMPTY_FILTERS, toQueryString } from '@city-notes/core/browse/filters';
 import type { PublicCityNote } from '@city-notes/core/browse/queries';
-import { ATTRIBUTE_LABELS, ATTRIBUTES, ORIGIN_LABELS } from '@city-notes/core/taxonomy';
+import { ATTRIBUTE_LABELS, ATTRIBUTES, ORIGIN_LABELS, SEVERITIES } from '@city-notes/core/taxonomy';
 import { shownCaption } from '@/lib/caption';
 import { serverEnv } from '@/lib/env';
 import { formatDate, messages, type Locale } from '@/lib/i18n';
-import sign from '@/components/ui/sign.module.css';
 import { addressLine, notePlaces, placeName } from '@/lib/places';
 import { DetailControl } from './detail-control';
+import { NoteHead } from './note-head';
 import { NoteMiniMap } from './note-mini-map';
-import { categoryLabel, imgSrcSet } from './tile';
+import { AttributeIcon, OriginIcon } from './taxonomy-icons';
+import { imgSrcSet, imgUrl } from '@/lib/img';
+import { categoryLabel } from './tile';
 import s from './note.module.css';
+
+/** Where the point is in Google Maps; nothing loads from Google until the link is followed. */
+export const googleMapsUrl = (lat: number, lon: number) =>
+  `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
 
 export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityNote }) {
   const { id } = note;
@@ -28,23 +35,23 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
   const places = notePlaces(locale, note);
   const attributes = ATTRIBUTES.filter((a) => note.attributes[a.id] === 'yes');
 
+  const mapsUrl = googleMapsUrl(note.lat, note.lon);
+  const step = note.severity ? SEVERITIES.indexOf(note.severity) + 1 : 0;
+
   return (
     <article className={s.note} data-origin={note.origin ?? 'none'}>
-      <header className={s.head}>
-        <DetailControl locale={locale} />
-        <h1 className={s.title} tabIndex={-1}>
-          <span className={s.category}>
-            <span className={s.dot} aria-hidden />
-            {categoryLabel(locale, note.category)}
-          </span>{' '}
-          {place && <span className={s.place}>{place}</span>}
-        </h1>
-      </header>
+      <NoteHead
+        control={<DetailControl locale={locale} />}
+        category={note.category}
+        categoryLabel={categoryLabel(locale, note.category)}
+        origin={note.origin}
+        sub={place}
+      />
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed variants from the immutable /img route */}
       <img
         className={s.photo}
-        src={`/img/${id}/1600.webp`}
-        srcSet={imgSrcSet(id)}
+        src={imgUrl(id, 1600, note.photoVersion)}
+        srcSet={imgSrcSet(id, note.photoVersion)}
         sizes="(min-width: 60rem) 50vw, 100vw"
         alt={caption}
         fetchPriority="high"
@@ -53,62 +60,82 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
         <p className={s.caption} data-testid="caption">
           {caption}
         </p>
-        <dl className={s.facts}>
+        <ul className={s.tags}>
           {note.origin && (
-            <div>
-              <dt>{t.note.origin}</dt>
-              <dd>{ORIGIN_LABELS[note.origin][locale]}</dd>
-            </div>
+            <li className={`${s.tag} ${s.origin}`}>
+              <OriginIcon of={note.origin} size={16} aria-hidden strokeWidth={1.75} />
+              <span className="visually-hidden">{t.note.origin}: </span>
+              {ORIGIN_LABELS[note.origin][locale]}
+            </li>
           )}
           {note.severity && (
-            <div>
-              <dt>{t.note.severity}</dt>
-              <dd data-severity={note.severity}>{t.severity[note.severity]}</dd>
-            </div>
+            <li className={s.tag} data-severity={note.severity}>
+              <Gauge size={16} aria-hidden strokeWidth={1.75} />
+              <span className="visually-hidden">{t.note.severity}: </span>
+              {t.severity[note.severity]}
+              <span className="visually-hidden">, {t.note.stepOf(step)}</span>
+              <span className={s.meter} aria-hidden data-step={step}>
+                <i />
+                <i />
+                <i />
+              </span>
+            </li>
           )}
           {note.ridiculousness && (
-            <div>
-              <dt>{t.note.ridiculousness}</dt>
-              <dd>{t.ridiculousness[note.ridiculousness]}</dd>
-            </div>
+            <li className={`${s.tag} ${s.ridiculous}`} data-level={note.ridiculousness}>
+              <Laugh size={16} aria-hidden strokeWidth={1.75} />
+              <span className="visually-hidden">{t.note.ridiculousness}: </span>
+              {t.ridiculousness[note.ridiculousness]}
+            </li>
           )}
-          {address && (
-            <div className={s.address}>
-              <dt>{t.note.address}</dt>
-              <dd>{address}</dd>
-            </div>
-          )}
-          {places.length > 0 && (
-            <div>
-              <dt>{t.note.places}</dt>
-              <dd className={s.places}>
-                {places.map((p) => (
-                  <Link
-                    key={p.level}
-                    className={`${sign.plate} ${s.placePlate}`}
-                    lang={locale}
-                    title={t.places[p.level]}
-                    href={`/${locale}${toQueryString({ ...EMPTY_FILTERS, [p.level]: [p.slug] })}`}
-                  >
-                    {p.name}
-                  </Link>
-                ))}
-              </dd>
-            </div>
-          )}
-          <div>
-            <dt>{t.note.captured}</dt>
-            <dd>
-              <time dateTime={note.capturedAt}>{formatDate(locale, note.capturedAt)}</time>
-            </dd>
-          </div>
-        </dl>
-        {attributes.length > 0 && (
-          <section className={s.attributes} aria-label={t.note.attributes}>
-            {attributes.map((a) => (
-              <span key={a.id}>{ATTRIBUTE_LABELS[a.id][locale]}</span>
+        </ul>
+        {address && (
+          <p className={s.address}>
+            <MapPin size={16} aria-hidden strokeWidth={1.75} />
+            <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
+              <span className="visually-hidden">{t.note.address}: </span>
+              {address}
+              <span className="visually-hidden"> ({t.note.openInMaps})</span>
+            </a>
+            <ExternalLink size={14} aria-hidden strokeWidth={1.75} />
+          </p>
+        )}
+        {places.length > 0 && (
+          <p className={s.places}>
+            <span className="visually-hidden">{t.note.places}: </span>
+            {places.map((p, i) => (
+              <span key={p.level}>
+                {i > 0 && (
+                  <span aria-hidden className={s.dot}>
+                    {' · '}
+                  </span>
+                )}
+                <Link
+                  lang={locale}
+                  title={t.places[p.level]}
+                  href={`/${locale}${toQueryString({ ...EMPTY_FILTERS, [p.level]: [p.slug] })}`}
+                >
+                  {p.name}
+                </Link>
+              </span>
             ))}
-          </section>
+          </p>
+        )}
+        <p className={s.captured}>
+          {t.note.captured}{' '}
+          <time dateTime={note.capturedAt}>{formatDate(locale, note.capturedAt)}</time>
+        </p>
+        {attributes.length > 0 && (
+          <ul className={s.chips} aria-label={t.note.attributes}>
+            {attributes.map((a) => {
+              return (
+                <li key={a.id} className={s.chip}>
+                  <AttributeIcon of={a.id} size={16} aria-hidden strokeWidth={1.75} />
+                  {ATTRIBUTE_LABELS[a.id][locale]}
+                </li>
+              );
+            })}
+          </ul>
         )}
         <NoteMiniMap
           className={s.mini}
@@ -119,6 +146,12 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
           styles={{
             light: env.NEXT_PUBLIC_MAP_STYLE_LIGHT,
             dark: env.NEXT_PUBLIC_MAP_STYLE_DARK,
+          }}
+          mapsUrl={mapsUrl}
+          labels={{
+            openInMaps: t.note.openInMaps,
+            fullScreen: t.note.fullScreenMap,
+            close: t.note.close,
           }}
         />
       </div>

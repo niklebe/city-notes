@@ -66,6 +66,7 @@ export function LocationEditor({
       <p className={capture.muted}>{t.help}</p>
       <PinMap
         value={pin}
+        compact={{ fullScreen: t.fullScreen, exitFullScreen: t.exitFullScreen }}
         styleUrl={styleUrl}
         onChange={(p) => {
           setPin(p);

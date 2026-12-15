@@ -8,7 +8,9 @@
 // place search sits above the map: choosing a result sets the pin and flies there.
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@/lib/maplibre-worker';
-import { useCallback, useEffect, useRef } from 'react';
+import { Maximize2, Minimize2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { IconButton } from '@/components/ui/icon-button';
 import Map, {
   Marker,
   NavigationControl,
@@ -27,9 +29,18 @@ export type PinMapProps = {
   styleUrl: string;
   /** The place search above the map; without it there is none. */
   search?: { url: string; lang?: string; locale: Locale };
+  /** A shorter map with a full-screen button (the review item). */
+  compact?: { fullScreen: string; exitFullScreen: string };
 };
 
-export default function PinMap({ value, onChange, styleUrl, search }: PinMapProps) {
+export default function PinMap({ value, onChange, styleUrl, search, compact }: PinMapProps) {
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [full]);
   const map = useRef<MapRef>(null);
   const lat = value?.lat;
   const lon = value?.lon;
@@ -66,7 +77,7 @@ export default function PinMap({ value, onChange, styleUrl, search }: PinMapProp
           onChoose={choose}
         />
       )}
-      <div className={styles.map}>
+      <div className={`${styles.map} ${compact ? styles.compactMap : ''} ${full ? styles.fullMap : ''}`}>
         <Map
           ref={map}
           onLoad={showPoint}
@@ -87,6 +98,17 @@ export default function PinMap({ value, onChange, styleUrl, search }: PinMapProp
           )}
         </Map>
         <MapLogo />
+        {compact && (
+          <div className={styles.fullButton}>
+            <IconButton
+              label={full ? compact.exitFullScreen : compact.fullScreen}
+              icon={full ? Minimize2 : Maximize2}
+              className={styles.raisedButton}
+              aria-pressed={full}
+              onClick={() => setFull(!full)}
+            />
+          </div>
+        )}
       </div>
     </>
   );

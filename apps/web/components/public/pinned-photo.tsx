@@ -3,6 +3,7 @@
 // A Pinned Photo (GLOSSARY.md): a City Note's photo in a tilted instant-print frame, held to the
 // map by a pushpin in its Origin colour. An HTML marker on top of the map layers; the map keeps
 // at most a dozen of them (lib/pinned-photos.ts decides which). Sizes come from CSS only.
+import { imgUrl } from '@/lib/img';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Marker } from 'react-map-gl/maplibre';
 import { messages, type Locale } from '@/lib/i18n';
@@ -16,6 +17,8 @@ export type PinnedPhotoItem = {
   lngLat: [number, number];
   category: string | null;
   origin: string;
+  /** The photo version, for the image URL. */
+  version: number;
 };
 
 const ORIGIN_VAR: Record<string, string> = {
@@ -92,7 +95,7 @@ export function PinnedPhoto({
           <img
             ref={img}
             className={s.photoImg}
-            src={`/img/${p.id}/320.webp`}
+            src={imgUrl(p.id, 320, item.version)}
             alt=""
             width={320}
             height={320}

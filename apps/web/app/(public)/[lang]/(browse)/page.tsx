@@ -26,7 +26,6 @@ async function Browse({ params, searchParams }: PageProps<'/[lang]'>) {
   return (
     <BrowseView
       locale={lang}
-      initialView={sp.view === 'map' ? 'map' : 'wall'}
       filters={filters}
       order={order}
       initial={initial}

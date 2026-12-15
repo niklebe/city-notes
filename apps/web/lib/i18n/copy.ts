@@ -10,6 +10,8 @@ export function siteCopy(locale: Locale, city: City = served) {
   const text = (values: Record<string, string>) => values[locale]!;
   return {
     name: text(city.siteName),
+    /** Index of the letter of `name` the plate sets in red; undefined when the name has none. */
+    nameAccent: city.siteNameAccent?.[locale],
     tagline: text(city.text.tagline),
     cityName: text(city.text.cityName),
     outOfArea: text(city.text.outOfArea),

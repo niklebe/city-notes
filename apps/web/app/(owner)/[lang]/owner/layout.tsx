@@ -8,7 +8,7 @@
 // public layout for the PWA metadata and `noindex`; the header is the same one.
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { OwnerRow } from '@/components/nav/owner-row';
+import { OwnerEnd, OwnerEntries } from '@/components/nav/owner-menu';
 import { SiteHeader } from '@/components/nav/site-header';
 import { UnsavedCaptureProvider } from '@/components/nav/unsaved-capture';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
@@ -49,8 +49,7 @@ export default async function OwnerLayout({ children, params }: LayoutProps<'/[l
       <body>
         <PwaProvider>
           <UnsavedCaptureProvider>
-            <SiteHeader locale={lang} />
-            <OwnerRow locale={lang} />
+            <SiteHeader locale={lang} ownerMenu={{ entries: <OwnerEntries locale={lang} />, end: <OwnerEnd locale={lang} /> }} />
             {children}
           </UnsavedCaptureProvider>
         </PwaProvider>

@@ -16,7 +16,6 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import type { BBox } from '@city-notes/core/browse/filters';
 import type { MapFeature, MapFeed } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
 import {
@@ -51,20 +50,12 @@ import s from './map.module.css';
 
 export type CityMapProps = {
   locale: Locale;
-  /** Filter query string (no bbox); the feed is refetched when it changes. */
+  /** Filter query string; the feed is refetched when it changes. */
   query: string;
   styles: { light: string; dark: string };
-  initialBBox?: BBox;
-  onlyThisArea: boolean;
-  onAreaChange: (bbox: BBox) => void;
   /** The City Note whose details are open beside the map: marked, and brought into view. */
   selected?: string;
   onSelect: (id: string) => void;
-};
-
-const boundsOf = (map: MapRef): BBox => {
-  const b = map.getBounds();
-  return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
 };
 
 /** A feed feature with its place in the feed (the wall's default order) as `rank`. */
@@ -98,7 +89,7 @@ function keepOutRects(el: HTMLElement): Rect[] {
 const DOT_RADIUS = 8;
 
 export default function CityMap(props: CityMapProps) {
-  const { locale, query, styles, initialBBox, onlyThisArea, onAreaChange } = props;
+  const { locale, query, styles } = props;
   const { selected, onSelect } = props;
   const t = messages(locale);
   const dark = usePrefersDark();
@@ -156,13 +147,6 @@ export default function CityMap(props: CityMapProps) {
       });
     return () => ctrl.abort();
   }, [query]);
-
-  // Turning "only this area" on applies the current view straight away.
-  useEffect(() => {
-    if (onlyThisArea && mapRef.current) onAreaChange(boundsOf(mapRef.current));
-    // Only when the toggle changes, not on every new callback identity.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onlyThisArea]);
 
   const onClick = useCallback(
     async (e: MapLayerMouseEvent) => {
@@ -293,6 +277,7 @@ export default function CityMap(props: CityMapProps) {
               lngLat,
               category: note.properties.category,
               origin: note.properties.origin,
+              version: note.properties.v,
             },
           ];
         });
@@ -354,9 +339,7 @@ export default function CityMap(props: CityMapProps) {
     >
       <Map
         ref={mapRef}
-        initialViewState={
-          initialBBox ? { bounds: initialBBox, fitBoundsOptions: { padding: 0 } } : START_VIEW
-        }
+        initialViewState={START_VIEW}
         mapStyle={styleUrl}
         attributionControl={{ compact: false }}
         interactiveLayerIds={[CLUSTER_LAYER, POINT_LAYER]}
@@ -364,7 +347,6 @@ export default function CityMap(props: CityMapProps) {
         onMouseEnter={() => setCursor('pointer')}
         onMouseLeave={() => setCursor('')}
         cursor={cursor}
-        onMoveEnd={() => onlyThisArea && mapRef.current && onAreaChange(boundsOf(mapRef.current))}
         onIdle={onIdle}
         onZoomStart={() => setMoving(true)}
         onError={() => setError(true)}

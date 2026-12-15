@@ -24,6 +24,8 @@ const lonLat = z.tuple([lon, lat]);
 export const languageSchema = z.strictObject({
   /** The language's own name, as the language switch shows it. */
   nativeName: text,
+  /** The short code the menu shows for it ("ΕΛ"); unset shows the ISO code in capitals. */
+  shortLabel: text.optional(),
   /** Its English name, as the Analysis prompts call it. */
   englishName: text,
   /** BCP 47 tag for date and number formatting. */
@@ -39,6 +41,8 @@ export const languageSchema = z.strictObject({
 export const cityEntrySchema = z.strictObject({
   /** The site's name per Site Language, in the capitals it is written with. */
   siteName: perLanguage,
+  /** The index of the letter of the name that the header plate sets in red (the pun), per language. Optional. */
+  siteNameAccent: z.record(code, z.number().int().min(0)).optional(),
   shortName: text,
   /** The Site Languages, in the order the switch lists them. */
   languages: z
@@ -143,6 +147,9 @@ export function resolveCity(id: string | undefined, config: CityConfig = rootCon
       if (values && !values[language]) problems.push(`text.${key}: missing in "${language}"`);
     }
     if (!entry.siteName[language]) problems.push(`siteName: missing in "${language}"`);
+    const accent = entry.siteNameAccent?.[language];
+    if (accent !== undefined && accent >= [...(entry.siteName[language] ?? '')].length)
+      problems.push(`siteNameAccent: ${accent} is not a letter of the siteName in "${language}"`);
     problems.push(...missingLabels(language).map((m) => `${m}: missing in "${language}"`));
   }
   if (problems.length) throw fail(problems);

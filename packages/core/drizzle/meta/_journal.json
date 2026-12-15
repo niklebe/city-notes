@@ -78,6 +78,13 @@
       "when": 1796856762810,
       "tag": "0010_captions_without_jokes",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797342607360,
+      "tag": "0011_foamy_smiling_tiger",
+      "breakpoints": true
     }
   ]
 }

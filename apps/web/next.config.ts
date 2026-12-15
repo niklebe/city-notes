@@ -21,7 +21,11 @@ const nextConfig: NextConfig = {
   // Only `next dev`. A restored Turbopack dev cache can make pages reload without
   // end in Next 16.4 (vercel/next.js#100251, #100267, #100735). Remove once a
   // release carries the fix (#100291).
-  experimental: { turbopackFileSystemCacheForDev: false },
+  // Server Actions carry the Owner's replacement photo (MAX_UPLOAD_BYTES is 15 MiB).
+  experimental: {
+    turbopackFileSystemCacheForDev: false,
+    serverActions: { bodySizeLimit: '16mb' },
+  },
   async headers() {
     return nextHeaders(city.languages);
   },

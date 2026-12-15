@@ -1,0 +1,72 @@
+/* @feature Site Navigation (site-navigation) */
+/* @feature Public Visual Design (public-visual-design) */
+/* Quiet icon controls: no box until pressed, a 44 px target, the current one marked by a bar. */
+.icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.icon:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.icon:disabled,
+.icon[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* A control on a photo or map: a raised surface, so it stays readable. */
+.raised {
+  border: 1px solid var(--color-control-border);
+  background: var(--color-control);
+}
+.raised:hover {
+  background: var(--color-surface);
+}
+/* The current page: a bar under the glyph, more than colour. */
+.icon[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-2xs);
+  inset-block-end: var(--space-3xs);
+  height: 2px;
+  background: var(--sign-green);
+}
+
+.tip {
+  z-index: 60;
+  padding: var(--space-3xs) var(--space-2xs);
+  border-radius: var(--radius-s);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: var(--step-n1);
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* The count on the corner: text, so it needs no colour to be read. */
+.badge {
+  position: absolute;
+  inset-block-start: var(--space-3xs);
+  inset-inline-end: var(--space-3xs);
+  min-width: 1.4em;
+  padding-inline: 0.3em;
+  border-radius: 1em;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--step-n2);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}

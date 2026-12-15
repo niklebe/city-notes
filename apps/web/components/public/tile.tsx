@@ -6,13 +6,10 @@ import type { WallTile } from '@city-notes/core/browse/queries';
 import { CATEGORY_LABELS, type Category } from '@city-notes/core/taxonomy';
 import { shownCaption } from '@/lib/caption';
 import type { Locale } from '@/lib/i18n';
+import { imgSrcSet, imgUrl } from '@/lib/img';
 import { tiltFor } from '@/lib/pinned-photos';
 import print from './print.module.css';
 import s from './wall.module.css';
-
-export function imgSrcSet(id: string) {
-  return `/img/${id}/320.webp 320w, /img/${id}/800.webp 800w, /img/${id}/1600.webp 1600w`;
-}
 
 export function categoryLabel(locale: Locale, category: string | null): string {
   return category && category in CATEGORY_LABELS
@@ -33,8 +30,8 @@ export function Tile({ tile, locale, eager }: { tile: WallTile; locale: Locale; 
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed variants from the immutable /img route */}
         <img
           className={s.photo}
-          src={`/img/${tile.id}/800.webp`}
-          srcSet={imgSrcSet(tile.id)}
+          src={imgUrl(tile.id, 800, tile.photoVersion)}
+          srcSet={imgSrcSet(tile.id, tile.photoVersion)}
           sizes={
             tile.ridiculousness === 'legendary'
               ? '(min-width: 48rem) 20rem, (min-width: 30rem) 10rem, 33vw'

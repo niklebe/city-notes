@@ -45,9 +45,24 @@
   --sign-blue: #3f5f85;
   --sign-green: #4a6a50;
   --sign-ink: #fbf8f1;
+  /* The name plate (ADR 0029) is the one saturated exception to the pale palette: a street-sign
+     blue with a red interjected letter. Lettering is 8:1 on the blue; the red letter is
+     decorative (aria-hidden). Same in both themes. */
+  --sign-plate-blue: #1f4d9a;
+  --sign-letter-red: #ff3b2f;
+
+  /* Tags: Origin tints and the three Ridiculousness levels, pale in both themes. */
+  --origin-neglect-tint: color-mix(in oklab, var(--origin-neglect) 40%, var(--color-bg));
+  --origin-misuse-tint: color-mix(in oklab, var(--origin-misuse) 40%, var(--color-bg));
+  --origin-municipal-tint: color-mix(in oklab, var(--origin-municipal) 40%, var(--color-bg));
+  --origin-none-tint: color-mix(in oklab, var(--origin-none) 40%, var(--color-bg));
+  --ridiculousness-mild: #dbe6cf;
+  --ridiculousness-notable: #efe0b5;
+  --ridiculousness-legendary: #f0cdbf;
 
   /* The public header on wide screens; the home page's map starts below it. */
-  --header-height: calc(44px + var(--space-2xs) * 2 + env(safe-area-inset-top));
+  --plate-height: 52px;
+  --header-height: calc(var(--plate-height) + var(--space-2xs) * 2 + env(safe-area-inset-top));
 
   --radius-s: var(--space-3xs);
   --radius-m: var(--space-2xs);
@@ -66,6 +81,13 @@
     --color-accent-contrast: #241f1a;
     --color-danger: #e8a09a;
     --color-focus: #a3bbd9;
+    --origin-neglect-tint: color-mix(in oklab, var(--origin-neglect) 30%, var(--color-bg));
+    --origin-misuse-tint: color-mix(in oklab, var(--origin-misuse) 30%, var(--color-bg));
+    --origin-municipal-tint: color-mix(in oklab, var(--origin-municipal) 30%, var(--color-bg));
+    --origin-none-tint: color-mix(in oklab, var(--origin-none) 30%, var(--color-bg));
+    --ridiculousness-mild: #35402d;
+    --ridiculousness-notable: #4a4026;
+    --ridiculousness-legendary: #523428;
   }
 }
 

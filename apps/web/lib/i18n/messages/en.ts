@@ -9,8 +9,10 @@ import type { SiteCopy } from '../copy';
 export const en = (copy: SiteCopy) => ({
   site: {
     name: copy.name,
+    nameAccent: copy.nameAccent,
     tagline: copy.tagline,
-    nav: { wall: 'Wall', feedback: 'Suggest a feature' },
+    nav: { wall: 'Wall', map: 'Map', feedback: 'Suggest a feature' },
+    menu: { open: 'Menu', close: 'Close menu' },
     language: 'Language',
   },
   wall: {
@@ -29,7 +31,7 @@ export const en = (copy: SiteCopy) => ({
       severity: 'Most severe',
       relevance: 'Best match',
     },
-    view: { label: 'Show', wall: 'Wall', map: 'Map' },
+    searchClose: 'Close search',
   },
   filters: {
     open: 'Filters',
@@ -49,7 +51,6 @@ export const en = (copy: SiteCopy) => ({
     dateFrom: 'Captured from',
     dateTo: 'Captured until',
     active: (n: number) => (n === 1 ? '1 filter' : `${n} filters`),
-    onlyThisArea: 'Only this area',
     otherCategories: 'Catch-all',
   },
   severity: { nuisance: 'Nuisance', hazard: 'Hazard', dangerous: 'Dangerous' },
@@ -66,6 +67,9 @@ export const en = (copy: SiteCopy) => ({
     location: 'Location',
     places: 'Places',
     close: 'Close',
+    openInMaps: 'Open in Google Maps',
+    fullScreenMap: 'Full screen map',
+    stepOf: (n: number) => `${n} of 3`,
   },
   places: {
     municipality: 'Municipality',
@@ -90,7 +94,6 @@ export const en = (copy: SiteCopy) => ({
   },
   feedback: {
     heading: 'Suggest a feature',
-    intro: `What should ${copy.name} do next? Suggest it, or upvote what others suggested. Every suggestion is read before it appears here.`,
     write: 'Write a suggestion',
     form: {
       title: 'Your suggestion',

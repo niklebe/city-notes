@@ -58,10 +58,6 @@ export function filterConditions(f: Filters, timeZone: string): SQL[] {
   // Both ends are inclusive.
   if (f.from) c.push(sql`${v.capturedAt} >= (${f.from}::date)::timestamp AT TIME ZONE ${timeZone}`);
   if (f.to) c.push(sql`${v.capturedAt} < (${f.to}::date + 1)::timestamp AT TIME ZONE ${timeZone}`);
-  if (f.bbox) {
-    const [w, s, e, n] = f.bbox;
-    c.push(sql`${v.location} && ST_MakeEnvelope(${w}, ${s}, ${e}, ${n}, 4326)`);
-  }
   if (f.q) c.push(searchPredicate(f.q));
   return c;
 }
@@ -98,6 +94,7 @@ const tileColumns = {
   neighbourhoodNames: v.neighbourhoodNames,
   quarterNames: v.quarterNames,
   municipalityNames: v.municipalityNames,
+  photoVersion: v.photoVersion,
 };
 
 type TileRow = { [K in keyof typeof tileColumns]: (typeof tileColumns)[K]['_']['data'] | null };
@@ -157,13 +154,15 @@ export type MapFeature = {
     origin: Origin | 'none';
     category: string | null;
     ridiculousness: string | null;
+    /** The photo version, for the thumbnail's `?v=`. */
+    v: number;
   };
 };
 export type MapFeed = { type: 'FeatureCollection'; features: MapFeature[] };
 
 /**
  * The compact map feed: only what markers need (design.md D11). The thumbnail is derived from the
- * id (`/img/{id}/320.webp`). The map always shows the whole filtered set, so `bbox` is ignored.
+ * id (`/img/{id}/320.webp`). The map always shows the whole filtered set.
  */
 export async function mapFeed(db: Db, timeZone: string, f: Filters): Promise<MapFeed> {
   const rows = await db
@@ -173,9 +172,10 @@ export async function mapFeed(db: Db, timeZone: string, f: Filters): Promise<Map
       lat: v.lat,
       category: v.category,
       ridiculousness: v.ridiculousness,
+      photoVersion: v.photoVersion,
     })
     .from(v)
-    .where(and(...filterConditions({ ...f, bbox: undefined }, timeZone)))
+    .where(and(...filterConditions(f, timeZone)))
     .orderBy(sql`${v.ridiculousness} DESC NULLS LAST`, desc(v.capturedAt))
     .limit(MAP_MAX_POINTS);
   return {
@@ -192,6 +192,7 @@ export async function mapFeed(db: Db, timeZone: string, f: Filters): Promise<Map
         origin: (r.category && originOf(r.category)) || 'none',
         category: r.category,
         ridiculousness: r.ridiculousness,
+        v: r.photoVersion,
       },
     })),
   };

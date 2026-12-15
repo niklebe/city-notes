@@ -6,9 +6,11 @@
   padding-block: var(--space-m) var(--space-xl);
 }
 
+/* Three segments in one row: an icon and the count over the name. The current one is marked by a
+   border and weight (and aria-current), not by colour alone. */
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3xs);
   padding: var(--space-3xs);
   border: 1px solid var(--color-border);
@@ -16,22 +18,39 @@
   background: var(--color-surface);
 }
 .tab {
-  flex: 1 0 auto;
-  padding: var(--space-2xs) var(--space-xs);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  min-height: 44px;
+  padding: var(--space-3xs) var(--space-3xs);
+  border: 1px solid transparent;
   border-radius: var(--radius-s);
-  color: var(--color-text);
+  color: var(--color-muted);
   text-decoration: none;
-  font-size: var(--step-n1);
   text-align: center;
-  white-space: nowrap;
 }
 .tab[aria-current='page'] {
-  background: var(--color-text);
-  color: var(--color-bg);
+  border-color: var(--color-control-border);
+  background: var(--color-control);
+  color: var(--color-text);
+  font-weight: 700;
+}
+.tabTop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  font-size: var(--step-0);
+}
+/* The name may wrap to two lines under the count (longer in Greek). */
+.tabName {
+  font-size: var(--step-n2);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .count {
-  margin-inline-start: var(--space-3xs);
-  opacity: 0.7;
+  font-weight: 700;
 }
 
 .list {
@@ -203,4 +222,14 @@
   display: inline-flex;
   width: fit-content;
   text-decoration: none;
+}
+
+/* The photo with its "Change photo" button on the corner. */
+.photoBox {
+  position: relative;
+}
+.changePhoto {
+  position: absolute;
+  inset-block-end: var(--space-2xs);
+  inset-inline-end: var(--space-2xs);
 }

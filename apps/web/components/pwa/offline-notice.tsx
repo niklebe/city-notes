@@ -7,7 +7,6 @@
 // The offline page is one precached page for every address, so it carries every Site Language and,
 // once its script runs, keeps the one the address, the remembered choice or the browser asks for.
 // The service worker could not choose: it cannot read cookies in every browser.
-import sign from '@/components/ui/sign.module.css';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { SiteHeader } from '@/components/nav/site-header';
 import print from '@/components/public/print.module.css';
@@ -44,7 +43,7 @@ export function OfflineNotice() {
           const t = ownerMessages(l).offline;
           return (
             <section key={l} lang={l} className={`${print.print} ${print.text} flow`}>
-              <h1 className={`${sign.plate} ${sign.heading}`}>{t.heading}</h1>
+              <h1>{t.heading}</h1>
               <p>{t.lead}</p>
               {waiting && <p>{t.body}</p>}
               <p>

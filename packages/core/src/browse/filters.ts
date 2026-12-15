@@ -16,7 +16,6 @@ import {
   type Severity,
 } from '../taxonomy';
 
-export type BBox = [west: number, south: number, east: number, north: number];
 
 export type Filters = {
   category: Category[];
@@ -34,7 +33,6 @@ export type Filters = {
   from?: string;
   to?: string;
   q?: string;
-  bbox?: BBox;
 };
 
 export const WALL_ORDERS = ['ridiculousness', 'newest', 'severity', 'relevance'] as const;
@@ -56,7 +54,6 @@ export const PARAM = {
   from: 'from',
   to: 'to',
   q: 'q',
-  bbox: 'bbox',
   sort: 'sort',
 } as const;
 
@@ -111,21 +108,8 @@ function validDate(s: string | undefined): string | undefined {
 const slugs = (src: ParamSource, name: string) =>
   [...new Set(values(src, name).filter((s) => SLUG.test(s)))].sort().slice(0, MAX_PLACES);
 
-function parseBBox(src: ParamSource): BBox | undefined {
-  const raw = src instanceof URLSearchParams ? src.get(PARAM.bbox) : src[PARAM.bbox];
-  const s = Array.isArray(raw) ? raw[0] : raw;
-  if (!s) return undefined;
-  const n = s.split(',').map(Number);
-  if (n.length !== 4 || n.some((x) => !Number.isFinite(x))) return undefined;
-  const [w, south, e, north] = n as BBox;
-  if (w < -180 || e > 180 || south < -90 || north > 90 || w >= e || south >= north)
-    return undefined;
-  return [w, south, e, north];
-}
-
 export function parseFilters(src: ParamSource): Filters {
   const q = rawQ(src);
-  const bbox = parseBBox(src);
   let from = validDate(first(src, PARAM.from));
   let to = validDate(first(src, PARAM.to));
   if (from && to && from > to) [from, to] = [to, from];
@@ -142,7 +126,6 @@ export function parseFilters(src: ParamSource): Filters {
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
     ...(q ? { q } : {}),
-    ...(bbox ? { bbox } : {}),
   };
 }
 
@@ -160,8 +143,6 @@ export function parseOrder(src: ParamSource, filters: Filters): WallOrder {
   return order ?? (filters.q ? 'relevance' : 'ridiculousness');
 }
 
-const round = (n: number) => Math.round(n * 1e5) / 1e5;
-
 /** Canonical query parameters. The default order is left out. */
 export function serializeFilters(f: Filters, order?: WallOrder): URLSearchParams {
   const p = new URLSearchParams();
@@ -175,18 +156,20 @@ export function serializeFilters(f: Filters, order?: WallOrder): URLSearchParams
   if (f.from) p.set(PARAM.from, f.from);
   if (f.to) p.set(PARAM.to, f.to);
   if (f.q) p.set(PARAM.q, f.q);
-  if (f.bbox) p.set(PARAM.bbox, f.bbox.map(round).join(','));
   const defaultOrder: WallOrder = f.q ? 'relevance' : 'ridiculousness';
   if (order && order !== defaultOrder) p.set(PARAM.sort, order);
   return p;
 }
 
-export function toQueryString(f: Filters, order?: WallOrder): string {
-  const s = serializeFilters(f, order).toString();
+/** `view` is a phone's choice between the wall and the map; only the map is written. */
+export function toQueryString(f: Filters, order?: WallOrder, view?: 'wall' | 'map'): string {
+  const p = serializeFilters(f, order);
+  if (view === 'map') p.set('view', 'map');
+  const s = p.toString();
   return s ? `?${s}` : '';
 }
 
-/** Filters that narrow by content (the map area is shown separately). */
+/** Filters that narrow by content. */
 export function activeFilterCount(f: Filters): number {
   return (
     f.category.length +
@@ -198,9 +181,4 @@ export function activeFilterCount(f: Filters): number {
     (f.from ? 1 : 0) +
     (f.to ? 1 : 0)
   );
-}
-
-export function withoutBBox(f: Filters): Filters {
-  const { bbox: _bbox, ...rest } = f;
-  return rest;
 }

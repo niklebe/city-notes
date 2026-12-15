@@ -4,6 +4,7 @@
 // The filter sheet (Radix Dialog, ADR 0010). It is a plain GET form, so it also works without
 // JavaScript (the URL parser accepts repeated params); with JavaScript the result is pushed as
 // the canonical URL. Filters apply to both the wall and the map.
+import { SlidersHorizontal } from 'lucide-react';
 import { Dialog, Label } from 'radix-ui';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -26,6 +27,7 @@ import {
 } from '@city-notes/core/taxonomy';
 import { messages, type Locale } from '@/lib/i18n';
 import { Checkbox } from '@/components/ui/checkbox';
+import { IconButton } from '@/components/ui/icon-button';
 import ui from '@/components/ui/ui.module.css';
 import { noteIdIn } from './detail-context';
 import { PlaceFilter } from './place-filter';
@@ -36,6 +38,8 @@ type Props = {
   filters: Filters;
   order: WallOrder;
   places: PlaceOptions;
+  /** A phone's view, kept across a filter change. */
+  view?: 'wall' | 'map';
 };
 
 function Check({
@@ -56,7 +60,7 @@ function Check({
   );
 }
 
-export function FilterDialog({ locale, filters, order, places }: Props) {
+export function FilterDialog({ locale, filters, order, places, view }: Props) {
   const t = messages(locale);
   const router = useRouter();
   const count = activeFilterCount(filters);
@@ -68,9 +72,8 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
 
   return (
     <Dialog.Root>
-      <Dialog.Trigger className={ui.button} data-active={count > 0 || undefined}>
-        {t.filters.open}
-        {count > 0 && <span className={s.badge}>{count}</span>}
+      <Dialog.Trigger asChild>
+        <IconButton label={t.filters.open} icon={SlidersHorizontal} badge={count} />
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className={s.overlay} />
@@ -85,7 +88,7 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
               const sp = new URLSearchParams();
               for (const [k, v] of data) if (typeof v === 'string' && v) sp.append(k, v);
               const next = parseFilters(sp);
-              show(`${action}${toQueryString(next, order)}`);
+              show(`${action}${toQueryString(next, order, view)}`);
               // Close by clicking the (hidden) close button: keeps Radix in charge of focus.
               e.currentTarget.querySelector<HTMLButtonElement>('[data-close]')?.click();
             }}
@@ -99,7 +102,6 @@ export function FilterDialog({ locale, filters, order, places }: Props) {
 
             {/* Keep what the sheet does not edit. */}
             {filters.q && <input type="hidden" name="q" value={filters.q} />}
-            {filters.bbox && <input type="hidden" name="bbox" value={filters.bbox.join(',')} />}
             {order !== 'ridiculousness' && order !== 'relevance' && (
               <input type="hidden" name="sort" value={order} />
             )}

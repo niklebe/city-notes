@@ -33,7 +33,7 @@ import { testPhoto } from '../testing/photos';
 import { startRedis } from '../testing/redis';
 import { startS3 } from '../testing/s3';
 import type { PipelineDeps, StageContext } from './context';
-import { createAnalysisWorker, retryAnalysis, runStage, sweep } from './flow';
+import { createAnalysisWorker, runStage, sweep } from './flow';
 import { l2CapKey } from './judge';
 import { L1_SKIP_MODEL } from './triage';
 
@@ -397,31 +397,5 @@ describe('retries and the daily cap', () => {
     expect(l2.calls).toHaveLength(0);
     expect((await noteRow(id)).status).toBe('analysing');
     expect(await rd.redis.get(l2CapKey(new Date()))).toBe('1');
-  });
-});
-
-// ---- Owner Retry (used by 6.10) --------------------------------------------------------------
-
-describe('retryAnalysis', () => {
-  it('re-analyses with a new Judgement and keeps the earlier one', async () => {
-    const id = await createNote();
-    await runAll(deps(), id);
-    const before = await noteRow(id);
-    const { run } = (await retryAnalysis(pg.db, queue, id)) as { run: string };
-    expect((await noteRow(id)).status).toBe('analysing');
-    const job = await queue.getJob(stageJobId(id, 'ingest', run));
-    await job!.remove();
-    let stage: Stage | null = 'ingest';
-    while (stage) {
-      await runStage(deps(), stage, { noteId: id, run }, ctx({ run }));
-      const next = (await queue.getJobs(['waiting'])).find((j) => j.data.noteId === id);
-      stage = (next?.name as Stage) ?? null;
-      await next?.remove();
-    }
-    const after = await noteRow(id);
-    expect(after.status).toBe('published');
-    expect(after.currentJudgementId).not.toBe(before.currentJudgementId);
-    const all = await pg.db.select().from(judgement).where(eq(judgement.noteId, id));
-    expect(all).toHaveLength(2);
   });
 });

@@ -8,22 +8,30 @@
   margin-inline: auto;
   padding: var(--space-m) var(--grid-gutter) var(--space-xl);
 }
-.intro {
-  max-width: 60ch;
-  color: var(--color-muted);
+/* A scrolled-to form clears the header. */
+#suggest-anchor {
+  scroll-margin-block-start: var(--header-height);
 }
 
-.jump {
-  width: fit-content;
-  text-decoration: none;
+/* A phone: the way to the form stays at the bottom of the screen until the form is in view. */
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 10;
+  padding: var(--space-2xs) 0 max(var(--space-2xs), env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--color-bg) 70%, transparent);
+}
+.bar[hidden] {
+  display: none;
+}
+.barButton {
+  width: 100%;
+  min-height: 48px;
 }
 @media (min-width: 60rem) {
-  .jump {
+  .bar {
     display: none;
   }
-}
-#suggest-heading {
-  scroll-margin-block-start: var(--space-xl);
 }
 
 .columns {

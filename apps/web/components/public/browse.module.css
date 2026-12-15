@@ -5,21 +5,22 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: var(--space-3xs);
-  padding: var(--space-3xs) var(--grid-gutter) var(--space-l);
+  gap: var(--space-xs);
+  padding: var(--space-3xs) var(--space-s-l) var(--space-l);
 }
 
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3xs) var(--space-s);
+  gap: var(--space-3xs);
+  min-height: 44px;
 }
 
-/* Control surfaces come from components/ui; the search box is one around its icon and input. */
+/* The search form takes the count's place across the bar. */
 .search {
   display: flex;
-  flex: 1 1 var(--space-3xl);
+  flex: 1 1 0;
+  min-width: 0;
   align-items: center;
   gap: var(--space-3xs);
   padding-inline-start: var(--space-2xs);
@@ -34,11 +35,10 @@
 }
 .search svg {
   flex: none;
-  width: var(--step-0);
-  height: var(--step-0);
 }
 .search input {
   width: 100%;
+  min-height: 42px;
   padding: var(--space-2xs) var(--space-3xs);
   border: 0;
   outline: 0;
@@ -46,26 +46,19 @@
   color: var(--color-text);
   font-size: var(--step-n1);
 }
-.sort {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-.badge {
-  color: var(--color-accent);
-  font-weight: 700;
-}
-
-.viewToggle {
-  display: inline-flex;
-  gap: var(--space-3xs);
-}
 
 .count {
-  margin-inline-start: auto;
+  flex: 1 1 auto;
   color: var(--color-muted);
-  font-size: var(--step-n2);
+  font-size: var(--step-n1);
   white-space: nowrap;
+}
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3xs);
+  margin-inline-start: auto;
 }
 
 .wallColumn {
@@ -92,15 +85,6 @@
   background: var(--color-border);
 }
 
-/* The count fits beside the search; the other controls take the second row. */
-@media (width < 60rem) {
-  .sort,
-  .viewToggle,
-  .areaToggle {
-    order: 1;
-  }
-}
-
 /* On a phone the details are a dialog of their own, so the column only holds the wall. */
 @media (width < 60rem) {
   .browse[data-view='map'] .wallColumn {
@@ -110,9 +94,6 @@
 
 /* Half wall, half map: the map runs from the header to the screen's edges. */
 @media (min-width: 60rem) {
-  .viewToggle {
-    display: none;
-  }
   .browse {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto 1fr;

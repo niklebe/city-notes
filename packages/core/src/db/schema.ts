@@ -187,6 +187,8 @@ export const cityNote = pgTable(
     roadSegmentId: bigint('road_segment_id', { mode: 'number' }),
     /** File extension of the stored original (jpg, png, heic, webp). */
     originalExt: text('original_ext').notNull(),
+    /** Bumped when the Owner replaces the photo; image URLs carry it (`?v=`) to bypass immutable caches. */
+    photoVersion: integer('photo_version').notNull().default(0),
     phash: bigint('phash', { mode: 'bigint' }),
     duplicateOf: uuid('duplicate_of').references((): AnyPgColumn => cityNote.id),
     /** Set when L0 (ingest) has finished: variants, analysis JPEG, phash, flags, place. */
@@ -377,4 +379,5 @@ export const publicCityNote = pgView('public_city_note', {
   addressRoadLatin: text('address_road_latin'),
   addressHouseNumber: text('address_house_number'),
   addressPostcode: text('address_postcode'),
+  photoVersion: integer('photo_version').notNull(),
 }).existing();

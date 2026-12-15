@@ -17,7 +17,6 @@ describe('filters in the URL', () => {
     from: '2026-01-01',
     to: '2026-06-30',
     q: 'λακούβα, μεγάλη',
-    bbox: [23.71, 37.96, 23.75, 37.99],
   };
 
   it('round-trips every filter', () => {
@@ -32,7 +31,7 @@ describe('filters in the URL', () => {
   it('drops unknown or malformed values', () => {
     const f = parseFilters(
       new URLSearchParams(
-        'category=nope&severity=meh&attr=x&nbhd=../etc&from=2026-02-30&to=yesterday&bbox=1,2,3&q=%20%20',
+        'category=nope&severity=meh&attr=x&nbhd=../etc&from=2026-02-30&to=yesterday&bbox=1,2,3,4&q=%20%20',
       ),
     );
     expect(f).toEqual(EMPTY_FILTERS);

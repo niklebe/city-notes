@@ -2,31 +2,31 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
-// The home page's interactive part: search, filters, order, the photo wall and the map.
-// Wide screens show wall and map side by side; phones switch between them. The URL holds every
-// filter, so the view can be shared; the map reports its area when "only this area" is on.
+// @feature Site Navigation (site-navigation)
+// The home page's interactive part: the count, search, filters, order, the photo wall and the map.
+// Wide screens show wall and map side by side; phones switch between them with the header's Wall
+// and Map icons, through `?view=map`. The URL holds every filter, so the view can be shared. The
+// wall never filters by the map's area (the map always shows the whole filtered set).
+import { ArrowUpDown, Search, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { usePathname, useRouter } from 'next/navigation';
-import { Label, ToggleGroup } from 'radix-ui';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { DropdownMenu } from 'radix-ui';
+import { useCallback, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import {
   serializeFilters,
   toQueryString,
   WALL_ORDERS,
-  withoutBBox,
-  type BBox,
   type Filters,
   type WallOrder,
 } from '@city-notes/core/browse/filters';
 import type { PlaceOptions, WallPage } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Select } from '@/components/ui/select';
-import ui from '@/components/ui/ui.module.css';
+import { IconButton } from '@/components/ui/icon-button';
 import { noteIdIn, usePanelTarget, WIDE } from './detail-context';
 import { FilterDialog } from './filter-dialog';
 import { useMediaQuery } from './use-prefers-dark';
 import { Wall } from './wall';
+import menu from '@/components/nav/site-menu.module.css';
 import s from './browse.module.css';
 
 const CityMap = dynamic(() => import('./city-map'), {
@@ -42,21 +42,22 @@ export type BrowseViewProps = {
   count: number;
   places: PlaceOptions;
   mapStyles: { light: string; dark: string };
-  /** What a phone shows first (`?view=map`). */
-  initialView?: 'wall' | 'map';
 };
 
 export function BrowseView(props: BrowseViewProps) {
-  const { locale, filters, order, initial, count, places, mapStyles, initialView = 'wall' } = props;
+  const { locale, filters, order, initial, count, places, mapStyles } = props;
   const t = messages(locale);
   const router = useRouter();
   const selected = noteIdIn(usePathname());
   const { setTarget } = usePanelTarget();
   const [pending, startTransition] = useTransition();
   const wide = useMediaQuery(WIDE);
-  const [view, setView] = useState<'wall' | 'map'>(initialView);
-  const [mapWanted, setMapWanted] = useState(initialView === 'map');
-  const [area, setArea] = useState(Boolean(filters.bbox));
+  // The header's Wall and Map icons set `?view=map`; the address is the one source of the view.
+  const view: 'wall' | 'map' = useSearchParams().get('view') === 'map' ? 'map' : 'wall';
+  const [mapWanted, setMapWanted] = useState(view === 'map');
+  if (view === 'map' && !mapWanted) setMapWanted(true);
+  const [searching, setSearching] = useState(Boolean(filters.q));
+  const searchButton = useRef<HTMLButtonElement>(null);
   const showMap = wide || view === 'map';
   const mountMap = wide || mapWanted;
 
@@ -65,11 +66,11 @@ export function BrowseView(props: BrowseViewProps) {
   const go = useCallback(
     (f: Filters, o: WallOrder, replace = false) =>
       startTransition(() => {
-        const url = `/${locale}${toQueryString(f, o)}`;
+        const url = `/${locale}${toQueryString(f, o, view)}`;
         if (replace || selected) router.replace(url, { scroll: false });
         else router.push(url, { scroll: false });
       }),
-    [locale, router, selected],
+    [locale, router, selected, view],
   );
 
   const select = useCallback(
@@ -80,24 +81,6 @@ export function BrowseView(props: BrowseViewProps) {
     },
     [locale, router, selected],
   );
-
-  // A map move while details are open would navigate home and close them: hold it until then.
-  const heldArea = useRef<BBox>(undefined);
-  const onAreaChange = useCallback(
-    (bbox: BBox) => {
-      if (selected) heldArea.current = bbox;
-      else go({ ...filters, bbox }, order, true);
-    },
-    [filters, go, order, selected],
-  );
-  useEffect(() => {
-    const bbox = heldArea.current;
-    if (selected || !bbox) return;
-    heldArea.current = undefined;
-    go({ ...filters, bbox }, order, true);
-    // Only on closing; `filters` and `order` are then those of the wall shown.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected]);
 
   // The panel replaces the wall's column, so the window's position is kept for the way back.
   const scrollY = useRef(0);
@@ -113,94 +96,108 @@ export function BrowseView(props: BrowseViewProps) {
   }, [panel]);
 
   const wallKey = serializeFilters(filters, order).toString();
-  const mapQuery = serializeFilters(withoutBBox(filters)).toString();
+  const mapQuery = serializeFilters(filters).toString();
   const orders = WALL_ORDERS.filter((o) => o !== 'relevance' || filters.q);
 
   return (
     <div className={s.browse} data-view={view}>
       <div className={s.toolbar}>
-        <form
-          className={s.search}
-          role="search"
-          action={`/${locale}`}
-          method="get"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const q = String(new FormData(e.currentTarget).get('q') ?? '').trim();
-            go(
-              { ...filters, q: q || undefined },
-              q ? 'relevance' : order === 'relevance' ? 'ridiculousness' : order,
-            );
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-4-4" strokeLinecap="round" />
-          </svg>
-          <span id="wall-search-hint" className="visually-hidden">
-            {t.filters.searchHint}
-          </span>
-          <Label.Root className="visually-hidden" htmlFor="wall-search">
-            {t.filters.search}
-          </Label.Root>
-          <input
-            id="wall-search"
-            name="q"
-            type="search"
-            defaultValue={filters.q}
-            key={filters.q ?? ''}
-            placeholder={t.filters.searchPlaceholder}
-            aria-describedby="wall-search-hint"
-            maxLength={100}
-            enterKeyHint="search"
-          />
-        </form>
-        <FilterDialog locale={locale} filters={filters} order={order} places={places} />
-        <Select
-          className={s.sort}
-          aria-label={t.wall.sort.label}
-          value={order}
-          onValueChange={(v) => go(filters, v as WallOrder)}
-          options={orders.map((o) => ({ value: o, label: t.wall.sort[o] }))}
-        />
-        <ToggleGroup.Root
-          type="single"
-          className={s.viewToggle}
-          value={view}
-          aria-label={t.wall.view.label}
-          onValueChange={(v) => {
-            if (v !== 'wall' && v !== 'map') return;
-            setView(v);
-            if (v === 'map') setMapWanted(true);
-          }}
-        >
-          <ToggleGroup.Item value="wall" className={ui.button}>
-            {t.wall.view.wall}
-          </ToggleGroup.Item>
-          <ToggleGroup.Item value="map" className={ui.button}>
-            {t.wall.view.map}
-          </ToggleGroup.Item>
-        </ToggleGroup.Root>
-        {showMap && (
-          <div className={s.areaToggle}>
-            <Checkbox
-              checked={area}
-              onCheckedChange={(checked) => {
-                setArea(checked === true);
-                if (checked !== true) {
-                  // A filter change like any other: it closes open details.
-                  heldArea.current = undefined;
-                  go(withoutBBox(filters), order, true);
-                }
-              }}
-            >
-              {t.filters.onlyThisArea}
-            </Checkbox>
-          </div>
+        {searching ? (
+          <form
+            className={s.search}
+            role="search"
+            action={`/${locale}`}
+            method="get"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = String(new FormData(e.currentTarget).get('q') ?? '').trim();
+              go(
+                { ...filters, q: q || undefined },
+                q ? 'relevance' : order === 'relevance' ? 'ridiculousness' : order,
+              );
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Escape') return;
+              setSearching(false);
+              // The button is back on the next render.
+              requestAnimationFrame(() => searchButton.current?.focus());
+            }}
+          >
+            <Search size={20} aria-hidden strokeWidth={1.75} />
+            <span id="wall-search-hint" className="visually-hidden">
+              {t.filters.searchHint}
+            </span>
+            <input
+              id="wall-search"
+              name="q"
+              type="search"
+              autoFocus
+              aria-label={t.filters.search}
+              defaultValue={filters.q}
+              key={filters.q ?? ''}
+              placeholder={t.filters.searchPlaceholder}
+              aria-describedby="wall-search-hint"
+              maxLength={100}
+              enterKeyHint="search"
+            />
+          </form>
+        ) : (
+          <p className={s.count} aria-live="polite">
+            {t.wall.resultCount(count)}
+          </p>
         )}
-        <p className={s.count} aria-live="polite">
-          {t.wall.resultCount(count)}
-        </p>
+        <div className={s.actions}>
+          {searching ? (
+            <IconButton
+              label={t.wall.searchClose}
+              icon={X}
+              onClick={() => {
+                setSearching(false);
+                requestAnimationFrame(() => searchButton.current?.focus());
+              }}
+            />
+          ) : (
+            <IconButton
+              ref={searchButton}
+              label={t.filters.search}
+              icon={Search}
+              aria-expanded={false}
+              onClick={() => setSearching(true)}
+            />
+          )}
+          <FilterDialog
+            locale={locale}
+            filters={filters}
+            order={order}
+            places={places}
+            view={view}
+          />
+          <DropdownMenu.Root modal={false}>
+            <DropdownMenu.Trigger asChild>
+              <IconButton label={t.wall.sort.label} icon={ArrowUpDown} />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                className={menu.menu}
+                align="end"
+                sideOffset={4}
+                collisionPadding={8}
+              >
+                <DropdownMenu.RadioGroup
+                  value={order}
+                  onValueChange={(v) => go(filters, v as WallOrder)}
+                >
+                  {orders.map((o) => (
+                    <DropdownMenu.RadioItem key={o} value={o} className={menu.entry}>
+                      <span className={menu.radioMark} aria-hidden />
+                      {t.wall.sort[o]}
+                    </DropdownMenu.RadioItem>
+                  ))}
+                </DropdownMenu.RadioGroup>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        </div>
       </div>
 
       <div className={s.wallColumn}>
@@ -219,11 +216,8 @@ export function BrowseView(props: BrowseViewProps) {
             locale={locale}
             query={mapQuery}
             styles={mapStyles}
-            initialBBox={filters.bbox}
-            onlyThisArea={area}
             selected={panel ? selected : undefined}
             onSelect={select}
-            onAreaChange={onAreaChange}
           />
         )}
       </section>

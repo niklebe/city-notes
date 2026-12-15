@@ -9,12 +9,14 @@ import { revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { applyOverrides, publishNote, setHidden } from '@city-notes/core/owner-review';
 import { retryAnalysis } from '@city-notes/core/pipeline/retry';
+import { replacePhoto } from '@city-notes/core/replace-photo';
 import { ATTRIBUTE_IDS } from '@city-notes/core/taxonomy';
 import { city } from '@/lib/city';
 import { database } from '@/lib/db';
 import { toLocale } from '@/lib/i18n/locales';
 import { requireOwner } from '@/lib/owner';
 import { analysisQueue } from '@/lib/queue';
+import { storage } from '@/lib/storage';
 
 function refreshPublic(id: string) {
   for (const tag of ['city-notes', `city-note-${id}`]) revalidateTag(tag, { expire: 0 });
@@ -73,4 +75,15 @@ export async function retry(lang: string, id: string) {
   if (!res.found) back(lang, id, `error=not-found`);
   refreshPublic(id);
   back(lang, id, `done=retrying`);
+}
+
+/** Replace the photo and analyse again (paid calls, under the daily L2 cap). */
+export async function changePhoto(lang: string, id: string, form: FormData) {
+  await requireOwner();
+  const file = form.get('photo');
+  const photo = file instanceof File ? file : null;
+  const res = await replacePhoto(database().db, storage(), analysisQueue(), id, photo);
+  if (!res.ok) back(lang, id, `error=${res.error === 'not-found' ? 'not-found' : 'photo'}`);
+  refreshPublic(id);
+  back(lang, id, 'done=photo');
 }

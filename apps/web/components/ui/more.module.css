@@ -1,0 +1,25 @@
+/* @feature Owner Dashboard (owner-dashboard) */
+/* Radix leaves a force-mounted closed panel to the page: it stays in the form, but out of sight. */
+.content {
+  display: contents;
+}
+.content[data-state='closed'] {
+  display: none;
+}
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-weight: 700;
+  font-size: var(--step-n1);
+  cursor: pointer;
+}
+.trigger[data-state='closed'] .open,
+.trigger[data-state='open'] .closed {
+  display: none;
+}

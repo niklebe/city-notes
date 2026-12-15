@@ -12,6 +12,7 @@ import { Suspense } from 'react';
 import { NoteDetail } from '@/components/public/note-detail';
 import { categoryLabel } from '@/components/public/tile';
 import { serverEnv } from '@/lib/env';
+import { imgUrl } from '@/lib/img';
 import { intlLocale, isLocale, LOCALES, messages } from '@/lib/i18n';
 import { placeName } from '@/lib/places';
 import { cachedPublicNote } from '@/lib/public-data';
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .filter(Boolean)
     .join(' · ');
   const image = {
-    url: `/img/${id}/1600.webp`,
+    url: imgUrl(id, 1600, note.photoVersion),
     width: 1600,
     type: 'image/webp',
     alt: caption,

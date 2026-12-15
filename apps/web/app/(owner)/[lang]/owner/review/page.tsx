@@ -3,7 +3,7 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Public Visual Design (public-visual-design)
 // Owner review queue: City Notes in needs-review, failed, or published with low confidence.
-import sign from '@/components/ui/sign.module.css';
+import { CircleHelp, Inbox, TriangleAlert, type LucideIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { shownCaption } from '@/lib/caption';
@@ -14,6 +14,7 @@ import {
   REVIEW_FILTERS,
   type ReviewFilter,
 } from '@city-notes/core/owner-review';
+import { imgUrl } from '@/lib/img';
 import { database } from '@/lib/db';
 import { toLocale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
@@ -27,6 +28,12 @@ type Props = PageProps<'/[lang]/owner/review'>;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: ownerMessages(toLocale((await params).lang)).titles.review };
 }
+
+const FILTER_ICONS: Record<ReviewFilter, LucideIcon> = {
+  'needs-review': Inbox,
+  failed: TriangleAlert,
+  'low-confidence': CircleHelp,
+};
 
 const isFilter = (f: unknown): f is ReviewFilter =>
   typeof f === 'string' && (REVIEW_FILTERS as readonly string[]).includes(f);
@@ -43,19 +50,25 @@ async function Queue({ params, searchParams }: Props) {
 
   return (
     <div className="flow">
-      <h1 className={`${sign.plate} ${sign.heading}`}>{t.heading}</h1>
+      <h1>{t.heading}</h1>
       <nav className={s.tabs} aria-label={t.filtersLabel}>
-        {REVIEW_FILTERS.map((f) => (
-          <Link
-            key={f}
-            className={s.tab}
-            href={`${base}/review?filter=${f}`}
-            aria-current={f === filter ? 'page' : undefined}
-          >
-            {t.filters[f]}
-            <span className={s.count}>{counts[f]}</span>
-          </Link>
-        ))}
+        {REVIEW_FILTERS.map((f) => {
+          const Icon = FILTER_ICONS[f];
+          return (
+            <Link
+              key={f}
+              className={s.tab}
+              href={`${base}/review?filter=${f}`}
+              aria-current={f === filter ? 'page' : undefined}
+            >
+              <span className={s.tabTop}>
+                <Icon size={18} aria-hidden strokeWidth={1.75} />
+                <span className={s.count}>{counts[f]}</span>
+              </span>
+              <span className={s.tabName}>{t.filters[f]}</span>
+            </Link>
+          );
+        })}
       </nav>
       {items.length === 0 ? (
         <p className={s.empty}>{t.empty}</p>
@@ -71,7 +84,7 @@ async function Queue({ params, searchParams }: Props) {
             return (
               <li key={n.id}>
                 <Link className={s.card} href={`${base}/review/${n.id}`} data-note-id={n.id}>
-                  <ReviewThumb src={`/img/${n.id}/320.webp`} noPhoto={t.noPhoto} />
+                  <ReviewThumb src={imgUrl(n.id, 320, n.photoVersion)} noPhoto={t.noPhoto} />
                   <span className={s.cardBody}>
                     <span className={`${s.chip} ${n.status === 'failed' ? s.chipDanger : ''}`}>
                       {n.status === 'published'

@@ -1,0 +1,53 @@
+/* @feature Public Visual Design (public-visual-design) */
+/* @feature Owner Dashboard (owner-dashboard) */
+/* The header line of details and review. Utopia scales only (ADR 0010). */
+.head {
+  --origin-tint: var(--origin-none-tint);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-2xs);
+  padding: var(--space-3xs) var(--space-s-l) var(--space-xs) var(--space-3xs);
+}
+.head[data-origin='neglect'] {
+  --origin-tint: var(--origin-neglect-tint);
+}
+.head[data-origin='misuse'] {
+  --origin-tint: var(--origin-misuse-tint);
+}
+.head[data-origin='municipal-made'] {
+  --origin-tint: var(--origin-municipal-tint);
+}
+/* Apart from the title: its own box, away from the badge. */
+.control {
+  margin-inline-end: var(--space-2xs);
+}
+.badge {
+  display: grid;
+  place-items: center;
+  width: var(--space-l);
+  height: var(--space-l);
+  border-radius: 50%;
+  background: var(--origin-tint);
+  color: var(--color-text);
+}
+.titles {
+  min-width: 0;
+}
+.title {
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.sub {
+  color: var(--color-muted);
+  font-size: var(--step-n1);
+  overflow-wrap: anywhere;
+}
+@media (width >= 60rem) {
+  .head {
+    padding-inline: var(--space-s-l);
+    padding-block: var(--space-xs);
+  }
+}

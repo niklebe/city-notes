@@ -1,111 +1,61 @@
 /* @feature Site Navigation (site-navigation) */
 /* @feature Public Visual Design (public-visual-design) */
-/* The header of every page. Sizes from the Utopia scales only (ADR 0010). */
+/* The header of every page: one row at every width from 320 px (ADR 0029). Sizes from the Utopia
+   scales only (ADR 0010). */
 .header {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2xs) var(--space-s);
+  gap: var(--space-3xs);
+  min-height: var(--header-height);
   padding: var(--space-2xs) var(--grid-gutter);
   padding-block-start: max(var(--space-2xs), env(safe-area-inset-top));
   background: color-mix(in srgb, var(--color-bg) 88%, transparent);
   backdrop-filter: blur(var(--space-2xs));
-  border-block-end: 1px solid var(--color-border);
 }
 
-/* The name is a blue plate (ui/sign.module.css), never uppercased: the capital O of the pun stays. */
+/* The name plate (ui/sign.module.css), the only sign left. */
 .brand {
-  min-height: 44px;
-  font-size: var(--step-0);
-  letter-spacing: -0.01em;
-  overflow-wrap: normal;
-  white-space: nowrap;
+  flex: none;
+  margin-inline-end: auto;
 }
 
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2xs) var(--space-s);
-  font-size: var(--step-n1);
-}
-/* Links are green direction signs (ui/sign.module.css). */
-.nav a,
-.nav > span {
-  min-height: 44px;
-  min-width: 44px;
-}
-/* The language switch stays a plain control, outside the signs so a phone can lift it next to the name. */
-.lang {
+.icons {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
-  font-size: var(--step-n1);
+  gap: var(--space-3xs);
 }
-.lang a,
-.unavailable {
+.faded {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
   min-width: 44px;
-  color: var(--color-text);
-  text-decoration: none;
-  text-underline-offset: 0.3em;
-}
-.lang a:hover {
-  text-decoration: underline;
-}
-.unavailable {
-  color: var(--color-muted);
+  min-height: 44px;
+  opacity: 0.5;
 }
 
-@media (width < 30rem) {
-  /* A phone: two rows, the name plate and the language switch on the first, the signs on the second. */
+/* On wide screens the wall and the map are shown together: both are the current page. */
+@media (width >= 60rem) {
+  .icons a[data-home]::after {
+    content: '';
+    position: absolute;
+    inset-inline: var(--space-2xs);
+    inset-block-end: var(--space-3xs);
+    height: 2px;
+    background: var(--sign-green);
+  }
+}
+@media (width >= 30rem) {
   .header {
-    gap: var(--space-3xs);
-  }
-  .brand {
-    flex: 0 0 auto;
-    order: 1;
-    font-size: var(--step-n1);
-  }
-  .lang {
-    order: 2;
-    margin-inline-start: auto;
-    font-size: var(--step-n2);
-  }
-  .nav {
-    order: 3;
-    flex: 1 1 100%;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: var(--space-3xs);
-    font-size: var(--step-n2);
-  }
-  .nav a[class*='plate'],
-  .nav > span[class*='plate'] {
-    padding-inline: var(--space-2xs);
+    gap: var(--space-2xs);
   }
 }
 @media (width >= 60rem) {
   /* A known height, so the home page's map can fill the rest of the screen. */
   .header {
-    flex-wrap: nowrap;
     height: var(--header-height);
     padding-block: env(safe-area-inset-top) 0;
-  }
-  .brand {
-    font-size: var(--step-1);
-  }
-}
-@media (width >= 30rem) {
-  /* The signs sit to the right of the name, the language switch last. */
-  .nav {
-    margin-inline-start: auto;
   }
 }

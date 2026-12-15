@@ -4,6 +4,7 @@
 // Photo storage in an S3-compatible bucket (Hetzner Object Storage; ADR 0007). Object keys are
 // derived only from the City Note id, never from anything the client sends.
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
   NoSuchKey,
@@ -90,6 +91,10 @@ export function createStorage(cfg: StorageConfig) {
           ContentLength: contentLength,
         }),
       );
+    },
+    /** Removes an object; removing one that is not there is not an error. */
+    async delete(key: string) {
+      await client.send(new DeleteObjectCommand({ Bucket, Key: key }));
     },
     /** Returns null when the object does not exist. */
     async get(

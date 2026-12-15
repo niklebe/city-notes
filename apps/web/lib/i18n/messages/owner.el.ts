@@ -134,6 +134,8 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     saved: 'Η τοποθεσία αποθηκεύτηκε.',
     saveFailed: 'Η τοποθεσία δεν αποθηκεύτηκε. Δοκιμάστε ξανά.',
     outOfArea: copy.outOfAreaWarning,
+    fullScreen: 'Χάρτης πλήρους οθόνης',
+    exitFullScreen: 'Έξοδος από την πλήρη οθόνη',
   },
   coordinates: {
     help: 'Πληκτρολογήστε τις συντεταγμένες ή επικολλήστε «πλάτος, μήκος» σε ένα από τα δύο πεδία. Ακολουθούν την καρφίτσα.',
@@ -168,7 +170,11 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     empty: 'Δεν υπάρχει τίποτα εδώ.',
     hidden: 'Κρυμμένη',
     hiddenState: 'κρυμμένη',
-    back: '← Ουρά ελέγχου',
+    back: 'Ουρά ελέγχου',
+    changePhoto: 'Αλλαγή φωτογραφίας',
+    seeMore: 'Περισσότερα',
+    seeLess: 'Λιγότερα',
+    seeAllAttributes: (n: number) => `Όλα τα ${n} χαρακτηριστικά`,
     noPhoto: 'Χωρίς φωτογραφία',
     photoAlt: 'Φωτογραφία της καταγραφής',
     faces: 'Στη φωτογραφία ίσως αναγνωρίζεται κάποιο πρόσωπο.',
@@ -246,9 +252,11 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
       published: 'Δημοσιεύτηκε.',
       hidden: 'Κρύφτηκε από όλες τις δημόσιες προβολές.',
       unhidden: 'Είναι ξανά ορατή.',
+      photo: 'Η φωτογραφία άλλαξε και η ανάλυση ξεκίνησε ξανά.',
       retrying: 'Η ανάλυση ξεκίνησε ξανά. Ανανεώστε σε ένα λεπτό για το νέο αποτέλεσμα.',
     },
     errors: {
+      photo: 'Η φωτογραφία δεν μπορεί να χρησιμοποιηθεί. Επιλέξτε JPEG, PNG ή WebP εντός του ορίου μεγέθους.',
       invalid: 'Κάποιες τιμές δεν έγιναν δεκτές.',
       'not-found': 'Η καταγραφή δεν υπάρχει πια.',
       'not-publishable':

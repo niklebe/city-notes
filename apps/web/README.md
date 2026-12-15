@@ -62,7 +62,7 @@ components/
   ui/                the shared control styles and Radix wrappers
   capture/           capture screen, pin map
   public/            wall, map, filters, tiles, City Note details, print style, mini map, locale switch
-  nav/               the header of every page, the Owner row, the unsaved-capture flag
+  nav/               the header of every page, its menu (and the Owner's entries), the unsaved-capture flag
   feedback/          Suggestion card and form, vote button
   pwa/               service worker registration, the offline notice
 lib/
@@ -92,7 +92,7 @@ instrumentation.ts   validates the environment when the server starts
 
 **Design.** All layout and type use the Utopia fluid scales in `app/styles/utopia.css` (custom properties such as `--step-1`, `--space-m`), and interactive components use Radix Primitives ([ADR 0010](../../docs/adr/0010-utopia-fluid-design-with-radix-primitives.md)). Styles are CSS Modules next to their component. Every control takes its look from `components/ui/`: a class for buttons and native fields (`ui.module.css`), and thin wrappers over Radix `Select`, `Checkbox` and `RadioGroup`. Their values reach a form only once the page has hydrated, so such a form submits with `SubmitButton`.
 
-**Navigation.** `SiteHeader` is on every page: public, Owner, offline and not-found. It reads only the public message catalogue. The Owner layout adds `OwnerRow` (dashboard, capture, review, moderation, sign out) on every screen but sign-in; it is chosen by route segment, not by session, so public pages stay the same for everyone. While the capture screen holds an unsaved photo, both are unavailable (`unsaved-capture.tsx`).
+**Navigation.** `SiteHeader` is on every page: public, Owner, offline and not-found. It reads only the public message catalogue. It is one quiet row: the name plate, Wall and Map icon links (`?view=map`) and a menu button (a Radix Dropdown Menu: Suggest a feature, the language, and for the Owner the dashboard, capture, review, moderation and Sign out). The Owner layout passes its menu entries (`owner-menu.tsx`) to the header; they are chosen by route segment, not by session, so public pages stay the same for everyone. While the capture screen holds an unsaved photo, the header and the menu entries that leave the screen are unavailable (`unsaved-capture.tsx`).
 
 **Map.** MapLibre GL through react-map-gl, basemap from maptoolkit.org behind a configurable style URL ([ADR 0008](../../docs/adr/0008-maptoolkit-basemap-behind-configurable-style-url.md)). City Notes are drawn as layers, not DOM markers, except for at most 12 Pinned Photos chosen when the map comes to rest ([ADR 0019](../../docs/adr/0019-a-few-html-markers-for-pinned-photos.md)). maptoolkit's attribution must stay visible, and no Pinned Photo covers it.
 

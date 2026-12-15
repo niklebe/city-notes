@@ -27,6 +27,8 @@ test.beforeAll(async ({ baseURL }) => {
   c = await seed('Gamma note.', far, 0.2);
   // Enough prints to scroll.
   for (let i = 0; i < 8; i++) ids.push(await seed(`Filler ${i}.`, CENTRE, 1 + i));
+  // Older prints below them, so the last filler sits past the first screen.
+  for (let i = 0; i < 8; i++) await seed(`Older ${i}.`, CENTRE, 20 + i);
   await seeder.revalidate(baseURL!);
 });
 test.afterAll(() => seeder.cleanup());

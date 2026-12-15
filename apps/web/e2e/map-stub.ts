@@ -77,5 +77,5 @@ export async function stubMap(page: Page, points: Point[], opts: StubOptions = {
 /** On a phone the map is a view of its own; from 60rem (960px) wide it sits beside the wall. */
 export async function showMap(page: Page) {
   if ((page.viewportSize()?.width ?? 0) >= 960) return;
-  await page.getByRole('radio', { name: 'Map' }).click();
+  await page.getByRole('link', { name: 'Map', exact: true }).click();
 }

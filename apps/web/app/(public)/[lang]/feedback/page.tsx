@@ -4,7 +4,6 @@
 // The public feedback board: approved Suggestions only, filter by roadmap status, sort by votes
 // (default) or newest, Owner responses, plus the submission form. The list is cached and tagged;
 // votes and moderation refresh it.
-import sign from '@/components/ui/sign.module.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cacheLife, cacheTag } from 'next/cache';
@@ -18,6 +17,7 @@ import {
   type BoardSort,
   type RoadmapStatus,
 } from '@city-notes/core/feedback';
+import { SUGGEST_ANCHOR, SuggestBar } from '@/components/feedback/suggest-bar';
 import { SuggestionCard } from '@/components/feedback/suggestion-card';
 import { SuggestionForm } from '@/components/feedback/suggestion-form';
 import { VoteButton } from '@/components/feedback/vote-button';
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = messages(lang).feedback;
-  return { title: t.heading, description: t.intro };
+  return { title: t.heading, description: messages(lang).site.tagline };
 }
 
 async function cachedBoard(status: RoadmapStatus | undefined, sort: BoardSort) {
@@ -136,21 +136,18 @@ export default async function FeedbackPage(props: Props) {
   const t = messages(lang).feedback;
   return (
     <main className={s.page}>
-      <header className="flow">
-        <h1 className={`${sign.plate} ${sign.heading}`}>{t.heading}</h1>
-        <p className={s.intro}>{t.intro}</p>
-        <a className={`${ui.primary} ${s.jump}`} href="#suggest-heading">
-          {t.write}
-        </a>
-      </header>
+      <h1 className="visually-hidden">{t.heading}</h1>
       <div className={s.columns}>
         <Suspense fallback={<p>…</p>}>
           <Board {...props} />
         </Suspense>
-        <Suspense fallback={null}>
-          <Form params={props.params} />
-        </Suspense>
+        <div id={SUGGEST_ANCHOR}>
+          <Suspense fallback={null}>
+            <Form params={props.params} />
+          </Suspense>
+        </div>
       </div>
+      <SuggestBar label={t.write} />
     </main>
   );
 }

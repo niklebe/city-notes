@@ -1,17 +1,17 @@
-# Graph Report - city-notes  (2026-12-15)
+# Graph Report - city-notes-quieter-site-navigation  (2026-12-15)
 
 ## Corpus Check
-- 367 files · ~178,166 words
+- 393 files · ~195,083 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 36 file(s) not represented in the graph (top: .css 17, .geojson 9, (none) 8)
+- Unclassified: 41 file(s) not represented in the graph (top: .css 20, (none) 9, .geojson 9)
 
 ## Summary
-- 2852 nodes · 5896 edges · 201 communities (177 shown, 24 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 84 edges (avg confidence: 0.88)
+- 3047 nodes · 6276 edges · 218 communities (189 shown, 29 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 92 edges (avg confidence: 0.89)
 - Token cost: 214,200 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `27b95e2b`
+- Built from commit: `62793d10`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,7 +21,7 @@
 - Glossary
 - Requirements
 - web/package.json
-- pinned-photos.ts
+- schema.ts
 - eslint.config.mjs
 - design-export.ts
 - Requirements
@@ -41,11 +41,11 @@
 - Workspace Packages
 - Requirements
 - environment
-- mini-map.tsx
+- taxonomy.ts
 - shoot.ts
 - geocoder.ts
 - Requirements
-- web/package.json
+- devDependencies
 - ADR 0001 Single server on Coolify behind Cloudflare Tunnel
 - manual-location.tsx
 - with
@@ -64,16 +64,16 @@
 - review/[id]/page.tsx
 - Requirements
 - places-seed.ts
-- main.ts
+- adapters.test.ts
 - ref_vitest
 - src/city.ts
 - Requirements
 - Requirements
-- src/feedback.ts
+- feedback.int.test.ts
 - next
 - queries.ts
 - seed.ts
-- pipeline.int.test.ts
+- MODIFIED Requirements
 - Requirements
 - Requirements
 - captured-at.ts
@@ -83,27 +83,27 @@
 - ADR 0003 Postgres status is truth; staged disposable jobs
 - redis
 - rehearse-restore.sh script
-- capture-screen.tsx
+- radix-ui
 - backup.sh
 - languages/el.ts
 - web
 - notes/[id]/page.tsx
 - services
 - cache-headers.ts
-- prepareDatabase
+- MODIFIED Requirements
 - Requirement: Idempotent upload
 - places-seed.ts
 - queues-entrypoint.sh
 - adapters.test.ts
 - Requirement: Owner account is provisioned by an operator
-- pipeline/context.ts
+- pipeline.int.test.ts
 - context
 - s3-buckets
 - Requirements
 - Requirement: Internal cache refresh is authenticated
 - healthcheck
 - health/route.ts
-- pinned-photos.test.ts
+- jev.ts
 - review/[id]/page.tsx
 - migrate
 - capture-screen.test.tsx
@@ -116,15 +116,15 @@
 - src/env.ts
 - postgres
 - Requirement: Sign-in is rate-limited
-- src/storage.ts
-- auth.ts
+- ref_drizzle_orm
+- serverEnv
 - place-search.tsx
 - CLAUDE.md project instructions
 - main.ts
 - messages
-- pinned-photo.tsx
+- isLocale
 - Requirement: Upload creates a City Note and queues processing
-- details.spec.ts
+- next
 - devDependencies
 - scripts
 - Deployment guide
@@ -146,14 +146,17 @@
 - Requirement: Queue dashboard refuses to run unprotected
 - Requirement: Single-server service topology
 - compose.yaml
+- seed.ts
 - Requirement: Which caption is shown
-- suggestion-card.test.tsx
+- src/feedback.ts
 - image-route.ts
 - ADR 0005 Layered Analysis: Jev second opinion, Sonnet owns Category
 - Requirement: One-command local stack
 - @ra/core
 - open-figcraft.sh
+- Requirement: Wall and map together
 - owner.int.test.ts
+- sign-in-form.tsx
 - @city-notes/worker
 - gen-utopia.mjs
 - Requirement: Text search
@@ -172,28 +175,43 @@
 - Requirement: Pinned Photos on clusters
 - Requirement: Tilt looks hand-pinned and stays put
 - tsup
+- web/package.json
 - Architecture
 - platform-infrastructure Specification
-- check-test-budget.mjs
-- publish-image.yml
-- 0024-public-pages-use-the-instant-print-look.md
+- MODIFIED Requirements
+- development.md
+- 0027-road-sign-elements-in-muted-sign-colours.md
+- settle.ts
 - Requirement: Details panel on wide screens
+- privateNoStore
+- Tasks
+- Requirement: Site name and copy come from the City Entry
+- Requirement: Change photo
 - Requirement: Details are addressable
 - capture/location.ts
-- review/[id]/page.tsx
+- pin-map.tsx
 - worker
 - Requirement: Details modal on phones
+- instrumentation.ts
+- on
+- Requirement: The form is reachable on phones
+- Requirement: Language switch on Owner screens
 - Requirement: Captured at for chosen photos
 - Requirement: Manual coordinates for chosen photos
+- route.test.ts
+- drizzle-orm@0.45.4
 - Requirement: Device location at capture
 - Requirement: Installable PWA
 - Requirement: Photo capture
 - Requirement: Photo fills the details width
-- The `athens` city
+- serwist
+- @testing-library/react
+- @types/react-dom@^19
 - Requirement: Empty wall states
 - Requirement: Manual pin fallback
 - Requirement: Offline-safe outbox
 - Requirement: Out-of-area warning for manual coordinates
+- typescript@^5
 - public-visual-design Specification
 - Requirement: Controls behave the same everywhere
 - Requirement: Facts stay quiet and readable
@@ -215,28 +233,28 @@
 - Requirement: The mini-map is not a control
 
 ## God Nodes (most connected - your core abstractions)
-1. `messages()` - 55 edges
-2. `next` - 44 edges
-3. `database()` - 41 edges
-4. `ownerMessages()` - 40 edges
-5. `react` - 39 edges
-6. `Glossary` - 31 edges
-7. `serverEnv()` - 30 edges
-8. `Requirements` - 29 edges
-9. `Locale` - 27 edges
-10. `Requirements` - 27 edges
+1. `messages()` - 59 edges
+2. `next` - 47 edges
+3. `react` - 47 edges
+4. `database()` - 42 edges
+5. `ownerMessages()` - 41 edges
+6. `Locale` - 36 edges
+7. `Glossary` - 31 edges
+8. `serverEnv()` - 30 edges
+9. `Requirements` - 29 edges
+10. `isLocale()` - 28 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `A language` --references--> `intlLocale()`  [INFERRED]
+  docs/development.md → apps/web/lib/i18n/index.ts
 - `One city per deployment` --references--> `resolveCity()`  [INFERRED]
   docs/architecture.md → packages/core/src/city.ts
 - `Four place levels, from official boundaries where they exist` --references--> `recomputePlace()`  [INFERRED]
   docs/adr/0015-four-place-levels-from-official-boundaries.md → packages/core/src/location.ts
-- `A language` --references--> `nativeName()`  [INFERRED]
-  docs/development.md → apps/web/components/public/locale-switch.tsx
-- `A language` --references--> `intlLocale()`  [INFERRED]
-  docs/development.md → apps/web/lib/i18n/index.ts
-- `Analysis stages` --references--> `ingest()`  [INFERRED]
-  apps/worker/README.md → packages/core/src/pipeline/ingest.ts
+- `Impact` --references--> `retryAnalysis()`  [INFERRED]
+  openspec/changes/quieter-site-navigation/proposal.md → packages/core/src/pipeline/retry.ts
+- `7. Change photo (city-note-analysis)` --references--> `changePhoto()`  [INFERRED]
+  openspec/changes/quieter-site-navigation/tasks.md → apps/web/app/(owner)/[lang]/owner/review/[id]/actions.ts
 
 ## Import Cycles
 - None detected.
@@ -246,15 +264,15 @@
 - **Layered Analysis pipeline L0-L3** — docs_adr_0005_layered_analysis_jev_second_opinion_sonnet_owns_category_l0_deterministic_checks, docs_adr_0005_layered_analysis_jev_second_opinion_sonnet_owns_category_jev_l1, docs_adr_0005_layered_analysis_jev_second_opinion_sonnet_owns_category_claude_sonnet_l2, docs_adr_0005_layered_analysis_jev_second_opinion_sonnet_owns_category_l3_agreement_check, glossary_triage, glossary_judgement [EXTRACTED 1.00]
 - **Single-server Coolify stack components** — docs_adr_0001_single_server_on_coolify_behind_cloudflare_tunnel_hetzner_server, docs_adr_0001_single_server_on_coolify_behind_cloudflare_tunnel_coolify, docs_adr_0001_single_server_on_coolify_behind_cloudflare_tunnel_cloudflare_tunnel, docs_adr_0001_single_server_on_coolify_behind_cloudflare_tunnel_web_app, docs_adr_0001_single_server_on_coolify_behind_cloudflare_tunnel_worker, docs_adr_0001_single_server_on_coolify_behind_cloudflare_tunnel_redis_aof_noeviction, docs_adr_0002_postgis_postgres_as_single_system_of_record_postgres_postgis [EXTRACTED 1.00]
 
-## Communities (201 total, 24 thin omitted)
+## Communities (218 total, 29 thin omitted)
 
 ### Community 0 - "Requirements"
 Cohesion: 0.04
 Nodes (48): city-note-analysis Specification, Purpose, Requirement: Append-only Analysis, Requirement: Attributes, Requirement: Caption, Requirement: Caption guardrails, Requirement: Closed, versioned Taxonomy, Requirement: Daily cost cap (+40 more)
 
 ### Community 1 - "ADR 0002 PostGIS Postgres as single system of record"
-Cohesion: 0.31
-Nodes (8): ADR 0002 PostGIS Postgres as single system of record, Drizzle ORM, Greek search via snowball stemmer + trigram, Postgres with PostGIS, pg_trgm, unaccent, public_city_note view, coalesce(override, generated) public reads, ADR 0004 Append-only Triage and Judgement with Override columns, Nullable Override columns on city_note
+Cohesion: 0.43
+Nodes (6): ADR 0002 PostGIS Postgres as single system of record, Drizzle ORM, Greek search via snowball stemmer + trigram, Postgres with PostGIS, pg_trgm, unaccent, public_city_note view, coalesce(override, generated) public reads
 
 ### Community 2 - "Glossary"
 Cohesion: 0.13
@@ -265,20 +283,20 @@ Cohesion: 0.10
 Nodes (20): Requirement: Authentication relies on maintained components, Requirement: Backups, Requirement: Health checks, Requirement: Local environment files stay out of images, Requirement: Local pages load once, Requirement: Object storage for photos, Requirement: Originals are private, variants are public, Requirement: Owner sessions can be revoked (+12 more)
 
 ### Community 4 - "web/package.json"
-Cohesion: 0.09
-Nodes (22): dependencies, better-auth@1.7.29, bullmq@6.7.10, @city-notes/core@workspace:*, exifr@^7.1.3, idb@8.0.4, ioredis@^6.1.0, next@16.4.6 (+14 more)
+Cohesion: 0.08
+Nodes (24): dependencies, better-auth@1.7.29, bullmq@6.7.10, @city-notes/core@workspace:*, exifr@^7.1.3, hono@4.13.23, idb@8.0.4, lucide-react@^1.92.0 (+16 more)
 
-### Community 5 - "pinned-photos.ts"
-Cohesion: 0.14
-Nodes (20): Anchor, ANCHORS, ANGLE_MAX, ANGLE_MIN, angleFor(), COVER_SHARE, GAP, hitsCircle() (+12 more)
+### Community 5 - "schema.ts"
+Cohesion: 0.08
+Nodes (26): { db, pool }, ids, stamp, ADR-0004, categoryName, cityNoteStatus, deployment, judgementConfidence (+18 more)
 
 ### Community 6 - "eslint.config.mjs"
 Cohesion: 0.17
 Nodes (7): eslintConfig, eslint-config-prettier@^10.1.9, @eslint/js@^9, typescript-eslint@^8.74.0, eslint-config-prettier, @eslint/js, typescript-eslint
 
 ### Community 7 - "design-export.ts"
-Cohesion: 0.11
-Nodes (22): alias(), autoLayout(), Box, Css, CSS_KEYS, cssModules(), DesignFile, num() (+14 more)
+Cohesion: 0.05
+Nodes (37): far, ids, near, openHome(), point(), seeder, openMap(), CENTRE (+29 more)
 
 ### Community 8 - "Requirements"
 Cohesion: 0.14
@@ -305,8 +323,8 @@ Cohesion: 0.20
 Nodes (9): guidance, context, operations, apply, rules, design, proposal, tasks (+1 more)
 
 ### Community 14 - "city-map.tsx"
-Cohesion: 0.11
-Nodes (28): boundsOf(), CityMap(), CityMapProps, keepOutRects(), lngLatOf(), Ranked, unique(), MapKey() (+20 more)
+Cohesion: 0.05
+Nodes (62): CityMap(), CityMapProps, keepOutRects(), lngLatOf(), Ranked, unique(), MapKey(), MapLogo() (+54 more)
 
 ### Community 15 - "Basemap Decision"
 Cohesion: 0.48
@@ -332,45 +350,45 @@ Nodes (21): browse-map-and-list Specification, Purpose, Requirement: Alternative
 Cohesion: 0.07
 Nodes (35): ANTHROPIC_API_KEY, BETTER_AUTH_SECRET, CITY, DATABASE_URL, GEOCODER_URL, GEOCODER_USER_AGENT, HEALTH_PORT, IP_HASH_SALT (+27 more)
 
-### Community 25 - "mini-map.tsx"
-Cohesion: 0.18
-Nodes (11): MapLogo(), MiniMap(), Props, subscribe(), usePrefersDark(), ORIGIN_COLORS, maplibre-gl@6.20.0, Origin (+3 more)
+### Community 25 - "taxonomy.ts"
+Cohesion: 0.13
+Nodes (15): Props, ATTRIBUTE_ICONS, CATEGORY_ICONS, CategoryIcon, ORIGIN_ICONS, ADR-0006, AttributeId, BY_ID (+7 more)
 
 ### Community 26 - "shoot.ts"
-Cohesion: 0.13
-Nodes (20): screens, ids, screens, seeder, city, env, only, OUT (+12 more)
+Cohesion: 0.12
+Nodes (22): globalSetup(), screens, ids, screens, seeder, city, env, only (+14 more)
 
 ### Community 27 - "geocoder.ts"
-Cohesion: 0.13
-Nodes (17): Address, answerSchema, createGeocoder(), ask(), GeocodeAnswer, GeocoderError, GeocoderRateLimitError, HOUSE_NUMBER_MAX_M (+9 more)
+Cohesion: 0.12
+Nodes (19): AreaName, Address, answerSchema, createGeocoder(), ask(), GeocodeAnswer, Geocoder, GeocoderError (+11 more)
 
 ### Community 28 - "Requirements"
 Cohesion: 0.07
 Nodes (28): feedback-board Specification, Purpose, Requirement: A Suggestion's status has one place, Requirement: Moderation before publication, Requirement: Moderation survives long words, Requirement: One vote per browser, Requirement: Owner responses, Requirement: Rate limits (+20 more)
 
-### Community 29 - "web/package.json"
-Cohesion: 0.08
-Nodes (36): devDependencies, @axe-core/playwright@4.14.1, drizzle-orm@0.45.4, esbuild@^0.28.2, eslint@^9, eslint-config-next@16.4.6, fake-indexeddb@^6.2.8, jsdom@31.0.1 (+28 more)
+### Community 29 - "devDependencies"
+Cohesion: 0.09
+Nodes (22): devDependencies, @axe-core/playwright@4.14.1, eslint@^9, eslint-config-next@16.4.6, fake-indexeddb@^6.2.8, jsdom@31.0.1, @playwright/test@1.65.2, @serwist/turbopack@9.6.0 (+14 more)
 
 ### Community 30 - "ADR 0001 Single server on Coolify behind Cloudflare Tunnel"
 Cohesion: 0.16
 Nodes (16): pnpm workspace (apps/web, apps/worker, packages/core), CF-Connecting-IP header, Cloudflare Tunnel, Coolify, ADR 0001 Single server on Coolify behind Cloudflare Tunnel, One Dockerfile with web and worker targets, Single Hetzner server, Redis with AOF and noeviction (+8 more)
 
 ### Community 31 - "manual-location.tsx"
-Cohesion: 0.26
-Nodes (10): ManualLocation(), readPoint(), Axis, Coordinate, formatCoordinate(), LIMIT, parseCoordinate(), PIN_START (+2 more)
+Cohesion: 0.21
+Nodes (14): CoordinateText, FIELDS, ManualLocation(), Point, readPoint(), Axis, Coordinate, formatCoordinate() (+6 more)
 
 ### Community 32 - "with"
 Cohesion: 0.05
-Nodes (45): name, needs, runs-on, steps, strategy, CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET, COOLIFY_DEPLOY_URLS (+37 more)
+Nodes (46): name, needs, runs-on, steps, strategy, CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET, COOLIFY_DEPLOY_URLS (+38 more)
 
 ### Community 33 - "taxonomy.ts"
-Cohesion: 0.05
-Nodes (60): ADR-0005, ADR-0006, Pipeline cost and disagreement, Run 1: 2026-12-02, 20 stock photos, classifyAnthropicError(), createHaikuTriage(), createSonnetJudge(), Effort (+52 more)
+Cohesion: 0.07
+Nodes (38): ADR-0005, createHaikuTriage(), createSonnetJudge(), Effort, PRICES, SELF_REPORTED, sleep(), TriageOutcome (+30 more)
 
 ### Community 34 - "CaptureScreen"
-Cohesion: 0.25
-Nodes (14): addToOutbox(), discardEntry(), flushOutbox(), installOutboxTriggers(), listOutbox(), openOutbox(), OutboxDB, OutboxEntry (+6 more)
+Cohesion: 0.16
+Nodes (25): CaptureScreen(), LocState, NO_COORDINATES, Photo, useHoldUnsavedCapture(), ACCEPTED_TYPES, downscaleImage(), fitWithin() (+17 more)
 
 ### Community 35 - "Requirements"
 Cohesion: 0.07
@@ -381,8 +399,8 @@ Cohesion: 0.07
 Nodes (27): 1. Measured findings first, 2. The screenshot set to read, 3. What to look for (`seen` findings), 4. Check against specs and ADRs, 5. Severity, 6. Report format, 7. Findings as comments, Flaw checklist (+19 more)
 
 ### Community 37 - "browse-view.tsx"
-Cohesion: 0.17
-Nodes (22): BrowseView(), BrowseViewProps, CityMap, noteIdIn(), Check(), FilterDialog(), Props, byParent() (+14 more)
+Cohesion: 0.12
+Nodes (27): BrowseView(), BrowseViewProps, CityMap, noteIdIn(), Check(), FilterDialog(), Props, byParent() (+19 more)
 
 ### Community 38 - "Operations"
 Cohesion: 0.14
@@ -393,28 +411,28 @@ Cohesion: 0.20
 Nodes (10): scripts, build, dev, gen:icons, gen:tokens, lint, review:capture, start (+2 more)
 
 ### Community 40 - "browse-view.tsx"
-Cohesion: 0.17
-Nodes (17): BrowseLayout(), ADR-0023, DetailSlot(), Frame, FrameContext, PanelTarget, TargetContext, ADR-0023 (+9 more)
+Cohesion: 0.16
+Nodes (18): BrowseLayout(), ADR-0023, DetailSlot(), Frame, FrameContext, PanelTarget, TargetContext, ADR-0023 (+10 more)
 
 ### Community 41 - "run-sample.ts"
-Cohesion: 0.05
-Nodes (43): env, ADR-0004, anthropic, BASE, city, { db, pool }, deps, dotenv (+35 more)
+Cohesion: 0.06
+Nodes (25): env, publicSeeder(), seeder, anthropic, BASE, city, { db, pool }, deps (+17 more)
 
 ### Community 42 - "design-diff.mjs"
 Cohesion: 0.11
-Nodes (25): after, args, baseline, before, changed, compare(), describe(), doc (+17 more)
+Nodes (25): after, args, before, changed, compare(), describe(), doc, file (+17 more)
 
 ### Community 43 - "Development"
 Cohesion: 0.09
 Nodes (22): 1. Start, 2. The local stack, 3. Environment, 4. Sign in as the Owner, A city, A language, A second stack, Add a city or a language (+14 more)
 
 ### Community 44 - "architecture.md"
-Cohesion: 0.10
-Nodes (14): Landing page copy, Utopia fluid design, with Radix Primitives for components, Search is maintained in Postgres by a trigger, Local development is one Compose stack with one env file; production stays per app on Coolify, Four place levels, from official boundaries where they exist, Street addresses from public Nominatim, outside Analysis, Every page carries the locale in its path, the Owner's included, One city per deployment, from a committed configuration, with languages as data (+6 more)
+Cohesion: 0.12
+Nodes (10): ADR 0004 Append-only Triage and Judgement with Override columns, Nullable Override columns on city_note, Utopia fluid design, with Radix Primitives for components, Search is maintained in Postgres by a trigger, Local development is one Compose stack with one env file; production stays per app on Coolify, Four place levels, from official boundaries where they exist, Every page carries the locale in its path, the Owner's included, One city per deployment, from a committed configuration, with languages as data (+2 more)
 
 ### Community 45 - "review/[id]/page.tsx"
-Cohesion: 0.11
-Nodes (29): CapturePage(), generateMetadata(), GuardedCapture(), Props, generateMetadata(), Dashboard(), generateMetadata(), OwnerPage() (+21 more)
+Cohesion: 0.08
+Nodes (47): CapturePage(), generateMetadata(), GuardedCapture(), Props, generateMetadata(), Dashboard(), generateMetadata(), OwnerPage() (+39 more)
 
 ### Community 46 - "Requirements"
 Cohesion: 0.18
@@ -422,19 +440,19 @@ Nodes (11): Requirement: Every public page matches, Requirement: Footer links ke
 
 ### Community 47 - "places-seed.ts"
 Cohesion: 0.21
-Nodes (12): DEFAULT_CITIES_DIR, featureSchema, LEVELS, load(), merged(), PlaceCounts, placeFileSchema, placesDir() (+4 more)
+Nodes (12): DEFAULT_CITIES_DIR, featureSchema, LEVELS, load(), merged(), PlaceFile, placeFileSchema, placesDir() (+4 more)
 
-### Community 48 - "main.ts"
-Cohesion: 0.09
-Nodes (19): anthropic, city, { db, pool }, env, geocodeQueue, geocodeWorker, health, queue (+11 more)
+### Community 48 - "adapters.test.ts"
+Cohesion: 0.16
+Nodes (9): jpeg(), city, env, outDir, root, FIX, jev(), createAnthropicClient() (+1 more)
 
 ### Community 49 - "ref_vitest"
 Cohesion: 0.13
-Nodes (17): City, appliedCount(), MIGRATION_LOCK_KEY, MigrationSteps, runMigrations(), fake(), lookups, athens() (+9 more)
+Nodes (17): CityError, appliedCount(), MIGRATION_LOCK_KEY, MigrationSteps, runMigrations(), check(), prepareDatabase(), record() (+9 more)
 
 ### Community 50 - "src/city.ts"
-Cohesion: 0.11
-Nodes (21): CATALOGUE_LANGUAGES, city, nextConfig, CityConfig, cityEntrySchema, CityError, cityIds(), code (+13 more)
+Cohesion: 0.12
+Nodes (23): CATALOGUE_LANGUAGES, OWNER_CATALOGUE_LANGUAGES, City, CityConfig, cityEntrySchema, cityIds(), code, known() (+15 more)
 
 ### Community 51 - "Requirements"
 Cohesion: 0.06
@@ -444,25 +462,25 @@ Nodes (31): owner-dashboard Specification, Purpose, Requirement: Back to the que
 Cohesion: 0.08
 Nodes (25): city-configuration Specification, Purpose, Requirement: A deployment serves one selected city, Requirement: Database belongs to one city, Requirement: Invalid configuration is refused, Requirement: Missing generated text falls back, Requirement: One configuration file describes the cities, Requirement: Places come from the City Entry (+17 more)
 
-### Community 53 - "src/feedback.ts"
-Cohesion: 0.10
-Nodes (29): cachedBoard(), ADR-0009, approveSuggestion(), clean(), hashIp(), approved(), deps(), freshIp() (+21 more)
+### Community 53 - "feedback.int.test.ts"
+Cohesion: 0.17
+Nodes (12): approveSuggestion(), approved(), deps(), freshIp(), vote(), setStatus(), TurnstileVerifier, RateLimiter (+4 more)
 
 ### Community 54 - "next"
 Cohesion: 0.12
-Nodes (27): Offline(), Browse(), Home(), Choices(), LocaleSwitch(), nativeName(), Props, Switch() (+19 more)
+Nodes (24): Offline(), NotFound(), LocaleItems(), Props, Row(), shortLabel(), Switch(), ADR-0023 (+16 more)
 
 ### Community 55 - "queries.ts"
-Cohesion: 0.11
-Nodes (29): cachedPlaceOptions(), LIST_TAG, noteTag(), ids(), WallOrder, countWall(), detailColumns, filterConditions() (+21 more)
+Cohesion: 0.14
+Nodes (16): PlaceLevel, detailColumns, MAP_MAX_POINTS, MapFeature, orderBy(), PLACE_SLUG, PLACE_TABLES, PlaceName (+8 more)
 
 ### Community 56 - "seed.ts"
-Cohesion: 0.06
-Nodes (51): { db, pool }, env, geocodeQueue, queue, redis, seeded, seedNote(), storage (+43 more)
+Cohesion: 0.08
+Nodes (26): { db, pool }, env, geocodeQueue, queue, redis, seeded, seedNote(), storage (+18 more)
 
-### Community 57 - "pipeline.int.test.ts"
-Cohesion: 0.15
-Nodes (15): JudgementOutput, attrs, ctx(), deps(), goodOutput, revalidated, runAll(), Script (+7 more)
+### Community 57 - "MODIFIED Requirements"
+Cohesion: 0.06
+Nodes (30): ADDED Requirements, MODIFIED Requirements, REMOVED Requirements, Requirement: Details read like a post, Requirement: Facts are tags with icons, Requirement: Facts stay quiet and readable, Requirement: Icon-only controls are named, Requirement: One road-sign style (+22 more)
 
 ### Community 58 - "Requirements"
 Cohesion: 0.08
@@ -477,16 +495,16 @@ Cohesion: 0.25
 Nodes (11): checkCapturedAt(), exifToWall(), formats, instantToWall(), offsetMs(), readCapturedAt(), readExifWall(), FILE_DATE (+3 more)
 
 ### Community 61 - "ref_node_path"
-Cohesion: 0.17
-Nodes (11): { db, pool }, ids, stamp, signInAsOwner(), TINY_JPEG, OWNER, OWNER_STATE, envExample (+3 more)
+Cohesion: 0.23
+Nodes (8): signInAsOwner(), TINY_JPEG, OWNER, OWNER_STATE, forgetAttempts(), envExample, rateLimit, @playwright/test
 
 ### Community 62 - "convert-places.ts"
-Cohesion: 0.22
-Nodes (17): boundaries(), Client, convertPlaces(), Download, Feature, feature(), load(), neighbourhoods() (+9 more)
+Cohesion: 0.24
+Nodes (16): boundaries(), Client, convertPlaces(), Download, Feature, feature(), load(), main() (+8 more)
 
 ### Community 64 - "lib/feedback.ts"
-Cohesion: 0.23
-Nodes (16): POST(), STATUS, GET(), POST(), privateNoStore(), clientIp(), ADR-0001, feedbackDeps() (+8 more)
+Cohesion: 0.18
+Nodes (18): POST(), STATUS, GET(), POST(), clientIp(), ADR-0001, feedbackDeps(), readCookie() (+10 more)
 
 ### Community 65 - "ADR 0003 Postgres status is truth; staged disposable jobs"
 Cohesion: 0.17
@@ -500,9 +518,9 @@ Nodes (13): migrate, redis, s3-buckets, condition, depends_on, condition, condit
 Cohesion: 0.53
 Nodes (4): counts(), psql(), rehearse-restore.sh script, restore.sh script
 
-### Community 68 - "capture-screen.tsx"
-Cohesion: 0.15
-Nodes (18): CaptureScreen(), LocState, NO_COORDINATES, Photo, PinMap, renderScreen(), CapturedAtDraft, CapturedAtField() (+10 more)
+### Community 68 - "radix-ui"
+Cohesion: 0.20
+Nodes (7): CapturedAtDraft, CapturedAtField(), Option, Props, CapturedAtCheck, CapturedAtPrefill, radix-ui
 
 ### Community 70 - "languages/el.ts"
 Cohesion: 0.24
@@ -513,40 +531,40 @@ Cohesion: 0.17
 Nodes (12): watch, web, action, ignore, path, target, command, develop (+4 more)
 
 ### Community 72 - "notes/[id]/page.tsx"
-Cohesion: 0.11
-Nodes (33): Detail(), InterceptedNote(), Props, Detail(), generateMetadata(), NotePage(), Props, useDetailFrame() (+25 more)
+Cohesion: 0.12
+Nodes (33): Detail(), InterceptedNote(), Props, Detail(), generateMetadata(), NotePage(), Props, googleMapsUrl() (+25 more)
 
 ### Community 73 - "services"
 Cohesion: 0.17
 Nodes (12): BULL_BOARD_PASSWORD, BULL_BOARD_USER, REDIS_URL, environment, ports, command, image, ports (+4 more)
 
 ### Community 74 - "cache-headers.ts"
-Cohesion: 0.11
-Nodes (18): OWNER_PAGE_PATH, serwist, START_PATH, WorkerGlobalScope, CACHE_IMMUTABLE, CACHE_PRIVATE, CACHE_PUBLIC, CacheRule (+10 more)
+Cohesion: 0.10
+Nodes (20): OWNER_PAGE_PATH, serwist, START_PATH, WorkerGlobalScope, CACHE_IMMUTABLE, CACHE_PRIVATE, CACHE_PUBLIC, CacheRule (+12 more)
 
-### Community 75 - "prepareDatabase"
-Cohesion: 0.48
-Nodes (5): globalSetup(), globalSetup(), main(), prepareDatabase(), record()
+### Community 75 - "MODIFIED Requirements"
+Cohesion: 0.07
+Nodes (28): ADDED Requirements, MODIFIED Requirements, REMOVED Requirements, Requirement: An unsaved capture is not lost, Requirement: Current page is marked, Requirement: Header on every page, Requirement: Owner row, Requirement: Public pages carry no Owner row (+20 more)
 
 ### Community 77 - "places-seed.ts"
-Cohesion: 0.15
-Nodes (15): AreaName, GeocodeResult, transliteratorFor(), Database, hasAreas(), namedArea(), nameKey(), namesOf() (+7 more)
+Cohesion: 0.17
+Nodes (14): GeocodeResult, transliteratorFor(), Database, hasAreas(), namedArea(), nameKey(), namesOf(), NEAR_BOUNDARY_M (+6 more)
 
 ### Community 78 - "queues-entrypoint.sh"
 Cohesion: 0.67
 Nodes (3): BULL_BOARD_REDIS_URL, fail(), queues-entrypoint.sh script
 
 ### Community 79 - "adapters.test.ts"
-Cohesion: 0.13
-Nodes (6): script, valid, FIX, PUBLISHED, readHostEnv(), toHostEnv()
+Cohesion: 0.11
+Nodes (9): script, valid, PUBLISHED, readHostEnv(), toHostEnv(), CAPS, counts, rows (+1 more)
 
 ### Community 80 - "Requirement: Owner account is provisioned by an operator"
 Cohesion: 0.50
 Nodes (4): Requirement: Owner account is provisioned by an operator, Scenario: First setup, Scenario: Run again, Scenario: Weak password
 
-### Community 81 - "pipeline/context.ts"
-Cohesion: 0.10
-Nodes (26): JudgementResult, neighbourhood, PipelineConfig, PipelineDeps, StageContext, StageResult, StatusValue, judge() (+18 more)
+### Community 81 - "pipeline.int.test.ts"
+Cohesion: 0.09
+Nodes (35): JudgeModel, TriageModel, neighbourhood, PipelineConfig, PipelineDeps, StageContext, StageResult, StatusValue (+27 more)
 
 ### Community 82 - "context"
 Cohesion: 0.29
@@ -569,16 +587,16 @@ Cohesion: 0.40
 Nodes (10): interval, retries, start_interval, start_period, test, timeout, healthcheck, healthcheck (+2 more)
 
 ### Community 87 - "health/route.ts"
-Cohesion: 0.26
+Cohesion: 0.24
 Nodes (8): GET(), g, readyRedis(), redis(), startHealthServer(), checkHealth(), HealthReport, withTimeout()
 
-### Community 88 - "pinned-photos.test.ts"
-Cohesion: 0.25
-Nodes (7): Candidate, MAX_PHOTOS, Rect, anyOverlap(), CARD, DESKTOP, overlap()
+### Community 88 - "jev.ts"
+Cohesion: 0.11
+Nodes (19): Pipeline cost and disagreement, Run 1: 2026-12-02, 20 stock photos, classifyAnthropicError(), Answer, ATTRIBUTE_NO, ATTRIBUTE_YES, certainty(), classifyHttp() (+11 more)
 
 ### Community 89 - "review/[id]/page.tsx"
-Cohesion: 0.16
-Nodes (26): approve(), done(), merge(), reject(), saveRoadmap(), FeedbackModerationPage(), Moderation(), Props (+18 more)
+Cohesion: 0.19
+Nodes (25): approve(), done(), merge(), reject(), saveRoadmap(), FeedbackModerationPage(), Moderation(), Props (+17 more)
 
 ### Community 90 - "migrate"
 Cohesion: 0.22
@@ -586,15 +604,15 @@ Nodes (9): postgres, command, depends_on, init, pull_policy, restart, working_di
 
 ### Community 91 - "capture-screen.test.tsx"
 Cohesion: 0.20
-Nodes (7): field(), GeoResult, jpeg(), prefill(), saveButton(), saved(), type()
+Nodes (7): field(), GeoResult, prefill(), renderScreen(), saveButton(), saved(), type()
 
 ### Community 92 - "s3"
 Cohesion: 0.22
 Nodes (9): ROOT_ACCESS_KEY_ID, ROOT_SECRET_ACCESS_KEY, VGW_REGION, command, environment, image, ports, volumes (+1 more)
 
 ### Community 93 - "owner-review.ts"
-Cohesion: 0.11
-Nodes (24): district, Localised, municipality, quarter, ActionResult, baseQuery(), blankToNull(), filterWhere() (+16 more)
+Cohesion: 0.13
+Nodes (18): municipality, quarter, ActionResult, blankToNull(), localisedOverride(), LOW_FAMILY_CONFIDENCE, NO_GENERATED, NO_TRIAGE (+10 more)
 
 ### Community 94 - "Rediculous Athens"
 Cohesion: 0.33
@@ -605,12 +623,12 @@ Cohesion: 0.67
 Nodes (3): Requirement: Local stack has an Owner account, Scenario: First start, Scenario: Restart
 
 ### Community 97 - "site-header.tsx"
-Cohesion: 0.09
-Nodes (27): metadata, OfflineLayout(), viewport, generateMetadata(), OwnerLayout(), ADR-0017, viewport, generateMetadata() (+19 more)
+Cohesion: 0.07
+Nodes (40): metadata, OfflineLayout(), viewport, generateMetadata(), OwnerLayout(), ADR-0017, viewport, generateMetadata() (+32 more)
 
 ### Community 98 - "src/env.ts"
-Cohesion: 0.07
-Nodes (25): app, POST(), call(), revalidateTag, register(), hono@4.13.23, CommonEnv, commonEnvSchema (+17 more)
+Cohesion: 0.06
+Nodes (28): anthropic, city, { db, pool }, env, geocodeQueue, geocodeWorker, health, queue (+20 more)
 
 ### Community 99 - "postgres"
 Cohesion: 0.25
@@ -620,41 +638,41 @@ Nodes (8): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, environment, image, po
 Cohesion: 0.67
 Nodes (3): Requirement: Sign-in is rate-limited, Scenario: Brute force is throttled, Scenario: Other clients are unaffected
 
-### Community 101 - "src/storage.ts"
-Cohesion: 0.12
-Nodes (17): createStorage(), ORIGINAL_EXTS, OriginalExt, Storage, StorageConfig, ADR-0007, startS3(), deps() (+9 more)
+### Community 101 - "ref_drizzle_orm"
+Cohesion: 0.09
+Nodes (30): Context, Decisions, Design: quieter-site-navigation, Goals / Non-Goals, Migration Plan, Mockups, Open Questions, Risks / Trade-offs (+22 more)
 
-### Community 102 - "auth.ts"
-Cohesion: 0.24
-Nodes (7): GET(), handleAuth(), ownerAuth(), hasSession(), isOwner(), server-only@^0.0.1, server-only
+### Community 102 - "serverEnv"
+Cohesion: 0.29
+Nodes (7): app, handleAuth(), ownerAuth(), g, serverEnv(), parseRevalidateTags(), server-only
 
 ### Community 103 - "place-search.tsx"
-Cohesion: 0.18
-Nodes (12): DEBOUNCE_MS, Feature, MIN_QUERY_LENGTH, parseSuggestions(), RESULT_LIMIT, search(), SearchOptions, searchUrl() (+4 more)
+Cohesion: 0.16
+Nodes (15): PlaceSearchProps, Point, State, DEBOUNCE_MS, Feature, MIN_QUERY_LENGTH, parseSuggestions(), RESULT_LIMIT (+7 more)
 
 ### Community 104 - "CLAUDE.md project instructions"
 Cohesion: 0.16
 Nodes (10): Next.js agent rules (apps/web AGENTS.md), CLAUDE.md project instructions, docs/archive pre-OpenSpec plan (reference only), Commit directly to main git workflow, OpenSpec change redefine-project-foundation, Rediculous Athens, ADR 0007 Photos in private Hetzner bucket served through web app, /img/{id}/{w}.webp route with immutable Cache-Control (+2 more)
 
 ### Community 105 - "main.ts"
-Cohesion: 0.06
-Nodes (48): g, Analysis stages, ADR-0003, Geocoder, createGeocodeWorker(), GEOCODE_LIMITER, GeocodingDeps, answer (+40 more)
+Cohesion: 0.07
+Nodes (38): Analysis stages, ADR-0003, createGeocodeWorker(), GEOCODE_LIMITER, GeocodingDeps, answer, fake(), PIRAEUS (+30 more)
 
 ### Community 106 - "messages"
-Cohesion: 0.09
-Nodes (30): Board(), boardHref(), FeedbackPage(), Form(), generateMetadata(), one(), Props, NotFound() (+22 more)
+Cohesion: 0.13
+Nodes (22): Board(), boardHref(), cachedBoard(), FeedbackPage(), Form(), one(), Props, SUGGEST_ANCHOR (+14 more)
 
-### Community 107 - "pinned-photo.tsx"
-Cohesion: 0.33
-Nodes (5): ORIGIN_VAR, PinnedPhotoItem, Placement, react-map-gl@8.1.3, react-map-gl
+### Community 107 - "isLocale"
+Cohesion: 0.18
+Nodes (20): Browse(), Home(), generateMetadata(), isLocale(), cachedMapFeed(), cachedPlaceOptions(), cachedPublicNote(), cachedWallCount() (+12 more)
 
-### Community 109 - "details.spec.ts"
-Cohesion: 0.08
-Nodes (17): far, ids, near, openHome(), point(), seeder, openMap(), CENTRE (+9 more)
+### Community 109 - "next"
+Cohesion: 0.19
+Nodes (12): useDetailFrame(), DetailControl(), MiniMap, NoteMiniMap(), Props, BackLink(), Common, IconButton (+4 more)
 
 ### Community 110 - "devDependencies"
-Cohesion: 0.18
-Nodes (11): devDependencies, eslint@^9, prettier@^3.10.1, testcontainers@12.2.2, @testcontainers/postgresql@12.2.2, tsx@^4.23.15, typescript@^5, eslint (+3 more)
+Cohesion: 0.17
+Nodes (12): devDependencies, eslint@^9, prettier@^3.10.1, testcontainers@12.2.2, @testcontainers/postgresql@12.2.2, tsx@^4.23.15, typescript@^5, eslint (+4 more)
 
 ### Community 111 - "scripts"
 Cohesion: 0.15
@@ -665,8 +683,8 @@ Cohesion: 0.22
 Nodes (9): 1. Hetzner, 2. Coolify, 3. Cloudflare, 4. GitHub, 5. Deploy a change, 6. First-time checks (_check on go-live_), Deployment guide, How it fits together (+1 more)
 
 ### Community 113 - "filters.ts"
-Cohesion: 0.11
-Nodes (28): GET(), GET(), publicShortLived(), cachedMapFeed(), cachedWallPage(), activeFilterCount(), BBox, EMPTY_FILTERS (+20 more)
+Cohesion: 0.28
+Nodes (13): GET(), GET(), publicShortLived(), first(), oneOf(), ParamSource, parseFilters(), parseOrder() (+5 more)
 
 ### Community 114 - "package.json"
 Cohesion: 0.18
@@ -736,17 +754,21 @@ Nodes (5): Requirement: Single-server service topology, Scenario: Another projec
 Cohesion: 0.07
 Nodes (29): name, volumes, pgdata, redisdata, s3data, x-common-env, CITY, DATABASE_URL (+21 more)
 
+### Community 131 - "seed.ts"
+Cohesion: 0.17
+Nodes (17): defaultText(), FILLER, localised(), reviewSeeder(), addNote(), seed(), seedSuggestions(), storePhoto() (+9 more)
+
 ### Community 132 - "Requirement: Which caption is shown"
 Cohesion: 0.50
 Nodes (4): Requirement: Which caption is shown, Scenario: No Remark, Scenario: Override in one language, Scenario: Owner wrote a Remark
 
-### Community 133 - "suggestion-card.test.tsx"
-Cohesion: 0.29
-Nodes (5): @testing-library/jest-dom@^8.0.0, @testing-library/react@16.3.3, BoardItem, @testing-library/jest-dom, @testing-library/react
+### Community 133 - "src/feedback.ts"
+Cohesion: 0.09
+Nodes (24): State, Turnstile, Window, ADR-0009, BOARD_SORTS, BoardItem, BoardSort, BODY_MAX (+16 more)
 
 ### Community 134 - "image-route.ts"
 Cohesion: 0.16
-Nodes (16): body, PATCH(), POST(), GET(), notFound(), serveVariant(), ADR-0007, variantKeyFor() (+8 more)
+Nodes (17): GET(), notFound(), serveVariant(), ADR-0007, variantKeyFor(), g, storage(), checkId() (+9 more)
 
 ### Community 135 - "ADR 0005 Layered Analysis: Jev second opinion, Sonnet owns Category"
 Cohesion: 0.33
@@ -760,9 +782,17 @@ Nodes (3): Requirement: One-command local stack, Scenario: Data survives a resta
 Cohesion: 0.29
 Nodes (7): Build output, City data, @city-notes/core, Database, Exports, Layout, Tests
 
+### Community 139 - "Requirement: Wall and map together"
+Cohesion: 0.11
+Nodes (17): MODIFIED Requirements, Requirement: City Note detail page, Requirement: Details panel on wide screens, Requirement: Wall and map together, Scenario: Another City Note, Scenario: Browse from a place, Scenario: Filters while open, Scenario: From the wall (+9 more)
+
 ### Community 140 - "owner.int.test.ts"
 Cohesion: 0.17
 Nodes (10): actions, Module, OWNER, ownerPages, ownerRoutes, pages, PUBLIC_ROUTES, request (+2 more)
+
+### Community 141 - "sign-in-form.tsx"
+Cohesion: 0.20
+Nodes (10): generateMetadata(), Props, SignInPage(), authClient, Failure, message(), SignInForm(), SubmitButton() (+2 more)
 
 ### Community 142 - "@city-notes/worker"
 Cohesion: 0.33
@@ -781,8 +811,8 @@ Cohesion: 0.50
 Nodes (4): Requirement: Interactive map, Scenario: Attribution shown, Scenario: Clusters split on zoom, Scenario: Opening view
 
 ### Community 146 - "owner-account.ts"
-Cohesion: 0.09
-Nodes (31): forgetAttempts(), main(), input, alive(), auth(), first, signIn(), OwnerAccountError (+23 more)
+Cohesion: 0.10
+Nodes (28): input, alive(), auth(), first, signIn(), OwnerAccountError, OwnerAccountResult, setOwnerAccount() (+20 more)
 
 ### Community 147 - "Requirement: Photo wall"
 Cohesion: 0.33
@@ -793,8 +823,8 @@ Cohesion: 0.50
 Nodes (4): Requirement: Pinned Photos on the map, Scenario: A lone marker becomes a photo, Scenario: Photo cannot load, Scenario: The most ridiculous first
 
 ### Community 150 - "i18n/index.ts"
-Cohesion: 0.24
-Nodes (13): siteCopy(), SiteCopy, built, CATALOGUES, el(), en(), Messages, ownerEl() (+5 more)
+Cohesion: 0.26
+Nodes (12): siteCopy(), SiteCopy, built, CATALOGUES, el(), en(), Messages, ownerEl() (+4 more)
 
 ### Community 151 - "Requirement: The map stays uncrowded"
 Cohesion: 0.50
@@ -821,8 +851,8 @@ Cohesion: 0.67
 Nodes (3): Requirement: Pinned Photo interaction, Scenario: Reduced motion, Scenario: Tap a photo on a cluster
 
 ### Community 158 - "[path]/route.ts"
-Cohesion: 0.25
-Nodes (7): dynamic, dynamicParams, generateStaticParams, GET, revalidate, @serwist/turbopack@9.6.0, @serwist/turbopack
+Cohesion: 0.29
+Nodes (6): dynamic, dynamicParams, generateStaticParams, GET, revalidate, city
 
 ### Community 159 - "Requirement: Pinned Photos on clusters"
 Cohesion: 0.67
@@ -836,25 +866,49 @@ Nodes (3): Requirement: Tilt looks hand-pinned and stays put, Scenario: Same ang
 Cohesion: 0.40
 Nodes (3): core, tsup@^9.0.0, tsup
 
+### Community 162 - "web/package.json"
+Cohesion: 0.13
+Nodes (14): ioredis@^6.1.0, pg@^8.23.1, esbuild@^0.28.2, sharp@^0.35.6, @types/react@^19, ioredis, pg, sharp (+6 more)
+
 ### Community 163 - "Architecture"
 Cohesion: 0.25
 Nodes (8): Architecture, Browsing and images, Configuration and startup, Feedback board, One city per deployment, Owner authentication, Packages, Services
 
-### Community 165 - "check-test-budget.mjs"
-Cohesion: 0.25
-Nodes (4): CAPS, counts, rows, total
+### Community 165 - "MODIFIED Requirements"
+Cohesion: 0.14
+Nodes (13): ADDED Requirements, MODIFIED Requirements, Requirement: Back to the queue is a control, Requirement: Links to Owner pages, Requirement: Review filters are one row of segments, Requirement: The review item is easy to read and use, Scenario: Capture is prominent, Scenario: Greek at 320 px (+5 more)
 
-### Community 166 - "publish-image.yml"
-Cohesion: 0.12
-Nodes (15): concurrency, cancel-in-progress, group, env, REGISTRY, jobs, name, on (+7 more)
+### Community 166 - "development.md"
+Cohesion: 0.10
+Nodes (18): Landing page copy, Place data and licences, Place names in capitals, The `athens` city, Street addresses from public Nominatim, outside Analysis, One app server shared with other projects, Coolify on its own small server, Images built in CI, promoted from staging (+10 more)
 
-### Community 167 - "0024-public-pages-use-the-instant-print-look.md"
-Cohesion: 0.33
-Nodes (3): The public pages use the instant-print look on a pale palette, Controls have subtle surfaces, and the ground is brown, Sign elements look like Greek road signs, in muted colours
+### Community 167 - "0027-road-sign-elements-in-muted-sign-colours.md"
+Cohesion: 0.13
+Nodes (11): The public pages use the instant-print look on a pale palette, Controls have subtle surfaces, and the ground is brown, Sign elements look like Greek road signs, in muted colours, The header is one quiet row; the name plate is the only sign, Capabilities, Impact, Modified Capabilities, New Capabilities (+3 more)
+
+### Community 168 - "settle.ts"
+Cohesion: 0.23
+Nodes (11): cacheTags(), setStatus(), Agreement, decideSettle(), ReviewReason, settle(), SettleDecision, SettleInput (+3 more)
 
 ### Community 169 - "Requirement: Details panel on wide screens"
 Cohesion: 0.40
 Nodes (5): Requirement: Details panel on wide screens, Scenario: Another City Note, Scenario: Filters while open, Scenario: From the wall, Scenario: Map moves while open
+
+### Community 170 - "privateNoStore"
+Cohesion: 0.39
+Nodes (9): body, PATCH(), POST(), privateNoStore(), ownerGuard(), g, geocodeQueue(), moveLocation() (+1 more)
+
+### Community 171 - "Tasks"
+Cohesion: 0.18
+Nodes (10): 1. Docs, dependencies and tokens, 2. Header and menu (site-navigation), 3. Wall (browse-map-and-list), 4. City Note details (public-visual-design, browse-map-and-list), 5. Feedback board, 6. Owner screens (owner-dashboard), 8. Words and remaining pages, 9. Decisions and checks (+2 more)
+
+### Community 172 - "Requirement: Site name and copy come from the City Entry"
+Cohesion: 0.29
+Nodes (6): MODIFIED Requirements, Requirement: Site name and copy come from the City Entry, Scenario: A language without a name, Scenario: Athens site, Scenario: Athens site in Greek, Scenario: Installed app
+
+### Community 173 - "Requirement: Change photo"
+Cohesion: 0.33
+Nodes (5): ADDED Requirements, Requirement: Change photo, Scenario: Cap reached, Scenario: Invalid file, Scenario: Replace and reanalyse
 
 ### Community 174 - "Requirement: Details are addressable"
 Cohesion: 0.67
@@ -864,9 +918,9 @@ Nodes (3): Requirement: Details are addressable, Scenario: New tab, Scenario: Re
 Cohesion: 0.33
 Nodes (6): ACCURACY_LIMIT_M, classifyFix(), DeviceFix, FIX_TIMEOUT_MS, LocationOutcome, requestDeviceFix()
 
-### Community 176 - "review/[id]/page.tsx"
-Cohesion: 0.10
-Nodes (28): LocationEditor(), PinMap, Point, addressState(), Detail(), Facts(), pct(), Props (+20 more)
+### Community 176 - "pin-map.tsx"
+Cohesion: 0.27
+Nodes (8): LocationEditor(), PinMap, Point, PinMap, PinMap(), PinMapProps, PlaceSearch(), isInArea()
 
 ### Community 177 - "worker"
 Cohesion: 0.33
@@ -876,6 +930,18 @@ Nodes (6): worker, command, init, ports, pull_policy, working_dir
 Cohesion: 0.67
 Nodes (3): Requirement: Details modal on phones, Scenario: Back gesture, Scenario: From the map
 
+### Community 180 - "on"
+Cohesion: 0.40
+Nodes (5): on, pull_request, push, paths-ignore, branches
+
+### Community 181 - "Requirement: The form is reachable on phones"
+Cohesion: 0.40
+Nodes (4): MODIFIED Requirements, Requirement: The form is reachable on phones, Scenario: Form in view, Scenario: Long board on a phone
+
+### Community 182 - "Requirement: Language switch on Owner screens"
+Cohesion: 0.40
+Nodes (4): MODIFIED Requirements, Requirement: Language switch on Owner screens, Scenario: Choice is shared, Scenario: Photo not yet saved
+
 ### Community 183 - "Requirement: Captured at for chosen photos"
 Cohesion: 0.40
 Nodes (5): Requirement: Captured at for chosen photos, Scenario: Future date, Scenario: Owner corrects the date, Scenario: Photo records no time, Scenario: Prefilled from the photo
@@ -883,6 +949,10 @@ Nodes (5): Requirement: Captured at for chosen photos, Scenario: Future date, Sc
 ### Community 184 - "Requirement: Manual coordinates for chosen photos"
 Cohesion: 0.33
 Nodes (6): Requirement: Manual coordinates for chosen photos, Scenario: Invalid or missing value, Scenario: Pasted pair, Scenario: Pin placed instead, Scenario: Searched and pinned, Scenario: Typed coordinates
+
+### Community 185 - "route.test.ts"
+Cohesion: 0.67
+Nodes (3): POST(), call(), revalidateTag
 
 ### Community 187 - "Requirement: Device location at capture"
 Cohesion: 0.50
@@ -899,10 +969,6 @@ Nodes (4): Requirement: Photo capture, Scenario: Choose an existing photo, Scena
 ### Community 190 - "Requirement: Photo fills the details width"
 Cohesion: 0.50
 Nodes (4): Requirement: Photo fills the details width, Scenario: In the panel, Scenario: Landscape photo, Scenario: Tall portrait photo
-
-### Community 191 - "The `athens` city"
-Cohesion: 0.67
-Nodes (3): Place data and licences, Place names in capitals, The `athens` city
 
 ### Community 194 - "Requirement: Empty wall states"
 Cohesion: 0.67
@@ -957,24 +1023,24 @@ Cohesion: 0.50
 Nodes (4): Requirement: Owner can correct Location, Scenario: Moved by search in review, Scenario: Not saved, Scenario: Pin moved
 
 ## Knowledge Gaps
-- **30 isolated node(s):** `ADR-0028`, `ADR-0003`, `ADR-0007`, `ADR-0014`, `ADR-0001` (+25 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1217 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **34 isolated node(s):** `ADR-0017`, `ADR-0023`, `ADR-0029`, `ADR-0029`, `ADR-0023` (+29 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1325 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `notes/[id]/page.tsx` to `lib/feedback.ts`, `site-header.tsx`, `src/env.ts`, `capture-screen.tsx`, `browse-view.tsx`, `auth.ts`, `web/package.json`, `browse-view.tsx`, `messages`, `cache-headers.ts`, `review/[id]/page.tsx`, `review/[id]/page.tsx`, `src/city.ts`, `queries.ts`, `next`, `health/route.ts`, `review/[id]/page.tsx`, `web/package.json`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **What connects `ADR-0028`, `ADR-0003`, `ADR-0007` to the rest of the system?**
-  _30 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `services` connect `services` to `compose.yaml`, `postgres`, `web`, `worker`, `s3-buckets`, `migrate`, `s3`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **What connects `ADR-0017`, `ADR-0023`, `ADR-0029` to the rest of the system?**
+  _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Requirements` be split into smaller, more focused modules?**
   _Cohesion score 0.041666666666666664 - nodes in this community are weakly interconnected._
-- **Why does `services` connect `services` to `compose.yaml`, `postgres`, `web`, `worker`, `s3-buckets`, `migrate`, `s3`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `web/package.json`, `src/feedback.ts`, `sign-in-form.tsx`, `CaptureScreen`, `web/package.json`, `browse-view.tsx`, `browse-view.tsx`, `review/[id]/page.tsx`, `pin-map.tsx`, `next`, `lib/feedback.ts`, `notes/[id]/page.tsx`, `cache-headers.ts`, `health/route.ts`, `review/[id]/page.tsx`, `site-header.tsx`, `serverEnv`, `messages`, `isLocale`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `Glossary` be split into smaller, more focused modules?**
   _Cohesion score 0.12701612903225806 - nodes in this community are weakly interconnected._
-- **Why does `Requirements` connect `Requirements` to `Requirement: Manual pin fallback`, `Requirement: Offline-safe outbox`, `Requirement: Out-of-area warning for manual coordinates`, `Requirement: Idempotent upload`, `Requirement: Upload creates a City Note and queues processing`, `Requirement: Owner can correct Location`, `Requirement: Photo is downscaled on the phone`, `Requirement: Captured at for chosen photos`, `Requirement: Manual coordinates for chosen photos`, `Requirement: Device location at capture`, `Requirement: Installable PWA`, `Requirement: Photo capture`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Why does `react` connect `review/[id]/page.tsx` to `web/package.json`, `src/feedback.ts`, `owner.int.test.ts`, `sign-in-form.tsx`, `city-map.tsx`, `taxonomy.ts`, `manual-location.tsx`, `CaptureScreen`, `web/package.json`, `browse-view.tsx`, `browse-view.tsx`, `pin-map.tsx`, `next`, `radix-ui`, `notes/[id]/page.tsx`, `review/[id]/page.tsx`, `site-header.tsx`, `place-search.tsx`, `messages`, `isLocale`, `next`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `Requirements` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._

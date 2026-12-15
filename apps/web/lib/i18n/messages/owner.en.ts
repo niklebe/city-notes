@@ -130,6 +130,8 @@ export const ownerEn = (copy: SiteCopy) => ({
     save: 'Save Location',
     saved: 'Location saved.',
     saveFailed: 'The Location could not be saved. Try again.',
+    fullScreen: 'Full screen map',
+    exitFullScreen: 'Exit full screen',
     outOfArea: copy.outOfAreaWarning,
   },
   coordinates: {
@@ -165,7 +167,11 @@ export const ownerEn = (copy: SiteCopy) => ({
     empty: 'Nothing here.',
     hidden: 'Hidden',
     hiddenState: 'hidden',
-    back: '← Review queue',
+    back: 'Review queue',
+    changePhoto: 'Change photo',
+    seeMore: 'See more',
+    seeLess: 'See less',
+    seeAllAttributes: (n: number) => `See all ${n} attributes`,
     photoAlt: 'City Note photo',
     noPhoto: 'No photo',
     faces: 'A face may be recognisable in this photo.',
@@ -247,9 +253,11 @@ export const ownerEn = (copy: SiteCopy) => ({
       published: 'Published.',
       hidden: 'Hidden from all public views.',
       unhidden: 'Visible again.',
+      photo: 'Photo changed. Analysis restarted.',
       retrying: 'Analysis restarted. Reload in a minute to see the new result.',
     } as Record<string, string>,
     errors: {
+      photo: 'That photo could not be used. Choose a JPEG, PNG or WebP photo within the size limit.',
       invalid: 'Some values were not accepted.',
       'not-found': 'This City Note no longer exists.',
       'not-publishable':

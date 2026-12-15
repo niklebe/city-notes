@@ -20,7 +20,12 @@ import {
   RIDICULOUSNESS,
   SEVERITIES,
 } from '@city-notes/core/taxonomy';
+import { originOf } from '@city-notes/core/taxonomy';
 import { CAPTION_MAX_CHARS } from '@city-notes/core/analysis/types';
+import { BackLink } from '@/components/ui/back-link';
+import { NoteHead } from '@/components/public/note-head';
+import { imgUrl } from '@/lib/img';
+import { More } from '@/components/ui/more';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { Select } from '@/components/ui/select';
 import { SubmitButton } from '@/components/ui/submit-button';
@@ -36,7 +41,8 @@ import { reviewLabels } from '../labels';
 import s from '../review.module.css';
 import { serverEnv } from '@/lib/env';
 import { LocationEditor } from './location-editor';
-import { hide, publish, retry, saveOverrides } from './actions';
+import { changePhoto, hide, publish, retry, saveOverrides } from './actions';
+import { ChangePhoto } from './change-photo';
 
 type Props = PageProps<'/[lang]/owner/review/[id]'>;
 
@@ -66,8 +72,8 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
   const tr = n.triage;
   const place = (names: Record<string, string> | null) => pick(locale, names);
   const municipality = place(n.municipalityNames);
-  return (
-    <dl className={s.facts}>
+  const head = (
+    <>
       <dt>{t.status}</dt>
       <dd>
         {label.status(n.status)}
@@ -83,6 +89,10 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
       <dd>{formatDateTime(locale, n.capturedAt)}</dd>
       <dt>{places.neighbourhood}</dt>
       <dd>{place(n.neighbourhoodNames) || '—'}</dd>
+    </>
+  );
+  const rest = (
+    <>
       <dt>{places.quarter}</dt>
       <dd>{place(n.quarterNames) || '—'}</dd>
       <dt>{places.district}</dt>
@@ -152,8 +162,9 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
           </dd>
         </>
       )}
-    </dl>
+    </>
   );
+  return <More as="dl" className={s.facts} head={head} rest={rest} more={t.seeMore} less={t.seeLess} />;
 }
 
 function SelectField(props: {
@@ -224,13 +235,37 @@ async function Detail({ params, searchParams }: Props) {
   const done = typeof sp.done === 'string' ? t.done[sp.done] : undefined;
   const error = typeof sp.error === 'string' ? t.errors[sp.error] : undefined;
   const { facesVisible: faces, platesVisible: plates } = n.triage;
+  const category = o.category ?? g.category;
+  const place = pick(locale, n.neighbourhoodNames) || pick(locale, n.quarterNames);
+  const attributeRows = ATTRIBUTES.map((a) => {
+    const generated = label.attributeValue(n.triage.attributes?.[a.id]);
+    const current = o.attributes?.[a.id] ?? 'generated';
+    return (
+      <div key={a.id} className={s.attrRow}>
+        <span>{ATTRIBUTE_LABELS[a.id][locale]}</span>
+        <RadioGroup
+          name={`attr:${a.id}`}
+          defaultValue={current}
+          aria-label={ATTRIBUTE_LABELS[a.id][locale]}
+          options={(['generated', 'yes', 'no', 'unsure'] as const).map((v) => ({
+            value: v,
+            label: v === 'generated' ? t.auto(generated) : label.attributeValue(v),
+          }))}
+        />
+      </div>
+    );
+  });
   const env = serverEnv();
 
   return (
     <div className="flow">
-      <Link className={`${ui.button} ${s.back}`} href={`/${locale}/owner/review`}>
-        {t.back}
-      </Link>
+      <NoteHead
+        control={<BackLink label={t.back} href={`/${locale}/owner/review`} />}
+        category={category}
+        categoryLabel={label.category(category)}
+        origin={category ? originOf(category) : null}
+        sub={[place, label.status(n.status)].filter(Boolean).join(' · ')}
+      />
       {done && (
         <p className={s.notice} role="status">
           {done}
@@ -241,8 +276,15 @@ async function Detail({ params, searchParams }: Props) {
           {error}
         </p>
       )}
-      {/* eslint-disable-next-line @next/next/no-img-element -- immutable /img route */}
-      <img className={s.photo} src={`/img/${n.id}/800.webp`} alt={g.observation ?? t.photoAlt} />
+      <div className={s.photoBox}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- immutable /img route */}
+        <img
+          className={s.photo}
+          src={imgUrl(n.id, 800, n.photoVersion)}
+          alt={g.observation ?? t.photoAlt}
+        />
+        <ChangePhoto action={changePhoto.bind(null, locale, n.id)} label={t.changePhoto} />
+      </div>
       {(faces || plates) && (
         <p className={s.warning}>
           {faces && plates ? t.facesAndPlates : faces ? t.faces : t.plates}
@@ -323,24 +365,13 @@ async function Detail({ params, searchParams }: Props) {
         </div>
         <fieldset className={s.attributes}>
           <legend className={s.legend}>{pub.note.attributes}</legend>
-          {ATTRIBUTES.map((a) => {
-            const generated = label.attributeValue(n.triage.attributes?.[a.id]);
-            const current = o.attributes?.[a.id] ?? 'generated';
-            return (
-              <div key={a.id} className={s.attrRow}>
-                <span>{ATTRIBUTE_LABELS[a.id][locale]}</span>
-                <RadioGroup
-                  name={`attr:${a.id}`}
-                  defaultValue={current}
-                  aria-label={ATTRIBUTE_LABELS[a.id][locale]}
-                  options={(['generated', 'yes', 'no', 'unsure'] as const).map((v) => ({
-                    value: v,
-                    label: v === 'generated' ? t.auto(generated) : label.attributeValue(v),
-                  }))}
-                />
-              </div>
-            );
-          })}
+          <More
+            className={s.attributes}
+            head={attributeRows.slice(0, 3)}
+            rest={attributeRows.slice(3)}
+            more={t.seeAllAttributes(attributeRows.length)}
+            less={t.seeLess}
+          />
         </fieldset>
         <div className={s.actions}>
           <SubmitButton primary>{t.save}</SubmitButton>

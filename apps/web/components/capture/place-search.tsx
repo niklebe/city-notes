@@ -119,7 +119,10 @@ export function PlaceSearch({ locale, url, lang, getView, onChoose }: PlaceSearc
 
   return (
     <div className={styles.placeSearch}>
-      <Label.Root htmlFor={`${id}-input`}>{t.label}</Label.Root>
+      {/* No visible label (the placeholder says it); the name is for assistive technology. */}
+      <Label.Root className="visually-hidden" htmlFor={`${id}-input`}>
+        {t.label}
+      </Label.Root>
       <input
         id={`${id}-input`}
         className={ui.field}

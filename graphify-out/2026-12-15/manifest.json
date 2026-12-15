@@ -102,9 +102,9 @@
     "semantic_hash": "f7efe47704c5a74f8404b73e9bc5061d"
   },
   "openspec/config.yaml": {
-    "mtime": 1796897281.781065,
-    "seen": 1797331805.6952455,
-    "ast_hash": "c02b4c7c04d5739c35a1889d4d9fadee",
+    "mtime": 1797332806.4987638,
+    "seen": 1797332833.360964,
+    "ast_hash": "e3b3944c327bfcc0dd36ee47ceebc5fc",
     "semantic_hash": ""
   },
   "package.json": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797331663.8540316,
-    "seen": 1797331805.6954985,
-    "ast_hash": "d7e2766375654518b398d2130f1a1998",
+    "mtime": 1797332806.4987638,
+    "seen": 1797332833.3666897,
+    "ast_hash": "21dce68073596c41059d7a4d061cec25",
     "semantic_hash": ""
   },
   "GLOSSARY.md": {
@@ -1212,9 +1212,9 @@
     "semantic_hash": ""
   },
   "docs/development.md": {
-    "mtime": 1797331663.8530316,
-    "seen": 1797331805.695579,
-    "ast_hash": "403ec65385217b1a4d6dbcfb74687b54",
+    "mtime": 1797332806.4987638,
+    "seen": 1797332833.3683078,
+    "ast_hash": "a7b07ec1bb73d428e7f7f052e3d076a1",
     "semantic_hash": ""
   },
   "openspec/specs/browse-map-and-list/spec.md": {
@@ -2022,9 +2022,9 @@
     "semantic_hash": ""
   },
   "apps/web/playwright.review.config.ts": {
-    "mtime": 1797331671.0299375,
-    "seen": 1797331805.6951733,
-    "ast_hash": "afd544a9b1940c97d08fe9dbd0e98572",
+    "mtime": 1797332806.4977639,
+    "seen": 1797332833.35975,
+    "ast_hash": "4521d1a0f5971e5cf6cf19705c4485dc",
     "semantic_hash": ""
   },
   "apps/web/review/a-empty.capture.ts": {
@@ -2111,40 +2111,10 @@
     "ast_hash": "6c448f0ca3b173ac35c78dc656de67fc",
     "semantic_hash": ""
   },
-  ".claude/skills/design-loop/scripts/design-diff.mjs": {
-    "mtime": 1797331678.5148394,
-    "seen": 1797331805.6948273,
-    "ast_hash": "b3b44cdc3d38822987c225a3c6c40911",
-    "semantic_hash": ""
-  },
-  ".claude/skills/design-loop/scripts/open-figcraft.sh": {
-    "mtime": 1797331555.9604392,
-    "seen": 1797331805.6948304,
-    "ast_hash": "a9ddc918fd63411b564b8843d7b3568f",
-    "semantic_hash": ""
-  },
   "apps/web/review/design-export.ts": {
-    "mtime": 1797331678.2388432,
-    "seen": 1797331805.6951833,
-    "ast_hash": "bbec4a8b7819c65102a3215744111e55",
-    "semantic_hash": ""
-  },
-  ".claude/skills/design-loop/SKILL.md": {
-    "mtime": 1797331663.8530316,
-    "seen": 1797331805.6954918,
-    "ast_hash": "24255c6cdf0d61dde896041ac29e7df4",
-    "semantic_hash": ""
-  },
-  ".claude/skills/design-loop/reference/checklist.md": {
-    "mtime": 1797331602.151838,
-    "seen": 1797331805.695494,
-    "ast_hash": "18230351b65179377b5bb3f82ef7f679",
-    "semantic_hash": ""
-  },
-  ".claude/skills/design-loop/reference/figcraft.md": {
-    "mtime": 1797331591.7399738,
-    "seen": 1797331805.6954958,
-    "ast_hash": "4db7c8ad94d4d7131026e1ed340e1246",
+    "mtime": 1797332806.4977639,
+    "seen": 1797332833.3599417,
+    "ast_hash": "3012423b62c408c3067ea106eb9c95ce",
     "semantic_hash": ""
   },
   "openspec/specs/place-search/spec.md": {
@@ -2157,6 +2127,36 @@
     "mtime": 1797249490.7679653,
     "seen": 1797331805.695609,
     "ast_hash": "2cd5bd4efc1c5aee5e35a4ec2f7a6a55",
+    "semantic_hash": ""
+  },
+  ".claude/skills/design-propose/scripts/design-diff.mjs": {
+    "mtime": 1797332806.496764,
+    "seen": 1797332833.3515315,
+    "ast_hash": "b3d72118bc21d73ddc9545eba64a391f",
+    "semantic_hash": ""
+  },
+  ".claude/skills/design-propose/scripts/open-figcraft.sh": {
+    "mtime": 1797332806.496764,
+    "seen": 1797332833.3515344,
+    "ast_hash": "a2c75843c07f13e42d0ad5c9669bba9b",
+    "semantic_hash": ""
+  },
+  ".claude/skills/design-propose/SKILL.md": {
+    "mtime": 1797332776.9141629,
+    "seen": 1797332833.3666816,
+    "ast_hash": "c62d4e233c983b3ffc5db32d0be15dbf",
+    "semantic_hash": ""
+  },
+  ".claude/skills/design-propose/reference/checklist.md": {
+    "mtime": 1797332806.496764,
+    "seen": 1797332833.366685,
+    "ast_hash": "481e3dc798a0ddc502c0782162928d4d",
+    "semantic_hash": ""
+  },
+  ".claude/skills/design-propose/reference/figcraft.md": {
+    "mtime": 1797332776.9141629,
+    "seen": 1797332833.3666873,
+    "ast_hash": "00f8dbaa91523c305e38722063aac126",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

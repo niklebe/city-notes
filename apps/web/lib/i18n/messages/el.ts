@@ -10,8 +10,10 @@ import type { Messages } from './en';
 export const el = (copy: SiteCopy): Messages => ({
   site: {
     name: copy.name,
+    nameAccent: copy.nameAccent,
     tagline: copy.tagline,
-    nav: { wall: 'Τοίχος', feedback: 'Πρότεινε κάτι' },
+    nav: { wall: 'Τοίχος', map: 'Χάρτης', feedback: 'Πρότεινε κάτι' },
+    menu: { open: 'Μενού', close: 'Κλείσιμο μενού' },
     language: 'Γλώσσα',
   },
   wall: {
@@ -31,7 +33,7 @@ export const el = (copy: SiteCopy): Messages => ({
       severity: 'Πιο σοβαρές',
       relevance: 'Πιο σχετικές',
     },
-    view: { label: 'Προβολή', wall: 'Τοίχος', map: 'Χάρτης' },
+    searchClose: 'Κλείσιμο αναζήτησης',
   },
   filters: {
     open: 'Φίλτρα',
@@ -51,7 +53,6 @@ export const el = (copy: SiteCopy): Messages => ({
     dateFrom: 'Από',
     dateTo: 'Έως',
     active: (n: number) => (n === 1 ? '1 φίλτρο' : `${n} φίλτρα`),
-    onlyThisArea: 'Μόνο αυτή η περιοχή',
     otherCategories: 'Γενικές',
   },
   severity: { nuisance: 'Ενόχληση', hazard: 'Κίνδυνος', dangerous: 'Επικίνδυνο' },
@@ -68,6 +69,9 @@ export const el = (copy: SiteCopy): Messages => ({
     location: 'Τοποθεσία',
     places: 'Περιοχές',
     close: 'Κλείσιμο',
+    openInMaps: 'Άνοιγμα στο Google Maps',
+    fullScreenMap: 'Χάρτης πλήρους οθόνης',
+    stepOf: (n: number) => `${n} από 3`,
   },
   places: {
     municipality: 'Δήμος',
@@ -93,7 +97,6 @@ export const el = (copy: SiteCopy): Messages => ({
   feedback: {
     heading: 'Πρότεινε κάτι',
     write: 'Γράψε μια πρόταση',
-    intro: `Τι να κάνει μετά το ${copy.name}; Πρότεινέ το ή ψήφισε ό,τι πρότειναν άλλοι. Κάθε πρόταση διαβάζεται πριν εμφανιστεί εδώ.`,
     form: {
       title: 'Η πρότασή σου',
       titleHint: 'Από 5 έως 100 χαρακτήρες',

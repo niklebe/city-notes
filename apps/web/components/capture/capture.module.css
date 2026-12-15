@@ -188,3 +188,28 @@
 .editor {
   --flow-space: var(--space-xs);
 }
+
+/* The review item's location map: shorter, with a full-screen button that fills the window. */
+.compactMap {
+  aspect-ratio: auto;
+  height: clamp(13.75rem, 12.2rem + 4.2vw, 18.75rem);
+}
+.fullMap {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  height: auto;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.fullButton {
+  position: absolute;
+  inset-block-start: var(--space-2xs);
+  inset-inline-start: var(--space-2xs);
+  z-index: 2;
+}
+.raisedButton {
+  border: 1px solid var(--color-control-border);
+  background: var(--color-control);
+}

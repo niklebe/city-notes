@@ -1,0 +1,105 @@
+/* @feature Site Navigation (site-navigation) */
+/* @feature Owner Interface Language (owner-interface-language) */
+/* The header's menu. Sizes from the Utopia scales only (ADR 0010). */
+.menu {
+  z-index: 50;
+  min-width: min(18rem, calc(100vw - var(--space-m)));
+  padding: var(--space-3xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  box-shadow: 0 var(--space-3xs) var(--space-s) color-mix(in srgb, var(--color-text) 18%, transparent);
+  font-size: var(--step-0);
+}
+.entry,
+.code {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-3xs) var(--space-xs);
+  border-radius: var(--radius-s);
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+.entry[data-highlighted],
+.code[data-highlighted],
+.entry:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.entry[data-highlighted],
+.code[data-highlighted] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+/* The current page: a bar on the leading edge, and weight. */
+.entry[aria-current='page'] {
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--sign-green);
+}
+.entry[aria-disabled='true'],
+.entry[data-disabled],
+.code[data-disabled] {
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+.separator {
+  height: 1px;
+  margin: var(--space-3xs) var(--space-2xs);
+  background: var(--color-border);
+}
+.languages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 44px;
+  padding-inline: var(--space-xs);
+}
+.language {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+.slash {
+  color: var(--color-muted);
+}
+.code {
+  display: inline-flex;
+  min-width: 44px;
+  justify-content: center;
+  padding-inline: var(--space-2xs);
+}
+.code[aria-current='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.hint,
+.error {
+  margin: 0;
+  padding: var(--space-3xs) var(--space-xs);
+  font-size: var(--step-n1);
+  color: var(--color-muted);
+}
+.error {
+  color: var(--color-danger);
+}
+
+/* A radio entry of a menu: a ring, filled when chosen, so the choice is not told by colour alone. */
+.radioMark {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--color-muted);
+  border-radius: 50%;
+}
+[data-state='checked'] > .radioMark {
+  border-color: var(--color-accent);
+  background: radial-gradient(circle, var(--color-accent) 40%, transparent 45%);
+}
+.entry[data-state='checked'] {
+  font-weight: 700;
+}
