@@ -1,8 +1,8 @@
 <!-- @feature Design Review (public-visual-design) -->
 
-# Review checklist
+# Audit checklist
 
-Read this in `review` mode, after the capture. The evidence is in `design-review/<date>/`: `<screen>/<lang>-<theme>-<width>.png` and `.json` per shot, and `measurements.json`.
+Read this in `audit` mode, after the full capture. The evidence is in `design-review/<date>-audit/`: `<screen>/<lang>-<theme>-<width>.png` and `.json` per shot, and `measurements.json`. The audit feeds the design loop: its findings become comments on the next round's baseline (section 7), where the Owner takes them up or drops them.
 
 ## 1. Measured findings first
 
@@ -110,3 +110,13 @@ Captured: <screens> · Shots read: <the fixed set, plus extras: list>
 ```
 
 Number findings in order of severity, then screen. Every `Evidence` path must exist relative to the report; check with `ls` before showing the report.
+
+## 7. Findings as comments
+
+When the Owner picks findings to work on, start a round (`snapshot`) for their screens at the width, theme and language the evidence shows, then pin each finding to the layer it is about on the **baseline** frame:
+
+```text
+run_command comment.add {x, y, page: <round page id>, anchor: <layer id>, text: "F3 (medium): <what>. Direction: <direction>. Evidence: design-review/<date>-audit/<file>"}
+```
+
+`x`, `y` are page coordinates inside the layer (its `absoluteBounds` from `get_node`). The comment is signed as the agent. The Owner replies, adds their own comments on the proposal, or resolves the ones to drop.

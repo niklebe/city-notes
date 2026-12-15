@@ -2,16 +2,27 @@
 // One screen at every width, theme and Site Language: a screenshot and its measurements
 // (sideways scrolling, tap targets under 24 px, axe-core violations, console errors, repeated
 // page loads), written as <screen>/<lang>-<theme>-<width>.png and .json under OUT. Faults are
-// recorded, never thrown, so one bad screen does not stop the run.
+// recorded, never thrown, so one bad screen does not stop the run. REVIEW_WIDTHS, REVIEW_THEMES
+// and REVIEW_LANGS narrow the set; REVIEW_DESIGN=1 also writes each shot as editable layers to
+// design/<screen>.json for FigCraft (review/design-export.ts).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import type { Browser, Page } from '@playwright/test';
 import { signInAsOwner } from '../e2e/helpers';
+import { DesignFile } from './design-export';
 import { city, OUT } from './context';
 
 export const WIDTHS = [320, 390, 768, 1440] as const;
 export const THEMES = ['light', 'dark'] as const;
+/** A comma list from the environment, kept to the allowed values; unset keeps them all. */
+const narrow = <T extends string | number>(env: string | undefined, all: readonly T[]) => {
+  const want = env
+    ?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return want?.length ? all.filter((v) => want.includes(String(v))) : [...all];
+};
 const HEIGHT: Record<(typeof WIDTHS)[number], number> = {
   320: 640,
   390: 844,
@@ -101,14 +112,18 @@ function measureLayout(min: number) {
 
 /** Captures one screen in every combination; returns the measurements written. */
 export async function shoot(browser: Browser, screen: Screen): Promise<Measurement[]> {
-  const langs = screen.oneLanguage ? [city.defaultLanguage] : city.languages;
+  const langs = screen.oneLanguage
+    ? [city.defaultLanguage]
+    : narrow(process.env.REVIEW_LANGS, city.languages);
   const results: Measurement[] = [];
   const dir = path.join(OUT, screen.id);
   mkdirSync(dir, { recursive: true });
+  const design =
+    process.env.REVIEW_DESIGN === '1' ? new DesignFile(path.join(OUT, 'design')) : null;
 
   for (const lang of langs)
-    for (const theme of THEMES)
-      for (const width of WIDTHS) {
+    for (const theme of narrow(process.env.REVIEW_THEMES, THEMES))
+      for (const width of narrow(process.env.REVIEW_WIDTHS, WIDTHS)) {
         const phone = width < 768;
         const context = await browser.newContext({
           viewport: { width, height: HEIGHT[width] },
@@ -152,6 +167,17 @@ export async function shoot(browser: Browser, screen: Screen): Promise<Measureme
           .catch((e: Error) => (prepareError ??= `screenshot: ${e.message.split('\n')[0]}`));
 
         const layout = await page.evaluate(measureLayout, MIN_TARGET).catch(() => null);
+        if (design && !prepareError)
+          await design
+            .add(page, {
+              screen: screen.id,
+              frameName: `${screen.id} · ${lang} · ${theme} · ${width}`,
+              theme,
+              width,
+              screenshot: file,
+              fullPage: screen.fullPage ?? true,
+            })
+            .catch((e: Error) => consoleErrors.push(`design export: ${e.message.split('\n')[0]}`));
         const axe = await new AxeBuilder({ page })
           .withTags(AXE_TAGS)
           .analyze()
@@ -187,5 +213,6 @@ export async function shoot(browser: Browser, screen: Screen): Promise<Measureme
         results.push(m);
         await context.close();
       }
+  design?.write(screen.id);
   return results;
 }

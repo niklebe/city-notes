@@ -20,7 +20,8 @@ export default async function globalTeardown() {
 
   const shots: Measurement[] = [];
   for (const screen of readdirSync(OUT, { withFileTypes: true })) {
-    if (!screen.isDirectory()) continue;
+    // design/ holds the layers for FigCraft (REVIEW_DESIGN), not measurements.
+    if (!screen.isDirectory() || screen.name === 'design') continue;
     for (const f of readdirSync(path.join(OUT, screen.name)))
       if (f.endsWith('.json'))
         shots.push(JSON.parse(readFileSync(path.join(OUT, screen.name, f), 'utf8')));
