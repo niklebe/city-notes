@@ -21,6 +21,8 @@ apps/web/e2e/.auth
 .claude/settings.local.json
 # Design review evidence (screenshots, measurements, reports); may hold the Owner's own photos
 /design-review/
+# Evaluation Sets (pnpm eval:export): photos of City Notes, labels, paid answers and reports; may hold the Owner's own photos
+/eval-sets/
 # Mockups, captures and exports of design-propose (.claude/skills/design-propose); the approved
 # mockups are copied into their OpenSpec change
 /design/
