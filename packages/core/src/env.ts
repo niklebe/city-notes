@@ -1,3 +1,4 @@
+// @feature Place Search (place-search)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Analysis (city-note-analysis)
 // @feature Feedback Board (feedback-board)
@@ -48,6 +49,8 @@ export const webEnvSchema = commonEnvSchema.extend({
   IP_HASH_SALT: secret(16),
   NEXT_PUBLIC_MAP_STYLE_LIGHT: url.default('https://styles.maptoolkit.org/light.json'),
   NEXT_PUBLIC_MAP_STYLE_DARK: url.default('https://styles.maptoolkit.org/dark.json'),
+  /** Photon-compatible place search the Owner's browser calls; empty turns the search off. */
+  PLACE_SEARCH_URL: z.union([z.literal(''), url]).default('https://photon.komoot.io'),
   /** Public origin: the only one sign-in accepts, and the base of social preview URLs. */
   SITE_URL: url.default('http://localhost:3000'),
 });

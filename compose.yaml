@@ -170,6 +170,7 @@ services:
       IP_HASH_SALT: ${IP_HASH_SALT}
       NEXT_PUBLIC_MAP_STYLE_LIGHT: ${NEXT_PUBLIC_MAP_STYLE_LIGHT}
       NEXT_PUBLIC_MAP_STYLE_DARK: ${NEXT_PUBLIC_MAP_STYLE_DARK}
+      PLACE_SEARCH_URL: ${PLACE_SEARCH_URL-https://photon.komoot.io}
       SITE_URL: ${SITE_URL}
     ports: ['${DEV_WEB_PORT:-3000}:3000']
     healthcheck:

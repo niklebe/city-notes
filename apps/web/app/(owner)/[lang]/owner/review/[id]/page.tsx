@@ -3,6 +3,7 @@
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // @feature Owner Dashboard (owner-dashboard)
+// @feature Place Search (place-search)
 // One City Note in review: photo, why it is here, what each layer said, the Override form and
 // the Publish / Hide / Retry actions: plain forms and Server Actions. The Override form's Radix
 // fields need JavaScript.
@@ -33,6 +34,8 @@ import { requireOwnerPage } from '@/lib/owner';
 import { addressLine } from '@/lib/places';
 import { reviewLabels } from '../labels';
 import s from '../review.module.css';
+import { serverEnv } from '@/lib/env';
+import { LocationEditor } from './location-editor';
 import { hide, publish, retry, saveOverrides } from './actions';
 
 type Props = PageProps<'/[lang]/owner/review/[id]'>;
@@ -221,6 +224,7 @@ async function Detail({ params, searchParams }: Props) {
   const done = typeof sp.done === 'string' ? t.done[sp.done] : undefined;
   const error = typeof sp.error === 'string' ? t.errors[sp.error] : undefined;
   const { facesVisible: faces, platesVisible: plates } = n.triage;
+  const env = serverEnv();
 
   return (
     <div className="flow">
@@ -245,6 +249,13 @@ async function Detail({ params, searchParams }: Props) {
         </p>
       )}
       <Facts locale={locale} n={n} />
+      <LocationEditor
+        locale={locale}
+        noteId={n.id}
+        initial={{ lat: n.location.y, lon: n.location.x }}
+        styleUrl={env.NEXT_PUBLIC_MAP_STYLE_LIGHT}
+        placeSearchUrl={env.PLACE_SEARCH_URL}
+      />
 
       <div className={s.actions}>
         {n.status !== 'published' && (

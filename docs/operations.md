@@ -56,6 +56,7 @@ Every variable in `.env.example`. Production values live only in Coolify's envir
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile widget keys | Rotate the secret in the Cloudflare dashboard, update, redeploy (the site key is public; it is read at runtime, so updating the variable and redeploying is enough) |
 | `IP_HASH_SALT` | web | Salt for hashed IPs on the feedback board | Changing it only makes old and new hashes incomparable |
 | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | web | maptoolkit style URLs | Not secret; read at runtime, no rebuild needed |
+| `PLACE_SEARCH_URL` | web | Photon server for the Owner's place search; default `https://photon.komoot.io`, empty turns the search off ([Place search](#place-search)) | Not secret; read at runtime, change and restart |
 | `SITE_URL` | web | Public origin, e.g. `https://notes.example`. Sign-in is accepted only from it; also the base of `og:image` links | Not secret; change and redeploy |
 | `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` | queues | Basic auth for the queue dashboard (password ≥ 32 chars); not the Owner password. Basic auth has no rate limit, so keep the password generated | Generate a new password, update the `queues` app, redeploy; browsers ask again |
 | `ANTHROPIC_API_KEY` | worker | Claude API key (L2, L1 fallback) | Create a new key in the Claude Console, update, redeploy, revoke the old one |
@@ -85,6 +86,13 @@ The worker reverse-geocodes each City Note through the public `nominatim.openstr
 - **Switching provider.** Set `GEOCODER_URL` on the `worker` app to any server speaking the Nominatim `/reverse` API (self-hosted or commercial, if its terms allow storing results) and redeploy. A provider with another API needs a new adapter (`packages/core/src/geocoder.ts`).
 - **Looking a City Note up again.** `update city_note set geocoded_at = null, geocode_attempted_at = null where id = '…';` and the next sweep queues it.
 - **Dashboard.** The queue dashboard shows the `geocode` queue next to `analysis`.
+
+## Place search
+
+The Owner's pin maps (capture and review) search for streets and places with [Photon](adr/0028-place-search-from-public-photon-in-the-browser.md), called from the Owner's browser at `PLACE_SEARCH_URL`. The public komoot server is free, keyless and best effort: the Owner's search text and IP address go to it, never City Note Locations and nothing from Viewers. If it throttles or disappears, the search box says it is unavailable and capture still works.
+
+- **Switching provider.** Set `PLACE_SEARCH_URL` on the `web` app to a self-hosted Photon (a Greece-only extract is small) and restart; any server with Photon's `/api` works. A future Content Security Policy needs its origin in `connect-src`.
+- **Turning it off.** Set `PLACE_SEARCH_URL=` (empty) and restart: the search box disappears and pin maps work as before.
 
 ## Disaster recovery
 

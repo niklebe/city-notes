@@ -2,6 +2,7 @@
 // @feature City Note Capture (city-note-capture)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature Place Search (place-search)
 // @feature Site Navigation (site-navigation)
 // @feature Public Visual Design (public-visual-design)
 // The Owner's capture screen (installed PWA start URL): photo, Location, optional Remark, then
@@ -18,6 +19,7 @@ import { PIN_START } from '@/lib/capture/coordinates';
 import { downscaleImage, isAcceptedImage } from '@/lib/capture/downscale';
 import { requestDeviceFix, type LocationOutcome } from '@/lib/capture/location';
 import { formatTime } from '@/lib/i18n';
+import { city } from '@/lib/city';
 import type { Locale } from '@/lib/i18n/locales';
 import { ownerMessages } from '@/lib/i18n/owner';
 import { CapturedAtField, type CapturedAtDraft } from './captured-at-field';
@@ -48,8 +50,20 @@ type Photo = { file: File; origin: 'camera' | 'chosen' };
 
 const NO_COORDINATES: CoordinateText = { lat: '', lon: '' };
 
-export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyleUrl: string }) {
+export function CaptureScreen({
+  locale,
+  mapStyleUrl,
+  placeSearchUrl = '',
+}: {
+  locale: Locale;
+  mapStyleUrl: string;
+  /** The place search server; empty shows no search box. */
+  placeSearchUrl?: string;
+}) {
   const t = ownerMessages(locale).capture;
+  const search = placeSearchUrl
+    ? { url: placeSearchUrl, lang: city.languageDefs[locale]?.placeSearchLanguage, locale }
+    : undefined;
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
@@ -263,7 +277,9 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
         <h2 className={styles.sectionTitle}>{t.location}</h2>
         {chosen && (
           <ManualLocation locale={locale} value={coordinates} onChange={setCoordinates}>
-            {(value, onPin) => <PinMap value={value} styleUrl={mapStyleUrl} onChange={onPin} />}
+            {(value, onPin) => (
+              <PinMap value={value} styleUrl={mapStyleUrl} onChange={onPin} search={search} />
+            )}
           </ManualLocation>
         )}
         {!chosen && loc.phase === 'idle' && <p className={styles.muted}>{t.locatedLater}</p>}
@@ -277,6 +293,7 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
             <PinMap
               value={pin}
               styleUrl={mapStyleUrl}
+              search={search}
               onChange={(p) => {
                 setPin(p);
                 setPinConfirmed(false);

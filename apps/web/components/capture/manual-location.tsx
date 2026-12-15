@@ -3,11 +3,13 @@
 // @feature City Note Places (city-note-places)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
-// Location of a photo chosen from the gallery or files: latitude and longitude fields kept in step
-// with a pin map, with a warning (not a block) for points outside the city's area.
+// @feature Place Search (place-search)
+// Location of a photo chosen from the gallery or files: a pin map (with the place search) and, behind
+// an "Enter coordinates" disclosure, latitude and longitude fields kept in step with it, with a warning (not a block) for points outside the city's area.
 import { isInArea } from '@city-notes/core/geo';
 import { Label } from 'radix-ui';
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { city } from '@/lib/city';
 import { formatCoordinate, parseCoordinate, splitPair, type Axis } from '@/lib/capture/coordinates';
 import type { Locale } from '@/lib/i18n/locales';
@@ -43,7 +45,12 @@ export function ManualLocation({
   children: (point: Point | undefined, onPin: (p: Point) => void) => ReactNode;
 }) {
   const t = ownerMessages(locale).coordinates;
+  const search = ownerMessages(locale).placeSearch;
   const point = readPoint(value);
+  const invalidField = FIELDS.some(
+    ({ axis }) => parseCoordinate(value[axis], axis).kind === 'invalid',
+  );
+  const [expanded, setExpanded] = useState(false);
 
   const onPaste = (e: React.ClipboardEvent) => {
     const pair = splitPair(e.clipboardData.getData('text'));
@@ -54,41 +61,48 @@ export function ManualLocation({
 
   return (
     <>
-      <p className={styles.muted}>{t.help}</p>
-      <div className={styles.coordinates}>
-        {FIELDS.map(({ axis, limit }) => {
-          const label = t[axis];
-          const invalid = parseCoordinate(value[axis], axis).kind === 'invalid';
-          return (
-            <div key={axis} className={styles.field}>
-              <Label.Root htmlFor={axis}>{label}</Label.Root>
-              <input
-                id={axis}
-                className={ui.field}
-                inputMode="decimal"
-                autoComplete="off"
-                value={value[axis]}
-                aria-invalid={invalid}
-                aria-describedby={invalid ? `${axis}-error` : undefined}
-                onChange={(e) => onChange({ ...value, [axis]: e.target.value })}
-                onPaste={onPaste}
-              />
-              {invalid && (
-                <p id={`${axis}-error`} role="alert" className={styles.error}>
-                  {t.invalid(label, limit)}
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      {children(point ?? undefined, (p) =>
+        onChange({ lat: formatCoordinate(p.lat), lon: formatCoordinate(p.lon) }),
+      )}
+      <details
+        className={styles.details}
+        open={expanded || invalidField}
+        onToggle={(e) => setExpanded(e.currentTarget.open)}
+      >
+        <summary>{search.enterCoordinates}</summary>
+        <p className={styles.muted}>{t.help}</p>
+        <div className={styles.coordinates}>
+          {FIELDS.map(({ axis, limit }) => {
+            const label = t[axis];
+            const invalid = parseCoordinate(value[axis], axis).kind === 'invalid';
+            return (
+              <div key={axis} className={styles.field}>
+                <Label.Root htmlFor={axis}>{label}</Label.Root>
+                <input
+                  id={axis}
+                  className={ui.field}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={value[axis]}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? `${axis}-error` : undefined}
+                  onChange={(e) => onChange({ ...value, [axis]: e.target.value })}
+                  onPaste={onPaste}
+                />
+                {invalid && (
+                  <p id={`${axis}-error`} role="alert" className={styles.error}>
+                    {t.invalid(label, limit)}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </details>
       {point && !isInArea(city.area, point.lon, point.lat) && (
         <p role="status" className={styles.warning}>
           {t.outOfArea}
         </p>
-      )}
-      {children(point ?? undefined, (p) =>
-        onChange({ lat: formatCoordinate(p.lat), lon: formatCoordinate(p.lon) }),
       )}
     </>
   );

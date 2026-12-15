@@ -1,3 +1,4 @@
+// @feature Place Search (place-search)
 // @feature City Note Analysis (city-note-analysis)
 // @feature City Note Places (city-note-places)
 // @feature Owner Interface Language (owner-interface-language)
@@ -60,6 +61,8 @@ const reviewColumns = {
   qualityFlags: cityNote.qualityFlags,
   duplicateOf: cityNote.duplicateOf,
   outOfArea: cityNote.outOfArea,
+  /** The public Location (x = longitude, y = latitude), for the review pin map. */
+  location: cityNote.location,
   ingestedAt: cityNote.ingestedAt,
   neighbourhoodNames: neighbourhood.names,
   quarterNames: quarter.names,

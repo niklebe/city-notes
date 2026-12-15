@@ -116,6 +116,7 @@ Service addresses in `.env` are compose network names (`postgres`, `redis`, `s3`
 | `JEV_API_KEY` | `dev-placeholder`, the same. | You want L1 Triage from Jev (the thejevai.com gateway). |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare's always-pass test keys; keep them. | Production only. |
 | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | The public maptoolkit.org styles; keep them. | Never (they are public). |
+| `PLACE_SEARCH_URL` | komoot's public Photon: the Owner's capture and review pin maps send what is typed in the search box (and the map view) to it from your browser. | Never. Set it empty to turn the search off, or to your own Photon. |
 | `BETTER_AUTH_SECRET`, `OWNER_PASSWORD`, `REVALIDATE_SECRET`, `IP_HASH_SALT`, `BULL_BOARD_PASSWORD` | Throwaway values long enough to pass validation. | Production: generate real ones. |
 
 With placeholder model keys the worker runs and takes jobs, but every model call is refused: L1 Triage is recorded as "not checked", and the `judge` stage (L2) retries on its normal schedule for about 30 minutes, then the City Note ends as `failed` in the Owner review queue. Everything else (capture, upload, the wall, the map, the feedback board, the review screens) works without them.

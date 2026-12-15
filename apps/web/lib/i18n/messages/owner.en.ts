@@ -1,3 +1,4 @@
+// @feature Place Search (place-search)
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature Platform Infrastructure (platform-infrastructure)
@@ -114,8 +115,25 @@ export const ownerEn = (copy: SiteCopy) => ({
     retry: 'Retry',
     discard: 'Discard',
   },
+  placeSearch: {
+    label: 'Search for a place',
+    placeholder: 'Street, square or landmark',
+    noResults: 'Nothing found.',
+    unavailable: 'Search is unavailable right now. Place the pin on the map or enter coordinates.',
+    credit: '© OpenStreetMap contributors',
+    enterCoordinates: 'Enter coordinates',
+    results: (n: number) => `${n} suggestions`,
+  },
+  location: {
+    heading: 'Location',
+    help: 'Search for a place or drag the pin, then save.',
+    save: 'Save Location',
+    saved: 'Location saved.',
+    saveFailed: 'The Location could not be saved. Try again.',
+    outOfArea: copy.outOfAreaWarning,
+  },
   coordinates: {
-    help: 'Type the coordinates, paste “lat, lon” into either field, or tap the map.',
+    help: 'Type the coordinates or paste “lat, lon” into either field. They follow the pin.',
     lat: 'Latitude',
     lon: 'Longitude',
     invalid: (label: string, limit: number) =>

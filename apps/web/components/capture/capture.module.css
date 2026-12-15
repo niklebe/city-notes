@@ -146,3 +146,45 @@
   display: flex;
   gap: var(--space-2xs);
 }
+.placeSearch {
+  position: relative;
+  display: grid;
+  gap: var(--space-3xs);
+}
+.placeSearch [role='status']:empty {
+  display: none;
+}
+.suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.suggestion {
+  display: grid;
+  gap: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  cursor: pointer;
+  min-block-size: 2.75rem;
+  align-content: center;
+}
+.suggestion[aria-selected='true'],
+.suggestion:hover {
+  background: var(--color-border);
+}
+.suggestionContext {
+  font-size: var(--step-n1);
+  color: var(--color-muted);
+}
+.details > summary {
+  cursor: pointer;
+  min-block-size: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+.editor {
+  --flow-space: var(--space-xs);
+}

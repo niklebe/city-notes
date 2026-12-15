@@ -1,4 +1,5 @@
 // @feature City Note Capture (city-note-capture)
+// @feature Place Search (place-search)
 // @feature Owner Interface Language (owner-interface-language)
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
@@ -16,7 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function GuardedCapture({ params }: Pick<Props, 'params'>) {
   const locale = await requireOwnerPage((await params).lang);
-  return <CaptureScreen locale={locale} mapStyleUrl={serverEnv().NEXT_PUBLIC_MAP_STYLE_LIGHT} />;
+  const env = serverEnv();
+  return (
+    <CaptureScreen
+      locale={locale}
+      mapStyleUrl={env.NEXT_PUBLIC_MAP_STYLE_LIGHT}
+      placeSearchUrl={env.PLACE_SEARCH_URL}
+    />
+  );
 }
 
 export default function CapturePage({ params }: Props) {

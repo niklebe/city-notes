@@ -1,3 +1,4 @@
+// @feature Place Search (place-search)
 // @feature City Configuration (city-configuration)
 // Every city this codebase can serve, and the languages they use. A deployment picks one City
 // Entry with the `CITY` setting; nothing else in the code names a city. Plain data, validated by
@@ -11,6 +12,7 @@ export default {
       englishName: 'English',
       intlLocale: 'en-GB',
       searchConfig: 'english',
+      placeSearchLanguage: 'en',
     },
     el: {
       nativeName: 'Ελληνικά',

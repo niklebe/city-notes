@@ -1,3 +1,4 @@
+// @feature Place Search (place-search)
 // @feature City Configuration (city-configuration)
 // The City Entry a deployment serves: the schema of cities.config.ts and the one way to read it.
 // Only entry points (web, worker, migrator, scripts) pick a city from `CITY`; everything else
@@ -29,6 +30,8 @@ export const languageSchema = z.strictObject({
   intlLocale: text,
   /** Postgres text search configuration; `simple` for a language without a stemmer. */
   searchConfig: z.string().regex(/^[a-z_]+$/),
+  /** The `lang` the place search asks for in this language; unset asks for local names. */
+  placeSearchLanguage: z.string().regex(/^[a-z]{2,8}$/).optional(),
   /** What the Analysis must observe when writing in it. */
   writingRules: z.string().default(''),
 });

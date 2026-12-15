@@ -40,7 +40,7 @@ Every variable named below is in the [secrets table](docs/operations.md#secrets)
    - `worker`: image `city-notes-worker`, no domain, no exposed port; the image's own health check (port 8081) applies. Variables: `CITY`, `WEB_INTERNAL_URL` (the `web` container's internal URL on the `city-notes` network, for example `http://<web-container-name>:3000`) and the `worker` and shared rows.
    - `queues`: image `city-notes-queues`, port 3000, domain `https://queues.<domain>`, **Redirect HTTP to HTTPS: Disabled**; leave Coolify's health check off (the image's counts a 401 as healthy). Only `REDIS_URL`, `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` (generate with `openssl rand -base64 48`).
 
-   Mark secret variables as **Secret**. `web` and `worker` run the migrator before they start. Once `web` is healthy, create the [Owner account](docs/operations.md#owner-account).
+   Mark secret variables as **Secret**. `web` and `worker` run the migrator before they start. `web` also takes the optional `PLACE_SEARCH_URL` (the Owner's place search; default komoot's public Photon, empty turns it off). If you ever add a Content Security Policy, its `connect-src` must include that URL's origin. Once `web` is healthy, create the [Owner account](docs/operations.md#owner-account).
 9. **Deploy API:** in each app copy its **Webhook** deploy URL (`/api/v1/deploy?uuid=<uuid>`), and create a Coolify **API token** (Keys & Tokens, deploy permission only). These become GitHub secrets in step 4.
 
 ## 3. Cloudflare

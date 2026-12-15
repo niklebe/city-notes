@@ -1,3 +1,4 @@
+// @feature Place Search (place-search)
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature Platform Infrastructure (platform-infrastructure)
@@ -117,8 +118,25 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     retry: 'Ξανά',
     discard: 'Απόρριψη',
   },
+  placeSearch: {
+    label: 'Αναζήτηση τοποθεσίας',
+    placeholder: 'Οδός, πλατεία ή αξιοθέατο',
+    noResults: 'Δεν βρέθηκε τίποτα.',
+    unavailable: 'Η αναζήτηση δεν είναι διαθέσιμη τώρα. Τοποθετήστε την καρφίτσα στον χάρτη ή εισάγετε συντεταγμένες.',
+    credit: '© Συντελεστές του OpenStreetMap',
+    enterCoordinates: 'Εισαγωγή συντεταγμένων',
+    results: (n: number) => `${n} προτάσεις`,
+  },
+  location: {
+    heading: 'Τοποθεσία',
+    help: 'Αναζητήστε μια τοποθεσία ή σύρετε την καρφίτσα και αποθηκεύστε.',
+    save: 'Αποθήκευση τοποθεσίας',
+    saved: 'Η τοποθεσία αποθηκεύτηκε.',
+    saveFailed: 'Η τοποθεσία δεν αποθηκεύτηκε. Δοκιμάστε ξανά.',
+    outOfArea: copy.outOfAreaWarning,
+  },
   coordinates: {
-    help: 'Πληκτρολογήστε τις συντεταγμένες, επικολλήστε «πλάτος, μήκος» σε ένα από τα δύο πεδία ή πατήστε στον χάρτη.',
+    help: 'Πληκτρολογήστε τις συντεταγμένες ή επικολλήστε «πλάτος, μήκος» σε ένα από τα δύο πεδία. Ακολουθούν την καρφίτσα.',
     lat: 'Γεωγραφικό πλάτος',
     lon: 'Γεωγραφικό μήκος',
     invalid: (label: string, limit: number) =>

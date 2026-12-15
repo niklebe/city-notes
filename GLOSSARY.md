@@ -92,6 +92,10 @@ _Avoid_: Funniness, absurdity score, rating
 The point where the problem is, with an accuracy in metres and a source (`device` or `manual-pin`). The Owner may move it; the original device Location is kept.
 _Avoid_: Position, coordinates, address, GPS
 
+**Place Search**:
+Finding a point by name (a street, square or landmark) on the Owner's pin maps. The chosen point only moves the pin; the search text is never stored.
+_Avoid_: Geocoding, autocomplete, address lookup
+
 **Municipality**:
 The largest place level containing a City Note's Location, from the city's boundary data (in `athens`, a Δήμος of Attica). Empty outside the boundaries, and in a city that provides none.
 _Avoid_: City, town, borough, region
