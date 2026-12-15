@@ -16,4 +16,4 @@
 ## 3. Checks
 
 - [x] 3.1 Check the `@feature` tags on touched files; run `pnpm lint`, `pnpm typecheck`, `pnpm run test --maxWorkers=2`, then the PWA, browse and feedback e2e files with 2 workers at most; all pass
-- [ ] 3.2 Run a `design-review` on the header, details and heading screens and fix what it finds in the signs
+- [x] 3.2 Run a `design-review` on the header, details and heading screens and fix what it finds in the signs (report `design-review/2026-12-15/report.md`: F1 quieter place plates with an invisible 44 px target, F2 borderless heading signs, F3 language switch beside the name on phones, F4 inverted current sign, F5 Greek municipality names keep "ΔΗΜΟΣ")

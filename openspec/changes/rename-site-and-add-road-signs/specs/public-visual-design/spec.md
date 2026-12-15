@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: One road-sign style
-Sign elements SHALL look like Greek road signs: a muted blue or green plate with a light inner border and light lettering, the same in both themes and for every city, with text at a contrast ratio of at least 4.5:1. Sign colours SHALL appear only on sign elements.
+Sign elements SHALL look like Greek road signs: a muted blue or green plate with light lettering, and a light inner border on every sign that can be pressed (a heading sign has none), the same in both themes and for every city, with text at a contrast ratio of at least 4.5:1. Sign colours SHALL appear only on sign elements.
 
 #### Scenario: Both themes
 - **WHEN** a page is shown in light and in dark mode

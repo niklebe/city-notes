@@ -34,6 +34,8 @@
   text-align: start;
   padding-inline: var(--space-s);
   font-size: var(--step-2);
+  /* No inner border: that line marks a plate you can press, and a heading is not one. */
+  box-shadow: none;
 }
 /* The arrow is drawn, with an empty alternative, so it is not announced. */
 .arrow::after {
@@ -48,6 +50,12 @@ a.plate:hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;
+}
+/* The sign of the page you are on is the inverse: light plate, green lettering. */
+.plate.green[aria-current='page'] {
+  color: var(--sign-green);
+  background: var(--sign-ink);
+  box-shadow: inset 0 0 0 2px var(--sign-ink), inset 0 0 0 3px color-mix(in srgb, var(--sign-green) 85%, transparent);
 }
 .faded {
   opacity: 0.5;
