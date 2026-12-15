@@ -3,6 +3,7 @@
 // @feature Public Visual Design (public-visual-design)
 // A City Note's details, read like a post: a header line, the photo, the caption, then the facts
 // as tags, the address, the places as one line of links, the Attributes as chips and a small map.
+// Each tag and chip names its kind in a hover tooltip ("Origin: Neglect").
 // The full page and the intercepted panel or modal render the same markup.
 import { ExternalLink, Gauge, Laugh, MapPin } from 'lucide-react';
 import Link from 'next/link';
@@ -13,6 +14,7 @@ import { shownCaption } from '@/lib/caption';
 import { serverEnv } from '@/lib/env';
 import { formatDate, messages, type Locale } from '@/lib/i18n';
 import { addressLine, notePlaces, placeName } from '@/lib/places';
+import { TagTip } from '@/components/ui/icon-button';
 import { DetailControl } from './detail-control';
 import { NoteHead } from './note-head';
 import { NoteMiniMap } from './note-mini-map';
@@ -43,6 +45,7 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
       <NoteHead
         control={<DetailControl locale={locale} />}
         category={note.category}
+        categoryKind={t.note.category}
         categoryLabel={categoryLabel(locale, note.category)}
         origin={note.origin}
         sub={place}
@@ -62,31 +65,40 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
         </p>
         <ul className={s.tags}>
           {note.origin && (
-            <li className={`${s.tag} ${s.origin}`}>
-              <OriginIcon of={note.origin} size={16} aria-hidden strokeWidth={1.75} />
-              <span className="visually-hidden">{t.note.origin}: </span>
-              {ORIGIN_LABELS[note.origin][locale]}
-            </li>
+            <TagTip kind={t.note.origin} value={ORIGIN_LABELS[note.origin][locale]}>
+              <li className={`${s.tag} ${s.origin}`}>
+                <OriginIcon of={note.origin} size={16} aria-hidden strokeWidth={1.75} />
+                <span className="visually-hidden">{t.note.origin}: </span>
+                {ORIGIN_LABELS[note.origin][locale]}
+              </li>
+            </TagTip>
           )}
           {note.severity && (
-            <li className={s.tag} data-severity={note.severity}>
-              <Gauge size={16} aria-hidden strokeWidth={1.75} />
-              <span className="visually-hidden">{t.note.severity}: </span>
-              {t.severity[note.severity]}
-              <span className="visually-hidden">, {t.note.stepOf(step)}</span>
-              <span className={s.meter} aria-hidden data-step={step}>
-                <i />
-                <i />
-                <i />
-              </span>
-            </li>
+            <TagTip
+              kind={t.note.severity}
+              value={`${t.severity[note.severity]}, ${t.note.stepOf(step)}`}
+            >
+              <li className={s.tag} data-severity={note.severity}>
+                <Gauge size={16} aria-hidden strokeWidth={1.75} />
+                <span className="visually-hidden">{t.note.severity}: </span>
+                {t.severity[note.severity]}
+                <span className="visually-hidden">, {t.note.stepOf(step)}</span>
+                <span className={s.meter} aria-hidden data-step={step}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </li>
+            </TagTip>
           )}
           {note.ridiculousness && (
-            <li className={`${s.tag} ${s.ridiculous}`} data-level={note.ridiculousness}>
-              <Laugh size={16} aria-hidden strokeWidth={1.75} />
-              <span className="visually-hidden">{t.note.ridiculousness}: </span>
-              {t.ridiculousness[note.ridiculousness]}
-            </li>
+            <TagTip kind={t.note.ridiculousness} value={t.ridiculousness[note.ridiculousness]}>
+              <li className={`${s.tag} ${s.ridiculous}`} data-level={note.ridiculousness}>
+                <Laugh size={16} aria-hidden strokeWidth={1.75} />
+                <span className="visually-hidden">{t.note.ridiculousness}: </span>
+                {t.ridiculousness[note.ridiculousness]}
+              </li>
+            </TagTip>
           )}
         </ul>
         {address && (
@@ -127,14 +139,14 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
         </p>
         {attributes.length > 0 && (
           <ul className={s.chips} aria-label={t.note.attributes}>
-            {attributes.map((a) => {
-              return (
-                <li key={a.id} className={s.chip}>
+            {attributes.map((a) => (
+              <TagTip key={a.id} kind={t.note.attribute} value={ATTRIBUTE_LABELS[a.id][locale]}>
+                <li className={s.chip}>
                   <AttributeIcon of={a.id} size={16} aria-hidden strokeWidth={1.75} />
                   {ATTRIBUTE_LABELS[a.id][locale]}
                 </li>
-              );
-            })}
+              </TagTip>
+            ))}
           </ul>
         )}
         <NoteMiniMap

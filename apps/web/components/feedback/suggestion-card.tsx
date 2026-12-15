@@ -1,9 +1,11 @@
 // @feature Feedback Board (feedback-board)
-// One approved Suggestion. All Viewer text is rendered as React text nodes: never HTML, never
-// Markdown, and URLs stay plain (not links).
+// @feature Public Visual Design (public-visual-design)
+// One approved Suggestion, on the page's ground (not a print; ADR 0030). All Viewer text is rendered
+// as React text nodes: never HTML, never Markdown, and URLs stay plain (not links). The roadmap
+// status shows only once it is past `open`, and names itself in a tooltip.
 import type { BoardItem } from '@city-notes/core/feedback';
 import { formatDate, messages, type Locale } from '@/lib/i18n';
-import print from '@/components/public/print.module.css';
+import { TagTip } from '@/components/ui/icon-button';
 import s from './feedback.module.css';
 
 export function SuggestionCard({
@@ -17,18 +19,19 @@ export function SuggestionCard({
 }) {
   const t = messages(locale).feedback;
   return (
-    <li
-      className={`${print.print} ${s.card}`}
-      data-suggestion-id={item.id}
-      data-roadmap={item.roadmapStatus}
-    >
+    <li className={s.card} data-suggestion-id={item.id} data-roadmap={item.roadmapStatus}>
       <div className={s.vote}>{vote}</div>
       <div className={s.cardBody}>
         <div className={s.cardHead}>
           <h3 className={s.title}>{item.title}</h3>
-          <span className={s.status} data-status={item.roadmapStatus}>
-            {t.roadmap[item.roadmapStatus]}
-          </span>
+          {item.roadmapStatus !== 'open' && (
+            <TagTip kind={t.board.status} value={t.roadmap[item.roadmapStatus]}>
+              <span className={s.status} data-status={item.roadmapStatus}>
+                <span className="visually-hidden">{t.board.status}: </span>
+                {t.roadmap[item.roadmapStatus]}
+              </span>
+            </TagTip>
+          )}
         </div>
         {item.body && <p className={s.text}>{item.body}</p>}
         <p className={s.byline}>

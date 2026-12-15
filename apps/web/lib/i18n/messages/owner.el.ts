@@ -122,7 +122,8 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     label: 'Αναζήτηση τοποθεσίας',
     placeholder: 'Οδός, πλατεία ή αξιοθέατο',
     noResults: 'Δεν βρέθηκε τίποτα.',
-    unavailable: 'Η αναζήτηση δεν είναι διαθέσιμη τώρα. Τοποθετήστε την καρφίτσα στον χάρτη ή εισάγετε συντεταγμένες.',
+    unavailable:
+      'Η αναζήτηση δεν είναι διαθέσιμη τώρα. Τοποθετήστε την καρφίτσα στον χάρτη ή εισάγετε συντεταγμένες.',
     credit: '© Συντελεστές του OpenStreetMap',
     enterCoordinates: 'Εισαγωγή συντεταγμένων',
     results: (n: number) => `${n} προτάσεις`,
@@ -169,6 +170,8 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     },
     empty: 'Δεν υπάρχει τίποτα εδώ.',
     hidden: 'Κρυμμένη',
+    /** The kinds the queue's chips name in their tooltips. */
+    tip: { confidence: 'Βεβαιότητα ανάλυσης', visibility: 'Ορατότητα' },
     hiddenState: 'κρυμμένη',
     back: 'Ουρά ελέγχου',
     changePhoto: 'Αλλαγή φωτογραφίας',
@@ -256,7 +259,8 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
       retrying: 'Η ανάλυση ξεκίνησε ξανά. Ανανεώστε σε ένα λεπτό για το νέο αποτέλεσμα.',
     },
     errors: {
-      photo: 'Η φωτογραφία δεν μπορεί να χρησιμοποιηθεί. Επιλέξτε JPEG, PNG ή WebP εντός του ορίου μεγέθους.',
+      photo:
+        'Η φωτογραφία δεν μπορεί να χρησιμοποιηθεί. Επιλέξτε JPEG, PNG ή WebP εντός του ορίου μεγέθους.',
       invalid: 'Κάποιες τιμές δεν έγιναν δεκτές.',
       'not-found': 'Η καταγραφή δεν υπάρχει πια.',
       'not-publishable':

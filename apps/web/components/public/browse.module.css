@@ -111,6 +111,14 @@
   .wallPane {
     padding-inline: var(--grid-gutter);
   }
+  /* While a City Note's details are open the toolbar steps aside (it stays mounted, so the way back
+     finds it as it was) and the details start right under the header. */
+  .browse[data-panel] .toolbar {
+    display: none;
+  }
+  .browse[data-panel] .wallColumn {
+    grid-area: 1 / 1 / 3 / 2;
+  }
   .mapPane {
     --map-radius: 0;
     grid-area: 1 / 2 / span 2;

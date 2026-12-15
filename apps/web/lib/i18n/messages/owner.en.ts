@@ -166,6 +166,8 @@ export const ownerEn = (copy: SiteCopy) => ({
     },
     empty: 'Nothing here.',
     hidden: 'Hidden',
+    /** The kinds the queue's chips name in their tooltips. */
+    tip: { confidence: 'Analysis confidence', visibility: 'Visibility' },
     hiddenState: 'hidden',
     back: 'Review queue',
     changePhoto: 'Change photo',
@@ -257,7 +259,8 @@ export const ownerEn = (copy: SiteCopy) => ({
       retrying: 'Analysis restarted. Reload in a minute to see the new result.',
     } as Record<string, string>,
     errors: {
-      photo: 'That photo could not be used. Choose a JPEG, PNG or WebP photo within the size limit.',
+      photo:
+        'That photo could not be used. Choose a JPEG, PNG or WebP photo within the size limit.',
       invalid: 'Some values were not accepted.',
       'not-found': 'This City Note no longer exists.',
       'not-publishable':

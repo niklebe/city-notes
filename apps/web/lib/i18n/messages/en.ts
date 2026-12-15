@@ -3,6 +3,7 @@
 // @feature Feedback Board (feedback-board)
 // @feature City Note Places (city-note-places)
 // @feature City Configuration (city-configuration)
+// @feature Public Visual Design (public-visual-design)
 // English message catalogue. The other catalogues must have exactly the same shape. Anything
 // about the city comes from `copy`.
 import type { SiteCopy } from '../copy';
@@ -63,6 +64,7 @@ export const en = (copy: SiteCopy) => ({
     severity: 'Severity',
     ridiculousness: 'Ridiculousness',
     attributes: 'Attributes',
+    attribute: 'Attribute',
     address: 'Address',
     location: 'Location',
     places: 'Places',
@@ -116,10 +118,6 @@ export const en = (copy: SiteCopy) => ({
       heading: 'Suggestions',
       empty: 'No suggestions here yet.',
       status: 'Roadmap status',
-      all: 'All',
-      sort: 'Order',
-      votes: 'Most votes',
-      newest: 'Newest',
       by: (name: string) => `by ${name}`,
       response: 'Response',
       upvote: 'Upvote',
