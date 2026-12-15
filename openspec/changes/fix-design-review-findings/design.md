@@ -55,6 +55,10 @@ Recommend **C plus A**: first find what the cluster colours encode (graphify `ci
 
 **F10 · Greek place names in capitals (Owner's decision).** The boundary files in `cities/athens/places/` store Greek names in capitals without accents (the source's convention). Options: A. leave them (and set them in the details at the same weight as other facts); B. convert them to title case with accents in the data, which needs a source for correct accents (the Greek name list of the municipality) and a re-import; C. title-case at display time without accents (wrong Greek, rejected). F15's English review values are transliterated names that arrive in capitals too, so the fix there is the same data step. Until the Owner decides, F15 only changes the review item's type size and case rule (no small caps, normal size) and F10 is left unchanged.
 
+### Settled by the Owner (task 1.2, 2026-12-14)
+
+The recommended defaults were accepted: F19 option A; F14 option B (the outbox read is one call to `listOutbox()`, already used by the capture screen); F23 option C plus A, with one finding: the cluster colours encode the majority Origin (`clusterLayer` in `lib/map-style.ts`), so they are kept and the key explains them (three Origin colours, what a number means, what a photo is); F22 "Feedback" on the Owner side, Greek "Προτάσεις" (already the Greek wording everywhere); F10 left unchanged. F15 therefore only drops the small-capitals rule. F5's long hint is kept as the field's accessible description (`searchHint`). F9 uses one place level per line with a 24 px minimum row height instead of 44 px, so the four levels stay short; the other tap targets are untouched.
+
 ## Risks / Trade-offs
 
 - Wider dashboard tiles lengthen the page on phones: acceptable, the page is short.

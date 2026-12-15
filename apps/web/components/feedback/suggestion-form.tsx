@@ -1,5 +1,6 @@
 'use client';
 // @feature Feedback Board (feedback-board)
+// @feature Public Visual Design (public-visual-design)
 // Suggestion form with a Cloudflare Turnstile widget (explicit rendering). The server verifies the
 // token with siteverify; the widget is reset after each attempt because tokens are single-use.
 import { Label } from 'radix-ui';
@@ -87,7 +88,7 @@ export function SuggestionForm({ locale, siteKey }: { locale: Locale; siteKey: s
 
   return (
     <form
-      className={`${print.print} ${s.form}`}
+      className={`${print.print} ${print.text} ${s.form}`}
       onSubmit={(e) => void onSubmit(e)}
       aria-labelledby="suggest-heading"
     >

@@ -1,5 +1,6 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature Owner Dashboard (owner-dashboard)
 // Owner review queue: City Notes in needs-review, failed, or published with low confidence.
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -17,6 +18,7 @@ import { ownerMessages } from '@/lib/i18n/owner';
 import { requireOwnerPage } from '@/lib/owner';
 import { reviewLabels } from './labels';
 import s from './review.module.css';
+import { ReviewThumb } from './review-thumb';
 
 type Props = PageProps<'/[lang]/owner/review'>;
 
@@ -67,8 +69,7 @@ async function Queue({ params, searchParams }: Props) {
             return (
               <li key={n.id}>
                 <Link className={s.card} href={`${base}/review/${n.id}`} data-note-id={n.id}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- immutable /img route, already sized */}
-                  <img className={s.thumb} src={`/img/${n.id}/320.webp`} alt="" loading="lazy" />
+                  <ReviewThumb src={`/img/${n.id}/320.webp`} noPhoto={t.noPhoto} />
                   <span className={s.cardBody}>
                     <span className={`${s.chip} ${n.status === 'failed' ? s.chipDanger : ''}`}>
                       {n.status === 'published'

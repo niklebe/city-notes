@@ -43,6 +43,7 @@ import {
   type Obstacle,
   type Rect,
 } from '@/lib/pinned-photos';
+import { MapKey } from './map-key';
 import { MapLogo } from './map-logo';
 import { PinnedPhoto, type PinnedPhotoItem } from './pinned-photo';
 import { usePrefersDark } from './use-prefers-dark';
@@ -409,6 +410,7 @@ export default function CityMap(props: CityMapProps) {
         ))}
       </Map>
       <MapLogo />
+      <MapKey locale={locale} />
       {/* Measured to learn the Pinned Photo size the CSS gives at this map width. */}
       <div ref={probeRef} className={`${s.photoSize} ${s.photoProbe}`} aria-hidden="true">
         <span className={s.photoFrame}>

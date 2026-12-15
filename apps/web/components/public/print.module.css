@@ -1,6 +1,7 @@
 /* @feature Map And List Browsing (browse-map-and-list) */
 /* @feature Feedback Board (feedback-board) */
 /* @feature City Note Capture (city-note-capture) */
+/* @feature Public Visual Design (public-visual-design) */
 /* An instant print: off-white frame, deeper lower margin, soft shadow (ADR 0024). Whatever lies on
    it is written in ink, in both themes: the colour tokens are redefined for its children. */
 .print {
@@ -23,6 +24,11 @@
   box-shadow:
     0 var(--space-3xs) var(--space-xs) rgb(0 0 0 / 0.22),
     0 0 var(--space-3xs) rgb(0 0 0 / 0.12);
+}
+
+/* A print that holds only text: room for the words (spec public-visual-design). */
+.print.text {
+  padding: var(--space-s);
 }
 
 /* Links without a style of their own are written in the same ink. */

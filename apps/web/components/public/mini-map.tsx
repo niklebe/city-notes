@@ -1,6 +1,8 @@
 'use client';
 // @feature Map And List Browsing (browse-map-and-list)
-// The detail page's small map: one marker, coloured by Origin, light or dark with the device.
+// @feature Public Visual Design (public-visual-design)
+// The detail page's small map: one marker, coloured by Origin, light or dark with the device. A
+// group, not an image: the map's own controls and attribution links are focusable inside it.
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@/lib/maplibre-worker';
 import Map, { Marker } from 'react-map-gl/maplibre';
@@ -21,7 +23,7 @@ type Props = {
 export default function MiniMap({ lon, lat, origin, styles, label }: Props) {
   const dark = usePrefersDark();
   return (
-    <div className={s.map} role="img" aria-label={label} data-testid="mini-map">
+    <div className={s.map} role="group" aria-label={label} data-testid="mini-map">
       <Map
         initialViewState={{ longitude: lon, latitude: lat, zoom: 16 }}
         mapStyle={dark ? styles.dark : styles.light}

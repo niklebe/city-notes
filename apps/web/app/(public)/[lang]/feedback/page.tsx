@@ -103,7 +103,7 @@ async function Board({ params, searchParams }: Props) {
         ))}
       </nav>
       {items.length === 0 ? (
-        <p className={`${print.print} ${s.empty}`}>{t.board.empty}</p>
+        <p className={`${print.print} ${print.text} ${s.empty}`}>{t.board.empty}</p>
       ) : (
         <ul className={s.list}>
           {items.map((item) => (
@@ -137,6 +137,9 @@ export default async function FeedbackPage(props: Props) {
       <header className="flow">
         <h1>{t.heading}</h1>
         <p className={s.intro}>{t.intro}</p>
+        <a className={`${ui.primary} ${s.jump}`} href="#suggest-heading">
+          {t.write}
+        </a>
       </header>
       <div className={s.columns}>
         <Suspense fallback={<p>…</p>}>

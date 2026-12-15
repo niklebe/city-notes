@@ -137,6 +137,9 @@ export function BrowseView(props: BrowseViewProps) {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-4-4" strokeLinecap="round" />
           </svg>
+          <span id="wall-search-hint" className="visually-hidden">
+            {t.filters.searchHint}
+          </span>
           <Label.Root className="visually-hidden" htmlFor="wall-search">
             {t.filters.search}
           </Label.Root>
@@ -147,6 +150,7 @@ export function BrowseView(props: BrowseViewProps) {
             defaultValue={filters.q}
             key={filters.q ?? ''}
             placeholder={t.filters.searchPlaceholder}
+            aria-describedby="wall-search-hint"
             maxLength={100}
             enterKeyHint="search"
           />

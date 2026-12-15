@@ -1,6 +1,7 @@
 'use client';
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Site Navigation (site-navigation)
+// @feature Public Visual Design (public-visual-design)
 // A missing City Note or address. `not-found` gets no params, so the language is read here.
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -15,7 +16,7 @@ export default function NotFound() {
   const t = messages(locale).notFound;
   return (
     <main className="u-container" style={{ paddingBlock: 'var(--space-xl)' }}>
-      <div className={`${print.print} flow`}>
+      <div className={`${print.print} ${print.text} flow`}>
         <h1>{t.heading}</h1>
         <p>{t.body}</p>
         <p>

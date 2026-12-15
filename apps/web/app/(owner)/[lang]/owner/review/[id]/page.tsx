@@ -2,6 +2,7 @@
 // @feature City Note Places (city-note-places)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature Owner Dashboard (owner-dashboard)
 // One City Note in review: photo, why it is here, what each layer said, the Override form and
 // the Publish / Hide / Retry actions: plain forms and Server Actions. The Override form's Radix
 // fields need JavaScript.
@@ -78,13 +79,13 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
       <dt>{t.captured}</dt>
       <dd>{formatDateTime(locale, n.capturedAt)}</dd>
       <dt>{places.neighbourhood}</dt>
-      <dd className={s.place}>{place(n.neighbourhoodNames) || '—'}</dd>
+      <dd>{place(n.neighbourhoodNames) || '—'}</dd>
       <dt>{places.quarter}</dt>
-      <dd className={s.place}>{place(n.quarterNames) || '—'}</dd>
+      <dd>{place(n.quarterNames) || '—'}</dd>
       <dt>{places.district}</dt>
-      <dd className={s.place}>{place(n.districtNames) || '—'}</dd>
+      <dd>{place(n.districtNames) || '—'}</dd>
       <dt>{places.municipality}</dt>
-      <dd className={s.place}>{municipality || (n.outOfArea ? t.outOfArea : '—')}</dd>
+      <dd>{municipality || (n.outOfArea ? t.outOfArea : '—')}</dd>
       <dt>{note.address}</dt>
       <dd>{addressState(locale, n.address)}</dd>
       {n.remark && (
@@ -196,9 +197,11 @@ function TextField(props: {
         defaultValue={props.override ?? ''}
         placeholder={props.generated ?? ''}
       />
-      <span className={s.generated}>
-        {t.generated(props.generated ?? '—')} {props.override ? t.overridden : ''}
-      </span>
+      {props.override && (
+        <span className={s.generated}>
+          {t.generated(props.generated ?? '—')} {t.overridden}
+        </span>
+      )}
     </div>
   );
 }
@@ -221,7 +224,7 @@ async function Detail({ params, searchParams }: Props) {
 
   return (
     <div className="flow">
-      <Link className={s.back} href={`/${locale}/owner/review`}>
+      <Link className={`${ui.button} ${s.back}`} href={`/${locale}/owner/review`}>
         {t.back}
       </Link>
       {done && (

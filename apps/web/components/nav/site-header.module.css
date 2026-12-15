@@ -1,4 +1,5 @@
 /* @feature Site Navigation (site-navigation) */
+/* @feature Public Visual Design (public-visual-design) */
 /* The header of every page. Sizes from the Utopia scales only (ADR 0010). */
 .header {
   position: sticky;
@@ -79,6 +80,16 @@
     justify-content: flex-end;
     gap: var(--space-3xs) var(--space-2xs);
     font-size: var(--step-n2);
+  }
+}
+@media (width < 22rem) {
+  /* Narrower still: the name on its own row and the links, with the language switch, on a second. */
+  .header {
+    flex-wrap: wrap;
+  }
+  .nav {
+    flex: 1 1 100%;
+    justify-content: space-between;
   }
 }
 @media (width >= 60rem) {

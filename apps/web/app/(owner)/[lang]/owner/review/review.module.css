@@ -1,5 +1,6 @@
 /* @feature City Note Analysis (city-note-analysis) */
 /* @feature Owner Interface Language (owner-interface-language) */
+/* @feature Owner Dashboard (owner-dashboard) */
 /* Phone-first review queue. Sizes from the Utopia scales only (ADR 0010). */
 .page {
   padding-block: var(--space-m) var(--space-xl);
@@ -64,6 +65,16 @@
   border-radius: var(--radius-s);
   background: var(--color-border);
 }
+.noPhoto {
+  display: grid;
+  place-items: center;
+  padding: var(--space-3xs);
+  border: 1px dashed var(--color-text);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--step-n2);
+  text-align: center;
+}
 .cardBody {
   display: grid;
   gap: var(--space-3xs);
@@ -111,7 +122,8 @@
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: var(--space-3xs) var(--space-s);
-  margin: 0;
+  margin-block-end: 0;
+  margin-inline: 0;
   font-size: var(--step-n1);
 }
 .facts dt {
@@ -119,6 +131,8 @@
 }
 .facts dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .warning {
   padding: var(--space-2xs) var(--space-xs);
@@ -133,9 +147,10 @@
   font-size: var(--step-n1);
 }
 
-.form {
+.page .form {
   display: grid;
   gap: var(--space-s);
+  margin-block-start: var(--space-l);
 }
 .field {
   display: grid;
@@ -151,7 +166,7 @@
   color: var(--color-muted);
 }
 .textarea {
-  min-height: 4.5em;
+  min-height: 7em;
 }
 .grid2 {
   display: grid;
@@ -161,30 +176,31 @@
 
 .attributes {
   display: grid;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
+  max-inline-size: 36rem;
   border: 0;
   padding: 0;
   margin: 0;
 }
 .attrRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3xs) var(--space-xs);
+  display: grid;
+  gap: var(--space-3xs);
   font-size: var(--step-n1);
+}
+@media (min-width: 40rem) {
+  .attrRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-xs);
+  }
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2xs);
 }
-.back {
-  font-size: var(--step-n1);
-  color: var(--color-muted);
-}
-/* Some sources write names in capitals, as on the public pages. */
-.place {
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.04em;
+.page .back {
+  display: inline-flex;
+  width: fit-content;
+  text-decoration: none;
 }

@@ -139,6 +139,15 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
     ? point && { ...point, accuracyM: undefined, source: 'manual-pin' as const }
     : deviceLocation;
   const capturedCheck = chosen ? checkCapturedAt(capturedAt?.local ?? '') : null;
+  const missing = saving
+    ? null
+    : !photo
+      ? t.needPhoto
+      : !location
+        ? t.needLocation
+        : capturedCheck && !('iso' in capturedCheck)
+          ? t.needCapturedAt
+          : null;
   const canSave = !!photo && !!location && (!capturedCheck || 'iso' in capturedCheck) && !saving;
 
   const reset = () => {
@@ -292,7 +301,7 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
         />
       )}
 
-      <section className="flow" aria-label={t.remark}>
+      <section className={`${styles.remark} flow`} aria-label={t.remark}>
         <Label.Root htmlFor="remark" className={styles.sectionTitle}>
           {t.remark} <span className={styles.muted}>{t.optional}</span>
         </Label.Root>
@@ -305,9 +314,11 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
           onChange={(e) => setRemark(e.target.value)}
           placeholder={t.remarkPlaceholder}
         />
-        <p className={styles.muted}>{t.remarkHint}</p>
-        <p className={styles.counter}>
-          {remark.length}/{MAX_REMARK}
+        <p className={styles.remarkMeta}>
+          <span className={styles.hint}>{t.remarkHint}</span>
+          <span className={styles.counter}>
+            {remark.length}/{MAX_REMARK}
+          </span>
         </p>
       </section>
 
@@ -315,10 +326,16 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
         type="button"
         className={`${ui.primary} ${styles.save}`}
         disabled={!canSave}
+        aria-describedby={missing ? 'save-hint' : undefined}
         onClick={save}
       >
         {saving ? t.saving : t.save}
       </button>
+      {missing && (
+        <p id="save-hint" className={styles.hint}>
+          {missing}
+        </p>
+      )}
 
       {entries.length > 0 && (
         <section className={`${styles.outbox} flow`} aria-label={t.outbox}>

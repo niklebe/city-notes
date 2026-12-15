@@ -15,7 +15,9 @@ export const en = (copy: SiteCopy) => ({
   },
   wall: {
     heading: 'The wall',
-    empty: 'No City Notes match these filters.',
+    empty: 'Nothing on the wall yet. City Notes appear here once they are published.',
+    noMatch: 'No City Notes match these filters.',
+    clearFilters: 'Clear filters',
     loading: 'Loading more…',
     end: 'That is all of them. For now.',
     loadMore: 'Load more',
@@ -36,7 +38,8 @@ export const en = (copy: SiteCopy) => ({
     clear: 'Clear all',
     close: 'Close',
     search: 'Search',
-    searchPlaceholder: 'Search captions, streets, places…',
+    searchHint: 'Searches captions, streets and places',
+    searchPlaceholder: 'Search',
     category: 'Category',
     origin: 'Origin',
     severity: 'Severity',
@@ -75,6 +78,11 @@ export const en = (copy: SiteCopy) => ({
     loading: 'Loading the map…',
     error: 'The map could not load.',
     legend: 'Origin',
+    keyOpen: 'Key',
+    key: 'Colour shows the Origin',
+    keyCount:
+      'A number is how many City Notes are grouped there; the colour is the most common Origin in the group.',
+    keyPhoto: 'A photo is a City Note pinned to the map. Tap it to open it.',
     otherOrigin: 'Other',
     /** Accessible name of a Pinned Photo; `category` is empty while the City Note has none. */
     pinnedPhoto: (category: string) =>
@@ -83,6 +91,7 @@ export const en = (copy: SiteCopy) => ({
   feedback: {
     heading: 'Suggest a feature',
     intro: `What should ${copy.name} do next? Suggest it, or upvote what others suggested. Every suggestion is read before it appears here.`,
+    write: 'Write a suggestion',
     form: {
       title: 'Your suggestion',
       titleHint: '5 to 100 characters',

@@ -1,5 +1,6 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
+// @feature Public Visual Design (public-visual-design)
 // A City Note's details, read like a post: a header line, the photo, the caption, then the facts
 // and a small map. The full page and the intercepted panel or modal render the
 // same markup.
@@ -71,7 +72,7 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
             </div>
           )}
           {address && (
-            <div>
+            <div className={s.address}>
               <dt>{t.note.address}</dt>
               <dd>{address}</dd>
             </div>

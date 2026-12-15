@@ -3,6 +3,7 @@
 // The photo wall with endless scroll: the first page is rendered on the server; further pages
 // come from /api/notes as the sentinel nears the viewport (no full page reload). The parent keys
 // this component by the query string, so new filters start a fresh wall.
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WallPage, WallTile } from '@city-notes/core/browse/queries';
 import { messages, type Locale } from '@/lib/i18n';
@@ -59,7 +60,21 @@ export function Wall({ locale, initial, query }: Props) {
     return () => io.disconnect();
   }, [loadMore, hasMore, failed]);
 
-  if (items.length === 0) return <p className={`${print.print} ${s.empty}`}>{t.empty}</p>;
+  if (items.length === 0) {
+    const filtered = [...new URLSearchParams(query).keys()].some(
+      (k) => k !== 'order' && k !== 'view' && k !== 'page',
+    );
+    return (
+      <div className={`${print.print} ${print.text} ${s.empty}`}>
+        <p>{filtered ? t.noMatch : t.empty}</p>
+        {filtered && (
+          <Link className={ui.button} href={`/${locale}`}>
+            {t.clearFilters}
+          </Link>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={s.wrap}>
