@@ -67,8 +67,10 @@ function Header({ locale, languageSwitch = true, pathname }: Props & { pathname:
       <nav className={s.nav} aria-label={t.site.name}>
         {entry(home, t.site.nav.wall, true)}
         {entry(`${home}/feedback`, t.site.nav.feedback)}
-        {languageSwitch &&
-          (held ? (
+      </nav>
+      {languageSwitch && (
+        <div className={s.lang}>
+          {held ? (
             LOCALES.filter((l) => l !== locale).map((l) => (
               <span key={l} className={s.unavailable} aria-disabled="true" lang={l}>
                 {city.languageDefs[l]?.nativeName ?? l}
@@ -76,8 +78,9 @@ function Header({ locale, languageSwitch = true, pathname }: Props & { pathname:
             ))
           ) : (
             <LocaleSwitch locale={locale} />
-          ))}
-      </nav>
+          )}
+        </div>
+      )}
     </header>
   );
 }

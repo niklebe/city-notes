@@ -39,8 +39,14 @@
   min-height: 44px;
   min-width: 44px;
 }
-/* The language switch stays a plain control. */
-.nav a:not([class]),
+/* The language switch stays a plain control, outside the signs so a phone can lift it next to the name. */
+.lang {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--step-n1);
+}
+.lang a,
 .unavailable {
   display: inline-flex;
   align-items: center;
@@ -51,7 +57,7 @@
   text-decoration: none;
   text-underline-offset: 0.3em;
 }
-.nav a:not([class]):hover {
+.lang a:hover {
   text-decoration: underline;
 }
 .unavailable {
@@ -59,18 +65,25 @@
 }
 
 @media (width < 30rem) {
-  /* A phone: two rows, the name plate on the first and the signs with the language switch on the second. */
+  /* A phone: two rows, the name plate and the language switch on the first, the signs on the second. */
   .header {
     gap: var(--space-3xs);
   }
   .brand {
     flex: 0 0 auto;
+    order: 1;
     font-size: var(--step-n1);
   }
+  .lang {
+    order: 2;
+    margin-inline-start: auto;
+    font-size: var(--step-n2);
+  }
   .nav {
+    order: 3;
     flex: 1 1 100%;
     flex-wrap: nowrap;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: var(--space-3xs);
     font-size: var(--step-n2);
   }
@@ -88,5 +101,11 @@
   }
   .brand {
     font-size: var(--step-1);
+  }
+}
+@media (width >= 30rem) {
+  /* The signs sit to the right of the name, the language switch last. */
+  .nav {
+    margin-inline-start: auto;
   }
 }

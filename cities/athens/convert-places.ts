@@ -76,7 +76,7 @@ function boundaries(dir: string) {
     const en = String(f.properties.NAME_ENG).replace(/^Municipality of\s+/, '');
     const slug = slugify(en);
     codes.set(String(f.properties.CODE), slug);
-    const el = String(f.properties.NAME_GR).replace(/^ΔΗΜΟΣ\s+/, '');
+    const el = String(f.properties.NAME_GR); // keeps "ΔΗΜΟΣ": a bare genitive ("ΒΥΡΩΝΟΣ") reads as a fragment on a name plate
     return feature({ slug, names: { el, en } }, f.geometry);
   });
 
