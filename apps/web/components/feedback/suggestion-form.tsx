@@ -86,13 +86,12 @@ export function SuggestionForm({ locale, siteKey }: { locale: Locale; siteKey: s
   }
 
   return (
-    <form className={s.form} onSubmit={(e) => void onSubmit(e)} aria-labelledby="suggest-heading">
+    <form className={s.form} onSubmit={(e) => void onSubmit(e)}>
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onReady={() => setScriptReady(true)}
       />
-      <h2 id="suggest-heading">{t.title}</h2>
       <Label.Root className={s.field}>
         <span>{t.title}</span>
         <input
