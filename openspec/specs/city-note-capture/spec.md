@@ -19,7 +19,7 @@ The site SHALL be installable to a phone's home screen as a standalone app title
 
 #### Scenario: Athens app title
 - **WHEN** the Owner installs the `athens` deployment
-- **THEN** the app is titled "Ridiculous Athens"
+- **THEN** the app is titled "ParoAdy"
 
 ### Requirement: Photo capture
 The capture screen SHALL offer two separate ways to add a photo: taking a new photo with the rear camera, or choosing an existing photo from the gallery or files. Only JPEG, PNG, HEIC and WebP images SHALL be accepted.
