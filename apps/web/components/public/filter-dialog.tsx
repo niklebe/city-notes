@@ -4,7 +4,7 @@
 // The filter sheet (Radix Dialog, ADR 0010). It is a plain GET form, so it also works without
 // JavaScript (the URL parser accepts repeated params); with JavaScript the result is pushed as
 // the canonical URL. Filters apply to both the wall and the map.
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { Dialog, Label } from 'radix-ui';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -95,8 +95,8 @@ export function FilterDialog({ locale, filters, order, places, view }: Props) {
           >
             <div className={s.sheetHead}>
               <Dialog.Title>{t.filters.title}</Dialog.Title>
-              <Dialog.Close className={ui.button} aria-label={t.filters.close} data-close>
-                ×
+              <Dialog.Close asChild>
+                <IconButton label={t.filters.close} icon={X} data-close />
               </Dialog.Close>
             </div>
 
