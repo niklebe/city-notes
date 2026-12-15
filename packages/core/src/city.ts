@@ -34,7 +34,8 @@ export const languageSchema = z.strictObject({
 });
 
 export const cityEntrySchema = z.strictObject({
-  siteName: text,
+  /** The site's name per Site Language, in the capitals it is written with. */
+  siteName: perLanguage,
   shortName: text,
   /** The Site Languages, in the order the switch lists them. */
   languages: z
@@ -138,6 +139,7 @@ export function resolveCity(id: string | undefined, config: CityConfig = rootCon
     for (const [key, values] of Object.entries(entry.text)) {
       if (values && !values[language]) problems.push(`text.${key}: missing in "${language}"`);
     }
+    if (!entry.siteName[language]) problems.push(`siteName: missing in "${language}"`);
     problems.push(...missingLabels(language).map((m) => `${m}: missing in "${language}"`));
   }
   if (problems.length) throw fail(problems);

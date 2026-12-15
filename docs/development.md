@@ -244,7 +244,7 @@ One deployment serves one City Entry of [`cities.config.ts`](../cities.config.ts
 
    | Field | What it is |
    |---|---|
-   | `siteName`, `shortName` | The site's name, and the installed app's short one |
+   | `siteName`, `shortName` | The site's name in each Site Language (the installed app uses the default language's), and the installed app's short name |
    | `languages`, `defaultLanguage` | The Site Languages, in the order the switch lists them, and the one missing text falls back to |
    | `localLanguage` | The language of street signs: addresses are looked up and stored in it. Any language defined under `languages` |
    | `timeZone` | An IANA zone: Captured at, dates and date filters |

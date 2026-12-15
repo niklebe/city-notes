@@ -23,8 +23,8 @@ export default {
   },
   cities: {
     athens: {
-      siteName: 'Ridiculous Athens',
-      shortName: 'Ridiculous',
+      siteName: { el: 'ΠαρΟδία', en: 'ParoAdy' },
+      shortName: 'ParoAdy',
       languages: ['el', 'en'],
       defaultLanguage: 'en',
       localLanguage: 'el',

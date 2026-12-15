@@ -79,7 +79,7 @@ await scheduleSweep(queue);
 const health = startHealthServer(env.HEALTH_PORT, { redis, pool });
 
 console.log(
-  `${city.siteName} worker started (concurrency ${env.WORKER_CONCURRENCY}, health :${env.HEALTH_PORT})`,
+  `${city.siteName[city.defaultLanguage]} worker started (concurrency ${env.WORKER_CONCURRENCY}, health :${env.HEALTH_PORT})`,
 );
 
 async function shutdown(signal: string) {

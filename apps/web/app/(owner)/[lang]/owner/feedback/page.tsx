@@ -1,7 +1,9 @@
 // @feature Feedback Board (feedback-board)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature Public Visual Design (public-visual-design)
 // Owner moderation (phone-first): pending Suggestions first (approve, reject, merge into another),
 // then approved ones (roadmap status, public response, merge). Plain-text rendering throughout.
+import sign from '@/components/ui/sign.module.css';
 import type { Metadata } from 'next';
 import { Label } from 'radix-ui';
 import { Suspense } from 'react';
@@ -55,7 +57,7 @@ async function Moderation({ params, searchParams }: Props) {
 
   return (
     <div className="flow">
-      <h1>{t.heading}</h1>
+      <h1 className={`${sign.plate} ${sign.heading}`}>{t.heading}</h1>
       <p role="status">{notice ?? (error ? t.couldNot(error) : '')}</p>
 
       <h2>{t.pending(pending.length)}</h2>

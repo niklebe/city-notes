@@ -8,7 +8,7 @@ import { BACKGROUND } from '@/lib/theme-colors';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: city.siteName,
+    name: city.siteName[city.defaultLanguage]!,
     short_name: city.shortName,
     description: city.text.tagline[city.defaultLanguage],
     // Sends the Owner to the dashboard and everyone else to the wall.

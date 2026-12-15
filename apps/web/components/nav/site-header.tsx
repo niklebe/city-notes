@@ -4,6 +4,7 @@
 // @feature Feedback Board (feedback-board)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature Public Visual Design (public-visual-design)
 // The one header of every page: public, Owner, offline and not-found. It reads only the public
 // catalogue, so public pages ship no Owner text.
 import Link from 'next/link';
@@ -14,6 +15,7 @@ import { city } from '@/lib/city';
 import { messages } from '@/lib/i18n';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { isCurrent } from './current';
+import sign from '@/components/ui/sign.module.css';
 import s from './site-header.module.css';
 import { useUnsavedCapture } from './unsaved-capture';
 
@@ -32,11 +34,15 @@ function Header({ locale, languageSwitch = true, pathname }: Props & { pathname:
 
   const entry = (href: string, text: string, exact?: boolean) =>
     held ? (
-      <span className={s.unavailable} aria-disabled="true">
+      <span
+        className={`${sign.plate} ${sign.green} ${sign.arrow} ${sign.faded}`}
+        aria-disabled="true"
+      >
         {text}
       </span>
     ) : (
       <Link
+        className={`${sign.plate} ${sign.green} ${sign.arrow}`}
         href={href}
         aria-current={pathname && isCurrent(pathname, href, exact) ? 'page' : undefined}
       >
@@ -47,12 +53,15 @@ function Header({ locale, languageSwitch = true, pathname }: Props & { pathname:
   return (
     <header className={s.header}>
       {held ? (
-        <span className={s.brand} aria-disabled="true">
-          <span className={s.brandName}>{t.site.name}</span>
+        <span
+          className={`${s.brand} ${sign.plate} ${sign.blue} ${sign.faded}`}
+          aria-disabled="true"
+        >
+          {t.site.name}
         </span>
       ) : (
-        <Link className={s.brand} href={home}>
-          <span className={s.brandName}>{t.site.name}</span>
+        <Link className={`${s.brand} ${sign.plate} ${sign.blue}`} href={home}>
+          {t.site.name}
         </Link>
       )}
       <nav className={s.nav} aria-label={t.site.name}>

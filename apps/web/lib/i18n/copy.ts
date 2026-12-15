@@ -9,7 +9,7 @@ import type { Locale } from './locales';
 export function siteCopy(locale: Locale, city: City = served) {
   const text = (values: Record<string, string>) => values[locale]!;
   return {
-    name: city.siteName,
+    name: text(city.siteName),
     tagline: text(city.text.tagline),
     cityName: text(city.text.cityName),
     outOfArea: text(city.text.outOfArea),

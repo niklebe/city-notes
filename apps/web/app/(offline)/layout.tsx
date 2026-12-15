@@ -12,10 +12,12 @@ import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import '../globals.css';
 import { THEME_COLOR } from '@/lib/theme-colors';
 
+const siteName = city.siteName[city.defaultLanguage]!;
+
 export const metadata: Metadata = {
-  title: `Offline · ${city.siteName}`,
-  applicationName: city.siteName,
-  appleWebApp: { capable: true, title: city.siteName, statusBarStyle: 'default' },
+  title: `Offline · ${siteName}`,
+  applicationName: siteName,
+  appleWebApp: { capable: true, title: siteName, statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png', icon: '/icons/icon-192.png' },
   robots: 'noindex',
 };

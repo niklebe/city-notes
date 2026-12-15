@@ -7,7 +7,7 @@ type Entry = CityConfig['cities'][string];
 
 /** An English-only city on the other side of the world, without place boundaries. */
 export const SPRINGFIELD: Entry = {
-  siteName: 'Ridiculous Springfield',
+  siteName: { en: 'Ridiculous Springfield' },
   shortName: 'Springfield',
   languages: ['en'],
   defaultLanguage: 'en',

@@ -1,7 +1,9 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature Owner Dashboard (owner-dashboard)
+// @feature Public Visual Design (public-visual-design)
 // Owner review queue: City Notes in needs-review, failed, or published with low confidence.
+import sign from '@/components/ui/sign.module.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { shownCaption } from '@/lib/caption';
@@ -41,7 +43,7 @@ async function Queue({ params, searchParams }: Props) {
 
   return (
     <div className="flow">
-      <h1>{t.heading}</h1>
+      <h1 className={`${sign.plate} ${sign.heading}`}>{t.heading}</h1>
       <nav className={s.tabs} aria-label={t.filtersLabel}>
         {REVIEW_FILTERS.map((f) => (
           <Link

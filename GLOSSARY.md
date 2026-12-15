@@ -7,7 +7,7 @@ A public, comedic photo gallery of a city's everyday infrastructure problems. On
 ### City
 
 **City Entry**:
-The description of one city in `cities.config.ts`: site name and copy, Site Languages, local language, time zone, area, map views, place boundaries and the wording given to the Analysis. A deployment serves exactly one, selected by `CITY`; a database belongs to the first one it was prepared for. The shipped `athens` entry is Ridiculous Athens.
+The description of one city in `cities.config.ts`: site name and copy, Site Languages, local language, time zone, area, map views, place boundaries and the wording given to the Analysis. A deployment serves exactly one, selected by `CITY`; a database belongs to the first one it was prepared for. The shipped `athens` entry is ParoAdy (Greek: ΠαρΟδία).
 _Avoid_: Tenant, instance, region, profile
 
 **Site Language**:

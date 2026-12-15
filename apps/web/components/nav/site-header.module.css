@@ -17,19 +17,13 @@
   border-block-end: 1px solid var(--color-border);
 }
 
+/* The name is a blue plate (ui/sign.module.css), never uppercased: the capital O of the pun stays. */
 .brand {
-  display: inline-flex;
-  align-items: center;
   min-height: 44px;
   font-size: var(--step-0);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-  text-decoration: none;
-}
-/* `::first-letter` does not apply to the flex box itself. */
-.brandName::first-letter {
-  color: var(--color-accent);
+  letter-spacing: -0.01em;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 .nav {
@@ -39,7 +33,14 @@
   gap: var(--space-2xs) var(--space-s);
   font-size: var(--step-n1);
 }
+/* Links are green direction signs (ui/sign.module.css). */
 .nav a,
+.nav > span {
+  min-height: 44px;
+  min-width: 44px;
+}
+/* The language switch stays a plain control. */
+.nav a:not([class]),
 .unavailable {
   display: inline-flex;
   align-items: center;
@@ -50,46 +51,32 @@
   text-decoration: none;
   text-underline-offset: 0.3em;
 }
-.nav a:hover {
+.nav a:not([class]):hover {
   text-decoration: underline;
-}
-.nav a[aria-current='page'] {
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
 }
 .unavailable {
   color: var(--color-muted);
 }
 
 @media (width < 30rem) {
-  /* One row on a phone where it fits: the site's name may take two lines. */
+  /* A phone: two rows, the name plate on the first and the signs with the language switch on the second. */
   .header {
-    flex-wrap: nowrap;
     gap: var(--space-3xs);
   }
   .brand {
-    flex: 1 1 0;
-    min-width: min-content;
+    flex: 0 0 auto;
     font-size: var(--step-n1);
-    line-height: 1.1;
-  }
-  .nav {
-    flex: 0 1 auto;
-    justify-content: flex-end;
-    gap: var(--space-3xs) var(--space-2xs);
-    font-size: var(--step-n2);
-  }
-}
-@media (width < 22rem) {
-  /* Narrower still: the name on its own row and the links, with the language switch, on a second. */
-  .header {
-    flex-wrap: wrap;
   }
   .nav {
     flex: 1 1 100%;
+    flex-wrap: nowrap;
     justify-content: space-between;
+    gap: var(--space-3xs);
+    font-size: var(--step-n2);
+  }
+  .nav a[class*='plate'],
+  .nav > span[class*='plate'] {
+    padding-inline: var(--space-2xs);
   }
 }
 @media (width >= 60rem) {

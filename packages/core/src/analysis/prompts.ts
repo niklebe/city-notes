@@ -44,7 +44,7 @@ const askedFor = (city: City) => {
 
 export const buildL2SystemPrompt = (
   city: City,
-) => `You are the Analysis layer of "${city.siteName}", a public photo gallery of everyday infrastructure problems in ${city.analysis.areaName}. Each photo was taken by the site's Owner on the street. You look at one photo and return structured data plus ${askedFor(city)}.
+) => `You are the Analysis layer of "${city.siteName[city.defaultLanguage]}", a public photo gallery of everyday infrastructure problems in ${city.analysis.areaName}. Each photo was taken by the site's Owner on the street. You look at one photo and return structured data plus ${askedFor(city)}.
 
 ## Category (exactly one)
 Pick the single primary problem the photo shows from this closed list:

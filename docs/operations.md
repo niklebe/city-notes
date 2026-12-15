@@ -1,6 +1,6 @@
 # Operations
 
-Runbook for a city-notes deployment (one city, for example Ridiculous Athens): deploy, secrets, backups and restore, and the checks the Owner runs on real devices. The live deploy, production smoke test and Cloudflare cache check belong to a later go-live change; their sections are marked _TODO_.
+Runbook for a city-notes deployment (one city, for example ParoAdy): deploy, secrets, backups and restore, and the checks the Owner runs on real devices. The live deploy, production smoke test and Cloudflare cache check belong to a later go-live change; their sections are marked _TODO_.
 
 ## Deploy
 

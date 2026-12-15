@@ -40,6 +40,12 @@
   --origin-municipal: #b8725f;
   --origin-none: #8d978a;
 
+  /* Road-sign plates (ADR 0027): the same in both themes and inside .print; the lettering is held
+     to 4.5:1 on each plate. */
+  --sign-blue: #3f5f85;
+  --sign-green: #4a6a50;
+  --sign-ink: #fbf8f1;
+
   /* The public header on wide screens; the home page's map starts below it. */
   --header-height: calc(44px + var(--space-2xs) * 2 + env(safe-area-inset-top));
 

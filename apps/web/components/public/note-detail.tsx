@@ -11,6 +11,7 @@ import { ATTRIBUTE_LABELS, ATTRIBUTES, ORIGIN_LABELS } from '@city-notes/core/ta
 import { shownCaption } from '@/lib/caption';
 import { serverEnv } from '@/lib/env';
 import { formatDate, messages, type Locale } from '@/lib/i18n';
+import sign from '@/components/ui/sign.module.css';
 import { addressLine, notePlaces, placeName } from '@/lib/places';
 import { DetailControl } from './detail-control';
 import { NoteMiniMap } from './note-mini-map';
@@ -84,6 +85,8 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
                 {places.map((p) => (
                   <Link
                     key={p.level}
+                    className={`${sign.plate} ${s.placePlate}`}
+                    lang={locale}
                     title={t.places[p.level]}
                     href={`/${locale}${toQueryString({ ...EMPTY_FILTERS, [p.level]: [p.slug] })}`}
                   >

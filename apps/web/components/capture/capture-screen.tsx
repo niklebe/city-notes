@@ -3,9 +3,11 @@
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // @feature Site Navigation (site-navigation)
+// @feature Public Visual Design (public-visual-design)
 // The Owner's capture screen (installed PWA start URL): photo, Location, optional Remark, then
 // straight into the on-device outbox. A camera photo gets the device Location; a photo chosen from
 // the gallery or files gets typed or pinned coordinates and an editable Captured at.
+import sign from '@/components/ui/sign.module.css';
 import dynamic from 'next/dynamic';
 import { Label } from 'radix-ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -199,7 +201,7 @@ export function CaptureScreen({ locale, mapStyleUrl }: { locale: Locale; mapStyl
   return (
     <div className={`${styles.screen} flow`}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{t.heading}</h1>
+        <h1 className={`${styles.title} ${sign.plate} ${sign.heading}`}>{t.heading}</h1>
         {entries.length > 0 && (
           <p className={styles.badge} aria-live="polite" data-testid="outbox-count">
             {t.waiting(pending)}

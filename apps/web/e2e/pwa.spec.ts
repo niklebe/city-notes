@@ -12,7 +12,7 @@ test('the manifest opens standalone and the app is installable', async ({
 }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
   expect(manifest).toMatchObject({
-    name: 'Ridiculous Athens',
+    name: 'ParoAdy',
     display: 'standalone',
     start_url: '/start',
   });

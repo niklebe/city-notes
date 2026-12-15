@@ -1,8 +1,10 @@
 // @feature Feedback Board (feedback-board)
 // @feature Platform Infrastructure (platform-infrastructure)
+// @feature Public Visual Design (public-visual-design)
 // The public feedback board: approved Suggestions only, filter by roadmap status, sort by votes
 // (default) or newest, Owner responses, plus the submission form. The list is cached and tagged;
 // votes and moderation refresh it.
+import sign from '@/components/ui/sign.module.css';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cacheLife, cacheTag } from 'next/cache';
@@ -135,7 +137,7 @@ export default async function FeedbackPage(props: Props) {
   return (
     <main className={s.page}>
       <header className="flow">
-        <h1>{t.heading}</h1>
+        <h1 className={`${sign.plate} ${sign.heading}`}>{t.heading}</h1>
         <p className={s.intro}>{t.intro}</p>
         <a className={`${ui.primary} ${s.jump}`} href="#suggest-heading">
           {t.write}

@@ -15,9 +15,6 @@
   border-radius: var(--radius-m);
   --flow-space: var(--space-m);
 }
-.title {
-  font-size: var(--step-3);
-}
 .form {
   --flow-space: var(--space-2xs);
 }
