@@ -21,6 +21,6 @@ apps/web/e2e/.auth
 .claude/settings.local.json
 # Design review evidence (screenshots, measurements, reports); may hold the Owner's own photos
 /design-review/
-# The living design file of the design loop (.claude/skills/design-loop) and its exports; the
-# approved mockups are copied into their OpenSpec change
+# Mockups, captures and exports of design-propose (.claude/skills/design-propose); the approved
+# mockups are copied into their OpenSpec change
 /design/

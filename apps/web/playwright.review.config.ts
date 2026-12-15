@@ -1,6 +1,6 @@
 // @feature Design Review (public-visual-design)
 // @feature Platform Infrastructure (platform-infrastructure)
-// The design review capture (.claude/skills/design-loop): the e2e server, port and Owner
+// The design review capture (.claude/skills/design-propose): the e2e server, port and Owner
 // sign-in, but its own folder of *.capture.ts files. These render screens and write evidence to
 // design-review/<date>/; they assert nothing and are not tests, so the test budget (which lists
 // only playwright.config.ts) does not count them. Never add an assertion here.

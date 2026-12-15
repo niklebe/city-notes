@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // @feature Design Review (public-visual-design)
-// What the Owner changed in a design round: compares the proposal frame with the baseline frame
-// of the same page in the living design file, layer by layer, and lists every change with the
-// token it uses, ready to turn into an OpenSpec change.
+// What a design proposal changes (.claude/skills/design-propose): compares the proposal frame with
+// the baseline frame of the same page of a change's mockup, layer by layer, and lists every change
+// with the token it uses, ready to turn into an OpenSpec change.
 //
-//   figcraft-cli convert design/city-notes.figcraft /tmp/design.json
-//   node design-diff.mjs /tmp/design.json --page "R1 · note-page" [--proposal "proposal B"]
+//   figcraft-cli convert design/<change>.figcraft /tmp/design.json
+//   node design-diff.mjs /tmp/design.json --page note-page [--proposal "proposal B"]
 //
 // Layers are matched by their path of names (and their place among same-named siblings), so a
 // renamed or re-parented layer shows as removed and added. Positions and sizes that auto layout

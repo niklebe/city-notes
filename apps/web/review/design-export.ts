@@ -1,5 +1,5 @@
 // @feature Design Review (public-visual-design)
-// Turns a rendered page into editable design layers for FigCraft (.claude/skills/design-loop).
+// Turns a rendered page into editable design layers for FigCraft (.claude/skills/design-propose).
 // The page is walked in the browser: boxes become frames, text becomes text layers with their
 // styled runs, images and icons become image fills cropped from the screenshot. Flex and block
 // stacks become auto layout only where the layout predicts the real positions; everything else

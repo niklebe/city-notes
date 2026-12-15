@@ -1,8 +1,8 @@
 <!-- @feature Design Review (public-visual-design) -->
 
-# Audit checklist
+# Flaw checklist
 
-Read this in `audit` mode, after the full capture. The evidence is in `design-review/<date>-audit/`: `<screen>/<lang>-<theme>-<width>.png` and `.json` per shot, and `measurements.json`. The audit feeds the design loop: its findings become comments on the next round's baseline (section 7), where the Owner takes them up or drops them.
+Read this when a design goal asks what looks wrong (Start, step 6), after the capture. The evidence is in `design/<change>/capture/`: `<screen>/<lang>-<theme>-<width>.png` and `.json` per shot, and `measurements.json`. For a wide sweep, capture more shots than the default (more widths, both themes, every Site Language). The findings become comments on the baseline (section 7); a written report (section 6) is optional, for a sweep the Owner wants to keep.
 
 ## 1. Measured findings first
 
@@ -77,7 +77,7 @@ Before keeping a finding, search for the decision behind what you saw:
 
 ## 6. Report format
 
-`design-review/<date>/report.md`:
+`design/<change>/report.md`:
 
 ```markdown
 # Design review <date>
@@ -113,10 +113,10 @@ Number findings in order of severity, then screen. Every `Evidence` path must ex
 
 ## 7. Findings as comments
 
-When the Owner picks findings to work on, start a round (`snapshot`) for their screens at the width, theme and language the evidence shows, then pin each finding to the layer it is about on the **baseline** frame:
+Pin each finding to the layer it is about on the **baseline** frame of its screen (the shot that shows it must be in the mockup):
 
 ```text
-run_command comment.add {x, y, page: <round page id>, anchor: <layer id>, text: "F3 (medium): <what>. Direction: <direction>. Evidence: design-review/<date>-audit/<file>"}
+run_command comment.add {x, y, page: <round page id>, anchor: <layer id>, text: "F3 (medium): <what>. Direction: <direction>. Evidence: design/<change>/capture/<file>"}
 ```
 
-`x`, `y` are page coordinates inside the layer (its `absoluteBounds` from `get_node`). The comment is signed as the agent. The Owner replies, adds their own comments on the proposal, or resolves the ones to drop.
+`x`, `y` are page coordinates inside the layer (its `absoluteBounds` from `get_node`). The comment is signed as the agent. Then draft fixes on the proposal for the findings worth fixing, each with its own comment; the Owner replies, or resolves the findings to drop.

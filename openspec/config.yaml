@@ -11,10 +11,12 @@ rules:
   proposal:
     - State which open questions the change settles or leaves open (the Open Questions in earlier designs, and docs/archive/wayfinder/ where still relevant).
   design:
+    - If the change has mockups (openspec/changes/<change>/mockups/, from design-propose), name each PNG and say which widths, themes and Site Languages it shows and how the change behaves in the others.
     - Find existing code and docs with graphify (query, explain, path) before reading source files, once graphify-out/ exists.
     - Before relying on a tool's API, read its vendored docs in docs/vendor/<tool>/; if none exist, fetch its LLM-specific docs (llms.txt, docs-for-AI pages) into docs/vendor/<tool>/ and index them in CLAUDE.md.
   tasks:
     - Follow "Testing" in CLAUDE.md. The suite never exceeds 100 tests. Name a test only where those rules call for one, add at most 3 per change, and verify other tasks by command or observation.
+    - If the change has mockups, add a task before the closing checks to compare the built screens with them (`/design-propose verify <change>`), and say that differences that matter are fixed in this change.
     - End with tasks to run lint, typecheck, the unit tests and the affected integration and e2e files, check the @feature tags on touched files, and update GLOSSARY.md / docs/adr/ where the change introduces terms or lasting decisions.
 
 operations:

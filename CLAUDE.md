@@ -40,7 +40,7 @@ Once `graphify-out/` exists, it holds a knowledge graph of the repo. Use it to k
 
 ## Development workflow: OpenSpec
 All new or changed behaviour starts as a change under `openspec/changes/`:
-1. **Shape**: `openspec-explore` to think through an open question, then `openspec-propose` to write the proposal, design, delta specs and tasks. Revise with `openspec-update-change`.
+1. **Shape**: `openspec-explore` to think through an open question, then `openspec-propose` to write the proposal, design, delta specs and tasks. Revise with `openspec-update-change`. For a visual change, `design-propose <goal>` comes first: it mocks the change up in FigCraft from the running app, revises it from the Owner's comments, and runs `openspec-propose` with the approved mockups.
 2. **Build**: `openspec-apply-change`.
 3. **Check**: `openspec-verify-change`.
 4. **Close**: `openspec-archive-change` folds the delta specs into `openspec/specs/`. Use `openspec-sync-specs` to sync without archiving.
@@ -117,6 +117,6 @@ All fetched 2026-12-01 unless noted. Each folder holds the tool's `llms.txt` (as
 - [Nominatim](docs/vendor/nominatim/) (fetched 2026-12-02): reverse API, output formats, the public server's usage policy (1 request/s, identifying User-Agent, attribution, no autocomplete or systematic queries) and OSMF's geocoding guideline on storing results (no llms.txt; HTML converted)
 - [Docker](docs/vendor/docker/): `docker buildx imagetools create`, which adds the `main` tag to an existing image without rebuilding (fetched 2026-12-09)
 - [GitHub](docs/vendor/github/): working with the Container registry (GHCR) for the published images (fetched 2026-12-09)
-- [FigCraft](docs/vendor/figcraft/) (fetched 2026-12-10, 0.20.0; no llms.txt): the MCP server reference (`mcp.md`: tools, confining file access, visual verification with `compare_design`), the CLI reference (`cli.md`), and `commands-design-review.md`, the `design.audit`, `inspect.compare`, `inspect.contrast`, import and variable commands; the design-loop skill (`.claude/skills/design-loop/`) has its own verified steps in `reference/figcraft.md`
+- [FigCraft](docs/vendor/figcraft/) (fetched 2026-12-10, 0.20.0; no llms.txt): the MCP server reference (`mcp.md`: tools, confining file access, visual verification with `compare_design`), the CLI reference (`cli.md`), and `commands-design-review.md`, the `design.audit`, `inspect.compare`, `inspect.contrast`, import and variable commands; the design-propose skill (`.claude/skills/design-propose/`) has its own verified steps in `reference/figcraft.md`
 - [axe-core](docs/vendor/axe-core/) (fetched 2026-12-10; no llms.txt): the `@axe-core/playwright` README (`AxeBuilder`, `withTags`, `include`/`exclude`, `analyze`), used by the design review capture
 - [Photon](docs/vendor/photon/) (fetched 2026-12-15; no llms.txt): komoot's OpenStreetMap geocoder used for the Owner's place search: the README (public server terms), the API reference (`api-v1.md`: `q`, `lat`/`lon` bias, `bbox`, `limit`, `lang`, `layer`) and `public-server-notes.md` (observed: CORS, `lang` only `default`/`de`/`en`/`fr`)
