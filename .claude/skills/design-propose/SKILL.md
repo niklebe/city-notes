@@ -102,7 +102,8 @@ The last implementation task of a change made here, run from the change's worktr
 1. Preflight, capture the same screens and shots as `goal.md` into `design/<change>/verify/`, stack down.
 2. Open `openspec/changes/<change>/mockups/<change>.figcraft` (FigCraft may read the whole repo; don't save it there) and `compare_design` each approved proposal frame with the new screenshot of the same width, theme and language ([reference](reference/figcraft.md), "Verify").
 3. Check the new shots' measurements (overflow, small targets, axe, console errors), so nothing new broke.
-4. Report in the task: differences that matter become tasks of the change, fixed in the change, never edited from this skill. Set `Status: built` in `goal.md`.
+4. Write the report into the verify task in the change's `tasks.md`, under its checkbox: one line per `compare_design` result (frame, width, theme, language, score or verdict) and the measurement findings. Differences that matter become new tasks of the change, fixed in the change, never edited from this skill.
+5. Complete the written task: tick the verify task's checkbox (`- [x]`) in `tasks.md` once its report is written and no difference that matters is open, and leave it unticked with the open differences listed otherwise. Set `Status: built` in `goal.md`. Never end the run with the report only in chat: `openspec-verify-change` reads `tasks.md`, so an unticked or report-less task counts as incomplete.
 
 ## Capture
 

@@ -52,7 +52,7 @@ The dashboard SHALL link to New City Note (capture), the review queue, feedback 
 
 #### Scenario: Capture is prominent
 - **WHEN** the signed-in Owner sees the dashboard on a phone
-- **THEN** a large New City Note button is the first control below the header and Owner row
+- **THEN** a large New City Note button is the first control below the header
 
 #### Scenario: Open the capture screen
 - **WHEN** the Owner taps New City Note on the dashboard
@@ -87,18 +87,31 @@ The Owner side SHALL use one name for the area where Suggestions are moderated, 
 - **THEN** all four use the same word
 
 ### Requirement: The review item is easy to read and use
-The review item SHALL: set the place levels like the other values; leave space between the photo, the facts, the actions and the Overrides; use one row layout for every Attribute; show the generated Caption once, as the field's default or beside it; and name the analysis layers by their glossary terms without layer codes (L1, L2, L3).
+The review item SHALL:
+- open with the same header line as City Note details: a back icon button, the Category's badge and name, and the most local place with the Status;
+- set the place levels like the other values;
+- leave space between the photo, the facts, the actions and the Overrides;
+- show the first four facts (Status, reason, Captured at, Neighbourhood) and the rest behind a "See more" control;
+- use one row layout for every Attribute, showing the first three and the rest behind a "See all" control that names how many there are;
+- show the generated Caption once, as the field's default or beside it;
+- name the analysis layers by their glossary terms, without layer codes (L1, L2, L3).
+
+The place search SHALL have no visible label, but keep an accessible name. The location map SHALL offer a full-screen icon button.
 
 #### Scenario: Review item on a phone
 - **WHEN** the Owner opens a City Note in the review queue at 390 px
 - **THEN** the facts do not touch the photo, every Attribute row has the same layout, and no label contains "L1", "L2" or "L3"
 
+#### Scenario: See more
+- **WHEN** the Owner selects "See more" under the facts
+- **THEN** the remaining facts appear, and the control's expanded state is announced
+
 ### Requirement: Back to the queue is a control
-The review item SHALL show its way back to the queue with the same boxed control as the public details' back control, at least 24 px tall.
+The review item SHALL show its way back to the queue as the same icon button as the public details' back control, with a 44×44 px target and the accessible name of the queue.
 
 #### Scenario: Tap target
 - **WHEN** the Owner opens a review item at 390 px
-- **THEN** the back control is at least 24 × 24 px
+- **THEN** the back control is at least 44 × 44 px and is announced as the review queue
 
 ### Requirement: Missing photos have a placeholder
 A City Note in the review queue whose original photo is missing SHALL show a plain "No photo" placeholder, never the browser's broken-image icon.
@@ -106,3 +119,10 @@ A City Note in the review queue whose original photo is missing SHALL show a pla
 #### Scenario: Original missing
 - **WHEN** a queue item's photo cannot be loaded
 - **THEN** the thumbnail shows the placeholder text, not a broken-image icon
+
+### Requirement: Review filters are one row of segments
+The review queue SHALL show its filters (needs review, failed, low confidence) as one row of equal segments. Each segment SHALL hold an icon, its count and its name. The current segment SHALL be marked by a border and weight as well as colour, and for assistive technology. The page heading SHALL be plain text.
+
+#### Scenario: Greek at 320 px
+- **WHEN** the review queue is shown in Greek at 320 px
+- **THEN** the three segments fit in one row without sideways scrolling, and each shows its count

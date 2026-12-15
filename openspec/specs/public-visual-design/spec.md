@@ -33,14 +33,14 @@ City Note details, on the page, in the panel and in the modal, SHALL show the ph
 - **THEN** the whole photo is shown, as wide as the details
 
 ### Requirement: Details read like a post
-City Note details SHALL show, in this order: a header line with the way back or close control, the Category and the most local place known; the photo; the caption; then the other facts.
+City Note details SHALL show, in this order: a header line, then the photo, the caption and the other facts. The header line holds the way back or close control as an icon button, then a left-aligned title: the Category's icon in a round badge on its Origin tint, the Category, and below it the most local place known. The back or close control SHALL be visually separate from the title.
 
 #### Scenario: Phone modal
 - **WHEN** details open on a phone
-- **THEN** the close control is in the header line, not over the photo
+- **THEN** the close control is in the header line, not over the photo, and the title is left-aligned beside it
 
 ### Requirement: Facts stay quiet and readable
-In details, the caption SHALL be set as body text, not as a headline. Origin, Severity, Ridiculousness, address, places and date SHALL be smaller or lighter than the caption, and the known places SHALL read as one line, each still linking to its filtered wall.
+In details, the caption SHALL be set as body text, not as a headline. Origin, Severity, Ridiculousness, address, places and date SHALL be smaller or lighter than the caption. The known places SHALL read as one line of links separated by "·", each still linking to its filtered wall. In rows that wrap, the space between lines SHALL be smaller than the space between items.
 
 #### Scenario: Narrow screen
 - **WHEN** details are shown at any width from 320 pixels up
@@ -49,6 +49,10 @@ In details, the caption SHALL be set as body text, not as a headline. Origin, Se
 #### Scenario: Long Remark
 - **WHEN** the caption is a 500-character Remark
 - **THEN** it reads in full as body text below the photo
+
+#### Scenario: Four place levels on a phone
+- **WHEN** details with four place levels are shown at 320 pixels
+- **THEN** the places are one run of underlined links separated by "·", wrapping as text, with no plates
 
 ### Requirement: Photos start high on phones
 The header and wall controls SHALL be compact on phones.
@@ -65,7 +69,7 @@ The filter sheet, feedback board, offline and not-found pages SHALL use the same
 - **THEN** its Suggestions, form and empty state use the same look as the wall
 
 ### Requirement: Pale palette
-Public and Owner pages SHALL use a pale, low-saturation palette of natural tones in both themes, on a soft brown ground, with no pure black or saturated fills. The three Category Origins and "none" SHALL remain distinguishable from each other on the wall and map, and cluster counts SHALL stay legible.
+Public and Owner pages SHALL use a pale, low-saturation palette of natural tones in both themes, on a soft brown ground, with no pure black or saturated fills. The name plate is the one exception, as "The name plate is a Greek street sign" describes. The three Category Origins and "none" SHALL remain distinguishable from each other on the wall, on the map and in their tags, and cluster counts SHALL stay legible. Tints for Origin and Ridiculousness tags SHALL be pale mixes on the page ground, with a dark variant in dark mode.
 
 #### Scenario: Light theme ground
 - **WHEN** the Viewer's device prefers light mode
@@ -73,14 +77,14 @@ Public and Owner pages SHALL use a pale, low-saturation palette of natural tones
 
 #### Scenario: Dark theme palette
 - **WHEN** the Viewer's device prefers dark mode
-- **THEN** pages use the dark variant of the same palette
+- **THEN** pages use the dark variant of the same palette, including the tag tints
 
 ### Requirement: Subtle control surfaces
-Buttons, selects, toggles, checkboxes and text fields SHALL each have a visible background, border or both, in a tone close to the page's. A selected or active control SHALL be marked by more than colour alone.
+Buttons, selects, toggles, checkboxes and text fields SHALL each have a visible background, border or both, in a tone close to the page's. Icon buttons in the header and toolbars MAY have no surface of their own, provided their icon is the control's only content and is at least 18 px. A selected or active control SHALL be marked by more than colour alone.
 
 #### Scenario: Wall toolbar
 - **WHEN** a Viewer opens the home page
-- **THEN** search, filter, order and view controls are each recognisable as a control without hovering
+- **THEN** the search, filter and order icons are each recognisable as a control without hovering, and each shows its name on hover or focus
 
 #### Scenario: Active choice
 - **WHEN** a filter option is selected
@@ -127,11 +131,11 @@ Public and Owner pages SHALL present the same kind of control with the same look
 - **THEN** the chosen values are saved
 
 ### Requirement: The header fits the smallest phone
-At 320 px wide the header SHALL take no more than two rows, with the language switch on the same row as another header item.
+At 320 px wide the header SHALL be one row holding the name plate, the Wall and Map icons and the menu button.
 
 #### Scenario: Header at 320 px
 - **WHEN** any page is shown at 320 px in English or Greek
-- **THEN** the site name, the links and the language switch fit in two rows
+- **THEN** the plate, the icons and the menu button fit in one row
 
 ### Requirement: Text cards have room
 Cards that hold only text (not-found, offline, empty states, the suggestion form) SHALL have padding from the Utopia space scale of at least the step used inside the sign-in card, so text never sits within a few pixels of the card edge.
@@ -169,26 +173,53 @@ The mini-map on details SHALL NOT be exposed as an interactive control that cont
 - **THEN** it reports no `nested-interactive` violation
 
 ### Requirement: One road-sign style
-Sign elements SHALL look like Greek road signs: a muted blue or green plate with light lettering, and a light inner border on every sign that can be pressed (a heading sign has none), the same in both themes and for every city, with text at a contrast ratio of at least 4.5:1. Sign colours SHALL appear only on sign elements.
+The site's name plate SHALL be the only sign element. It SHALL look the same in both themes and for every city, with lettering at a contrast ratio of at least 4.5:1 against the plate. Sign colours SHALL appear only on the plate and on the current-page mark.
 
 #### Scenario: Both themes
 - **WHEN** a page is shown in light and in dark mode
-- **THEN** each sign has the same plate and lettering, and its text is at least 4.5:1
+- **THEN** the plate is identical and its white lettering is at least 4.5:1
 
-### Requirement: Places are street name plates
-In City Note details, each known place SHALL be a blue name plate that links to its filtered wall. The plates SHALL wrap within the width without separators, SHALL be quieter in size than the caption, and SHALL keep a 44×44 pixel touch target.
+### Requirement: The name plate is a Greek street sign
+The site name SHALL be drawn as a Greek street name plate:
+- a deep blue plate, with a white inset line whose corners curve inwards;
+- the name in capitals, in a condensed typeface that covers every Site Language's script;
+- proportions of about 1.85:1, like the reference sign;
+- tilted about 3° so that it rises to the right.
 
-#### Scenario: Four place levels on a phone
-- **WHEN** details with four place levels are shown at 320 pixels
-- **THEN** four plates are shown, wrapping as needed, with no "·" and no sideways scrolling
+The letter interjected by the name's pun (A in PAROADY, Ο in ΠΑΡΟΔΙΑ) SHALL be bright red and slightly larger than the other letters. The plate's accessible name SHALL be the site name as written in the City Entry, not in capitals. The red letter is decoration and is exempt from the 4.5:1 rule, because the full name is readable without it.
 
-### Requirement: Page headings are direction signs
-Each visible page heading, including those of the not-found and offline pages, SHALL be a blue direction sign, whole at every width from 320 pixels. City Note details headers keep their post form.
+#### Scenario: English header
+- **WHEN** the English home page is shown
+- **THEN** the plate reads PAROADY with a red, slightly larger A, and assistive technology hears "ParoAdy"
 
-#### Scenario: Long Greek heading
-- **WHEN** the not-found page is shown in Greek at 320 pixels
-- **THEN** the heading wraps inside its sign without breaking a word or scrolling sideways
+#### Scenario: Greek header
+- **WHEN** the Greek home page is shown
+- **THEN** the plate reads ΠΑΡΟΔΙΑ with a red, slightly larger Ο, in a face that has Greek glyphs
 
-#### Scenario: Screen reader
-- **WHEN** a heading sign with an arrow is read by assistive technology
-- **THEN** it is announced as a heading with its text only
+#### Scenario: Tilt stays inside the header
+- **WHEN** any page is shown at 320 px
+- **THEN** the tilted plate stays within the header row and covers no other control
+
+### Requirement: Facts are tags with icons
+In City Note details:
+- Origin SHALL be a tag on its Origin tint, with an icon for each Origin.
+- Severity SHALL be a tag with a gauge icon, the level and a three-step meter. Assistive technology hears the level and its step, such as "Severity: Hazard, 2 of 3".
+- Ridiculousness SHALL be a tag with its own pale tint for each level and an icon.
+- Each Attribute SHALL be a chip with its own icon.
+
+Every Category and every Attribute in the Taxonomy SHALL have an icon. An unknown one SHALL show a fallback icon.
+
+#### Scenario: Legendary hazard
+- **WHEN** details show a City Note with Severity hazard and Ridiculousness legendary
+- **THEN** the Severity tag shows two of three steps, and the Ridiculousness tag is in the legendary tint
+
+#### Scenario: Colour is not the only mark
+- **WHEN** the tags are seen without colour
+- **THEN** each still names its value in text
+
+### Requirement: Icon-only controls are named
+Every control that shows only an icon SHALL have an accessible name in the page's language and show that name as a tooltip on hover and on keyboard focus. Its touch target SHALL be at least 44×44 CSS pixels.
+
+#### Scenario: Keyboard focus
+- **WHEN** a keyboard user tabs to the Filters icon
+- **THEN** a tooltip "Filters" appears, and the control is announced as "Filters"

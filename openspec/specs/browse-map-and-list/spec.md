@@ -44,7 +44,18 @@ The Viewer SHALL be able to order the wall by most recent or by Severity, in add
 - **THEN** the wall is ordered by Captured at, latest first
 
 ### Requirement: City Note detail page
-Each published City Note SHALL have a shareable page at a stable URL. It shows the large photo, its caption, Category and Origin, Severity, Ridiculousness, Attributes, Captured at, its street address, its Neighbourhood, Quarter, District and Municipality (those that are known), and a small map. Each place SHALL link to the wall filtered by it. It SHALL carry social preview metadata including the photo.
+Each published City Note SHALL have a shareable page at a stable URL. The page shows:
+- the large photo and its caption;
+- Category and Origin, Severity, Ridiculousness and Attributes;
+- Captured at;
+- its street address, and the Neighbourhood, Quarter, District and Municipality that are known;
+- a small map.
+
+Each place SHALL link to the wall filtered by it. The address SHALL link to Google Maps at the City Note's Location, opening in a new tab, and SHALL say so to assistive technology. The small map SHALL offer two icon buttons:
+- Open in Google Maps, with the same link as the address;
+- Full screen, which opens the map over the page in a dialog that has a close button and closes on Escape.
+
+The page SHALL carry social preview metadata including the photo.
 
 #### Scenario: Shared link preview
 - **WHEN** a City Note's URL is pasted into a messaging app
@@ -53,6 +64,14 @@ Each published City Note SHALL have a shareable page at a stable URL. It shows t
 #### Scenario: Browse from a place
 - **WHEN** a Viewer selects the Quarter on a City Note's page
 - **THEN** the wall shows the published City Notes of that Quarter
+
+#### Scenario: Open in Google Maps
+- **WHEN** a Viewer selects the address
+- **THEN** Google Maps opens in a new tab at the City Note's Location, and the site sends nothing to Google before the click
+
+#### Scenario: Full-screen map
+- **WHEN** a Viewer selects the full-screen button on the small map, then presses Escape
+- **THEN** the map fills the screen with the City Note's marker, then closes, and focus returns to the button
 
 ### Requirement: Interactive map
 The site SHALL show published City Notes on a MapLibre map of the configured city, opening on the City Entry's map view, using maptoolkit.org vector tiles, with the required attribution. Markers SHALL be styled by Category Origin. Nearby markers SHALL cluster at low zoom and separate as the Viewer zooms in.
@@ -70,7 +89,7 @@ The site SHALL show published City Notes on a MapLibre map of the configured cit
 - **THEN** it is centred on central Athens
 
 ### Requirement: Wall and map together
-On wide screens the wall and the map SHALL appear side by side, each taking half the width. The map SHALL fill its half from below the header to the bottom of the screen and to the screen's edge, with no margin or rounded corners, and stay in place while the wall scrolls. On phones the Viewer SHALL be able to switch between wall and map. Selecting a marker SHALL open the City Note's details; the map SHALL NOT show a popup. Moving the map SHALL be able to limit the wall to the visible area.
+On wide screens the wall and the map SHALL appear side by side, each taking half the width. The map SHALL fill its half from below the header to the bottom of the screen and to the screen's edge, with no margin or rounded corners, and stay in place while the wall scrolls. On phones the Viewer SHALL switch between wall and map with the header's Wall and Map icons. Selecting a marker SHALL open the City Note's details; the map SHALL NOT show a popup. Moving the map SHALL NOT change which City Notes the wall shows.
 
 #### Scenario: Half each
 - **WHEN** a Viewer opens the home page on a wide screen
@@ -80,9 +99,17 @@ On wide screens the wall and the map SHALL appear side by side, each taking half
 - **WHEN** a Viewer selects a marker
 - **THEN** the details of that City Note open and no card appears on the map
 
+#### Scenario: Map on a phone
+- **WHEN** a Viewer on a phone selects the Map icon in the header
+- **THEN** the map replaces the wall, with the same filters applied
+
 #### Scenario: Search this area
-- **WHEN** a Viewer pans the map and turns on "only this area"
-- **THEN** the wall shows only City Notes inside the visible map area
+- **WHEN** a Viewer on a wide screen pans and zooms the map
+- **THEN** the wall still shows every City Note that matches the filters, and no "only this area" control is offered
+
+#### Scenario: Old area link
+- **WHEN** a Viewer opens a home page URL that carries a `bbox` parameter
+- **THEN** the parameter is ignored and the wall shows every City Note that matches the other filters
 
 ### Requirement: Details panel on wide screens
 On wide screens, selecting a City Note on the home page SHALL show its details in place of the wall, with the map staying beside it. The details SHALL offer a way back that restores the wall with the same filters, loaded prints and scroll position, and so SHALL the browser's Back.
@@ -100,8 +127,8 @@ On wide screens, selecting a City Note on the home page SHALL show its details i
 - **THEN** the panel closes and the filtered wall is shown
 
 #### Scenario: Map moves while open
-- **WHEN** the panel is open, "only this area" is on and the map moves
-- **THEN** the panel stays open, and the wall reflects the new area once it is closed
+- **WHEN** the panel is open and the map moves
+- **THEN** the panel stays open, and the wall is unchanged once it is closed
 
 ### Requirement: Details modal on phones
 On phones, selecting a City Note on the home page SHALL open its details in a modal over the wall or map. Closing it, by its close control, Escape or the browser's Back, SHALL return to the same view with the same position.

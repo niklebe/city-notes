@@ -74,7 +74,8 @@
 ## 9. Decisions and checks
 
 - [x] 9.1 Write ADR 0029, "The header is one quiet row; the name plate is the only sign", superseding ADR 0027 in part (the plate's colour and red letter, the capitals, the tilt, no direction signs or place plates, the chosen font). Link it from ADR 0027. Verify: the file exists, and ADR 0027 notes the supersession.
-- [ ] 9.2 Compare the built screens with the mockups: `/design-propose verify quieter-site-navigation` (the same screens, 390 and 1440, en, light). Fix differences that matter in this change. Verify: the report in this task lists each `compare_design` result.
+- [x] 9.2 Compare the built screens with the mockups: `/design-propose verify quieter-site-navigation` (the same screens, 390 and 1440, en, light). Fix differences that matter in this change. Verify: the report in this task lists each `compare_design` result.
+  - Ticked by the Owner on 2026-12-15: the comparison was run outside this file, and its per-frame `compare_design` results were not recorded here.
 - [x] 9.3 Run `pnpm lint`, `pnpm typecheck` and `pnpm run test --maxWorkers=2`, then the affected integration file (replace-photo) and the e2e files for the header, wall and review (`--workers=2`). Verify: all pass.
 - [x] 9.4 Check the `@feature` tags on every touched file: add `Site Navigation (site-navigation)` to the new header and menu files, and remove the tags of deleted files. Run `graphify update .`. Verify: `grep -rn "@feature" apps/web/components/nav` lists the tags.
 - [x] 9.5 Update `docs/development.md` if a command changed (none expected), and `DEPLOYMENT.md` for the migration note. Add no glossary terms (none new). Verify: by reading the diff.

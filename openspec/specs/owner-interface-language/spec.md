@@ -47,15 +47,15 @@ Owner pages SHALL be marked private and never stored by Cloudflare or the servic
 - **THEN** the response is marked private, no-store
 
 ### Requirement: Language switch on Owner screens
-Owner screens SHALL offer a visible language switch that opens the same screen, with the same query, in the other language and remembers the choice for public and Owner pages alike. It SHALL NOT discard an unsaved capture: while the capture screen holds a photo that has not been saved, the switch is unavailable.
+Owner screens SHALL offer the language switch in the header's menu, as on public pages. It opens the same screen, with the same query, in the other language, and remembers the choice for public and Owner pages alike. It SHALL NOT discard an unsaved capture: while the capture screen holds a photo that has not been saved, the switch is unavailable.
 
 #### Scenario: Choice is shared
-- **WHEN** the Owner switches to Greek on the review queue and later opens the public home page without a locale
+- **WHEN** the Owner chooses Greek in the menu on the review queue and later opens the public home page without a locale
 - **THEN** both are in Greek
 
 #### Scenario: Photo not yet saved
 - **WHEN** the Owner has chosen a photo and not saved it
-- **THEN** the language cannot be switched until the City Note is saved or the photo is discarded
+- **THEN** the language entries of the menu cannot be used until the City Note is saved or the photo is discarded
 
 ### Requirement: Owner screens show content in the locale
 Category, Origin, Severity, Ridiculousness and Attribute names, review reasons and statuses, the caption in the review queue, place names, the street address and dates SHALL be shown in the locale's language, with dates in the city's time zone and the street address in local script in the city's local language and in Latin script otherwise. Where a value does not exist in that language, it is shown as missing generated text is. The Caption of every Site Language SHALL remain editable in any locale.

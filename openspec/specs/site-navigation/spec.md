@@ -7,11 +7,16 @@ Lets Viewers and the Owner move between pages through one header that looks and 
 ## Requirements
 
 ### Requirement: Header on every page
-Every page, including the Owner screens, the offline page and the not-found page, SHALL show the same top header: the site name linking to the home page, links to the wall and the feedback board, and the language switch, all in the page's language. The offline page SHALL omit the language switch.
+Every page, including the Owner screens, the offline page and the not-found page, SHALL show the same one-row header in the page's language:
+- the site name plate, linking to the home page;
+- a Wall icon button and a Map icon button;
+- a menu button.
+
+The entries, their order and their places SHALL be the same on every page, public and Owner. The offline page SHALL omit the language entries of the menu.
 
 #### Scenario: Same header on an Owner screen
 - **WHEN** the Owner moves from the public wall to the review queue
-- **THEN** the header shows the same entries in the same order and style
+- **THEN** the header shows the same plate, icons and menu button in the same places
 
 #### Scenario: Unknown address
 - **WHEN** a Viewer opens `/en/no-such-page`
@@ -19,38 +24,24 @@ Every page, including the Owner screens, the offline page and the not-found page
 
 #### Scenario: Offline
 - **WHEN** the offline page is shown in Greek
-- **THEN** it carries the header in Greek without a language switch
-
-### Requirement: Owner row
-Every Owner screen except sign-in SHALL show below the header links to the dashboard, New City Note, the review queue and feedback moderation, and a sign-out control, in the current locale.
-
-#### Scenario: From review to capture
-- **WHEN** the Owner on the Greek review queue selects New City Note
-- **THEN** the Greek capture screen opens
-
-#### Scenario: Sign-in page
-- **WHEN** a visitor opens the sign-in page
-- **THEN** the header is shown without the Owner row
-
-### Requirement: Public pages carry no Owner row
-Public pages SHALL show the same navigation to every visitor, signed in or not.
-
-#### Scenario: Signed-in Owner on the wall
-- **WHEN** the signed-in Owner opens the home page
-- **THEN** no Owner row is shown and the response stays edge-cacheable
+- **THEN** it carries the header in Greek, and its menu has no language entries
 
 ### Requirement: Current page is marked
-The entry for the current page SHALL be marked visibly and for assistive technology. A page below an entry, such as one City Note in review, SHALL mark that entry.
+The entry for the current page SHALL be marked visibly by more than colour (a bar under or beside it) and for assistive technology. In the header this applies to the Wall and Map icons; in the menu it applies to the Owner entries. A page below an entry, such as one City Note in review, SHALL mark that entry. On wide screens, where the wall and the map are shown together, both icons SHALL be marked.
 
 #### Scenario: Review detail
-- **WHEN** the Owner reviews one City Note
+- **WHEN** the Owner reviews one City Note and opens the menu
 - **THEN** Review is marked as current
 
+#### Scenario: Map on a phone
+- **WHEN** a Viewer shows the map on a phone
+- **THEN** the Map icon is marked and the Wall icon is not
+
 ### Requirement: Sign out
-Sign out SHALL end the Owner's session and open the public home page in the current locale. If it fails, the Owner SHALL be told and stays on the screen.
+Sign out SHALL be the last entry of the menu on Owner screens. It SHALL end the Owner's session and open the public home page in the current locale. If it fails, the Owner SHALL be told and stays on the screen.
 
 #### Scenario: Signed out
-- **WHEN** the Owner selects Sign out and then opens the review queue
+- **WHEN** the Owner selects Sign out in the menu and then opens the review queue
 - **THEN** they are sent to sign-in
 
 #### Scenario: No connection
@@ -58,22 +49,26 @@ Sign out SHALL end the Owner's session and open the public home page in the curr
 - **THEN** a message says sign-out failed
 
 ### Requirement: An unsaved capture is not lost
-While the capture screen holds a photo that has not been saved, every header and Owner row control that would leave the screen or end the session SHALL be unavailable, with a hint saying why.
+While the capture screen holds a photo that has not been saved, every header and menu entry that would leave the screen, change the language or end the session SHALL be unavailable, with a hint saying why.
 
 #### Scenario: Photo held
 - **WHEN** the Owner has taken a photo and not saved it
-- **THEN** the header and Owner row cannot be used to leave and the hint is shown
+- **THEN** the header icons and the menu entries cannot be used to leave, and the hint is shown
 
 #### Scenario: Saved or discarded
 - **WHEN** the Owner saves the City Note or discards the photo
-- **THEN** the controls work again
+- **THEN** the entries work again
 
 ### Requirement: Usable on phones
-The header and Owner row SHALL fit any width from 320 CSS pixels without sideways scrolling or hidden entries, with touch targets of at least 44×44 CSS pixels.
+The header SHALL be one row at every width from 320 CSS pixels, without sideways scrolling or hidden entries. Every header and menu entry SHALL have a touch target of at least 44×44 CSS pixels. An icon-only entry SHALL have an accessible name and show it as a tooltip on hover or focus.
 
 #### Scenario: Narrow Greek screen
 - **WHEN** an Owner screen is shown in Greek at 320 pixels
-- **THEN** all entries are visible and the page does not scroll sideways
+- **THEN** the plate, the icons and the menu button are on one row and the page does not scroll sideways
+
+#### Scenario: Screen reader
+- **WHEN** a screen reader reaches the Map icon
+- **THEN** it announces a link named "Map"
 
 ### Requirement: The offline page speaks to everyone
 The offline page SHALL open with a sentence for any visitor (the page cannot be loaded; check the connection) and offer a "Try again" action. The sentence about saved captures waiting in the outbox SHALL come after it, as a separate note.
@@ -82,13 +77,30 @@ The offline page SHALL open with a sentence for any visitor (the page cannot be 
 - **WHEN** a Viewer who has never captured anything sees the offline page
 - **THEN** the first sentence applies to them, and "Try again" reloads the page
 
-### Requirement: The header is made of road signs
-In the header, the site name SHALL be a blue street name plate and the links to the wall and the feedback board SHALL be green direction signs with a decorative arrow. The link of the current page SHALL be marked by more than colour (an inverted plate with an underline), and a link that is unavailable SHALL look faded. The language switch stays a plain control; on a phone it sits on the first row beside the name plate, the signs on the second.
+### Requirement: The menu holds what is not central
+The menu button SHALL open a menu anchored to it, without dimming the page. While it is open, the button SHALL show a close icon. It SHALL close on Escape, on choosing an entry, or on selecting outside it, and focus SHALL return to the button. The menu SHALL hold, in this order:
+- on Owner screens: Dashboard, New City Note, Review and Feedback, each with an icon;
+- Suggest a feature;
+- the language: a globe followed by the code of each Site Language, with the current one marked;
+- on Owner screens: Sign out, last.
 
-#### Scenario: Current page
-- **WHEN** a Viewer is on the feedback board
-- **THEN** its sign carries a visible mark that the wall's sign does not
+The Wall and Map entries SHALL NOT be repeated in the menu.
 
-#### Scenario: Small phone
-- **WHEN** any page is shown at 320 pixels in English or Greek
-- **THEN** the signs are whole, the header takes at most two rows and nothing scrolls sideways
+#### Scenario: Visitor opens the menu
+- **WHEN** a Viewer opens the menu on the wall
+- **THEN** it shows Suggest a feature and the language, and no Owner entries
+
+#### Scenario: Owner opens the menu by keyboard
+- **WHEN** the Owner focuses the menu button, presses Enter and then Escape
+- **THEN** the menu opens with the Owner entries first, then closes, and focus is back on the button
+
+#### Scenario: Switch language from the menu
+- **WHEN** a Viewer on the English wall chooses ΕΛ in the menu
+- **THEN** the same page opens in Greek
+
+### Requirement: Public pages show the same menu to everyone
+Public pages SHALL show the visitor menu to every visitor, signed in or not, and SHALL NOT depend on the session.
+
+#### Scenario: Signed-in Owner on the wall
+- **WHEN** the signed-in Owner opens the home page and the menu
+- **THEN** no Owner entries are shown and the response stays edge-cacheable
