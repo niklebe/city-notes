@@ -33,7 +33,10 @@ export const languageSchema = z.strictObject({
   /** Postgres text search configuration; `simple` for a language without a stemmer. */
   searchConfig: z.string().regex(/^[a-z_]+$/),
   /** The `lang` the place search asks for in this language; unset asks for local names. */
-  placeSearchLanguage: z.string().regex(/^[a-z]{2,8}$/).optional(),
+  placeSearchLanguage: z
+    .string()
+    .regex(/^[a-z]{2,8}$/)
+    .optional(),
   /** What the Analysis must observe when writing in it. */
   writingRules: z.string().default(''),
 });
@@ -80,6 +83,18 @@ export const cityEntrySchema = z.strictObject({
     placesCredit: perLanguage.optional(),
   }),
   analysis: z.strictObject({ areaName: text }),
+  /**
+   * Who runs this deployment, for the privacy-and-contact page (ADR 0033). Product code names no
+   * person, address or authority; they live here.
+   */
+  legal: z.strictObject({
+    /** Shown as the data controller: a person's name, a pseudonym or an organisation. */
+    controller: text,
+    /** Where Viewers write to object, correct or have something removed. Public. */
+    contactEmail: z.email(),
+    /** The data protection supervisory authority Viewers may complain to. */
+    authority: z.strictObject({ name: perLanguage, url: z.url() }),
+  }),
   /** Boundary files (docs/development.md); a city may have none. */
   places: z
     .strictObject({ dir: z.string().regex(/^cities\//, 'must be under cities/') })
@@ -147,6 +162,8 @@ export function resolveCity(id: string | undefined, config: CityConfig = rootCon
       if (values && !values[language]) problems.push(`text.${key}: missing in "${language}"`);
     }
     if (!entry.siteName[language]) problems.push(`siteName: missing in "${language}"`);
+    if (!entry.legal.authority.name[language])
+      problems.push(`legal.authority.name: missing in "${language}"`);
     const accent = entry.siteNameAccent?.[language];
     if (accent !== undefined && accent >= [...(entry.siteName[language] ?? '')].length)
       problems.push(`siteNameAccent: ${accent} is not a letter of the siteName in "${language}"`);

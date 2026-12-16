@@ -1,0 +1,20 @@
+/* @feature Legal Notices (legal-notices) */
+/* The privacy-and-contact page: one readable column of text on a print. */
+.page {
+  padding-block: var(--space-l);
+}
+.article {
+  max-inline-size: 65ch;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.article h1 {
+  font-size: var(--step-3);
+}
+.article h2 {
+  font-size: var(--step-1);
+  margin-block-start: var(--space-m);
+}
+.article section {
+  scroll-margin-block-start: var(--space-xl);
+}
