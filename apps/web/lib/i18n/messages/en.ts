@@ -88,7 +88,9 @@ export const en = (copy: SiteCopy) => ({
     key: 'Colour shows the Origin',
     keyCount:
       'A number is how many City Notes are grouped there; the colour is the most common Origin in the group.',
-    keyPhoto: 'A photo is a City Note pinned to the map. Tap it to open it.',
+    keyPhoto:
+      'A photo is a City Note pinned to the map. Tap it to open it. The photo button beside the key hides or shows them.',
+    photosToggle: 'Photos on map',
     otherOrigin: 'Other',
     /** Accessible name of a Pinned Photo; `category` is empty while the City Note has none. */
     pinnedPhoto: (category: string) =>

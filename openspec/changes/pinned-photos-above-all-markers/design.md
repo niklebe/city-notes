@@ -54,3 +54,9 @@ Client-only change, shipped with the normal `staging` build. No data or feed cha
 ## Open Questions
 
 - Whether cluster photos should also show while single markers are in view, now that photos no longer compete with dots. This is left for a later change after the Owner has seen the denser result.
+
+## As built
+
+- Built as designed. The Lucide glyph is imported as `ImageIcon` so it does not shadow the DOM `Image`. The off state uses `--color-muted`.
+- Measured on the stubbed map (390 and 1440 px): photos off requests no `/img/` while zooming, a reload keeps the choice, and turning photos back on shows them without a pan. Both the Key and the toggle show their tooltip on hover and on focus.
+- D2 effect, on the unit-test grid of dots: 40 or 150 dots on a 1000×640 map went from 0 photos to 6, and 150 dots on a 350 px map went from 0 to 2. The "bare views" of `polaroid-photos-on-map` are mostly gone.

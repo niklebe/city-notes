@@ -14,8 +14,6 @@ export const ANGLE_MIN = 4;
 export const ANGLE_MAX = 12;
 /** Clear space kept between Pinned Photos, in pixels. */
 export const GAP = 4;
-/** A card may cover at most this many other dots. */
-export const MAX_COVERED_DOTS = 1;
 
 export type Size = { width: number; height: number };
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -155,7 +153,10 @@ function pinFor(c: Candidate, card: Size): { x: number; y: number } {
   return { x: c.x, y: bottom - card.height + pinInset(card) };
 }
 
-/** The Pinned Photos to show, most important first. Never overlaps, never leaves the map. */
+/**
+ * The Pinned Photos to show, most important first. Never overlaps another photo or a cluster's
+ * middle, never leaves the map; may cover dots, choosing the anchor that covers fewest.
+ */
 export function selectPinnedPhotos(input: SelectInput): Placement[] {
   const { mode, map, card, keepOut = [], obstacles = [], previous = [] } = input;
   const cap = photoCap(map, card, mode);
@@ -197,7 +198,8 @@ export function selectPinnedPhotos(input: SelectInput): Placement[] {
           if (o.id !== c.clusterId && hitsCircle(box, o)) blocked = true;
         } else if (o.id !== c.id && hitsCircle(box, o)) covered++;
       }
-      if (blocked || covered > MAX_COVERED_DOTS) continue;
+      // Dots stay drawn under the photos, so covering them is allowed; fewer is better.
+      if (blocked) continue;
       if (!best || covered < best.covered) {
         best = { p: { id: c.id, angle, anchor, pin, left: t.left, top: t.top, box }, covered };
       }

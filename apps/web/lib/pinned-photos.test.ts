@@ -24,7 +24,7 @@ describe('The map stays uncrowded', () => {
       note(`n${i}`, 40 + ((i * 97) % (map.width - 80)), 40 + ((i * 61) % (map.height - 80)), i),
     );
 
-  it('shows at most 12 photos of 40 markers, none overlapping, the rest staying dots', () => {
+  it('shows at most 12 photos of 40 markers, none overlapping', () => {
     const placements = selectPinnedPhotos({
       mode: 'points',
       candidates: dense(40),

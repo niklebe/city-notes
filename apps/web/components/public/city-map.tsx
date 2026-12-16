@@ -4,7 +4,8 @@
 // The interactive map of published City Notes (design.md D11): maptoolkit.org basemap (light or
 // dark with the device), GeoJSON clustering, layers coloured by Origin, City Note details on tap,
 // the map area reported to the wall when "only this area" is on, and a few capped Pinned Photos
-// chosen when the map comes to rest (lib/pinned-photos.ts).
+// chosen when the map comes to rest (lib/pinned-photos.ts). Every marker is always drawn; the
+// photos are a layer above them that the Viewer can turn off (remembered on the device).
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@/lib/maplibre-worker';
 import type { GeoJSONSource, MapGeoJSONFeature } from 'maplibre-gl';
@@ -27,7 +28,6 @@ import {
   clusterCountLayer,
   clusterDrawnRadius,
   clusterLayer,
-  PINNED_STATE,
   POINT_LAYER,
   pointLayer,
   SELECTED_ID,
@@ -44,6 +44,7 @@ import {
 } from '@/lib/pinned-photos';
 import { MapKey } from './map-key';
 import { MapLogo } from './map-logo';
+import { MapPhotosToggle } from './map-photos-toggle';
 import { PinnedPhoto, type PinnedPhotoItem } from './pinned-photo';
 import { usePrefersDark } from './use-prefers-dark';
 import s from './map.module.css';
@@ -85,6 +86,17 @@ function keepOutRects(el: HTMLElement): Rect[] {
     }));
 }
 
+/** Where the device remembers whether Pinned Photos are shown ('off' hides them). */
+const PHOTOS_SETTING = 'map-photos';
+/** On unless the Viewer turned them off; storage that cannot be read counts as on. */
+function readShowPhotos(): boolean {
+  try {
+    return localStorage.getItem(PHOTOS_SETTING) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
 /** An approximate dot radius in pixels, for counting the dots a photo would cover. */
 const DOT_RADIUS = 8;
 
@@ -106,7 +118,8 @@ export default function CityMap(props: CityMapProps) {
   const [moving, setMoving] = useState(false);
   const failed = useRef(new Set<string>());
   const photosKey = useRef('');
-  const hiddenDots = useRef(new Set<string>());
+  // The map is loaded without server rendering, so storage can be read on the first render.
+  const [showPhotos, setShowPhotos] = useState(readShowPhotos);
 
   // The feed in the wall's default order, each feature carrying its place in it as `rank`.
   const ranked = useMemo(() => {
@@ -170,47 +183,43 @@ export default function CityMap(props: CityMapProps) {
     (id: string) => setLoaded((s) => (s.has(id) ? s : new Set(s).add(id))),
     [],
   );
-  // A photo that cannot load leaves its dot alone and is not tried again this visit.
+  // A photo that cannot load is dropped (its dot is drawn regardless) and not tried again.
   const onPhotoError = useCallback((id: string) => {
     failed.current.add(id);
     setPhotos((ps) => ps.filter((p) => p.placement.id !== id));
-  }, []);
-
-  /**
-   * Hides the dot of each loaded Pinned Photo (feature state) and shows the dots of those that
-   * left. Writes only what differs, so the repaint it causes does not feed back into `onIdle`.
-   */
-  const syncDots = useCallback((shown: ReadonlySet<string>) => {
-    const map = mapRef.current?.getMap();
-    if (!map?.getSource(SOURCE_ID)) return;
-    const want = new Set(shown);
-    for (const id of hiddenDots.current)
-      if (!want.has(id)) {
-        map.setFeatureState({ source: SOURCE_ID, id }, { [PINNED_STATE]: false });
-        hiddenDots.current.delete(id);
-      }
-    for (const id of want) {
-      hiddenDots.current.add(id);
-      if (!map.getFeatureState({ source: SOURCE_ID, id })[PINNED_STATE])
-        map.setFeatureState({ source: SOURCE_ID, id }, { [PINNED_STATE]: true });
-    }
   }, []);
 
   const shownIds = useMemo(
     () => new Set(current.map((p) => p.placement.id).filter((id) => loaded.has(id))),
     [current, loaded],
   );
-  // What the idle handler reads: the latest feed, photos and hidden dots, without re-binding it.
-  const latest = useRef({ ranked, current, shownIds });
+  // What the idle handler reads: the latest feed and photos, without re-binding it.
+  const latest = useRef({ ranked, current, showPhotos });
   useEffect(() => {
-    latest.current = { ranked, current, shownIds };
+    latest.current = { ranked, current, showPhotos };
   });
-  useEffect(() => syncDots(shownIds), [shownIds, syncDots]);
+
+  /** Turns the photos layer on or off; the markers are left as they are. */
+  const onShowPhotos = useCallback((on: boolean) => {
+    latest.current = { ...latest.current, showPhotos: on };
+    setShowPhotos(on);
+    try {
+      localStorage.setItem(PHOTOS_SETTING, on ? 'on' : 'off');
+    } catch {
+      // Not remembered (private mode); the choice still holds for this visit.
+    }
+    photosKey.current = '';
+    setPhotos([]);
+    // Back on: the next frame ends in `idle`, which chooses photos without waiting for a pan.
+    if (on) mapRef.current?.getMap().triggerRepaint();
+  }, []);
 
   /** Picks the Pinned Photos for what is in view now; state changes only if the choice does. */
   const choosePhotos = useCallback(
     (map: MapRef, el: HTMLElement, clusters: MapGeoJSONFeature[], points: MapGeoJSONFeature[]) => {
-      const { ranked: feed, current: previous } = latest.current;
+      const { ranked: feed, current: previous, showPhotos: on } = latest.current;
+      // Off: nothing is measured or chosen, so no photo is requested.
+      if (!on) return;
       const probe = probeRef.current?.getBoundingClientRect();
       let next: PinnedPhotoItem[] = [];
       if (feed && probe && probe.width > 0 && clusters.length + points.length > 0) {
@@ -314,8 +323,6 @@ export default function CityMap(props: CityMapProps) {
     el.dataset.center = `${lng.toFixed(4)},${lat.toFixed(4)}`;
     setMoving(false);
     choosePhotos(map, el, clusters, points);
-    // After a theme change the new style has no feature state: put the hidden dots back.
-    syncDots(latest.current.shownIds);
     const biggest = [...clusters].sort(
       (a, b) => Number(b.properties.point_count) - Number(a.properties.point_count),
     )[0];
@@ -324,7 +331,7 @@ export default function CityMap(props: CityMapProps) {
       el.dataset.biggestCluster = `${Math.round(p.x)},${Math.round(p.y)},${biggest.properties.point_count}`;
     } else delete el.dataset.biggestCluster;
     el.dataset.ready = 'true';
-  }, [choosePhotos, syncDots]);
+  }, [choosePhotos]);
 
   return (
     <div
@@ -378,21 +385,23 @@ export default function CityMap(props: CityMapProps) {
             <Layer {...selectedLayer(mark.properties.origin)} />
           </Source>
         )}
-        {current.map((item) => (
-          <PinnedPhoto
-            key={item.placement.id}
-            item={item}
-            locale={locale}
-            loaded={loaded.has(item.placement.id)}
-            hidden={moving}
-            onOpen={openPhoto}
-            onLoad={onPhotoLoad}
-            onError={onPhotoError}
-          />
-        ))}
+        {showPhotos &&
+          current.map((item) => (
+            <PinnedPhoto
+              key={item.placement.id}
+              item={item}
+              locale={locale}
+              loaded={loaded.has(item.placement.id)}
+              hidden={moving}
+              onOpen={openPhoto}
+              onLoad={onPhotoLoad}
+              onError={onPhotoError}
+            />
+          ))}
       </Map>
       <MapLogo />
       <MapKey locale={locale} />
+      <MapPhotosToggle locale={locale} pressed={showPhotos} onPressedChange={onShowPhotos} />
       {/* Measured to learn the Pinned Photo size the CSS gives at this map width. */}
       <div ref={probeRef} className={`${s.photoSize} ${s.photoProbe}`} aria-hidden="true">
         <span className={s.photoFrame}>
