@@ -172,6 +172,8 @@ services:
       NEXT_PUBLIC_MAP_STYLE_DARK: ${NEXT_PUBLIC_MAP_STYLE_DARK}
       PLACE_SEARCH_URL: ${PLACE_SEARCH_URL-https://photon.komoot.io}
       SITE_URL: ${SITE_URL}
+      CLOUDFLARE_ZONE_ID: ${CLOUDFLARE_ZONE_ID-}
+      CLOUDFLARE_PURGE_TOKEN: ${CLOUDFLARE_PURGE_TOKEN-}
     ports: ['${DEV_WEB_PORT:-3000}:3000']
     healthcheck:
       test:

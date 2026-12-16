@@ -53,7 +53,7 @@ See proposal.md for the motivation. What this builds on:
 - **Server action**: `blur(lang, id, rects)` calls `requireOwner()`, then core `blurPhoto(db, storage, id, rects)`.
 - **What `blurPhoto` does**:
   1. Read the original and decode it exactly as `processPhoto` does (`failOn: 'error'`, `.rotate()`).
-  2. For each rectangle, grown by 8% on each side (a hand-drawn box tends to be tight): extract it, shrink it to at most 6 blocks across its shorter side (with `kernel: 'nearest'`), enlarge it back with `nearest`, and composite it over the image.
+  2. For each rectangle, grown by 8% on each side (a hand-drawn box tends to be tight): extract it, shrink it to at most 6 blocks across its shorter side (the default kernel, so each block is the average of its pixels and no stray character pixel survives), enlarge it back with `nearest`, and composite it over the image. sharp runs `rotate` and `extract` before `composite` in one pipeline (`docs/vendor/sharp/api-composite.md`), so the photo is oriented into raw pixels first and composited in a second pipeline.
      - Six blocks across a plate or a face leaves nothing to read or recognise.
      - Gaussian blur is *rejected*: strong blur of text can be partly reversed, and a weak one does not hide a face.
   3. Encode the result as the new original: JPEG at quality 90, with no metadata, and orientation already applied.
@@ -122,7 +122,7 @@ legal: {
 
 ### D8. Tests (1 new; unit 41 → 42, or 43 with `add-city-note-reports`)
 - **Settle**: add rows to the existing `decideSettle` table test (one rule, the CLAUDE.md exception): agreeing layers with a plate seen only by L2 → `faces_or_plates`, and with a face seen only by L1 → `faces_or_plates`. No new test. This protects against private data being shown (CLAUDE.md reason 2).
-- **New unit test** `packages/core/src/blur-photo.test.ts`: blur a synthetic high-contrast patch, and assert that every variant and the stored original have, inside the rectangle, a pixel variance below a threshold, and outside it, unchanged pixels within JPEG tolerance. It protects against private data being shown (reason 2): a blur that silently fails is a leak. It uses the in-memory storage from `packages/core/src/testing`.
+- **New unit test** `packages/core/src/blur-photo.test.ts`: blur a synthetic high-contrast patch, and assert that every variant and the stored original have, inside the rectangle, a pixel variance below a threshold, and outside it, unchanged pixels within JPEG tolerance. It protects against private data being shown (reason 2): a blur that silently fails is a leak. Core has no in-memory storage, so the transform is the pure `blurImages(original, rects)` and the test exercises it directly; `blurPhoto` only adds storage writes and the version bump, which the observation in 4.4 covers.
 - **No new integration test** (the group is full). The route's public check reuses the `public_city_note` view that `browse.int.test.ts` covers.
 - **Verified by observation**, in a second stack and on staging:
   - Hide → old image URL 404s and shows `cf-cache-status: MISS` or `DYNAMIC`, not `HIT`;

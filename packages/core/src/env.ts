@@ -47,6 +47,13 @@ export const webEnvSchema = commonEnvSchema.extend({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1),
   /** Salt for hashing client IPs on the feedback board. */
   IP_HASH_SALT: secret(16),
+  /** Cloudflare zone whose cache holds the photos; unset (local stacks) skips the edge purge. */
+  CLOUDFLARE_ZONE_ID: z
+    .string()
+    .regex(/^[0-9a-f]{32}$/, 'must be a 32-character zone id')
+    .optional(),
+  /** API token with only the Cache Purge permission on that zone (ADR 0033). */
+  CLOUDFLARE_PURGE_TOKEN: z.string().min(20).optional(),
   NEXT_PUBLIC_MAP_STYLE_LIGHT: url.default('https://styles.maptoolkit.org/light.json'),
   NEXT_PUBLIC_MAP_STYLE_DARK: url.default('https://styles.maptoolkit.org/dark.json'),
   /** Photon-compatible place search the Owner's browser calls; empty turns the search off. */

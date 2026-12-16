@@ -178,6 +178,19 @@ export const ownerEn = (copy: SiteCopy) => ({
     hiddenState: 'hidden',
     back: 'Review queue',
     changePhoto: 'Change photo',
+    blur: {
+      open: 'Blur',
+      title: 'Blur faces and number plates',
+      hint: 'Drag a box over each face or number plate. A selected box: arrow keys move it, Shift with the arrows resizes it, Delete removes it.',
+      warning:
+        'Blurring is permanent: no unblurred copy is kept. Only Change photo can undo it. No new Analysis is run.',
+      add: 'Add area',
+      area: (n: number) => `Area ${n}`,
+      remove: 'Delete removes this area',
+      save: 'Blur and save',
+      cancel: 'Cancel',
+      close: 'Close',
+    },
     seeMore: 'See more',
     seeLess: 'See less',
     seeAllAttributes: (n: number) => `See all ${n} attributes`,
@@ -264,12 +277,14 @@ export const ownerEn = (copy: SiteCopy) => ({
       hidden: 'Hidden from all public views.',
       unhidden: 'Visible again.',
       photo: 'Photo changed. Analysis restarted.',
+      blurred: 'Blurred. Every copy of the photo is updated.',
       retrying: 'Analysis restarted. Reload in a minute to see the new result.',
     } as Record<string, string>,
     errors: {
       photo:
         'That photo could not be used. Choose a JPEG, PNG or WebP photo within the size limit.',
       invalid: 'Some values were not accepted.',
+      blur: 'The blur could not be applied. Mark at least one area and try again.',
       'not-found': 'This City Note no longer exists.',
       'not-publishable':
         'Cannot publish: it needs a real Category and a Caption in both languages.',

@@ -2,15 +2,18 @@
 // @feature City Note Analysis (city-note-analysis)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature Platform Infrastructure (platform-infrastructure)
 // Owner review actions. Each checks the Owner session, changes Postgres, then drops cached public
 // data for the list and the City Note so public views update within the one-minute bound. Each is
 // bound to the page's locale, and ends back on the page in that locale.
 import { revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { blurPhoto } from '@city-notes/core/blur-photo';
 import { applyOverrides, publishNote, setHidden } from '@city-notes/core/owner-review';
 import { retryAnalysis } from '@city-notes/core/pipeline/retry';
 import { replacePhoto } from '@city-notes/core/replace-photo';
 import { ATTRIBUTE_IDS } from '@city-notes/core/taxonomy';
+import { purgeNoteImages } from '@/lib/cdn-purge';
 import { city } from '@/lib/city';
 import { database } from '@/lib/db';
 import { toLocale } from '@/lib/i18n/locales';
@@ -66,6 +69,8 @@ export async function hide(lang: string, id: string, hidden: boolean) {
   const res = await setHidden(database().db, id, hidden);
   if (!res.ok) back(lang, id, `error=${res.error}`);
   refreshPublic(id);
+  // The image route now refuses this City Note; take its cached photos off the edge too.
+  if (hidden) purgeNoteImages(id);
   back(lang, id, `done=${hidden ? 'hidden' : 'unhidden'}`);
 }
 
@@ -85,5 +90,25 @@ export async function changePhoto(lang: string, id: string, form: FormData) {
   const res = await replacePhoto(database().db, storage(), analysisQueue(), id, photo);
   if (!res.ok) back(lang, id, `error=${res.error === 'not-found' ? 'not-found' : 'photo'}`);
   refreshPublic(id);
+  purgeNoteImages(id);
   back(lang, id, 'done=photo');
+}
+
+/**
+ * Blur the marked rectangles (fractions of the photo, as JSON in `rects`) into every copy of the
+ * photo (ADR 0033). No model call; the photo version changes and the edge copies are purged.
+ */
+export async function blur(lang: string, id: string, form: FormData) {
+  await requireOwner();
+  let rects: unknown;
+  try {
+    rects = JSON.parse(field(form, 'rects') ?? '');
+  } catch {
+    back(lang, id, 'error=blur');
+  }
+  const res = await blurPhoto(database().db, storage(), id, rects);
+  if (!res.ok) back(lang, id, `error=${res.error === 'not-found' ? 'not-found' : 'blur'}`);
+  refreshPublic(id);
+  purgeNoteImages(id);
+  back(lang, id, 'done=blurred');
 }

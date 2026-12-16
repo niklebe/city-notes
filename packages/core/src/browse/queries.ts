@@ -1,6 +1,7 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
 // @feature City Configuration (city-configuration)
+// @feature Platform Infrastructure (platform-infrastructure)
 // Public read queries for the wall, the map and the detail page. Every query reads the
 // `public_city_note` view, so the visibility rule (published, not Hidden, Overrides applied,
 // no private fields) lives in one place (design.md D9).
@@ -297,4 +298,13 @@ export async function listPlaceOptions(db: Db, sortLanguage: string): Promise<Pl
     }));
   }
   return out;
+}
+
+/**
+ * Whether a City Note is public (published, not Hidden), by the same view as every other public
+ * read. The image route asks before serving a variant (ADR 0033).
+ */
+export async function isPublicNote(db: Db, id: string): Promise<boolean> {
+  const rows = await db.select({ id: v.id }).from(v).where(eq(v.id, id)).limit(1);
+  return rows.length > 0;
 }
