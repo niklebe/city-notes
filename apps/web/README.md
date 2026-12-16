@@ -20,6 +20,7 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | `GET /api/map` | The GeoJSON feed for the map |
 | `GET /img/{id}/{w}.webp` | A photo variant (w = 320, 800, 1600) streamed from the private bucket |
 | `POST /api/feedback/suggestions`, `GET`/`POST /api/feedback/votes` | Submit a Suggestion; list and toggle this browser's votes (never cached) |
+| `POST /api/notes/[id]/reports` | Report a public City Note; Turnstile and a rate limit; may hide it ([city-note-reports](../../openspec/specs/city-note-reports/spec.md), never cached) |
 
 **Owner** (private, behind the Owner's session; route group `app/(owner)/`; in the Site Language of their locale, [ADR 0017](../../docs/adr/0017-every-page-carries-the-locale-in-its-path.md); [city-note-capture](../../openspec/specs/city-note-capture/spec.md), [city-note-analysis](../../openspec/specs/city-note-analysis/spec.md)). An address without a locale (`/owner/…`) redirects like a public one:
 
@@ -31,6 +32,7 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | `/[lang]/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox |
 | `/[lang]/owner/review`, `/[lang]/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry |
 | `/[lang]/owner/feedback` | Moderate Suggestions |
+| `/[lang]/owner/reports` | Open Reports by City Note: Restore or Keep hidden |
 | `POST /api/upload` | One multipart upload per City Note from the outbox; queues `ingest` and the address lookup |
 | `PATCH /api/owner/notes/[id]/location` | Move a City Note's pin; clears the address and queues a new lookup |
 | `/[lang]/start` | The installed app's start URL is `/start`: a redirect to the dashboard for the Owner, else to the wall (never cached). The public footer's Owner sign-in link is the way in from there |
@@ -59,9 +61,9 @@ app/
   globals.css        base styles, the natural colour tokens ([ADR 0026](../../docs/adr/0026-subtle-control-surfaces-on-a-brown-ground.md))
   styles/utopia.css  generated fluid type and space tokens (do not edit)
 components/
-  ui/                the shared control styles and Radix wrappers
+  ui/                the shared control styles, Radix wrappers and the Turnstile hook
   capture/           capture screen, pin map
-  public/            wall, map, filters, tiles, City Note details, print style, mini map, locale switch
+  public/            wall, map, filters, tiles, City Note details and its Report dialog, print style, mini map, locale switch
   nav/               the header of every page, its menu (and the Owner's entries), the unsaved-capture flag
   feedback/          Suggestion card and form, vote button
   pwa/               service worker registration, the offline notice

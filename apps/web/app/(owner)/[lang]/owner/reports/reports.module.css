@@ -1,0 +1,78 @@
+/* @feature City Note Reports (city-note-reports) */
+/* The Owner's Reports page: one card per reported City Note, its photo beside the Reports. */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-s);
+}
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+}
+.item[data-hidden] {
+  border-color: var(--color-accent);
+}
+@media (min-width: 40rem) {
+  .item {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+}
+.photo {
+  width: 100%;
+  max-width: 8rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-s);
+  background: var(--color-control);
+}
+.body {
+  display: grid;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+.state {
+  font-size: var(--step-n1);
+  font-weight: 650;
+}
+.reports {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2xs);
+}
+.report {
+  display: grid;
+  gap: var(--space-3xs);
+  padding-block-start: var(--space-2xs);
+  border-block-start: 1px solid var(--color-border);
+}
+.reason {
+  font-size: var(--step-n1);
+  font-weight: 650;
+}
+.reason time {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--step-n1);
+}
+.muted {
+  color: var(--color-muted);
+  font-size: var(--step-n1);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}

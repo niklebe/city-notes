@@ -1,5 +1,6 @@
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Feedback Board (feedback-board)
+// @feature City Note Reports (city-note-reports)
 // Redis sliding-window rate limiter (design.md D13/D14), keyed per client IP. Each event is a
 // sorted-set member scored by its timestamp; the window is trimmed on every call. The Lua
 // scripts make check-and-record atomic under concurrent requests.
@@ -12,6 +13,7 @@ export type RateLimitResult = { allowed: boolean; count: number; retryAfterMs: n
 export const RULES = {
   suggestionSubmit: { name: 'suggest', limit: 3, windowMs: 60 * 60_000 },
   vote: { name: 'vote', limit: 60, windowMs: 60 * 60_000 },
+  reportSubmit: { name: 'report', limit: 3, windowMs: 60 * 60_000 },
 } as const satisfies Record<string, RateLimitRule>;
 
 // KEYS[1]=zset ARGV: now, window, limit, member, record(1|0)

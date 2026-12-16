@@ -1,6 +1,7 @@
 // @feature Place Search (place-search)
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Note Reports (city-note-reports)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
@@ -21,6 +22,7 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     review: 'Έλεγχος',
     reviewNote: 'Έλεγχος καταγραφής',
     feedback: 'Προτάσεις',
+    reports: 'Αναφορές',
     offline: 'Εκτός σύνδεσης',
   },
   nav: {
@@ -29,6 +31,7 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     capture: 'Νέα καταγραφή',
     review: 'Έλεγχος',
     moderation: 'Προτάσεις',
+    reports: 'Αναφορές',
     signOut: 'Αποσύνδεση',
     signOutFailed: 'Η αποσύνδεση απέτυχε. Δοκιμάστε ξανά.',
     unavailable: 'Πρώτα αποθηκεύστε ή απορρίψτε τη φωτογραφία.',
@@ -47,6 +50,7 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     newNote: 'Νέα καταγραφή',
     review: 'Ουρά ελέγχου',
     feedback: 'Προτάσεις',
+    reports: 'Αναφορές',
     wall: 'Δημόσιος τοίχος',
     map: 'Δημόσιος χάρτης',
     waiting: (n: number) => `${n} σε αναμονή`,
@@ -66,6 +70,9 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     suggestions: 'Προτάσεις',
     pending: 'Προς έγκριση',
     approved: 'Εγκεκριμένες, ανά στάδιο',
+    reported: 'Αναφορές',
+    reportedNotes: 'Καταγραφές με ανοιχτές αναφορές',
+    reportedHidden: 'Από αυτές κρυμμένες',
   },
   capture: {
     heading: 'Νέα καταγραφή',
@@ -289,6 +296,35 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     reject: 'Απόρριψη',
     response: 'Δημόσια απάντηση',
     save: 'Αποθήκευση',
+  },
+  reports: {
+    heading: 'Αναφορές',
+    lead: 'Επισκέπτες ανέφεραν αυτές τις καταγραφές. Όσες είναι κρυμμένες μένουν εκτός ιστότοπου μέχρι να αποφασίσετε.',
+    list: 'Καταγραφές με αναφορές',
+    nothingWaiting: 'Δεν υπάρχουν ανοιχτές αναφορές.',
+    photo: 'Φωτογραφία της καταγραφής',
+    hidden: 'Κρυμμένη',
+    public: 'Ακόμα δημόσια',
+    count: (n: number) => (n === 1 ? '1 αναφορά' : `${n} αναφορές`),
+    reasons: {
+      'personal-data': 'Προσωπικά δεδομένα',
+      'wrong-information': 'Λάθος στοιχεία',
+      offensive: 'Προσβλητική',
+      other: 'Άλλο',
+    },
+    noText: 'Χωρίς σχόλιο.',
+    restore: 'Επαναφορά',
+    keepHidden: 'Να μείνει κρυμμένη',
+    hide: 'Απόκρυψη',
+    openReview: 'Άνοιγμα στον έλεγχο',
+    done: {
+      restored: 'Επανήλθε. Η καταγραφή είναι ξανά δημόσια και οι αναφορές δεν θα την κρύβουν πια.',
+      upheld: 'Παραμένει κρυμμένη.',
+    },
+    couldNot: (reason: string) => `Η ενέργεια δεν έγινε (${reason}).`,
+    errors: { 'not-found': 'η καταγραφή δεν βρέθηκε' },
+    reviewTag: 'Αναφορά',
+    reviewLink: 'Δείτε τις αναφορές',
   },
   offline: {
     heading: 'Είστε εκτός σύνδεσης',

@@ -21,14 +21,14 @@ The single person who captures City Notes, reviews and corrects them, and modera
 _Avoid_: Admin, user, uploader, contributor, moderator
 
 **Viewer**:
-Anyone browsing the public site. Anonymous. Can read City Notes and can suggest and vote on the feedback board, nothing else.
+Anyone browsing the public site. Anonymous. Can read City Notes, report one, and suggest and vote on the feedback board, nothing else.
 _Avoid_: Visitor, user, citizen, guest
 
 ### The record
 
 **City Note**:
 One photo of one problem at one place and time, together with everything known and generated about it. The unit shown on the photo wall, on its detail page and on the map.
-_Avoid_: Sighting (retired), Note (retired), report, observation, complaint, post, entry, issue
+_Avoid_: Sighting (retired), Note (retired), observation, complaint, post, entry, issue
 
 **Remark**:
 The Owner's optional own words about a City Note, up to 500 characters, normally in a Site Language. Shown publicly as its caption, as written, in every language, and given to the Analysis as context.
@@ -45,6 +45,10 @@ _Avoid_: Edit, fix, correction
 **Hidden**:
 A City Note the Owner has withdrawn from every public view without deleting it. Independent of Status, and reversible.
 _Avoid_: Deleted, unpublished, archived, removed
+
+**Report**:
+A Viewer's anonymous reason for taking a public City Note off the site: one reason (`personal-data`, `wrong-information`, `offensive` or `other`) and an optional text in their own words, required for `other`. The first accepted Report hides the City Note until the Owner restores it, unless the Owner restored it before or the day's limit is reached. `open` until the Owner restores the City Note (`dismissed`) or keeps it hidden (`upheld`). Never shown publicly.
+_Avoid_: Flag, complaint, takedown, abuse report
 
 ### Analysis
 

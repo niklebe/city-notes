@@ -5,6 +5,7 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
 // @feature City Configuration (city-configuration)
+// @feature City Note Reports (city-note-reports)
 // Postgres + PostGIS schema (design.md D9). Triage and Judgement are append-only (ADR 0004);
 // every public read goes through the `public_city_note` view, created in a hand-written
 // migration so the visibility rule lives in one place.
@@ -75,6 +76,13 @@ export const suggestionStatus = pgEnum('suggestion_status', [
   'rejected',
   'merged',
 ]);
+export const reportReason = pgEnum('report_reason', [
+  'personal-data',
+  'wrong-information',
+  'offensive',
+  'other',
+]);
+export const reportStatus = pgEnum('report_status', ['open', 'dismissed', 'upheld']);
 export const roadmapStatus = pgEnum('roadmap_status', [
   'open',
   'planned',
@@ -156,6 +164,8 @@ export const cityNote = pgTable(
     id: uuid('id').primaryKey(),
     status: cityNoteStatus('status').notNull().default('uploaded'),
     hiddenAt: timestamp('hidden_at', { withTimezone: true }),
+    /** Set when the Owner restores the City Note after a Report; later Reports no longer hide it. */
+    reportsClearedAt: timestamp('reports_cleared_at', { withTimezone: true }),
     capturedAt: timestamp('captured_at', { withTimezone: true }).notNull(),
     uploadedAt: timestamp('uploaded_at', { withTimezone: true }).notNull().defaultNow(),
     /** Last Status change; the sweep requeues City Notes stuck in uploaded/analysing. */
@@ -306,6 +316,30 @@ export const judgement = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('judgement_note_idx').on(t.noteId, t.createdAt)],
+);
+
+/** A Viewer's Report on a public City Note (ADR 0032). Never shown publicly. */
+export const cityNoteReport = pgTable(
+  'city_note_report',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    noteId: uuid('note_id')
+      .notNull()
+      .references(() => cityNote.id),
+    reason: reportReason('reason').notNull(),
+    text: text('text'),
+    status: reportStatus('status').notNull().default('open'),
+    /** This Report made the City Note Hidden (counts toward the daily cap). */
+    hidNote: boolean('hid_note').notNull().default(false),
+    ipHash: text('ip_hash'),
+    createdAt: createdAt(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (t) => [
+    check('report_text_length', sql`char_length(${t.text}) <= 500`),
+    index('city_note_report_status_idx').on(t.status, t.noteId),
+    index('city_note_report_hid_idx').on(t.hidNote, t.createdAt),
+  ],
 );
 
 export const suggestion = pgTable(

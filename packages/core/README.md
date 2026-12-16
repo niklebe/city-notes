@@ -37,7 +37,8 @@ src/
   feedback.ts         Suggestions, Votes, moderation, Turnstile verifier, IP hashing
   auth/               owner-auth.ts (Better Auth configuration), owner-account.ts and owner-cli.ts
                       (the operator command, bundled to dist/owner.js)
-  ratelimit.ts        Redis sliding-window rate limiter and the feedback board's rules
+  ratelimit.ts        Redis sliding-window rate limiter and the rules of the feedback board and Reports
+  reports.ts          Reports: submit (Turnstile, limit, hide decision), Owner Restore / Keep hidden, counts
   revalidate.ts       worker → web cache invalidation client and tag parser
   taxonomy.ts         Taxonomy v1, problem families, Attributes v1
   versions.ts         prompt and Taxonomy versions (in every Triage/Judgement and job id)

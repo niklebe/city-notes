@@ -3,6 +3,7 @@
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
 // @feature Feedback Board (feedback-board)
+// @feature City Note Reports (city-note-reports)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // @feature Public Visual Design (public-visual-design)
@@ -63,6 +64,7 @@ async function Dashboard({ params }: Pick<PageProps<'/[lang]/owner'>, 'params'>)
   const links = [
     { href: `${base}/review`, text: t.review, waiting: d.waiting.review },
     { href: `${base}/feedback`, text: t.feedback, waiting: d.waiting.pending },
+    { href: `${base}/reports`, text: t.reports, waiting: d.waiting.reports },
     { href: `/${locale}`, text: t.wall, waiting: 0 },
     { href: `/${locale}?view=map`, text: t.map, waiting: 0 },
   ];
@@ -154,6 +156,14 @@ async function Dashboard({ params }: Pick<PageProps<'/[lang]/owner'>, 'params'>)
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="flow" aria-labelledby="dashboard-reports">
+        <h2 id="dashboard-reports">{t.reported}</h2>
+        <dl className={s.tiles}>
+          <Stat label={t.reportedNotes} value={number.format(d.reports.notes)} />
+          <Stat label={t.reportedHidden} value={number.format(d.reports.hidden)} />
+        </dl>
       </section>
     </div>
   );

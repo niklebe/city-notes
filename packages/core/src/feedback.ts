@@ -1,4 +1,5 @@
 // @feature Feedback Board (feedback-board)
+// @feature City Note Reports (city-note-reports)
 // The anonymous, moderated feedback board (ADR 0009, design.md D14): Suggestions submitted behind
 // Turnstile and a rate limit, stored as plain text and invisible until the Owner approves them;
 // one Vote per browser (voter_id cookie); Owner moderation including merges that count each
@@ -26,7 +27,7 @@ const CONTROL_KEEP_LINES = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 // eslint-disable-next-line no-control-regex
 const CONTROL_ALL = /[\u0000-\u001F\u007F]/g;
 
-const clean = (s: string, multiline: boolean) =>
+export const clean = (s: string, multiline: boolean) =>
   s
     .replace(multiline ? CONTROL_KEEP_LINES : CONTROL_ALL, '')
     .replace(/\r\n?/g, '\n')

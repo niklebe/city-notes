@@ -1,4 +1,5 @@
 // @feature Feedback Board (feedback-board)
+// @feature City Note Reports (city-note-reports)
 // Server wiring for the feedback board: the anonymous voter id cookie (random, first-party,
 // HttpOnly, one year; no personal data), the Turnstile verifier and the rate limiter.
 import 'server-only';

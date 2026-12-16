@@ -2,11 +2,19 @@
 // @feature Site Navigation (site-navigation)
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Note Reports (city-note-reports)
 // The Owner's entries of the header's menu (the old Owner row): they carry only link names, the pages
 // themselves ask for the session. Both parts are empty on sign-in, and unavailable with a hint while
 // a capture holds an unsaved photo.
 import { createAuthClient } from 'better-auth/client';
-import { ClipboardCheck, LayoutDashboard, LogOut, MessageSquare, SquarePlus } from 'lucide-react';
+import {
+  ClipboardCheck,
+  Flag,
+  LayoutDashboard,
+  LogOut,
+  MessageSquare,
+  SquarePlus,
+} from 'lucide-react';
 import Link from 'next/link';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
@@ -31,6 +39,7 @@ export function OwnerEntries({ locale }: { locale: Locale }) {
     { href: `${base}/capture`, text: t.capture, Icon: SquarePlus },
     { href: `${base}/review`, text: t.review, Icon: ClipboardCheck },
     { href: `${base}/feedback`, text: t.moderation, Icon: MessageSquare },
+    { href: `${base}/reports`, text: t.reports, Icon: Flag },
   ];
   return (
     <>

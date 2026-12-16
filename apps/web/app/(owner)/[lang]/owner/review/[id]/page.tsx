@@ -4,6 +4,7 @@
 // @feature City Configuration (city-configuration)
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Place Search (place-search)
+// @feature City Note Reports (city-note-reports)
 // One City Note in review: photo, why it is here, what each layer said, the Override form and
 // the Publish / Hide / Retry actions: plain forms and Server Actions. The Override form's Radix
 // fields need JavaScript.
@@ -13,6 +14,7 @@ import { Label } from 'radix-ui';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { getReviewNote, type ReviewItem } from '@city-notes/core/owner-review';
+import { openReportsFor, type OpenReport } from '@city-notes/core/reports';
 import {
   ATTRIBUTE_LABELS,
   ATTRIBUTES,
@@ -65,8 +67,9 @@ function addressState(locale: Locale, a: ReviewItem['address']) {
   return line || t.noAddress;
 }
 
-function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
+function Facts({ locale, n, reports }: { locale: Locale; n: ReviewItem; reports: OpenReport[] }) {
   const t = ownerMessages(locale).review;
+  const rt = ownerMessages(locale).reports;
   const { places, note } = messages(locale);
   const label = reviewLabels(locale);
   const tr = n.triage;
@@ -79,6 +82,18 @@ function Facts({ locale, n }: { locale: Locale; n: ReviewItem }) {
         {label.status(n.status)}
         {n.hiddenAt ? ` · ${t.hiddenState}` : ''}
       </dd>
+      {reports.length > 0 && (
+        <>
+          <dt>{rt.heading}</dt>
+          <dd data-testid="open-reports">
+            {reports.map((r) => `${rt.reviewTag}: ${rt.reasons[r.reason]}`).join(' · ')}
+            {' · '}
+            <Link href={`/${locale}/owner/reports`} prefetch={false}>
+              {rt.reviewLink}
+            </Link>
+          </dd>
+        </>
+      )}
       {n.reviewReason && (
         <>
           <dt>{t.reason}</dt>
@@ -227,7 +242,10 @@ async function Detail({ params, searchParams }: Props) {
   const locale = await requireOwnerPage(lang);
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const n = await getReviewNote(database().db, id);
+  const [n, reports] = await Promise.all([
+    getReviewNote(database().db, id),
+    openReportsFor(database().db, id),
+  ]);
   if (!n) notFound();
   const o = n.override;
   const g = n.generated;
@@ -293,7 +311,7 @@ async function Detail({ params, searchParams }: Props) {
           {faces && plates ? t.facesAndPlates : faces ? t.faces : t.plates}
         </p>
       )}
-      <Facts locale={locale} n={n} />
+      <Facts locale={locale} n={n} reports={reports} />
       <LocationEditor
         locale={locale}
         noteId={n.id}
