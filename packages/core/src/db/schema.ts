@@ -308,6 +308,9 @@ export const judgement = pgTable(
     caption: jsonb('caption').$type<Localised>(),
     confidence: judgementConfidence('confidence'),
     remarkConflict: boolean('remark_conflict'),
+    /** Whether L2 saw a recognisable face / a legible number plate; null on Judgements before l2p4. */
+    facesVisible: boolean('faces_visible'),
+    platesVisible: boolean('plates_visible'),
     unclassifiableReason: text('unclassifiable_reason'),
     raw: jsonb('raw'),
     usage: jsonb('usage'),

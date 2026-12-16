@@ -94,6 +94,8 @@ const reviewColumns = {
     confidence: judgement.confidence,
     observation: judgement.observation,
     errorClass: judgement.errorClass,
+    facesVisible: judgement.facesVisible,
+    platesVisible: judgement.platesVisible,
   },
   triage: {
     model: triage.model,

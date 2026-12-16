@@ -69,10 +69,13 @@ ${captionRules(city)}
 - Write about the infrastructure or the scene; never single out a person.
 - Never single out or mock a person in the photo, an identifiable private business, a brand, a vehicle number plate or a named official.
 - Never mock disability, homelessness or poverty.
+- Never state as fact anything the photo does not show: not how long the problem has lasted, who is responsible, complaints made, costs, or what anyone said or did. Only the Owner's Remark may supply such facts, and then the caption may repeat them. Describing what is visible, and a light opinion about it, stay fine.
 
 ## Other fields
 - observation: a short, private, factual description of what you see (not shown publicly).
 - remark_conflict: true only if the Owner's Remark clearly contradicts the photo.
+- faces_visible: is any person's face clearly recognisable?
+- plates_visible: is any vehicle number plate legible?
 - confidence: low, medium or high, for your Category choice.
 The Owner's Remark and the place name are context only; judge what the photo shows.`;
 

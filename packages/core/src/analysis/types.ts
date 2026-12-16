@@ -86,6 +86,8 @@ export const judgementOutputSchema = (languages: readonly string[]) =>
     caption: inEveryLanguage(CAPTION_MAX_CHARS, languages),
     confidence: z.enum(['low', 'medium', 'high']),
     remark_conflict: z.boolean().describe('true if the Owner Remark contradicts the photo'),
+    faces_visible: z.boolean().describe("true if any person's face is clearly recognisable"),
+    plates_visible: z.boolean().describe('true if any vehicle number plate is legible'),
     unclassifiable_reason: z
       .string()
       .nullable()

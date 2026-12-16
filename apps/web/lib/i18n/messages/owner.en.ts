@@ -198,6 +198,7 @@ export const ownerEn = (copy: SiteCopy) => ({
     reasons: {
       layer_disagreement: 'Layers disagree',
       low_confidence: 'Low confidence',
+      faces_or_plates: 'Face or number plate',
       not_checked: 'Triage unavailable',
       remark_conflict: 'Remark contradicts photo',
       unclassifiable: 'Unclassifiable',

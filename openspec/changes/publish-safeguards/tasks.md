@@ -4,15 +4,15 @@ Work in a worktree: `git worktree add ../city-notes-publish-safeguards -b publis
 
 ## 1. Terms and decision
 
-- [ ] 1.1 Add **Blur** to `GLOSSARY.md`: the Owner's permanent pixelation of chosen areas of a City Note's photo, with no unblurred copy kept; _Avoid_: redact, mask, censor. Add the review reason `faces_or_plates` wherever the glossary lists review reasons. Verify with `grep -n "Blur\|faces_or_plates" GLOSSARY.md`.
-- [ ] 1.2 Write the ADR (design D9) under the next free number in `docs/adr/`. Check `ls docs/adr` and the state of `add-city-note-reports`'s ADR first, so the two do not collide. Verify that the file reads correctly and that the decision, rejected alternatives and cost are each one short paragraph.
+- [x] 1.1 Add **Blur** to `GLOSSARY.md`: the Owner's permanent pixelation of chosen areas of a City Note's photo, with no unblurred copy kept; _Avoid_: redact, mask, censor. Add the review reason `faces_or_plates` wherever the glossary lists review reasons. Verify with `grep -n "Blur\|faces_or_plates" GLOSSARY.md`.
+- [x] 1.2 Write the ADR (design D9) under the next free number in `docs/adr/`. Check `ls docs/adr` and the state of `add-city-note-reports`'s ADR first, so the two do not collide. Verify that the file reads correctly and that the decision, rejected alternatives and cost are each one short paragraph.
 
 ## 2. Faces and plates hold a City Note (L2 and settle)
 
 - [ ] 2.1 Add nullable `faces_visible` and `plates_visible` to `judgement` in `packages/core/src/db/schema.ts`, and generate the migration with `drizzle-kit generate`. Verify that it applies to the second stack's database and that `\d judgement` shows both columns.
-- [ ] 2.2 Extend the L2 output schema and the Judgement result in `analysis/types.ts`, ask both questions in `prompts.ts` with L1's wording, store them in the judge stage, and move `L2_PROMPT_VERSION` to `l2p4` in `versions.ts`. Re-record or adjust the L2 fixtures under `analysis/__fixtures__` so they carry the new fields (no paid call if editing the JSON suffices). Verify with `pnpm --filter @city-notes/core typecheck` and the adapter unit test file alone (`--maxWorkers=2`).
-- [ ] 2.3 Add the `faces_or_plates` reason to `ReviewReason` and the check before the final publish in `decideSettle` (design D1). Add the two rows to the existing table in `settle.test.ts`. Show the reason's label on the Owner review list and item in `owner.en.ts` / `owner.el.ts`. Verify that `settle.test.ts` passes and `pnpm test:budget` still shows unit 41 (rows added, no new test).
-- [ ] 2.4 Update `docs/architecture.md` where it describes L3, so it mentions the face and plate hold. Verify by reading the section.
+- [x] 2.2 Extend the L2 output schema and the Judgement result in `analysis/types.ts`, ask both questions in `prompts.ts` with L1's wording, store them in the judge stage, and move `L2_PROMPT_VERSION` to `l2p4` in `versions.ts`. Re-record or adjust the L2 fixtures under `analysis/__fixtures__` so they carry the new fields (no paid call if editing the JSON suffices). Verify with `pnpm --filter @city-notes/core typecheck` and the adapter unit test file alone (`--maxWorkers=2`).
+- [x] 2.3 Add the `faces_or_plates` reason to `ReviewReason` and the check before the final publish in `decideSettle` (design D1). Add the two rows to the existing table in `settle.test.ts`. Show the reason's label on the Owner review list and item in `owner.en.ts` / `owner.el.ts`. Verify that `settle.test.ts` passes and `pnpm test:budget` still shows unit 41 (rows added, no new test).
+- [x] 2.4 Update `docs/architecture.md` where it describes L3, so it mentions the face and plate hold. Verify by reading the section.
 
 ## 3. Captions make no claims of fact
 

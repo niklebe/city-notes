@@ -202,6 +202,7 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
     reasons: {
       layer_disagreement: 'Τα στάδια διαφωνούν',
       low_confidence: 'Χαμηλή βεβαιότητα',
+      faces_or_plates: 'Πρόσωπο ή πινακίδα',
       not_checked: 'Η διαλογή δεν ήταν διαθέσιμη',
       remark_conflict: 'Το σχόλιο αντιφάσκει με τη φωτογραφία',
       unclassifiable: 'Δεν κατατάσσεται',

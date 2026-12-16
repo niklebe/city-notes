@@ -254,7 +254,9 @@ async function Detail({ params, searchParams }: Props) {
   const label = reviewLabels(locale);
   const done = typeof sp.done === 'string' ? t.done[sp.done] : undefined;
   const error = typeof sp.error === 'string' ? t.errors[sp.error] : undefined;
-  const { facesVisible: faces, platesVisible: plates } = n.triage;
+  // Either layer seeing a face or plate shows the warning (L3 holds on either, ADR 0033).
+  const faces = Boolean(n.triage.facesVisible || g.facesVisible);
+  const plates = Boolean(n.triage.platesVisible || g.platesVisible);
   const category = o.category ?? g.category;
   const place = pick(locale, n.neighbourhoodNames) || pick(locale, n.quarterNames);
   const attributeRows = ATTRIBUTES.map((a) => {
