@@ -3,10 +3,12 @@
 // @feature City Note Places (city-note-places)
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
+// @feature City Note Reports (city-note-reports)
 // The Owner's review queue and actions: list City Notes needing attention, override generated
 // fields (the generated values stay in their Judgement/Triage rows), publish, hide and unhide.
 import { and, desc, eq, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
+import { hasOpenReports, restoreReported } from './reports';
 import { CAPTION_MAX_CHARS } from './analysis/types';
 import type { Db } from './db';
 import {
@@ -275,6 +277,8 @@ export async function publishNote(
 }
 
 export async function setHidden(db: Db, id: string, hidden: boolean): Promise<ActionResult> {
+  // Unhiding a City Note with open Reports is the Owner's Restore (ADR 0032).
+  if (!hidden && (await hasOpenReports(db, id))) return restoreReported(db, id);
   const updated = await db
     .update(cityNote)
     .set({ hiddenAt: hidden ? sql`now()` : null })

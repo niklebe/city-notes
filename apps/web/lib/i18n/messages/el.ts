@@ -1,6 +1,7 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature City Note Reports (city-note-reports)
 // @feature City Note Places (city-note-places)
 // @feature City Configuration (city-configuration)
 // @feature Public Visual Design (public-visual-design)
@@ -74,6 +75,34 @@ export const el = (copy: SiteCopy): Messages => ({
     openInMaps: 'Άνοιγμα στο Google Maps',
     fullScreenMap: 'Χάρτης πλήρους οθόνης',
     stepOf: (n: number) => `${n} από 3`,
+  },
+  report: {
+    open: 'Αναφορά',
+    title: 'Αναφορά καταγραφής',
+    intro: 'Πες μας τι δεν πάει καλά. Η αναφορά σου δεν δημοσιεύεται.',
+    reason: 'Τι δεν πάει καλά;',
+    reasons: {
+      'personal-data': 'Φαίνεται πρόσωπο, πινακίδα ή άλλο προσωπικό στοιχείο',
+      'wrong-information': 'Το σημείο, η λεζάντα ή τα στοιχεία είναι λάθος',
+      offensive: 'Είναι προσβλητική ή άδικη για κάποιον',
+      other: 'Κάτι άλλο',
+    },
+    text: 'Με δικά σου λόγια (προαιρετικά)',
+    textRequired: 'Με δικά σου λόγια (υποχρεωτικό)',
+    textHint: (left: number) =>
+      left === 1 ? 'Απομένει 1 χαρακτήρας' : `Απομένουν ${left} χαρακτήρες`,
+    submit: 'Αποστολή αναφοράς',
+    sending: 'Αποστέλλεται…',
+    hidden: 'Ευχαριστούμε. Η καταγραφή κρύφτηκε μέχρι να την ελέγξουμε.',
+    passed: 'Ευχαριστούμε. Η αναφορά σου θα ελεγχθεί.',
+    close: 'Κλείσιμο',
+    errors: {
+      invalid: 'Διάλεξε έναν λόγο και, αν επιλέξεις «Κάτι άλλο», γράψε ποιος είναι.',
+      turnstile: 'Ο έλεγχος κατά των bots απέτυχε. Δοκίμασε ξανά.',
+      'rate-limited': 'Έχεις στείλει ήδη αρκετές αναφορές. Δοκίμασε αργότερα.',
+      'not-found': 'Αυτή η καταγραφή δεν υπάρχει πια στον ιστότοπο.',
+      unknown: 'Κάτι πήγε στραβά. Δοκίμασε ξανά.',
+    },
   },
   places: {
     municipality: 'Δήμος',

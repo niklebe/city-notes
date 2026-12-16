@@ -1,11 +1,13 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature City Configuration (city-configuration)
+// @feature City Note Reports (city-note-reports)
 // The figures of the Owner home, aggregated in SQL and read live. The effective Category comes
 // from the `public_city_note` view (as in browse/queries.ts), which also keeps only published,
 // not hidden City Notes. Days are calendar days in the City Entry's `timeZone`, which the caller
 // passes in.
 import { desc, isNotNull, sql } from 'drizzle-orm';
 import type { Db } from './db';
+import { countReported } from './reports';
 import { cityNote, cityNoteStatus, publicCityNote, roadmapStatus, suggestion } from './db/schema';
 
 export const DASHBOARD_DAYS = 30;
@@ -30,7 +32,9 @@ export type OwnerDashboard = {
     topCategories: { category: string; count: number }[];
   };
   feedback: { pending: number; approvedByRoadmap: Record<Roadmap, number> };
-  waiting: { review: number; pending: number };
+  /** City Notes with open Reports, and how many of them are Hidden. */
+  reports: { notes: number; hidden: number };
+  waiting: { review: number; pending: number; reports: number };
 };
 
 export async function ownerDashboard(
@@ -38,7 +42,7 @@ export async function ownerDashboard(
   { now, timeZone }: { now: Date; timeZone: string },
 ): Promise<OwnerDashboard> {
   const count = sql<number>`count(*)::int`;
-  const [statuses, days, categories, suggestions] = await Promise.all([
+  const [statuses, days, categories, suggestions, reports] = await Promise.all([
     db
       .select({
         status: cityNote.status,
@@ -70,6 +74,7 @@ export async function ownerDashboard(
       .select({ status: suggestion.status, roadmap: suggestion.roadmapStatus, n: count })
       .from(suggestion)
       .groupBy(suggestion.status, suggestion.roadmapStatus),
+    countReported(db),
   ]);
 
   const byStatus = zeroes(cityNoteStatus.enumValues);
@@ -98,6 +103,11 @@ export async function ownerDashboard(
       topCategories: categories.map((c) => ({ category: c.category!, count: c.n })),
     },
     feedback: { pending, approvedByRoadmap },
-    waiting: { review: byStatus['needs-review'] + byStatus.failed, pending },
+    reports,
+    waiting: {
+      review: byStatus['needs-review'] + byStatus.failed,
+      pending,
+      reports: reports.notes,
+    },
   };
 }

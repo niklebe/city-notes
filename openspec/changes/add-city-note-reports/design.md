@@ -60,7 +60,7 @@ A City Note is "hidden by a Report" when it is Hidden and has an open Report wit
 ### D3. Rule constants
 `RULES.reportSubmit = { name: 'report', limit: 3, windowMs: 1h }` in `ratelimit.ts`; `REPORT_TEXT_MAX = 500` and `REPORT_DAILY_HIDE_CAP = 10` in `reports.ts`. These are code constants rather than env variables, like the Suggestion limits, so `.env.example`, compose and `DEPLOYMENT.md` do not change.
 
-### D4. Route: `POST /api/city-notes/[id]/reports`
+### D4. Route: `POST /api/notes/[id]/reports`
 JSON `{ reason, text, token }`. Responses: 201 `{ hidden }`; 400 `invalid` (with issues), 403 `turnstile`, 404 `not-found`, 429 `rate-limited` with `Retry-After`. All `privateNoStore()`. The status map copies the Suggestions route. Dependencies come from the existing `feedbackDeps()` (db, limiter, verifier, IP salt), renamed `viewerWriteDeps()` if the name reads wrong once two features share it.
 The 404 for a Hidden or unpublished City Note says nothing more than the public details URL already does.
 
@@ -71,7 +71,7 @@ A quiet "Report" text button with Lucide's `Flag` icon sits at the end of `note-
 - the Turnstile box and a submit button.
 
 On success the dialog body becomes the confirmation (hidden / passed to the Owner, from `{ hidden }`). On closing after a hiding Report, the page calls `router.refresh()`, so the details show the not-found state rather than a City Note that is gone. In the modal and panel (ADR 0023) the Report dialog opens on top of the details dialog. Radix nests dialogs and returns focus to the Report button.
-The Turnstile loading and rendering in `suggestion-form.tsx` moves into a shared hook `components/ui/use-turnstile.ts` (`{ box, token, reset }`), and both forms use it. The widget mounts only when the dialog opens, so the details page loads no Cloudflare script until a Viewer chooses to report. The site key is passed from the server component, as for the board.
+The Turnstile loading and rendering in `suggestion-form.tsx` moves into a shared hook `components/ui/use-turnstile.tsx` (`{ box, token, reset, script }`), and both forms use it. The widget mounts only when the dialog opens, so the details page loads no Cloudflare script until a Viewer chooses to report. The site key is passed from the server component, as for the board.
 Text: a `report` section in `apps/web/lib/i18n/messages/{en,el}.ts` (reason names, hints, errors, both confirmations), written natively in each Site Language.
 
 ### D6. Owner side
@@ -88,8 +88,8 @@ Text: a `report` section in `apps/web/lib/i18n/messages/{en,el}.ts` (reason name
 - No new integration test: the group is full, and the route's visibility guard reuses the `public_city_note` rule that `browse.int.test.ts` already covers. The new Owner page is covered automatically by `owner.int.test.ts`.
 - Everything else is verified by observation in a second stack, using Turnstile's testing keys (`docs/vendor/cloudflare/turnstile-troubleshooting-testing-index.md`): always-pass to report, and always-fail to see the 403.
 
-### D8. New ADR 0031, amending ADR 0009
-"Viewers can hide a City Note with one Report": the decision (one Turnstile-checked Report hides, the Owner restores or upholds, with the restored-once and daily-cap guards), the alternatives rejected (Reports only queue, which leaves personal data public until the Owner looks; a threshold of N Reports, which an IP-less anonymous site cannot count honestly and which delays the privacy case; Viewer accounts), and the cost (anyone who passes Turnstile can take down up to 10 City Notes a day, and the Owner must keep up with Reports). ADR 0009's sentence "exactly one write surface" gets a line pointing to 0031.
+### D8. New ADR 0032, amending ADR 0009
+"Viewers can hide a City Note with one Report": the decision (one Turnstile-checked Report hides, the Owner restores or upholds, with the restored-once and daily-cap guards), the alternatives rejected (Reports only queue, which leaves personal data public until the Owner looks; a threshold of N Reports, which an IP-less anonymous site cannot count honestly and which delays the privacy case; Viewer accounts), and the cost (anyone who passes Turnstile can take down up to 10 City Notes a day, and the Owner must keep up with Reports). ADR 0009's sentence "exactly one write surface" gets a line pointing to 0032.
 
 ## Risks / Trade-offs
 

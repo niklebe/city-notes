@@ -1,6 +1,7 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Note Reports (city-note-reports)
 // Every Owner page, Server Action and route handler refuses a request without a session. The files
 // are discovered, so a new one is covered (or fails here until it is classified).
 import { setOwnerAccount } from '@city-notes/core/auth/owner-account';
@@ -26,6 +27,7 @@ const PUBLIC_ROUTES = [
   '../app/api/internal/revalidate/route.ts',
   '../app/api/map/route.ts',
   '../app/api/notes/route.ts',
+  '../app/api/notes/[id]/reports/route.ts',
 ];
 
 type Module = Record<string, (...args: unknown[]) => unknown>;

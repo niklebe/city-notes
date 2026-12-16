@@ -35,5 +35,5 @@ City Notes are public photos of streets, and the Owner's review cannot catch eve
 
 - **Database**: new `city_note_report` table and `report_reason` / `report_status` enums; new `city_note.reports_cleared_at` column (one Drizzle migration, additive).
 - **Core** (`packages/core`): new `reports.ts` (input schema, submit with Turnstile and rate limit, auto-hide decision, Owner decisions, listing); `ratelimit.ts` gains a `report` rule; `owner-review.ts`'s unhide also resolves open Reports; `owner-dashboard.ts` counts open Reports. The Turnstile verifier and IP hash are reused from `feedback.ts`.
-- **Web** (`apps/web`): `POST /api/city-notes/[id]/reports`; a Report dialog in the City Note details, sharing a Turnstile widget hook with the Suggestion form; a `/{code}/owner/reports` page with server actions; dashboard and menu link; message catalogues in every Site Language.
+- **Web** (`apps/web`): `POST /api/notes/[id]/reports`; a Report dialog in the City Note details, sharing a Turnstile widget hook with the Suggestion form; a `/{code}/owner/reports` page with server actions; dashboard and menu link; message catalogues in every Site Language.
 - **Docs**: `GLOSSARY.md`, a new ADR, `docs/architecture.md` (a second Viewer write path). No new env variables or services; `DEPLOYMENT.md` is unchanged.

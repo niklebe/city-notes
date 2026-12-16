@@ -1,6 +1,7 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature Feedback Board (feedback-board)
+// @feature City Note Reports (city-note-reports)
 // @feature City Note Places (city-note-places)
 // @feature City Configuration (city-configuration)
 // @feature Public Visual Design (public-visual-design)
@@ -72,6 +73,33 @@ export const en = (copy: SiteCopy) => ({
     openInMaps: 'Open in Google Maps',
     fullScreenMap: 'Full screen map',
     stepOf: (n: number) => `${n} of 3`,
+  },
+  report: {
+    open: 'Report',
+    title: 'Report this City Note',
+    intro: 'Tell the Owner what is wrong with it. Your report stays private.',
+    reason: 'What is wrong?',
+    reasons: {
+      'personal-data': 'A face, number plate or other personal detail is visible',
+      'wrong-information': 'The place, caption or details are wrong',
+      offensive: 'It is offensive or unfair to someone',
+      other: 'Something else',
+    },
+    text: 'In your own words (optional)',
+    textRequired: 'In your own words (required)',
+    textHint: (left: number) => `${left} characters left`,
+    submit: 'Send report',
+    sending: 'Sending…',
+    hidden: 'Thank you. The City Note is hidden until the Owner has looked at it.',
+    passed: 'Thank you. Your report has been passed to the Owner.',
+    close: 'Close',
+    errors: {
+      invalid: 'Please pick a reason, and describe it when you choose “Something else”.',
+      turnstile: 'The anti-bot check failed. Please try again.',
+      'rate-limited': 'You have sent several reports already. Please try again later.',
+      'not-found': 'This City Note is no longer on the site.',
+      unknown: 'Something went wrong. Please try again.',
+    },
   },
   places: {
     municipality: 'Municipality',

@@ -1,6 +1,7 @@
 // @feature Map And List Browsing (browse-map-and-list)
 // @feature City Note Places (city-note-places)
 // @feature Public Visual Design (public-visual-design)
+// @feature City Note Reports (city-note-reports)
 // A City Note's details, read like a post: a header line, the photo, the caption, then the facts
 // as tags, the address, the places as one line of links, the Attributes as chips and a small map.
 // Each tag and chip names its kind in a hover tooltip ("Origin: Neglect").
@@ -18,6 +19,7 @@ import { TagTip } from '@/components/ui/icon-button';
 import { DetailControl } from './detail-control';
 import { NoteHead } from './note-head';
 import { NoteMiniMap } from './note-mini-map';
+import { ReportDialog } from './report-dialog';
 import { AttributeIcon, OriginIcon } from './taxonomy-icons';
 import { imgSrcSet, imgUrl } from '@/lib/img';
 import { categoryLabel } from './tile';
@@ -166,6 +168,7 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
             close: t.note.close,
           }}
         />
+        <ReportDialog locale={locale} noteId={id} siteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
       </div>
     </article>
   );

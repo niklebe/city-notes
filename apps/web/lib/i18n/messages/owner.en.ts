@@ -1,6 +1,7 @@
 // @feature Place Search (place-search)
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Owner Interface Language (owner-interface-language)
+// @feature City Note Reports (city-note-reports)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature City Note Capture (city-note-capture)
 // @feature City Note Analysis (city-note-analysis)
@@ -21,6 +22,7 @@ export const ownerEn = (copy: SiteCopy) => ({
     review: 'Review',
     reviewNote: 'Review City Note',
     feedback: 'Feedback',
+    reports: 'Reports',
     offline: 'Offline',
   },
   nav: {
@@ -29,6 +31,7 @@ export const ownerEn = (copy: SiteCopy) => ({
     capture: 'New City Note',
     review: 'Review',
     moderation: 'Feedback',
+    reports: 'Reports',
     signOut: 'Sign out',
     signOutFailed: 'Sign-out failed. Please try again.',
     unavailable: 'Save or discard the photo first.',
@@ -47,6 +50,7 @@ export const ownerEn = (copy: SiteCopy) => ({
     newNote: 'New City Note',
     review: 'Review queue',
     feedback: 'Feedback',
+    reports: 'Reports',
     wall: 'Public wall',
     map: 'Public map',
     waiting: (n: number) => `${n} waiting`,
@@ -63,6 +67,9 @@ export const ownerEn = (copy: SiteCopy) => ({
     suggestions: 'Feedback',
     pending: 'Awaiting moderation',
     approved: 'Approved, by roadmap status',
+    reported: 'Reports',
+    reportedNotes: 'City Notes with open reports',
+    reportedHidden: 'Of them hidden',
   },
   capture: {
     heading: 'New City Note',
@@ -289,6 +296,35 @@ export const ownerEn = (copy: SiteCopy) => ({
     reject: 'Reject',
     response: 'Public response',
     save: 'Save',
+  },
+  reports: {
+    heading: 'Reports',
+    lead: 'Viewers reported these City Notes. A hidden one stays off the site until you decide.',
+    list: 'Reported City Notes',
+    nothingWaiting: 'No open reports.',
+    photo: 'Photo of the reported City Note',
+    hidden: 'Hidden',
+    public: 'Still public',
+    count: (n: number) => (n === 1 ? '1 report' : `${n} reports`),
+    reasons: {
+      'personal-data': 'Personal data',
+      'wrong-information': 'Wrong information',
+      offensive: 'Offensive',
+      other: 'Other',
+    },
+    noText: 'No words given.',
+    restore: 'Restore',
+    keepHidden: 'Keep hidden',
+    hide: 'Hide',
+    openReview: 'Open in review',
+    done: {
+      restored: 'Restored. The City Note is public again, and reports will no longer hide it.',
+      upheld: 'Kept hidden.',
+    } as Record<string, string>,
+    couldNot: (reason: string) => `Could not do that (${reason}).`,
+    errors: { 'not-found': 'not-found' } as Record<string, string>,
+    reviewTag: 'Report',
+    reviewLink: 'See the reports',
   },
   offline: {
     heading: 'You are offline',
