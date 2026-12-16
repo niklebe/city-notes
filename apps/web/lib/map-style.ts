@@ -3,7 +3,7 @@
 // Map layers for City Notes (design.md D11): GeoJSON clustering, circle layers coloured by
 // Category Origin, clusters coloured by their majority Origin. Layers, not DOM markers, so
 // 2,000+ points stay smooth on phones; the only DOM markers are the few capped Pinned Photos
-// (see pinned-photos.ts), which hide their dot through feature state.
+// (see pinned-photos.ts), drawn above the markers without hiding any dot.
 // Keep ORIGIN_COLORS in step with --origin-* in globals.css.
 import type {
   CircleLayerSpecification,
@@ -74,15 +74,6 @@ export const CLUSTER_PROPERTIES = {
   municipal: ['+', isOrigin('municipal-made')],
   best: ['min', ['get', 'rank']],
 } as const;
-
-/** Feature state set on a point while a Pinned Photo stands in for its dot. */
-export const PINNED_STATE = 'pinned';
-const hiddenWhenPinned = (shown: number): ExpressionSpecification => [
-  'case',
-  ['boolean', ['feature-state', PINNED_STATE], false],
-  0,
-  shown,
-];
 
 const n = (k: string): ExpressionSpecification => ['get', k];
 
@@ -169,9 +160,9 @@ export function pointLayer(dark: boolean): CircleLayerSpecification {
       ],
       'circle-stroke-width': 2,
       'circle-stroke-color': dark ? '#141413' : '#ffffff',
-      // A Pinned Photo hides its dot (still rendered, so it stays queryable and clickable).
-      'circle-opacity': hiddenWhenPinned(1),
-      'circle-stroke-opacity': hiddenWhenPinned(1),
+      // Every dot stays drawn: Pinned Photos are a layer above the markers, never in their place.
+      'circle-opacity': 1,
+      'circle-stroke-opacity': 1,
     },
   };
 }

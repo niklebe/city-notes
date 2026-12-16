@@ -128,6 +128,18 @@ button.keyButton {
   border: 1px solid var(--color-control-border);
   background: var(--color-surface);
 }
+/* The Pinned Photos toggle sits just right of the key button, at the same height. */
+button.photosToggle {
+  position: absolute;
+  left: calc(var(--space-2xs) + 44px + var(--space-3xs));
+  bottom: calc(var(--space-2xs) * 2 + 24px);
+  z-index: 2;
+  border: 1px solid var(--color-control-border);
+  background: var(--color-surface);
+}
+button.photosToggle[data-state='off'] {
+  color: var(--color-muted);
+}
 .keyPanel {
   z-index: 30;
   max-width: min(90vw, calc(var(--space-3xl) * 2.5));

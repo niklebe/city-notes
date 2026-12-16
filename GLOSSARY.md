@@ -153,7 +153,7 @@ The shared set of narrowing choices (Category, Origin, Severity, Ridiculousness,
 _Avoid_: Facets, query, search (search is one of the Filters)
 
 **Pinned Photo**:
-A City Note's photo on the map in a tilted white instant-print frame, held by a pushpin in the City Note's Origin colour. A few City Notes get one in place of their dot, first in the Wall's default order, and when the view holds only clusters, the best City Note of up to three clusters gets one above its circle. It never overlaps another, a cluster's count or the map controls, and tapping it opens the City Note's details, as a marker does.
+A City Note's photo on the map in a tilted white instant-print frame, held by a pushpin in the City Note's Origin colour. Pinned Photos are a layer above the markers: every dot and cluster stays drawn beneath them, a photo's own dot included. A few City Notes get one, first in the Wall's default order, and when the view holds only clusters, the best City Note of up to three clusters gets one above its circle. It may cover dots but never another photo, a cluster's count or the map controls. Tapping it opens the City Note's details, as a marker does. Viewers can turn them off with the toggle beside the map's Key.
 _Avoid_: Photo marker, thumbnail pin, polaroid (the look, not the term)
 
 ### Feedback board
