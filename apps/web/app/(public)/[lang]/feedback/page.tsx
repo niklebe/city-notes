@@ -1,10 +1,12 @@
 // @feature Feedback Board (feedback-board)
 // @feature Platform Infrastructure (platform-infrastructure)
 // @feature Public Visual Design (public-visual-design)
+// @feature Legal Notices (legal-notices)
 // The public feedback board: every approved Suggestion, most votes first (newest among ties), with
 // no filter and no order to choose (ADR 0030; old `?status=`/`?sort=` links are ignored), Owner
 // responses, plus the submission form. The list is cached and tagged; votes and moderation refresh it.
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { cacheLife, cacheTag } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
@@ -89,6 +91,11 @@ export default async function FeedbackPage(props: Props) {
           <Suspense fallback={null}>
             <Form params={props.params} />
           </Suspense>
+          {/* The notice route for Suggestions (Digital Services Act): who to write to. */}
+          <p className={s.object}>
+            {t.object}{' '}
+            <Link href={`/${lang}/privacy#contact`}>{messages(lang).footer.privacy}</Link>
+          </p>
         </div>
       </div>
       <SuggestBar label={t.write} />

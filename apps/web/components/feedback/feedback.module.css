@@ -1,5 +1,6 @@
 /* @feature Feedback Board (feedback-board) */
 /* @feature Public Visual Design (public-visual-design) */
+/* @feature Legal Notices (legal-notices) */
 /* Feedback board and moderation. Utopia scales only (ADR 0010). The board's Suggestions and form
    lie on the page's ground, parted by quiet dividers, not prints (ADR 0030). */
 .page {
@@ -59,6 +60,16 @@
 }
 .empty {
   color: var(--color-muted);
+}
+
+/* How to object to a Suggestion: a quiet line under the form. */
+.object {
+  margin-block-start: var(--space-s);
+  color: var(--color-muted);
+  font-size: var(--step-n1);
+}
+.object a {
+  color: inherit;
 }
 
 .card {

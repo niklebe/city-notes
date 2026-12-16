@@ -3,7 +3,7 @@
 // @feature Owner Dashboard (owner-dashboard)
 // @feature Public Visual Design (public-visual-design)
 // Owner review queue: City Notes in needs-review, failed, or published with low confidence.
-import { CircleHelp, Inbox, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { CircleHelp, EyeOff, Inbox, TriangleAlert, type LucideIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { shownCaption } from '@/lib/caption';
@@ -34,6 +34,7 @@ const FILTER_ICONS: Record<ReviewFilter, LucideIcon> = {
   'needs-review': Inbox,
   failed: TriangleAlert,
   'low-confidence': CircleHelp,
+  'faces-or-plates': EyeOff,
 };
 
 const isFilter = (f: unknown): f is ReviewFilter =>

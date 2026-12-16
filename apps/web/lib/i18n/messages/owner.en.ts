@@ -170,6 +170,7 @@ export const ownerEn = (copy: SiteCopy) => ({
       'needs-review': 'Needs review',
       failed: 'Failed',
       'low-confidence': 'Low confidence',
+      'faces-or-plates': 'Face or plate',
     },
     empty: 'Nothing here.',
     hidden: 'Hidden',

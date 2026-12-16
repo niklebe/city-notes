@@ -4,6 +4,7 @@
 // @feature Owner Interface Language (owner-interface-language)
 // @feature City Configuration (city-configuration)
 // @feature Site Navigation (site-navigation)
+// @feature Legal Notices (legal-notices)
 // Root layout for the public, localized site (/{code} per Site Language). The Owner's pages have their own root
 // layout in app/(owner), so they keep their own chrome.
 import type { Metadata, Viewport } from 'next';
@@ -50,7 +51,8 @@ export default async function PublicLayout({ children, params }: LayoutProps<'/[
           <p>{t.footer.mapData}</p>
           <p>{[t.footer.addresses, t.footer.boundaries].filter(Boolean).join(' ')}</p>
           {/* The dashboard for the Owner, sign-in for anyone else: the way in from the installed app. */}
-          <p>
+          <p className={s.footerLinks}>
+            <Link href={`/${lang}/privacy`}>{t.footer.privacy}</Link>
             <Link href={`/${lang}/owner`} prefetch={false}>
               {t.footer.ownerSignIn}
             </Link>

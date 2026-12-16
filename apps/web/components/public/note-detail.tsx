@@ -2,6 +2,7 @@
 // @feature City Note Places (city-note-places)
 // @feature Public Visual Design (public-visual-design)
 // @feature City Note Reports (city-note-reports)
+// @feature Legal Notices (legal-notices)
 // A City Note's details, read like a post: a header line, the photo, the caption, then the facts
 // as tags, the address, the places as one line of links, the Attributes as chips and a small map.
 // Each tag and chip names its kind in a hover tooltip ("Origin: Neglect").
@@ -11,7 +12,7 @@ import Link from 'next/link';
 import { EMPTY_FILTERS, toQueryString } from '@city-notes/core/browse/filters';
 import type { PublicCityNote } from '@city-notes/core/browse/queries';
 import { ATTRIBUTE_LABELS, ATTRIBUTES, ORIGIN_LABELS, SEVERITIES } from '@city-notes/core/taxonomy';
-import { shownCaption } from '@/lib/caption';
+import { captionSource, shownCaption } from '@/lib/caption';
 import { serverEnv } from '@/lib/env';
 import { formatDate, messages, type Locale } from '@/lib/i18n';
 import { addressLine, notePlaces, placeName } from '@/lib/places';
@@ -65,6 +66,13 @@ export function NoteDetail({ locale, note }: { locale: Locale; note: PublicCityN
         <p className={s.caption} data-testid="caption">
           {caption}
         </p>
+        {captionSource(locale, note) === 'generated' && (
+          <p className={s.aiCaption}>
+            <TagTip value={t.note.aiCaptionTip}>
+              <span>{t.note.aiCaption}</span>
+            </TagTip>
+          </p>
+        )}
         <ul className={s.tags}>
           {note.origin && (
             <TagTip kind={t.note.origin} value={ORIGIN_LABELS[note.origin][locale]}>

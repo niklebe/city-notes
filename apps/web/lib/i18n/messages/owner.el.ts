@@ -174,6 +174,7 @@ export const ownerEl = (copy: SiteCopy): OwnerMessages => ({
       'needs-review': 'Προς έλεγχο',
       failed: 'Απέτυχαν',
       'low-confidence': 'Χαμηλή βεβαιότητα',
+      'faces-or-plates': 'Πρόσωπο ή πινακίδα',
     },
     empty: 'Δεν υπάρχει τίποτα εδώ.',
     hidden: 'Κρυμμένη',

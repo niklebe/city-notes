@@ -11,12 +11,6 @@ import print from '@/components/public/print.module.css';
 import { isLocale, messages, type Messages } from '@/lib/i18n';
 import s from './privacy.module.css';
 
-/**
- * Whether City Note details offer the Report control (change add-city-note-reports). Whichever of
- * the two changes lands second sets this to true.
- */
-const REPORT_CONTROL = false;
-
 type Props = PageProps<'/[lang]/privacy'>;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -65,10 +59,9 @@ export default async function PrivacyPage({ params }: Props) {
           >
             <h2 id={`${section.id}-heading`}>{section.heading}</h2>
             {section.body.map((text, i) =>
+              // City Note details offer the Report control (ADR 0032).
               text === '{report}' ? (
-                REPORT_CONTROL ? (
-                  <p key={i}>{t.report}</p>
-                ) : null
+                <p key={i}>{t.report}</p>
               ) : (
                 <Paragraph key={i} text={text} t={t} />
               ),

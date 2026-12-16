@@ -57,6 +57,7 @@ Every variable in `.env.example`. Production values live only in Coolify's envir
 | `IP_HASH_SALT` | web | Salt for hashed IPs on the feedback board | Changing it only makes old and new hashes incomparable |
 | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | web | maptoolkit style URLs | Not secret; read at runtime, no rebuild needed |
 | `PLACE_SEARCH_URL` | web | Photon server for the Owner's place search; default `https://photon.komoot.io`, empty turns the search off ([Place search](#place-search)) | Not secret; read at runtime, change and restart |
+| `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | web | The zone of the site's domain and an API token with only **Zone → Cache Purge** on it; Hide, Blur, Change photo and a hiding Report purge the City Note's photos from the edge ([ADR 0033](adr/0033-faces-and-plates-held-and-blurred-withdrawn-photos-purged.md)). Unset, the actions still work and log that nothing was purged | Create a new token in the Cloudflare dashboard (My Profile → API Tokens), update, redeploy, delete the old token |
 | `SITE_URL` | web | Public origin, e.g. `https://notes.example`. Sign-in is accepted only from it; also the base of `og:image` links | Not secret; change and redeploy |
 | `BULL_BOARD_USER`, `BULL_BOARD_PASSWORD` | queues | Basic auth for the queue dashboard (password ≥ 32 chars); not the Owner password. Basic auth has no rate limit, so keep the password generated | Generate a new password, update the `queues` app, redeploy; browsers ask again |
 | `ANTHROPIC_API_KEY` | worker | Claude API key (L2, L1 fallback) | Create a new key in the Claude Console, update, redeploy, revoke the old one |
@@ -93,6 +94,27 @@ The Owner's pin maps (capture and review) search for streets and places with [Ph
 
 - **Switching provider.** Set `PLACE_SEARCH_URL` on the `web` app to a self-hosted Photon (a Greece-only extract is small) and restart; any server with Photon's `/api` works. A future Content Security Policy needs its origin in `connect-src`.
 - **Turning it off.** Set `PLACE_SEARCH_URL=` (empty) and restart: the search box disappears and pin maps work as before.
+
+## Capture rules
+
+What the Owner photographs, so the site stays on the right side of the law ([ADR 0033](adr/0033-faces-and-plates-held-and-blurred-withdrawn-photos-purged.md)):
+
+- Photograph from public ground only: never step onto private property or into a building's entrance.
+- Never photograph military areas or anything signed "Απαγορεύεται η φωτογράφηση" (photography prohibited). No drones.
+- The site is non-commercial. Do not sell or license photos, above all photos of archaeological sites and monuments, whose commercial use needs a permit and fees.
+- Frame the problem, not the people. A face or a number plate holds the City Note for review; Blur it before publishing.
+- Captions describe what the photo shows. Put facts about duration, responsibility or complaints only in a Remark, and only when you know them to be true.
+
+## Pre-launch legal checklist
+
+Before the site is announced, and again after any change to what it collects:
+
+1. Fill in the `legal` block of the City Entry in `cities.config.ts`: `controller` (your name, a pseudonym or an organisation; GDPR expects the controller's identity) and `contactEmail` (a dedicated address you read, not a personal mailbox: it is committed and public). The shipped values are placeholders.
+2. Have a Greek media or data-protection lawyer read `/el/privacy` and `/en/privacy`, the landing copy (`cities/athens/landing-page-copy.md`) and the Caption rules (the "Guardrails for captions" in `packages/core/src/analysis/prompts.ts`).
+3. Hetzner console → Object Storage → the photo bucket: versioning is **off**, so a Blur or Change photo leaves no older copy. If bucket backups are ever added, give them a retention limit and note it here.
+4. Set `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_PURGE_TOKEN` on the web app ([DEPLOYMENT.md](../DEPLOYMENT.md#3-cloudflare)), then check the purge as in step 6 there.
+5. Sweep City Notes published before faces and plates held a City Note: Owner review → **Face or plate** lists every public City Note on which either layer saw one. Blur or hide each.
+6. Check that the processors listed on the privacy page match the deployment (`.env.example`: storage, CDN, Analysis models, basemap, geocoder).
 
 ## Disaster recovery
 
