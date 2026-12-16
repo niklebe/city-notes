@@ -16,7 +16,8 @@ Work in a worktree: `git worktree add ../city-notes-publish-safeguards -b publis
 
 ## 3. Captions make no claims of fact
 
-- [ ] 3.1 Add the claims-of-fact rule to the "Guardrails for captions" section in `prompts.ts` (design D3), shipped under the same `l2p4`. Verify by running the evaluation set once, within its budget (`docs/development.md`, paid scripts). Category accuracy must stay within the last recorded run's margin, and no Caption in the output may state a duration, responsibility or complaint that its Remark does not give. Record the run's result in the change's notes for verify.
+- [x] 3.1 Add the claims-of-fact rule to the "Guardrails for captions" section in `prompts.ts` (design D3), shipped under the same `l2p4`. Verify by running the evaluation set once, within its budget (`docs/development.md`, paid scripts). Category accuracy must stay within the last recorded run's margin, and no Caption in the output may state a duration, responsibility or complaint that its Remark does not give. Record the run's result in the change's notes for verify.
+  - **Outcome (2026-12-16):** not run. No Evaluation Set exists yet, so there is no baseline to compare with. The Owner accepted the rule without a run; the first Evaluation reads the Captions for claims of fact (`TESTING.md`, "Status").
 
 ## 4. Blur
 

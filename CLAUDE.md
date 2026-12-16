@@ -25,6 +25,7 @@ Decided in `docs/adr/` and `openspec/changes/redefine-project-foundation/design.
 - `openspec/specs/`: how the app behaves (the source of truth once changes are archived). Artifact rules live in `openspec/config.yaml`.
 - `README.md`: what the project is, its services, quickstart, deployment summary and the docs index. Each of `apps/web/`, `apps/worker/` and `packages/core/` has a `README.md` covering that directory's role, layout, configuration and commands.
 - `docs/development.md`: local setup, checks and tests, generated files, paid scripts, troubleshooting and workflow. Update it when a command, env variable or setup step changes.
+- `TESTING.md`: the Evaluation of the Analysis (Evaluation Set, `pnpm eval:export` / `eval:run`, reading the report and the Captions). Run one before shipping a prompt, model or Taxonomy change.
 - `docs/architecture.md`: how the services and packages fit together and the path of a City Note. Update it when that flow changes.
 - `DEPLOYMENT.md`: the Owner's step-by-step deploy guide (Hetzner, Coolify, Cloudflare, GitHub, promotion, rollback).
 - `docs/operations.md`: sizing, secrets, Owner account, restore and device-test checklists.

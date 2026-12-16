@@ -150,24 +150,7 @@ The running apps, their data and the site are untouched; only deploys and schedu
 
 ## Evaluating the Analysis on production data
 
-To measure the Analysis on the City Notes that are live, export an [Evaluation Set](development.md#evaluating-the-analysis) from a restored backup, never from the production database, and keep the photos on your machine only.
-
-1. Create a scratch database next to your local Postgres: `docker exec city-notes-postgres-1 psql -U ra -d postgres -c "create database eval_prod"`.
-2. Restore the newest dump into it (find it as in [Losing the app server](#losing-the-app-server)):
-   ```sh
-   TARGET_URL=postgres://ra:ra@localhost:5432/eval_prod S3_ENDPOINT=https://fsn1.your-objectstorage.com \
-   S3_ACCESS_KEY_ID=... S3_SECRET_ACCESS_KEY=... BACKUP_BUCKET=city-notes-backups \
-   scripts/db/restore.sh <object-key>
-   ```
-3. Run the export with that database and **read-only** keys for the photos bucket (create a key that can only read `city-notes-photos`, in the Hetzner console, for this):
-   ```sh
-   pnpm eval:export --database-url postgres://ra:ra@localhost:5432/eval_prod \
-     --s3-endpoint https://fsn1.your-objectstorage.com --s3-bucket city-notes-photos \
-     --s3-access-key-id ... --s3-secret-access-key ... --s3-region fsn1
-   ```
-4. Drop the scratch database: `docker exec city-notes-postgres-1 psql -U ra -d postgres -c "drop database eval_prod"`. Delete the read-only key if you will not use it again.
-
-The export only reads. The Evaluation Run (`pnpm eval:run`) uses the local `.env` keys and the models, and touches neither database nor bucket.
+Export an Evaluation Set from a restored backup, never from the production database, as in [`TESTING.md`](../TESTING.md#from-production-data).
 
 ## Owner device tests
 
