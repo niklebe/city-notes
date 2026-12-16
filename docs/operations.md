@@ -112,9 +112,29 @@ Before the site is announced, and again after any change to what it collects:
 1. Fill in the `legal` block of the City Entry in `cities.config.ts`: `controller` (your name, a pseudonym or an organisation; GDPR expects the controller's identity) and `contactEmail` (a dedicated address you read, not a personal mailbox: it is committed and public). The shipped values are placeholders.
 2. Have a Greek media or data-protection lawyer read `/el/privacy` and `/en/privacy`, the landing copy (`cities/athens/landing-page-copy.md`) and the Caption rules (the "Guardrails for captions" in `packages/core/src/analysis/prompts.ts`).
 3. Hetzner console → Object Storage → the photo bucket: versioning is **off**, so a Blur or Change photo leaves no older copy. If bucket backups are ever added, give them a retention limit and note it here.
-4. Set `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_PURGE_TOKEN` on the web app ([DEPLOYMENT.md](../DEPLOYMENT.md#3-cloudflare)), then check the purge as in step 6 there.
+4. Set `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_PURGE_TOKEN` on the web app ([DEPLOYMENT.md](../DEPLOYMENT.md#3-cloudflare)), then work through [After deploying the publishing safeguards](#after-deploying-the-publishing-safeguards).
 5. Sweep City Notes published before faces and plates held a City Note: Owner review → **Face or plate** lists every public City Note on which either layer saw one. Blur or hide each.
 6. Check that the processors listed on the privacy page match the deployment (`.env.example`: storage, CDN, Analysis models, basemap, geocoder).
+
+## After deploying the publishing safeguards
+
+Once, after the first deploy that contains `publish-safeguards` ([ADR 0033](adr/0033-faces-and-plates-held-and-blurred-withdrawn-photos-purged.md)), with the [pre-launch legal checklist](#pre-launch-legal-checklist) step 1 already committed. `<domain>` is the site's domain; `<id>` a City Note id from its details URL.
+
+1. **Migration.** `web` and `worker` run the migrator before they start; this release adds the nullable `faces_visible` and `plates_visible` columns to `judgement`. Check in the worker log that it started, or in Postgres: `\d judgement`. The migration only adds columns, so rolling back to the previous image is safe.
+2. **Purge credentials.** In Coolify, set `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_PURGE_TOKEN` on the `web` app ([DEPLOYMENT.md](../DEPLOYMENT.md#3-cloudflare), step 6) and redeploy it. Hide and Unhide any City Note: the `web` log must **not** say `cdn-purge: CLOUDFLARE_ZONE_ID / CLOUDFLARE_PURGE_TOKEN not set`, nor `purging … failed`.
+3. **Withdrawn photos leave the edge.** Pick a published City Note you can blur harmlessly, and note its photo version `N` (the `?v=` in its image URL):
+   ```sh
+   U="https://<domain>/img/<id>/800.webp?v=N"
+   curl -sI "$U" | grep -i cf-cache-status   # twice: the second says HIT
+   ```
+   Blur a small corner of the photo from its review item, wait a few seconds, then request `$U` again: it must answer `MISS` (or `EXPIRED`), and opening it shows the blurred photo. Hide the City Note: `$U` answers 404. Unhide it. If the old URL still answers `HIT` with the unblurred photo, the prefix purge does not cover query strings: switch `apps/web/lib/cdn-purge.ts` to purge each `?v=0..N` URL of the three widths by file, and repeat this step.
+4. **Held photos stay private.** Open the image URL of a City Note in `needs-review` in a private window: 404. Signed in as the Owner, the review item still shows the photo.
+5. **Privacy and contact.** Open `https://<domain>/el/privacy` and `/en/privacy`: they show your controller name and contact address, not the placeholders, and the second request of each answers `cf-cache-status: HIT`. The footer of the wall links to the page, and the feedback board shows the line on how to object.
+6. **AI label.** A City Note whose Caption came from the Analysis shows "AI caption" under it; one with your Remark or an edited Caption shows none.
+7. **Sweep.** Owner review → **Face or plate** lists every public City Note on which L1 or L2 saw a face or a plate. City Notes analysed before this release have no L2 answer, so the list relies on L1 for them; also page through the older wall once by eye. Blur or hide each one.
+8. **New City Notes.** The next City Note with a face or a plate in it arrives in review as **Face or number plate**, not on the wall.
+
+Note the date and anything that differed here.
 
 ## Disaster recovery
 

@@ -89,5 +89,5 @@ In Coolify set the app's image tag to an earlier `sha-<short>` (each commit buil
 - Stop the Coolify server for a minute: the site still answers. Start it again.
 - After 03:00 the first nightly dump is in `city-notes-backups`.
 - A real promotion deploys through the Access service token (the deploy step is green, not skipped).
-- Withdrawn photos leave the edge: open a published City Note's photo URL twice (`cf-cache-status: HIT`), Blur something on it, then request the **old** `?v=` URL again: it shows the blurred photo (`MISS`, not `HIT`). Hide the City Note: the same URL answers 404. If the old URL still answers `HIT` with the unblurred photo, the prefix purge does not cover query strings; switch `cdn-purge.ts` to purging each `?v=0..current` URL by file.
+- The publishing safeguards work: purge credentials, withdrawn photos leaving the edge, held photos private, the privacy page and the sweep, as in [After deploying the publishing safeguards](docs/operations.md#after-deploying-the-publishing-safeguards).
 - Then run the [production smoke test and cache check](docs/operations.md#production-smoke-test-and-cache-safety).
