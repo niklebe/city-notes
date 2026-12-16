@@ -186,7 +186,8 @@ export const ownerEn = (copy: SiteCopy) => ({
       warning:
         'Blurring is permanent: no unblurred copy is kept. Only Change photo can undo it. No new Analysis is run.',
       add: 'Add area',
-      area: (n: number) => `Area ${n}`,
+      /** `{n}` is the box's number (plain text: it crosses to a client component). */
+      area: 'Area {n}',
       remove: 'Delete removes this area',
       save: 'Blur and save',
       cancel: 'Cancel',

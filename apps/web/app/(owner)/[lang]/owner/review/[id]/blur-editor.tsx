@@ -19,7 +19,8 @@ export type BlurText = {
   hint: string;
   warning: string;
   add: string;
-  area: (n: number) => string;
+  /** `{n}` stands for the box's number. */
+  area: string;
   remove: string;
   save: string;
   cancel: string;
@@ -154,7 +155,7 @@ export function BlurEditor({
                     width: `${r.w * 100}%`,
                     height: `${r.h * 100}%`,
                   }}
-                  aria-label={text.area(i + 1)}
+                  aria-label={text.area.replace('{n}', String(i + 1))}
                   title={text.remove}
                   onKeyDown={onKey(i)}
                   tabIndex={r === draft ? -1 : 0}
