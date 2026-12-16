@@ -50,6 +50,10 @@ _Avoid_: Deleted, unpublished, archived, removed
 A Viewer's anonymous reason for taking a public City Note off the site: one reason (`personal-data`, `wrong-information`, `offensive` or `other`) and an optional text in their own words, required for `other`. The first accepted Report hides the City Note until the Owner restores it, unless the Owner restored it before or the day's limit is reached. `open` until the Owner restores the City Note (`dismissed`) or keeps it hidden (`upheld`). Never shown publicly.
 _Avoid_: Flag, complaint, takedown, abuse report
 
+**Blur**:
+The Owner's permanent pixelation of chosen areas of a City Note's photo, such as a face or a number plate. It is burned into the stored original, every public size and the photo the Analysis sees, and no unblurred copy is kept; a wrong Blur is undone only by replacing the photo.
+_Avoid_: Redact, mask, censor
+
 ### Analysis
 
 **Analysis**:
@@ -61,7 +65,7 @@ The L1 layer and its stored result: typed answers from a cheap model about wheth
 _Avoid_: Pre-check, screening, filter
 
 **Judgement**:
-The L2 layer and its stored result: one detailed vision-model call returning a private observation, the Category, Severity, Ridiculousness, Captions, a confidence and whether the Remark contradicts the photo.
+The L2 layer and its stored result: one detailed vision-model call returning a private observation, the Category, Severity, Ridiculousness, Captions, a confidence, whether the Remark contradicts the photo, and whether faces or number plates are visible.
 _Avoid_: Classification, verdict, analysis result
 
 **Evaluation Set**:
@@ -143,7 +147,7 @@ _Avoid_: Posted at, created at
 ### Lifecycle
 
 **Status**:
-Where a City Note is in its life: `uploaded`, `analysing`, `published`, `needs-review` or `failed`. The value stored in Postgres is the only authority. L3 publishes automatically when the layers agree with enough confidence; disagreement, low confidence, a Remark that contradicts the photo, `unclassifiable` or unusable model output send the City Note to `needs-review`; exhausted transient retries make it `failed`.
+Where a City Note is in its life: `uploaded`, `analysing`, `published`, `needs-review` or `failed`. The value stored in Postgres is the only authority. L3 publishes automatically when the layers agree with enough confidence; disagreement, low confidence, a Remark that contradicts the photo, `unclassifiable`, unusable model output or a face or number plate seen by either layer (reason `faces_or_plates`) send the City Note to `needs-review`; exhausted transient retries make it `failed`.
 _Avoid_: State, stage, phase
 
 ### Browsing

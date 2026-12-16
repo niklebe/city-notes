@@ -90,6 +90,8 @@ export async function judge(
           caption: result.output.caption,
           confidence: result.output.confidence,
           remarkConflict: result.output.remark_conflict,
+          facesVisible: result.output.faces_visible,
+          platesVisible: result.output.plates_visible,
           unclassifiableReason: result.output.unclassifiable_reason,
           raw: result.raw as object,
           usage: result.usage,

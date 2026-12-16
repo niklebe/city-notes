@@ -118,6 +118,7 @@ Service addresses in `.env` are compose network names (`postgres`, `redis`, `s3`
 | `NEXT_PUBLIC_MAP_STYLE_LIGHT`, `NEXT_PUBLIC_MAP_STYLE_DARK` | The public maptoolkit.org styles; keep them. | Never (they are public). |
 | `PLACE_SEARCH_URL` | komoot's public Photon: the Owner's capture and review pin maps send what is typed in the search box (and the map view) to it from your browser. | Never. Set it empty to turn the search off, or to your own Photon. |
 | `BETTER_AUTH_SECRET`, `OWNER_PASSWORD`, `REVALIDATE_SECRET`, `IP_HASH_SALT`, `BULL_BOARD_PASSWORD` | Throwaway values long enough to pass validation. | Production: generate real ones. |
+| `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | Empty: Hide, Blur and Change photo work and log once that edge copies were not purged. | Production, behind Cloudflare ([DEPLOYMENT.md](../DEPLOYMENT.md#3-cloudflare)). |
 
 With placeholder model keys the worker runs and takes jobs, but every model call is refused: L1 Triage is recorded as "not checked", and the `judge` stage (L2) retries on its normal schedule for about 30 minutes, then the City Note ends as `failed` in the Owner review queue. Everything else (capture, upload, the wall, the map, the feedback board, the review screens) works without them.
 
@@ -199,18 +200,12 @@ These run on your machine and call the real models with the keys in the repo-roo
 |---|---|
 | `pnpm --filter @city-notes/core exec tsx scripts/run-sample.ts <photo-dir> [--json out.json]` | Runs every photo in the folder through `ingest → triage → judge → settle` against the compose stack (needs it running). Each photo becomes a City Note in the local database, visible in the review queue. Migrates the database first. |
 | `pnpm --filter @city-notes/core exec tsx scripts/record-fixtures.ts <photo-dir>` | Records real Jev, Haiku and Sonnet responses into `packages/core/src/analysis/__fixtures__/` for the adapter contract tests. Needs no database. |
-| `pnpm eval:export` | Builds an [Evaluation Set](#evaluating-the-analysis) from the City Notes in a database. Free: it only reads. |
+| `pnpm eval:export` | Builds an [Evaluation Set](../TESTING.md#1-build-the-set-free) from the City Notes in a database. Free: it only reads. |
 | `pnpm eval:run` | Runs the Evaluation Set through L1 and L2 and writes a report. Costs money, within `--max-usd` (default 1). |
 
 ### Evaluating the Analysis
 
-An Evaluation Set measures how well the Analysis picks the Category and the Attributes, so a change to a prompt, a model or the Taxonomy can be judged before it ships. It lives in `eval-sets/<city>/` (git-ignored: it holds the City Notes' photos) and is never part of `pnpm test` or CI.
-
-1. **Export.** `pnpm eval:export` reads the published, not Hidden City Notes of the database in the root `.env` (the local stack) and writes their analysis photos to `photos/` and one entry each to `labels.yaml`. To read another database or bucket, pass `--database-url` and the `--s3-endpoint`, `--s3-bucket`, `--s3-access-key-id`, `--s3-secret-access-key` and `--s3-region` flags ([production data](operations.md#evaluating-the-analysis-on-production-data)). `--dir` moves the folder, `--city` picks the City.
-2. **Check Cases.** An entry's `category` and `attributes` are what the Analysis is expected to say. They start as the Owner's Overrides where there are any, and as the stored Analysis otherwise. A Case is `checked: true` when the Owner overrode something. Edit `category` and `attributes` by hand where the Analysis was wrong and set `checked: true`; only checked Cases give accuracy, the others only show drift from the stored Analysis. An Attribute left out of `attributes` is not scored. A later export adds new City Notes and leaves every existing entry as it is.
-3. **Add photos by hand.** Put any photo in `photos/` and add an entry with `source: hand`, `photo: photos/<name>.jpg`, `id`, `category` (and optionally `attributes` and `remark`). Hand-added Cases count as checked. The run prepares them as the worker does and keeps the result next to the original.
-4. **Run.** `pnpm eval:run` prints the calls it needs and an estimate, refuses to start when the estimate is over `--max-usd`, and stops calling once the cost spent reaches it (the Cases it did not run are listed). A run costs about $0.01 to $0.02 per Case with Jev and Sonnet. It writes `runs/<timestamp>/report.md` and `results.json`. `--l1 haiku`, `--l1-model` and `--l2-model` try other models.
-5. **Compare.** Every answer is kept in `answers/`, keyed by photo, model, prompt version and Taxonomy version, so a second run with nothing changed costs nothing, and after a prompt change only the layer whose prompt changed is called again. `pnpm eval:run --compare <run folder name>` adds the change in each figure and lists every Case that was fixed, broken or changed.
+The whole Evaluation process, from building an Evaluation Set to deciding whether a prompt or model change ships, is in [`TESTING.md`](../TESTING.md).
 
 ## Database scripts
 

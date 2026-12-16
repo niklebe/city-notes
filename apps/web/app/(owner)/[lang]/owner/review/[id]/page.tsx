@@ -43,7 +43,8 @@ import { reviewLabels } from '../labels';
 import s from '../review.module.css';
 import { serverEnv } from '@/lib/env';
 import { LocationEditor } from './location-editor';
-import { changePhoto, hide, publish, retry, saveOverrides } from './actions';
+import { blur, changePhoto, hide, publish, retry, saveOverrides } from './actions';
+import { BlurEditor } from './blur-editor';
 import { ChangePhoto } from './change-photo';
 
 type Props = PageProps<'/[lang]/owner/review/[id]'>;
@@ -254,7 +255,9 @@ async function Detail({ params, searchParams }: Props) {
   const label = reviewLabels(locale);
   const done = typeof sp.done === 'string' ? t.done[sp.done] : undefined;
   const error = typeof sp.error === 'string' ? t.errors[sp.error] : undefined;
-  const { facesVisible: faces, platesVisible: plates } = n.triage;
+  // Either layer seeing a face or plate shows the warning (L3 holds on either, ADR 0033).
+  const faces = Boolean(n.triage.facesVisible || g.facesVisible);
+  const plates = Boolean(n.triage.platesVisible || g.platesVisible);
   const category = o.category ?? g.category;
   const place = pick(locale, n.neighbourhoodNames) || pick(locale, n.quarterNames);
   const attributeRows = ATTRIBUTES.map((a) => {
@@ -304,7 +307,15 @@ async function Detail({ params, searchParams }: Props) {
           src={imgUrl(n.id, 800, n.photoVersion)}
           alt={g.observation ?? t.photoAlt}
         />
-        <ChangePhoto action={changePhoto.bind(null, locale, n.id)} label={t.changePhoto} />
+        <div className={s.photoActions}>
+          <BlurEditor
+            src={imgUrl(n.id, 1600, n.photoVersion)}
+            alt={g.observation ?? t.photoAlt}
+            action={blur.bind(null, locale, n.id)}
+            text={t.blur}
+          />
+          <ChangePhoto action={changePhoto.bind(null, locale, n.id)} label={t.changePhoto} />
+        </div>
       </div>
       {(faces || plates) && (
         <p className={s.warning}>

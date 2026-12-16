@@ -5,6 +5,7 @@
 // @feature City Note Places (city-note-places)
 // @feature City Configuration (city-configuration)
 // @feature Public Visual Design (public-visual-design)
+// @feature Legal Notices (legal-notices)
 // English message catalogue. The other catalogues must have exactly the same shape. Anything
 // about the city comes from `copy`.
 import type { SiteCopy } from '../copy';
@@ -73,6 +74,9 @@ export const en = (copy: SiteCopy) => ({
     openInMaps: 'Open in Google Maps',
     fullScreenMap: 'Full screen map',
     stepOf: (n: number) => `${n} of 3`,
+    aiCaption: 'AI caption',
+    aiCaptionTip:
+      'Written by an AI model from the photo. The Owner checks the City Notes the system flags.',
   },
   report: {
     open: 'Report',
@@ -126,6 +130,7 @@ export const en = (copy: SiteCopy) => ({
   },
   feedback: {
     heading: 'Suggest a feature',
+    object: 'To object to a suggestion or have one removed:',
     write: 'Write a suggestion',
     form: {
       title: 'Your suggestion',
@@ -163,6 +168,86 @@ export const en = (copy: SiteCopy) => ({
       declined: 'Declined',
     },
   },
+  privacy: {
+    title: 'Privacy and contact',
+    intro: `${copy.name} is a non-commercial, comedic gallery of everyday infrastructure problems in ${copy.cityName}. This page says who runs it, what it collects and why, and how to reach us.`,
+    /** `{email}` and `{authority}` become links; `{report}` is the Report sentence or nothing. */
+    sections: [
+      {
+        id: 'who',
+        heading: 'Who runs this site',
+        body: [
+          `${copy.controller} runs this site and is the controller of the data described here. Write to {email}.`,
+          'The site publishes photos of public space as satire and commentary on public infrastructure. Its legal basis is legitimate interest and the freedom of expression (GDPR Articles 6(1)(f) and 85).',
+        ],
+      },
+      {
+        id: 'contact',
+        heading: 'Contact, corrections and removal',
+        body: [
+          'Write to {email} to object to a City Note or a suggestion, to ask for a correction or for removal, or to use any of the rights below. You will get an answer within one month.',
+          '{report}',
+          'A removal reaches every copy on this site and in its content delivery network. It cannot reach copies that others have already saved.',
+        ],
+      },
+      {
+        id: 'photos',
+        heading: 'What the photos show',
+        body: [
+          'Every photo is of public space and was taken by the site’s Owner. Faces and number plates are not meant to appear: when the automated analysis sees one, the City Note waits for the Owner, who blurs it before it is published. Blurring is permanent, and no unblurred copy is kept.',
+          'Each City Note shows where it was taken, as a point on the map and a street address, and when.',
+        ],
+      },
+      {
+        id: 'ai',
+        heading: 'Captions written by AI',
+        body: [
+          'Most captions are written by an AI model from the photo and are marked “AI caption”. The Owner checks the City Notes that the system flags; a caption in the Owner’s own words carries no mark. A caption describes what the photo shows and is not a statement of fact about anyone.',
+        ],
+      },
+      {
+        id: 'collected',
+        heading: 'What is collected from visitors',
+        body: [
+          'There are no accounts for visitors, no advertising, no analytics and no tracking.',
+          'Voting on a suggestion sets one cookie with a random number, kept for a year, so that each browser counts once. It is needed for the vote you ask for.',
+          'A suggestion stores what you write and the name you choose, if any, together with a salted hash of your IP address to stop abuse. Sending one runs Cloudflare Turnstile, a check that you are human.',
+          'Limits on how often you can vote or send keep a hashed IP address for at most an hour. The servers log requests, including IP addresses, for a short time for security.',
+        ],
+      },
+      {
+        id: 'processors',
+        heading: 'Who processes the data',
+        body: [
+          'Hetzner Online GmbH (Germany) hosts the servers and stores the photos.',
+          'Cloudflare, Inc. delivers the site, protects it from attacks and runs the Turnstile check.',
+          'Anthropic PBC (USA) and the Jev model through the thejevai.com gateway analyse each photo to choose its category and write its captions. They receive the photo only, never visitor data.',
+          'Maptoolkit provides the map, which your browser loads directly, so it sees your IP address. OpenStreetMap’s Nominatim turns each City Note’s point into a street address; it receives no visitor data.',
+          'Transfers outside the European Union rely on the providers’ standard contractual clauses.',
+        ],
+      },
+      {
+        id: 'retention',
+        heading: 'How long data is kept',
+        body: [
+          'A City Note, its photo and its analysis are kept while the City Note exists. A hidden City Note is kept but is not public. Suggestions and votes are kept while they are on the board or until they are removed.',
+        ],
+      },
+      {
+        id: 'rights',
+        heading: 'Your rights',
+        body: [
+          'You may ask for access to data about you, for its correction or erasure, for its processing to be restricted, and you may object to it. Write to {email}.',
+          'You may also complain to {authority}.',
+        ],
+      },
+    ],
+    report:
+      'On every City Note, the Report control takes it off the site at once until the Owner has looked.',
+    contactEmail: copy.contactEmail,
+    authorityName: copy.authorityName,
+    authorityUrl: copy.authorityUrl,
+  },
   notFound: {
     heading: 'Nothing here',
     body: 'This page does not exist, or its City Note is no longer published.',
@@ -173,6 +258,7 @@ export const en = (copy: SiteCopy) => ({
     addresses: 'Addresses: © OpenStreetMap contributors.',
     boundaries: copy.placesCredit,
     ownerSignIn: 'Owner sign-in',
+    privacy: 'Privacy and contact',
   },
 });
 

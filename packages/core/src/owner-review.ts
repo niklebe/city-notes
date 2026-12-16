@@ -29,7 +29,12 @@ import {
   SEVERITIES,
 } from './taxonomy';
 
-export const REVIEW_FILTERS = ['needs-review', 'failed', 'low-confidence'] as const;
+export const REVIEW_FILTERS = [
+  'needs-review',
+  'failed',
+  'low-confidence',
+  'faces-or-plates',
+] as const;
 export type ReviewFilter = (typeof REVIEW_FILTERS)[number];
 
 /** Published, but worth a second look: L2 was not sure, or L1's family answer was weak. */
@@ -47,6 +52,19 @@ function filterWhere(filter: ReviewFilter): SQL {
         or(
           ne(judgement.confidence, 'high'),
           sql`coalesce((${triage.confidences}->>'family')::float, 0) < ${LOW_FAMILY_CONFIDENCE}`,
+        ),
+      )!;
+    case 'faces-or-plates':
+      // Public City Notes on which either layer saw a face or a plate: published before the hold
+      // existed (ADR 0033), or by the Owner after checking. The pre-launch sweep starts here.
+      return and(
+        eq(cityNote.status, 'published'),
+        isNull(cityNote.hiddenAt),
+        or(
+          eq(triage.facesVisible, true),
+          eq(triage.platesVisible, true),
+          eq(judgement.facesVisible, true),
+          eq(judgement.platesVisible, true),
         ),
       )!;
   }
@@ -94,6 +112,8 @@ const reviewColumns = {
     confidence: judgement.confidence,
     observation: judgement.observation,
     errorClass: judgement.errorClass,
+    facesVisible: judgement.facesVisible,
+    platesVisible: judgement.platesVisible,
   },
   triage: {
     model: triage.model,

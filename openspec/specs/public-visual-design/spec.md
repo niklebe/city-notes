@@ -149,11 +149,15 @@ Cards that hold only text (not-found, offline, empty states) SHALL have padding 
 - **THEN** the heading and text are at least one space step away from the card edge
 
 ### Requirement: Footer links keep their own row
-The footer SHALL show the attribution lines, then the Owner sign-in link on its own row aligned to the start, in every Site Language and at every width.
+The footer SHALL show the attribution lines, then a row holding the privacy-and-contact link and the Owner sign-in link, aligned to the start, in every Site Language and at every width.
 
 #### Scenario: Greek footer at 1440 px
 - **WHEN** a page is shown in Greek at 1440 px
-- **THEN** the sign-in link starts its own row at the left edge, as in English
+- **THEN** the privacy link and the sign-in link start their own row at the left edge, as in English
+
+#### Scenario: Smallest phone
+- **WHEN** a page is shown at 320 px in either Site Language
+- **THEN** both links stay readable and tappable, wrapping onto a second row rather than overflowing
 
 ### Requirement: Place lists read without stray punctuation
 The place levels of a City Note SHALL be listed so that no separator ends a line or stands alone: either one level per line without separators, or separators only between levels that share a line.

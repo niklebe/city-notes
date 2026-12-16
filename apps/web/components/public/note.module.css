@@ -1,6 +1,7 @@
 /* @feature Map And List Browsing (browse-map-and-list) */
 /* @feature City Note Places (city-note-places) */
 /* @feature Public Visual Design (public-visual-design) */
+/* @feature Legal Notices (legal-notices) */
 /* City Note detail, read like a post (ADR 0024). Utopia scales only (ADR 0010). The photo runs
    from side to side; everything else is inset by the grid gutter. */
 .page {
@@ -147,6 +148,13 @@
   /* The Owner's Remark keeps its own line breaks. */
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+/* "AI caption": a small, muted mark right under a caption the Analysis wrote (ADR 0033). */
+.aiCaption {
+  margin-block-start: calc(var(--space-3xs) * -1);
+  color: var(--color-muted);
+  font-size: var(--step-n2);
 }
 
 /* The address: a quiet link to Google Maps, with its pin and its "opens elsewhere" mark. */

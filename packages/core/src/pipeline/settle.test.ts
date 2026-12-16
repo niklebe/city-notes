@@ -8,8 +8,11 @@ const okJudgement: SettleInput['judgement'] = {
   remarkConflict: false,
   unclassifiableReason: null,
   errorClass: null,
+  facesVisible: false,
+  platesVisible: false,
 };
-const roadTriage = { family: 'road-surface', errorClass: null };
+const noPeople = { facesVisible: false, platesVisible: false };
+const roadTriage = { family: 'road-surface', errorClass: null, ...noPeople };
 
 describe('decideSettle (L3)', () => {
   it('publishes only when the layers agree with enough confidence', () => {
@@ -27,7 +30,7 @@ describe('decideSettle (L3)', () => {
       [
         'multi-family Category agrees with either family',
         {
-          triage: { family: 'pavement-walkway', errorClass: null },
+          triage: { family: 'pavement-walkway', errorClass: null, ...noPeople },
           judgement: { ...okJudgement, category: 'botched-repair' },
         },
         { status: 'published', reason: null, agreement: 'agree' },
@@ -35,7 +38,7 @@ describe('decideSettle (L3)', () => {
       [
         'other agrees with any family but none',
         {
-          triage: { family: 'waste', errorClass: null },
+          triage: { family: 'waste', errorClass: null, ...noPeople },
           judgement: { ...okJudgement, category: 'other' },
         },
         { status: 'published', reason: null, agreement: 'agree' },
@@ -43,7 +46,7 @@ describe('decideSettle (L3)', () => {
       [
         'disagree: trash vs broken pavement',
         {
-          triage: { family: 'waste', errorClass: null },
+          triage: { family: 'waste', errorClass: null, ...noPeople },
           judgement: { ...okJudgement, category: 'broken-pavement' },
         },
         { status: 'needs-review', reason: 'layer_disagreement', agreement: 'disagree' },
@@ -55,7 +58,10 @@ describe('decideSettle (L3)', () => {
       ],
       [
         'L1 could not run: not_checked',
-        { triage: { family: null, errorClass: 'transient,transient' }, judgement: okJudgement },
+        {
+          triage: { family: null, errorClass: 'transient,transient', ...noPeople },
+          judgement: okJudgement,
+        },
         { status: 'needs-review', reason: 'not_checked', agreement: 'not_checked' },
       ],
       [
@@ -71,7 +77,7 @@ describe('decideSettle (L3)', () => {
       [
         'unclassifiable from L2',
         {
-          triage: { family: 'none', errorClass: null },
+          triage: { family: 'none', errorClass: null, ...noPeople },
           judgement: {
             ...okJudgement,
             category: 'unclassifiable',
@@ -83,7 +89,7 @@ describe('decideSettle (L3)', () => {
       [
         'L1 skipped L2: no problem visible',
         {
-          triage: { family: 'none', errorClass: null },
+          triage: { family: 'none', errorClass: null, ...noPeople },
           judgement: {
             ...okJudgement,
             category: 'unclassifiable',
@@ -108,6 +114,24 @@ describe('decideSettle (L3)', () => {
           judgement: { ...okJudgement, category: null, errorClass: 'content' },
         },
         { status: 'needs-review', reason: 'content_refused', agreement: 'not_checked' },
+      ],
+      [
+        'agree, but L2 reads a number plate that L1 missed',
+        { triage: roadTriage, judgement: { ...okJudgement, platesVisible: true } },
+        { status: 'needs-review', reason: 'faces_or_plates', agreement: 'agree' },
+      ],
+      [
+        'agree, but L1 sees a face that L2 missed',
+        { triage: { ...roadTriage, facesVisible: true }, judgement: okJudgement },
+        { status: 'needs-review', reason: 'faces_or_plates', agreement: 'agree' },
+      ],
+      [
+        'Judgement from before L2 asked (null): L1 alone decides',
+        {
+          triage: roadTriage,
+          judgement: { ...okJudgement, facesVisible: null, platesVisible: null },
+        },
+        { status: 'published', reason: null, agreement: 'agree' },
       ],
     ];
     for (const [name, input, expected] of table) {

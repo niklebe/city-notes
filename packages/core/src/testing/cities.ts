@@ -1,4 +1,5 @@
 // @feature City Configuration (city-configuration)
+// @feature Legal Notices (legal-notices)
 // City Entries that exist only in tests, to show that nothing depends on the shipped one.
 import { resolveCity, type City, type CityConfig } from '../city';
 import rootConfig from '../../../../cities.config';
@@ -23,6 +24,14 @@ export const SPRINGFIELD: Entry = {
     timeZoneNote: { en: '(Springfield time)' },
   },
   analysis: { areaName: 'Springfield, Illinois' },
+  legal: {
+    controller: 'Springfield Test Operator',
+    contactEmail: 'contact@example.org',
+    authority: {
+      name: { en: 'Example Data Protection Authority' },
+      url: 'https://example.org/dpa',
+    },
+  },
 };
 
 export const fixtureConfig = (entry: Entry = SPRINGFIELD): CityConfig => ({

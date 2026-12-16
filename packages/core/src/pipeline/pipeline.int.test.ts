@@ -88,6 +88,8 @@ const goodOutput: JudgementOutput = {
   caption: { el: 'Λακούβα στον δρόμο.', en: 'Pothole in the road.' },
   confidence: 'high',
   remark_conflict: false,
+  faces_visible: false,
+  plates_visible: false,
   unclassifiable_reason: null,
 };
 

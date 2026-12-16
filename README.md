@@ -105,6 +105,7 @@ The step-by-step guide is **[DEPLOYMENT.md](DEPLOYMENT.md)**. Variables are in t
 
 | Document | What it covers |
 |---|---|
+| [TESTING.md](TESTING.md) | The test suite in brief, and the paid Evaluation of the Analysis: building a set, running it, reading the report, deciding |
 | [docs/development.md](docs/development.md) | Local setup, checks and tests, generated files, paid scripts, troubleshooting, workflow |
 | [docs/architecture.md](docs/architecture.md) | Services, packages, the path of a City Note, browsing, feedback board, caching, Owner authentication |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Step-by-step deploy guide: Hetzner, Coolify, Cloudflare, GitHub, promotion, rollback |

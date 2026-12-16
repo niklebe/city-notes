@@ -1,5 +1,6 @@
 // @feature Place Search (place-search)
 // @feature City Configuration (city-configuration)
+// @feature Legal Notices (legal-notices)
 // Every city this codebase can serve, and the languages they use. A deployment picks one City
 // Entry with the `CITY` setting; nothing else in the code names a city. Plain data, validated by
 // `resolveCity` (packages/core/src/city.ts). Adding one: docs/development.md.
@@ -57,6 +58,20 @@ export default {
         },
       },
       analysis: { areaName: 'Athens and Attica' },
+      // The privacy-and-contact page. Placeholders until the Owner fills them in before launch
+      // (docs/operations.md, pre-launch legal checklist): the controller's name and a dedicated
+      // contact address. The authority is Greece's data protection authority.
+      legal: {
+        controller: 'TO FILL: data controller name',
+        contactEmail: 'contact@example.invalid',
+        authority: {
+          name: {
+            el: 'Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα',
+            en: 'Hellenic Data Protection Authority',
+          },
+          url: 'https://www.dpa.gr',
+        },
+      },
       places: { dir: 'cities/athens/places' },
     },
   },

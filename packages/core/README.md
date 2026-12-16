@@ -28,6 +28,8 @@ src/
   upload.ts           accepting an Owner upload
   owner-dashboard.ts  figures of the Owner home
   owner-review.ts     review queue, Overrides, publish, hide
+  blur-photo.ts       Blur: pixelate Owner-marked areas into every copy of a photo (ADR 0033)
+  replace-photo.ts    Change photo
   location.ts         place assignment (recomputePlace), Owner pin correction
   places.ts           names shared by the seed and place assignment
   geocoder.ts         the Nominatim reverse-geocoding adapter

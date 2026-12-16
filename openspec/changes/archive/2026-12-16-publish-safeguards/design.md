@@ -53,7 +53,7 @@ See proposal.md for the motivation. What this builds on:
 - **Server action**: `blur(lang, id, rects)` calls `requireOwner()`, then core `blurPhoto(db, storage, id, rects)`.
 - **What `blurPhoto` does**:
   1. Read the original and decode it exactly as `processPhoto` does (`failOn: 'error'`, `.rotate()`).
-  2. For each rectangle, grown by 8% on each side (a hand-drawn box tends to be tight): extract it, shrink it to at most 6 blocks across its shorter side (with `kernel: 'nearest'`), enlarge it back with `nearest`, and composite it over the image.
+  2. For each rectangle, grown by 8% on each side (a hand-drawn box tends to be tight): extract it, shrink it to at most 6 blocks across its shorter side (the default kernel, so each block is the average of its pixels and no stray character pixel survives), enlarge it back with `nearest`, and composite it over the image. sharp runs `rotate` and `extract` before `composite` in one pipeline (`docs/vendor/sharp/api-composite.md`), so the photo is oriented into raw pixels first and composited in a second pipeline.
      - Six blocks across a plate or a face leaves nothing to read or recognise.
      - Gaussian blur is *rejected*: strong blur of text can be partly reversed, and a weak one does not hide a face.
   3. Encode the result as the new original: JPEG at quality 90, with no metadata, and orientation already applied.
@@ -83,10 +83,10 @@ Add to the prompt's "Guardrails for captions": do not state as fact anything the
   - The session check uses Better Auth's `getSession` as the Owner pages do. It runs only on that branch, so public image hits cost one extra query on an edge miss, and the edge absorbs almost all of them.
 - **Purge helper**:
   - `purgeNoteImages(id)` in `apps/web/lib/cdn-purge.ts` sends `POST /zones/{CLOUDFLARE_ZONE_ID}/purge_cache` with `{"prefixes": ["{SITE_URL host}/img/{id}/"]}` and a bearer `CLOUDFLARE_PURGE_TOKEN`.
-  - One prefix covers every width and every `?v=` (to be confirmed on staging with `cf-cache-status`, as the vendored notes say).
+  - One prefix covers every width and every `?v=` (to be confirmed after the first production deploy with `cf-cache-status`, as the vendored notes say; there is no staging website).
   - It is called after the action has committed by `hide`, `blur` and `changePhoto` in `review/[id]/actions.ts`. `add-city-note-reports` calls it from its Report hide path when the two meet.
   - Free plan limits are 5 prefix requests a minute and a bucket of 25, far above how often the Owner acts.
-  - **Failure**: the helper retries 3 times with backoff inside the request and then logs a warning. It never throws into the action. Unset variables mean it logs once and does nothing (local stacks).
+  - **Failure**: the helper runs after the response is sent (Next.js `after()`), retries 3 times with backoff and then logs a warning. It never throws into the action. Unset variables mean it logs once and does nothing (local stacks).
 - **Order inside Hide**: hide first, so the origin refuses, then purge. A request that reaches the edge between the two gets the refusal from the origin, never a re-cache of the photo.
 - *Rejected*: putting the version into the path and the key (`/img/{id}/{v}/{w}.webp`). Old URLs would still sit at the edge until purged, so the purge is needed anyway.
 - *Rejected*: short edge TTLs for images. That costs bandwidth and speed on every view to cover a rare event.
@@ -122,7 +122,7 @@ legal: {
 
 ### D8. Tests (1 new; unit 41 → 42, or 43 with `add-city-note-reports`)
 - **Settle**: add rows to the existing `decideSettle` table test (one rule, the CLAUDE.md exception): agreeing layers with a plate seen only by L2 → `faces_or_plates`, and with a face seen only by L1 → `faces_or_plates`. No new test. This protects against private data being shown (CLAUDE.md reason 2).
-- **New unit test** `packages/core/src/blur-photo.test.ts`: blur a synthetic high-contrast patch, and assert that every variant and the stored original have, inside the rectangle, a pixel variance below a threshold, and outside it, unchanged pixels within JPEG tolerance. It protects against private data being shown (reason 2): a blur that silently fails is a leak. It uses the in-memory storage from `packages/core/src/testing`.
+- **New unit test** `packages/core/src/blur-photo.test.ts`: blur a synthetic high-contrast patch, and assert that every variant and the stored original have, inside the rectangle, a pixel variance below a threshold, and outside it, unchanged pixels within JPEG tolerance. It protects against private data being shown (reason 2): a blur that silently fails is a leak. Core has no in-memory storage, so the transform is the pure `blurImages(original, rects)` and the test exercises it directly; `blurPhoto` only adds storage writes and the version bump, which the observation in 4.4 covers.
 - **No new integration test** (the group is full). The route's public check reuses the `public_city_note` view that `browse.int.test.ts` covers.
 - **Verified by observation**, in a second stack and on staging:
   - Hide → old image URL 404s and shows `cf-cache-status: MISS` or `DYNAMIC`, not `HIT`;
@@ -159,4 +159,5 @@ One additive Drizzle migration: `judgement.faces_visible` and `judgement.plates_
 
 ## Open Questions
 
+- *Resolved:* the filter fitted and was built ("Face or plate" in the review list).
 - Whether to add a "face or plate seen" filter to the Owner review list for the pre-launch sweep, or to do the sweep with a one-off query. This decides only how the Owner finds them. Default: a filter, if it fits beside the existing low-confidence filter without layout changes.

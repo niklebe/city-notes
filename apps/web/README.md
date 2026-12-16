@@ -15,10 +15,11 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | `/` and any path without a locale | Redirect to a Site Language (`[lang]`) by cookie or `Accept-Language` ([`proxy.ts`](proxy.ts)) |
 | `/[lang]` | The photo wall and the map of the city, half the width each on wide screens, with filters (including the four place levels) and search (including streets). A selected City Note opens over it, in a panel or a phone dialog, at its own address ([ADR 0023](../../docs/adr/0023-city-note-details-open-through-intercepting-routes.md)) |
 | `/[lang]/notes/[id]` | One City Note, laid out like a post: photo, caption (the Override, else the Remark, else the generated Caption), street address and places linking to the wall, mini map, social preview metadata |
-| `/[lang]/feedback` | The feedback board: approved Suggestions, votes, the Suggestion form with Turnstile |
+| `/[lang]/feedback` | The feedback board: approved Suggestions, votes, the Suggestion form with Turnstile, and where to object to a Suggestion |
+| `/[lang]/privacy` | Privacy and contact: who runs the site, what it collects, processors, rights; operator details from the City Entry ([legal-notices](../../openspec/specs/legal-notices/spec.md)) |
 | `GET /api/notes` | Further wall pages for endless scroll (`?{filters}&page=N`) |
 | `GET /api/map` | The GeoJSON feed for the map |
-| `GET /img/{id}/{w}.webp` | A photo variant (w = 320, 800, 1600) streamed from the private bucket |
+| `GET /img/{id}/{w}.webp` | A photo variant (w = 320, 800, 1600) streamed from the private bucket; only for public City Notes, or privately to the Owner (ADR 0033) |
 | `POST /api/feedback/suggestions`, `GET`/`POST /api/feedback/votes` | Submit a Suggestion; list and toggle this browser's votes (never cached) |
 | `POST /api/notes/[id]/reports` | Report a public City Note; Turnstile and a rate limit; may hide it ([city-note-reports](../../openspec/specs/city-note-reports/spec.md), never cached) |
 
@@ -30,7 +31,7 @@ How it fits with the rest: [docs/architecture.md](../../docs/architecture.md). L
 | `POST /api/auth/sign-in/email`, `GET /api/auth/get-session`, `POST /api/auth/sign-out` | Better Auth; no other auth endpoint is mounted |
 | `/[lang]/owner` | The dashboard: a New City Note button, links to the screens below and the public wall and map, and live figures of the City Notes and Suggestions ([owner-dashboard](../../openspec/specs/owner-dashboard/spec.md)) |
 | `/[lang]/owner/capture` | Capture: photo, location (device fix or pin), Remark, the on-device outbox |
-| `/[lang]/owner/review`, `/[lang]/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry |
+| `/[lang]/owner/review`, `/[lang]/owner/review/[id]` | Review queue and one City Note: Overrides, publish, hide, retry, change photo, Blur (Hide, Blur and Change photo purge the photo from Cloudflare, `lib/cdn-purge.ts`) |
 | `/[lang]/owner/feedback` | Moderate Suggestions |
 | `/[lang]/owner/reports` | Open Reports by City Note: Restore or Keep hidden |
 | `POST /api/upload` | One multipart upload per City Note from the outbox; queues `ingest` and the address lookup |

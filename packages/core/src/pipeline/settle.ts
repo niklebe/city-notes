@@ -1,6 +1,7 @@
 // @feature City Note Analysis (city-note-analysis)
 // `settle` (L3): the agreement check. Publishes when L1's family fits L2's Category and L2 is
-// not low-confidence; otherwise records why and sends the City Note to the Owner's review queue.
+// not low-confidence, and neither layer saw a face or a number plate; otherwise records why and
+// sends the City Note to the Owner's review queue.
 import { eq } from 'drizzle-orm';
 import { cityNote, judgement, triage } from '../db/schema';
 import { familyAgrees } from '../taxonomy';
@@ -16,13 +17,23 @@ export type ReviewReason =
   | 'remark_conflict'
   | 'not_checked'
   | 'layer_disagreement'
-  | 'low_confidence';
+  | 'low_confidence'
+  | 'faces_or_plates';
 
 export type SettleInput = {
-  triage: Pick<typeof triage.$inferSelect, 'family' | 'errorClass'> | null;
+  triage: Pick<
+    typeof triage.$inferSelect,
+    'family' | 'errorClass' | 'facesVisible' | 'platesVisible'
+  > | null;
   judgement: Pick<
     typeof judgement.$inferSelect,
-    'category' | 'confidence' | 'remarkConflict' | 'unclassifiableReason' | 'errorClass'
+    | 'category'
+    | 'confidence'
+    | 'remarkConflict'
+    | 'unclassifiableReason'
+    | 'errorClass'
+    | 'facesVisible'
+    | 'platesVisible'
   >;
 };
 
@@ -55,6 +66,9 @@ export function decideSettle({ triage: t, judgement: j }: SettleInput): SettleDe
   if (agreement === 'not_checked') return review('not_checked');
   if (agreement === 'disagree') return review('layer_disagreement');
   if (j.confidence === 'low') return review('low_confidence');
+  // Last, so a more specific reason wins; the review item shows the face/plate warning anyway.
+  if (t?.facesVisible || t?.platesVisible || j.facesVisible || j.platesVisible)
+    return review('faces_or_plates');
   return { status: 'published', reason: null, agreement };
 }
 

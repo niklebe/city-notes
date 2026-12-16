@@ -2,6 +2,7 @@
 /* @feature Map And List Browsing (browse-map-and-list) */
 /* @feature Site Navigation (site-navigation) */
 /* @feature Public Visual Design (public-visual-design) */
+/* @feature Legal Notices (legal-notices) */
 /* Public site frame. Sizes from the Utopia scales only (ADR 0010). */
 .body {
   display: flex;
@@ -18,6 +19,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3xs);
+}
+/* The privacy link and the sign-in link share one row at the start, wrapping on small phones. */
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-s);
 }
 .footer a {
   display: inline-flex;
