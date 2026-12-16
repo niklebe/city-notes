@@ -39,13 +39,13 @@ Work in a worktree: `git worktree add ../city-notes-publish-safeguards -b publis
 ## 6. Operator details and the privacy-and-contact page
 
 - [x] 6.1 Add the `legal` block to `cityEntrySchema` in `packages/core/src/city.ts` (design D5), and give the `athens` entry visibly placeholder values plus the real supervisory authority. Verify that start fails with a clear message when `legal.contactEmail` is removed, and passes with it.
-- [ ] 6.2 Write the `privacy` section of `messages/en.ts` and `messages/el.ts`, natively in each language, covering every item of the spec's "The page explains what is collected" and "The page explains safeguards and rights", with `#contact` and the other section ids. Check the processors listed against `.env.example`. Build `app/(public)/[lang]/privacy/page.tsx` with metadata and public cache headers. Verify by observation in both Site Languages at 320 and 1440 px, and that the response is edge-cacheable like the wall.
-- [ ] 6.3 Add the privacy link to the footer row with the sign-in link in `(public)/[lang]/layout.tsx` and its CSS module. Rebase onto any committed change to `layout.module.css` first, and do not touch uncommitted edits from other sessions. Verify by observation: Greek and English at 320 and 1440 px, both links on their own row starting at the left edge, wrapping without overflow.
-- [ ] 6.4 Add the "how to object to a Suggestion" line with the `#contact` link on the feedback board, in both message catalogues. Verify by observation in both Site Languages.
+- [x] 6.2 Write the `privacy` section of `messages/en.ts` and `messages/el.ts`, natively in each language, covering every item of the spec's "The page explains what is collected" and "The page explains safeguards and rights", with `#contact` and the other section ids. Check the processors listed against `.env.example`. Build `app/(public)/[lang]/privacy/page.tsx` with metadata and public cache headers. Verify by observation in both Site Languages at 320 and 1440 px, and that the response is edge-cacheable like the wall.
+- [x] 6.3 Add the privacy link to the footer row with the sign-in link in `(public)/[lang]/layout.tsx` and its CSS module. Rebase onto any committed change to `layout.module.css` first, and do not touch uncommitted edits from other sessions. Verify by observation: Greek and English at 320 and 1440 px, both links on their own row starting at the left edge, wrapping without overflow.
+- [x] 6.4 Add the "how to object to a Suggestion" line with the `#contact` link on the feedback board, in both message catalogues. Verify by observation in both Site Languages.
 
 ## 7. AI caption label
 
-- [ ] 7.1 Add `captionSource` to `apps/web/lib/caption.ts`, and show the label with its tooltip after a generated Caption in `note-detail.tsx`, with text in both catalogues (design D7). Verify by observation in a second stack: a City Note with only an L2 Caption shows the label, one with a Remark and one with a caption Override show none, and this holds on the full page, the panel and the modal.
+- [x] 7.1 Add `captionSource` to `apps/web/lib/caption.ts`, and show the label with its tooltip after a generated Caption in `note-detail.tsx`, with text in both catalogues (design D7). Verify by observation in a second stack: a City Note with only an L2 Caption shows the label, one with a Remark and one with a caption Override show none, and this holds on the full page, the panel and the modal.
 
 ## 8. Owner guidance
 
@@ -54,13 +54,13 @@ Work in a worktree: `git worktree add ../city-notes-publish-safeguards -b publis
   - a **pre-launch legal checklist**: fill in the City Entry's `legal` block; get a dedicated contact address; have a Greek media or data-protection lawyer read the privacy page, the landing copy and the Caption rules; confirm that versioning is off on the photo bucket and that any bucket backup has a retention limit; set the purge token; sweep the already-published City Notes with face or plate flags (Blur or Hide).
 
   Add a pointer to this checklist in `DEPLOYMENT.md` before the first promotion step. Verify by reading.
-- [ ] 8.2 If it fits beside the low-confidence filter without layout changes, add a "face or plate seen" filter to the Owner review list (design, Open Questions). Otherwise write the one-off SQL for the sweep in the operations checklist. Verify that the sweep lists the expected City Notes in the second stack.
+- [x] 8.2 If it fits beside the low-confidence filter without layout changes, add a "face or plate seen" filter to the Owner review list (design, Open Questions). Otherwise write the one-off SQL for the sweep in the operations checklist. Verify that the sweep lists the expected City Notes in the second stack.
 
 ## 9. Closing checks
 
-- [ ] 9.1 Run `pnpm lint`, `pnpm typecheck` and `pnpm run test --maxWorkers=2`, then `pnpm test:budget` (unit at most 44, total at most 100). Run the affected integration files alone with 2 workers: `browse.int.test.ts`, `owner.int.test.ts`, `owner-review.int.test.ts` and `pipeline.int.test.ts`. Run the e2e files covering the wall, details and review. Verify that all pass.
-- [ ] 9.2 Check the `@feature` tags on every file touched (`git diff --name-only staging`), adding `Legal Notices (legal-notices)`, `City Note Analysis (city-note-analysis)` or `Platform Infrastructure (platform-infrastructure)` where the file now serves that feature. Verify with `grep -rn "@feature Legal Notices" apps packages`.
-- [ ] 9.3 Confirm that `GLOSSARY.md`, the new ADR, `docs/architecture.md`, `docs/development.md`, `docs/operations.md`, `DEPLOYMENT.md` and the READMEs reflect the change. Run `graphify update .`. Verify by reading the diff of `docs/`.
+- [x] 9.1 Run `pnpm lint`, `pnpm typecheck` and `pnpm run test --maxWorkers=2`, then `pnpm test:budget` (unit at most 44, total at most 100). Run the affected integration files alone with 2 workers: `browse.int.test.ts`, `owner.int.test.ts`, `owner-review.int.test.ts` and `pipeline.int.test.ts`. Run the e2e files covering the wall, details and review. Verify that all pass.
+- [x] 9.2 Check the `@feature` tags on every file touched (`git diff --name-only staging`), adding `Legal Notices (legal-notices)`, `City Note Analysis (city-note-analysis)` or `Platform Infrastructure (platform-infrastructure)` where the file now serves that feature. Verify with `grep -rn "@feature Legal Notices" apps packages`.
+- [x] 9.3 Confirm that `GLOSSARY.md`, the new ADR, `docs/architecture.md`, `docs/development.md`, `docs/operations.md`, `DEPLOYMENT.md` and the READMEs reflect the change. Run `graphify update .`. Verify by reading the diff of `docs/`.
 
 ## Workflow follow-up
 

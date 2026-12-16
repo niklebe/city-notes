@@ -1,5 +1,6 @@
 // @feature Place Search (place-search)
 // @feature City Configuration (city-configuration)
+// @feature Legal Notices (legal-notices)
 // The City Entry a deployment serves: the schema of cities.config.ts and the one way to read it.
 // Only entry points (web, worker, migrator, scripts) pick a city from `CITY`; everything else
 // takes the City, or the values it needs, as a parameter.

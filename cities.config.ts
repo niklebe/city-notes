@@ -1,5 +1,6 @@
 // @feature Place Search (place-search)
 // @feature City Configuration (city-configuration)
+// @feature Legal Notices (legal-notices)
 // Every city this codebase can serve, and the languages they use. A deployment picks one City
 // Entry with the `CITY` setting; nothing else in the code names a city. Plain data, validated by
 // `resolveCity` (packages/core/src/city.ts). Adding one: docs/development.md.
